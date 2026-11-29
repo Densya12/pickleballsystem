@@ -250,8 +250,35 @@ isOneToOne: false
             "accept_invite":
 { Args: { "p_token": string }; Returns: string
                            },
+"accept_organizer_invite":
+{ Args: { "p_token": string }; Returns: string
+                           },
 "add_walk_in":
 { Args: { "p_client_id"?: string,"p_display_name": string,"p_level": string,"p_member_id"?: string,"p_payment"?: string,"p_reference"?: string,"p_session_id": string }; Returns: string
+                           },
+"admin_add_to_allowlist":
+{ Args: { "p_email": string,"p_note"?: string }; Returns: boolean
+                           },
+"admin_create_organizer_invite":
+{ Args: { "p_note"?: string }; Returns: {
+              "expires_at": string,"token": string
+            }[]
+                           },
+"admin_list_allowlist":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "added_at": string,"email": string,"note": string
+            }[]
+                           },
+"admin_list_organizer_invites":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"expires_at": string,"id": string,"note": string,"revoked_at": string,"status": string,"token": string,"used_at": string,"used_email": string
+            }[]
+                           },
+"admin_remove_from_allowlist":
+{ Args: { "p_email": string }; Returns: boolean
+                           },
+"admin_revoke_organizer_invite":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "call_mixed":
 { Args: { "p_court_id": string }; Returns: string
@@ -310,6 +337,9 @@ isOneToOne: false
 "is_own_player":
 { Args: { "p_session_player_id": string }; Returns: boolean
                            },
+"is_platform_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "is_session_player":
 { Args: { "p_session_id": string }; Returns: boolean
                            },
@@ -338,6 +368,9 @@ isOneToOne: false
 { Args: { "p_session_id": string }; Returns: {
               "display_name": string,"games_played": number,"id": string,"level": string,"not_ready_at": string,"queue_pos": number,"status": string
             }[]
+                           },
+"organizer_invite_preview":
+{ Args: { "p_token": string }; Returns: string
                            },
 "pause_player":
 { Args: { "p_player_id": string }; Returns: undefined

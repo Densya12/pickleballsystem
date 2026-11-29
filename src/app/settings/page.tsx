@@ -27,7 +27,11 @@ export default function SettingsPage() {
 async function SettingsContent() {
   const [{ club, role }, t] = await Promise.all([requireClub("/settings"), getT()]);
   const supabase = await createClient();
-  const { data: staff } = await supabase.rpc("list_club_staff", { p_club_id: club.id });
+  const [{ data: staff }, { data: isAdmin }] = await Promise.all([
+    supabase.rpc("list_club_staff", { p_club_id: club.id }),
+    // D32: only admins see the Admin row (the page itself is not-found for everyone else).
+    supabase.rpc("is_platform_admin"),
+  ]);
   const value = (text: string) => <span className="max-w-[45%] truncate text-sm text-muted">{text}</span>;
 
   return (
@@ -54,6 +58,12 @@ async function SettingsContent() {
             <ReadAloudSetting />
           </ListGroup>
         </Section>
+
+        {isAdmin === true && (
+          <ListGroup>
+            <ListRow href="/admin">{t.admin.settingsLink}</ListRow>
+          </ListGroup>
+        )}
 
         <ListGroup>
           <ListRow href="/guide">{t.settings.guide}</ListRow>
