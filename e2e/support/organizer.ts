@@ -54,6 +54,22 @@ export async function signInWithEmail(page: Page, email: string): Promise<void> 
   await page.goto(await magicLinkFor(email));
 }
 
+/**
+ * Opens a private link signed out (e.g. /start/<token>): the app sends them to
+ * Sign in with ?next=, and the email link brings them back to it.
+ */
+export async function signInFrom(page: Page, path: string, email: string): Promise<void> {
+  await page.goto(path);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
+  expect(new URL(page.url()).searchParams.get("next")).toBe(path);
+  await page.getByRole("button", { name: "Use email instead" }).click();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.goto(await magicLinkFor(email));
+  await expect.poll(() => new URL(page.url()).pathname).toBe(path);
+}
+
 /** New organizer (allowlisted, D31) with a new club. Ends on Home. Returns the email. */
 export async function signInWithNewClub(page: Page, prefix: string, clubName: string): Promise<string> {
   const email = uniqueEmail(prefix);

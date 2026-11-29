@@ -320,3 +320,32 @@ export function GuideSkeleton() {
     </PageShell>
   );
 }
+
+/** Admin (D32): the new-link card, then the links and organizers lists. */
+export function AdminSkeleton() {
+  const t = useT();
+  return (
+    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.admin.title} titleSize="xl">
+      <SkeletonRegion className="flex flex-col gap-6">
+        <Section id="new-link-loading" label={t.admin.newLinkTitle}>
+          <SkeletonCard className="flex flex-col gap-4">
+            <SkeletonField labelWidth={40} />
+            <Skeleton height={44} rounded="button" className="w-full" />
+          </SkeletonCard>
+        </Section>
+        {[t.admin.linksTitle, t.admin.organizersTitle].map((label) => (
+          <Section key={label} id={`${label}-loading`} label={label}>
+            <ListGroup className="skeleton-card">
+              {[62, 48, 56].map((w) => (
+                <li key={w} className="flex flex-col gap-1.5 px-4 py-3">
+                  <SkeletonLine width={`${w}%`} />
+                  <SkeletonLine size="sm" width="40%" />
+                </li>
+              ))}
+            </ListGroup>
+          </Section>
+        ))}
+      </SkeletonRegion>
+    </PageShell>
+  );
+}

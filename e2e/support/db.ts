@@ -30,3 +30,8 @@ export function allowlistOrganizer(email: string): void {
 export function removeFromAllowlist(email: string): void {
   sql(`delete from private.organizer_allowlist where email = '${checked(email)}'`);
 }
+
+/** D32: makes a test organizer a platform admin (local database), as the owner does once in the SQL editor. */
+export function makePlatformAdmin(email: string): void {
+  sql(`insert into private.platform_admins (email) values ('${checked(email)}') on conflict (email) do nothing`);
+}

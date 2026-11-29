@@ -4,6 +4,7 @@
  * puts them together. Plain objects and functions, no i18n library: the app
  * has two languages and no plural rules beyond what the functions handle.
  */
+import { admin, start } from "./dict/admin";
 import { auth } from "./dict/auth";
 import { club } from "./dict/club";
 import { choices, common, levels, nav, status } from "./dict/common";
@@ -34,6 +35,8 @@ export const en = {
   live: live.en,
   payments: payments.en,
   games: games.en,
+  admin: admin.en,
+  start: start.en,
   members: members.en,
   settings: settings.en,
   player: player.en,
@@ -58,6 +61,8 @@ export const fil: Dictionary = {
   live: live.fil,
   payments: payments.fil,
   games: games.fil,
+  admin: admin.fil,
+  start: start.fil,
   members: members.fil,
   settings: settings.fil,
   player: player.fil,
