@@ -15,10 +15,12 @@ test("session tab bar: Courts, Queue, Payments (with badge), More, and the old /
   await expect(tabs.getByRole("link", { name: "Queue · 0" })).toBeVisible();
   await expect(tabs.getByRole("link", { name: "Payments" })).toBeVisible();
   await expect(tabs.getByRole("button", { name: "More" })).toBeVisible();
-  // The header: "‹ Home", the QR icon button and "+ Walk-in".
+  // D36: the + in the middle; the header has "‹ Home" and "Games & standings ›", no QR or Walk-in.
+  await expect(tabs.getByRole("button", { name: "Add players" })).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Show QR" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Walk-in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Games & standings" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Show QR" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Walk-in" })).toHaveCount(0);
 
   // An unpaid walk-in: the Queue count and the Payments badge go up.
   await addWalkIn(page, "Badge Ben");

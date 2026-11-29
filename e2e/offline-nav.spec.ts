@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { addWalkIn, court, onCourt, openMore, openTab, QUEUE_URL, SESSION_URL, sessionTabs, startSession, finishGame } from "./support/live";
+import { addWalkIn, court, onCourt, openAddPlayers, openMore, openTab, QUEUE_URL, SESSION_URL, sessionTabs, startSession, finishGame } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // QA-01 (NF10): without signal, in-session links stay on the current tab and
 // explain why, instead of loading the browser's offline page.
 
-test("offline: tab bar, Home, Show QR, Walk-in and More links don't leave the app", async ({ page, context }) => {
+test("offline: tab bar, Home, Games & standings, the + sheet's Show QR and Walk-in, and More links don't leave the app", async ({ page, context }) => {
   test.setTimeout(90_000);
   await signInWithNewClub(page, "offline-nav", "Offline Nav Club");
   await startSession(page, "Offline Nav Night", { courts: 1 });
@@ -29,10 +29,20 @@ test("offline: tab bar, Home, Show QR, Walk-in and More links don't leave the ap
 
   await page.getByRole("link", { name: "Home" }).click();
   await expect(notice("Home")).toBeVisible();
-  await page.getByRole("link", { name: "Show QR" }).click();
+  // D36: the raised + never covers the offline notice.
+  const plusBox = await sessionTabs(page).getByRole("button", { name: "Add players" }).boundingBox();
+  const noticeBox = await notice("Home").boundingBox();
+  expect(noticeBox!.y + noticeBox!.height).toBeLessThanOrEqual(plusBox!.y);
+  await page.getByRole("link", { name: "Games & standings" }).click();
+  await expect(notice("Games & standings")).toBeVisible();
+  // D36: Show QR and Walk-in are in the + sheet now.
+  const add = await openAddPlayers(page);
+  await add.getByRole("link", { name: /^Show QR/ }).click();
   await expect(notice("Show QR")).toBeVisible();
-  await page.getByRole("link", { name: "Walk-in" }).click();
+  await add.getByRole("link", { name: /^Walk-in/ }).click();
   await expect(notice("Walk-in")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(add).toBeHidden();
   const more = await openMore(page);
   await more.getByRole("link", { name: "Show QR" }).click();
   await expect(notice("Show QR")).toBeVisible();

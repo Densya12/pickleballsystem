@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 import { sendOrganizerAction } from "../_lib/outbox-send";
 import { endSessionAction } from "../_lib/session-actions";
 import { undoLastAction } from "../_lib/undo-actions";
+import { AddPlayersSheet } from "./AddPlayersSheet";
 import { useTagatawag } from "./useTagatawag";
 
 type ActionResult = { error?: string; banner?: string; undo?: { banner: string } };
@@ -49,7 +50,7 @@ type Props = {
   tab: SessionTab;
   title: string;
   subtitle?: ReactNode;
-  /** Right side of the top row (QR, Walk-in, Download). */
+  /** Right side of the top row (Courts: Games & standings; Payments: Download). */
   actions?: ReactNode;
   /** For Tagatawag (new games are read aloud from any tab). */
   courts: readonly LiveCourt[];
@@ -67,7 +68,7 @@ type Props = {
 /**
  * The frame of a live session's tabs (Courts · Queue · Payments): top row,
  * title, banners (feedback with Undo, offline outbox, connection), the session
- * tab bar and the More sheet. Realtime, the outbox and Tagatawag behave as
+ * tab bar with its center "+" (Add players, D36) and the More sheet. Realtime, the outbox and Tagatawag behave as
  * before, whichever tab is open.
  */
 export function SessionFrame({
@@ -94,6 +95,7 @@ export function SessionFrame({
   const [undoOffer, setUndoOffer] = useState<UndoOffer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   // A new incoming banner (adjusting state during render, not in an effect).
   if (incomingBanner && incomingBanner.key !== shownKey) {
     setShownKey(incomingBanner.key);
@@ -206,6 +208,8 @@ export function SessionFrame({
             paymentsBadge={paymentsBadge}
             showPayments={session.fee > 0}
             onMore={() => setMoreOpen(true)}
+            onAdd={() => setAddOpen(true)}
+            addOpen={addOpen}
           />
           )
         }
@@ -231,6 +235,7 @@ export function SessionFrame({
       </PageShell>
 
       <OfflineNavGuard aboveTabBar={!ended} />
+      {!ended && <AddPlayersSheet open={addOpen} onClose={() => setAddOpen(false)} sessionId={session.id} />}
       <MoreSheet
         open={moreOpen}
         onClose={() => setMoreOpen(false)}

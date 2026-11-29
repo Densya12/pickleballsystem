@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openTab, SESSION_URL, startSession } from "./support/live";
+import { openTab, SESSION_URL, startSession, openShowQr, openWalkIn } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // Brand-neutral payments: Settings › Club details › Payment (method, account,
@@ -88,7 +88,7 @@ test("a player pays with Maya; no cash choices; nothing says GCash anywhere", as
   await noGcash(page);
 
   // Walk-in: Maya or Pay later; no cash choice.
-  await page.getByRole("link", { name: "Walk-in" }).click();
+  await openWalkIn(page);
   const choices = page.getByRole("group", { name: "Payment · ₱150" });
   await expect(choices.getByRole("radio", { name: "Maya", exact: true })).toBeVisible();
   await expect(choices.getByRole("radio", { name: "Pay later", exact: true })).toBeVisible();
@@ -98,7 +98,7 @@ test("a player pays with Maya; no cash choices; nothing says GCash anywhere", as
   await expect(page).toHaveURL(/\/queue$/);
 
   // The player: My place › Add reference number shows the club's Maya.
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await page.goBack();
   const player = await (await browser.newContext({ viewport: SIZE })).newPage();

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { addWalkIn, banner, court, endSession, onCourt, openTab, queueRows, queueSection, startSession } from "./support/live";
+import { addWalkIn, banner, court, endSession, onCourt, openTab, queueRows, queueSection, startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 /** A separate phone (fresh browser context, no account) that counts vibrations. */
@@ -21,7 +21,7 @@ async function playerPhone(browser: Browser): Promise<Page> {
 }
 
 async function joinLink(organizer: Page): Promise<string> {
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const link = (await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!;
   await organizer.getByRole("link", { name: "Courts" }).click();
   return new URL(link).pathname;

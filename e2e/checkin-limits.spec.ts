@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addWalkIn, banner, queueRows, startSession } from "./support/live";
+import { addWalkIn, banner, queueRows, startSession, openShowQr, openWalkIn } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // QA-05: one phone can't flood a queue. Duplicate names are refused at
@@ -12,7 +12,7 @@ test("duplicate names at check-in, the walk-in warning, and 'New' on the Queue t
   await signInWithNewClub(page, "checkin-limits", "Limits Club");
   await startSession(page, "Limits Night", { courts: 1 });
   await addWalkIn(page, "Walk Bea");
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   const queueUrl = page.url().replace(/\/qr$/, "/queue");
 
@@ -48,7 +48,7 @@ test("duplicate names at check-in, the walk-in warning, and 'New' on the Queue t
   await page.screenshot({ path: "docs/qa/img/fix-qa-05-new-on-queue.png" });
 
   // Walk-in with a name already in line: a warning, then "Add anyway".
-  await page.getByRole("link", { name: "Walk-in" }).click();
+  await openWalkIn(page);
   await page.getByLabel("Name", { exact: true }).fill("Mark Santos");
   await page.getByRole("radio", { name: "Pay later", exact: true }).check();
   await page.getByRole("button", { name: "Add to queue" }).click();

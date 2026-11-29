@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { addWalkIn, banner, court, onCourt, openTab, queueSection, sessionTabs, SESSION_URL, finishGame } from "./support/live";
+import { addWalkIn, banner, court, onCourt, openTab, queueSection, sessionTabs, SESSION_URL, finishGame, openShowQr, openWalkIn } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // "Remind" falls back to copying when there is no share sheet; read the clipboard.
@@ -77,7 +77,7 @@ test("pay first: GCash (to check) gets called, cash is held until received on Pa
   await addWalkIn(organizer, "Later Walk", "Level 2", { choice: "Pay later" });
   await addWalkIn(organizer, "Cash Two", "Level 2", { choice: "Paid cash" });
 
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const path = new URL((await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await organizer.goto(`${courtsUrl}/queue`);
 
@@ -180,13 +180,13 @@ test("a free session has no payment step", async ({ page: organizer, browser }) 
   await expect(organizer).toHaveURL(SESSION_URL);
   // No Payments tab for a free session.
   await expect(sessionTabs(organizer).getByRole("link", { name: /^Payments/ })).toHaveCount(0);
-  await organizer.getByRole("link", { name: "Walk-in" }).click();
+  await openWalkIn(organizer);
   await expect(organizer.getByRole("heading", { level: 1, name: "Add walk-in" })).toBeVisible();
   await expect(organizer.getByRole("radio", { name: "Pay later" })).toHaveCount(0);
   await organizer.getByRole("link", { name: "Queue" }).click();
   await expect(organizer).toHaveURL(/\/queue$/);
 
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const path = new URL((await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   const player = await phone(browser);
   await player.goto(path);

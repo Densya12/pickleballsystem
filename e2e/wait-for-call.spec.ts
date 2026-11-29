@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { addWalkIn, banner, court, finishGame, onCourt, openMore, openTab, queueSection, SESSION_URL, startSession } from "./support/live";
+import { addWalkIn, banner, court, finishGame, onCourt, openMore, openTab, queueSection, SESSION_URL, startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // D26: "Wait for me": Done frees the court, the organizer taps Call. Winners
@@ -15,7 +15,7 @@ async function phone(browser: Browser) {
 }
 
 async function joinPath(page: Page): Promise<string> {
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await page.goBack();
   await expect(page).toHaveURL(SESSION_URL);

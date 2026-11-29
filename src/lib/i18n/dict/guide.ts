@@ -31,7 +31,7 @@ const en = {
       items: [
         "Courts: Call next 4 on an empty court; Done when a game ends.",
         "Made a mistake? Tap Undo within 30 seconds.",
-        "No phone? Walk-in. For regulars, use From members.",
+        "No phone? Tap + and choose Walk-in. For regulars, use From members.",
         "Queue: tap a name to pause or remove them.",
         "When a court shows “isn't ready · Swap”, tap it. They go to the front of the queue.",
         "Singles: tap Make singles on an empty court.",
@@ -90,7 +90,7 @@ const fil: typeof en = {
       items: [
         "Courts: Tawagin ang susunod sa bakanteng court; Tapos na pagkatapos ng laro.",
         "Nagkamali? Pindutin ang Ibalik sa loob ng 30 segundo.",
-        "Walang phone ang player? Walk-in. Kung member, gamitin ang Pumili sa members.",
+        "Walang phone ang player? Pindutin ang + at piliin ang Walk-in. Kung member, gamitin ang Pumili sa members.",
         "Pila: pindutin ang pangalan para mag-pause o mag-alis.",
         "Kapag may “Hindi pa handa · Palitan” sa court, pindutin ito. Babalik siya sa unahan ng pila.",
         "Singles: pindutin ang Gawing Singles sa bakanteng court.",

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { addMember, addMemberWalkIn, banner, court, endSession, openTab, sessionTabs, SESSION_URL, finishGame } from "./support/live";
+import { addMember, addMemberWalkIn, banner, court, endSession, openTab, sessionTabs, SESSION_URL, finishGame, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // Phase 7 acceptance: a compressed pilot night. 3 courts (Court 3 singles),
@@ -29,7 +29,7 @@ test("dry run: a full session from members and phones to the summary and CSV", a
   await organizer.getByRole("button", { name: "Start session" }).click();
   await expect(organizer).toHaveURL(SESSION_URL);
   const courtsUrl = organizer.url();
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const path = new URL((await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await organizer.goto(courtsUrl);
 

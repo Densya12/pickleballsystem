@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { startSession } from "./support/live";
+import { startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // D20: English by default, Taglish as the second language, chosen per device (cookie).
@@ -41,7 +41,7 @@ test("organizer: Settings › Language switches to Taglish, survives a reload, a
 test("player: the EN | TL switch on check-in, kept after reload, separate from the organizer's phone", async ({ page: organizer, browser }) => {
   await signInWithNewClub(organizer, "langplayer", "Lang Player Club");
   await startSession(organizer, "Lang Night", { courts: 1 });
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const path = new URL((await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
 
   const player = await (await browser.newContext()).newPage();

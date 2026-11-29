@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { addWalkIn, banner, court, onCourt, openMore, openPlayer, openTab, queueRows, queueSection } from "./support/live";
+import { addWalkIn, banner, court, onCourt, openMore, openPlayer, openTab, queueRows, queueSection, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // Phase 9 (D25): levels 1-5, presets, group selection with an explaining banner,
@@ -41,7 +41,7 @@ test("Mixed: levels, the next group and why, teams, Who won by side, team swap, 
   await signInWithNewClub(page, "phase9", "Level Club");
   await newSession(page, "Mixed Night", "Mixed", "new-session-preset");
 
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await page.goBack();
 
@@ -182,7 +182,7 @@ test("Keeps queue order: a later arrival in the next group never shows above an 
   await page.setViewportSize(SIZE);
   await signInWithNewClub(page, "phase9-order", "Order Club");
   await newSession(page, "Order Night", "Mixed");
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await page.goBack();
 

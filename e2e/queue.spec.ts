@@ -1,18 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import {
-  addWalkIn,
-  banner,
-  court,
-  endSession,
-  onCourt,
-  openPlayer,
-  openTab,
-  queueRows,
-  queueSection,
-  sessionTabs,
-  startSession,
-  finishGame,
-} from "./support/live";
+import { addWalkIn, banner, court, endSession, onCourt, openPlayer, openTab, queueRows, queueSection, sessionTabs, startSession, finishGame, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 function liveLine(page: Page) {
@@ -149,7 +136,7 @@ test.describe("queue engine, Courts and Queue tabs", () => {
   test("QR page and the public /j link", async ({ page, browser }) => {
     await signInWithNewClub(page, "qr", "QC Paddlers");
     await startSession(page, "QR Night", { courts: 1 });
-    await page.getByRole("link", { name: "Show QR" }).click();
+    await openShowQr(page);
 
     await expect(page.getByRole("heading", { level: 1, name: "QR Night" })).toBeVisible();
     await expect(page.getByText("Scan to join").filter({ visible: true })).toBeVisible();
