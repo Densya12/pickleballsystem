@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { addWalkIn, banner, court, endSession, onCourt, openTab, queueRows, QUEUE_URL, sessionTabs, SESSION_URL, startSession, finishGame } from "./support/live";
+import { addWalkIn, banner, court, endSession, onCourt, openTab, queueRows, QUEUE_URL, sessionTabs, SESSION_URL, startSession, finishGame, openShowQr, openWalkIn } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // Phase 5b (D18): fewer taps for a regular session.
@@ -66,7 +66,7 @@ test("club QR: prints, opens the live session, says when nothing is live, and ca
   await expect(player.getByRole("button", { name: "Join queue" })).toBeVisible();
 
   // The session QR page points owners to the permanent one.
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   await organizer.getByRole("link", { name: "The club has a permanent QR" }).click();
   await expect(organizer.getByRole("heading", { level: 1, name: "Club QR code" })).toBeVisible();
 
@@ -196,7 +196,7 @@ test("a walk-in can't be added without a payment choice", async ({ page: organiz
   await signInWithNewClub(organizer, "walkinpay", "Walk Club");
   await startSession(organizer, "Walk Night", { courts: 1 });
 
-  await organizer.getByRole("link", { name: "Walk-in" }).click();
+  await openWalkIn(organizer);
   await organizer.getByLabel("Name", { exact: true }).fill("Tito Boy");
   const payment = organizer.getByRole("group", { name: "Payment · ₱150" });
   for (const choice of ["Paid cash", "GCash", "Pay later"]) {

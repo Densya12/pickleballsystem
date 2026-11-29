@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addWalkIn, court, finishGame, onCourt, openMore, openTab, SESSION_URL, startSession } from "./support/live";
+import { addWalkIn, court, finishGame, onCourt, openMore, openTab, SESSION_URL, startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // D27: Match log and Standings. The organizer finishes a game, opens Games &
@@ -29,7 +29,7 @@ test("organizer corrects a game in Games & standings; a player sees the standing
   await startSession(page, "Log Night", { courts: 1 });
 
   // Pia checks in on her phone; three walk-ins.
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await page.goBack();
   await expect(page).toHaveURL(SESSION_URL);

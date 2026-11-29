@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addWalkIn, court, endSession, finishGame, onCourt, openTab, SESSION_URL, startSession } from "./support/live";
+import { addWalkIn, court, endSession, finishGame, onCourt, openTab, SESSION_URL, startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // Phase 13. D34: dark theme (System / Light / Dark per device, no light flash
@@ -144,7 +144,7 @@ test("dark theme: players' switch persists; hero surfaces stay dark; contrast on
   await signInWithNewClub(page, "d34-dark", "Night Club");
   await startSession(page, "Night Open Play", { courts: 1 });
 
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   // The QR always sits on a white tile.
   const tile = page.getByRole("img", { name: /QR code/ });

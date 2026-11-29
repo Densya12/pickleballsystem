@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addWalkIn, banner, court, endSession, onCourt, openMore, openTab, queueRows, startSession, finishGame } from "./support/live";
+import { addWalkIn, banner, court, endSession, onCourt, openMore, openTab, queueRows, startSession, finishGame, openWalkIn } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // NF10: organizer taps without signal wait in the outbox and are applied once, in order.
@@ -14,10 +14,11 @@ test("offline: a finished game and a walk-in are saved, then applied exactly onc
   await expect(onCourt(page, "Court 1")).toHaveText(["Aldo", "Bea", "Cris", "Dani"]);
 
   // The walk-in page is open when the signal drops.
-  await page.getByRole("link", { name: "Walk-in" }).click();
+  await openWalkIn(page);
   await expect(page.getByRole("heading", { level: 1, name: "Add walk-in" })).toBeVisible();
   await context.setOffline(true);
-  await expect(page.getByText("Offline — will save when signal returns")).toBeVisible();
+  // Next keeps the earlier tabs mounted but hidden (each shows this line too): the visible one.
+  await expect(page.getByText("Offline — will save when signal returns").filter({ visible: true })).toBeVisible();
   await page.getByLabel("Name", { exact: true }).fill("Offline Olive");
   await page.getByRole("radio", { name: "Pay later" }).check();
   await page.getByRole("button", { name: "Add to queue" }).click();

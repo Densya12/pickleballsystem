@@ -18,6 +18,28 @@ export async function openTab(page: Page, tab: "Courts" | "Queue" | "Payments") 
   await expect(page).toHaveURL(tab === "Courts" ? SESSION_URL : tab === "Queue" ? QUEUE_URL : PAYMENTS_URL);
 }
 
+/** D36: the center "+" in the session tab bar; returns the Add players sheet. */
+export async function openAddPlayers(page: Page) {
+  await sessionTabs(page).getByRole("button", { name: "Add players" }).click();
+  const sheet = page.getByRole("dialog", { name: "Add players" });
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+/** + › Show QR. Ends on the session's QR page. */
+export async function openShowQr(page: Page) {
+  const sheet = await openAddPlayers(page);
+  await sheet.getByRole("link", { name: /^Show QR/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/s/${UUID}/qr$`));
+}
+
+/** + › Walk-in. Ends on the Add walk-in page. */
+export async function openWalkIn(page: Page) {
+  const sheet = await openAddPlayers(page);
+  await sheet.getByRole("link", { name: /^Walk-in/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Add walk-in" })).toBeVisible();
+}
+
 /** Opens the More sheet. */
 export async function openMore(page: Page) {
   await sessionTabs(page).getByRole("button", { name: "More" }).click();
@@ -62,12 +84,11 @@ export async function startSession(
 export type WalkInPayment = { choice: "Paid cash" | "GCash" | "Pay later"; reference?: string };
 
 /**
- * Adds a walk-in from the header's "+ Walk-in". With a fee there is no default
+ * Adds a walk-in from the tab bar's "+" › Walk-in (D36). With a fee there is no default
  * payment choice (D18); specs that don't care get "Pay later". Ends on Queue.
  */
 export async function addWalkIn(page: Page, name: string, level = "Not sure", payment?: WalkInPayment) {
-  await page.getByRole("link", { name: "Walk-in" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Add walk-in" })).toBeVisible();
+  await openWalkIn(page);
   await expect(page.getByText("For players without a phone or who can't scan.").filter({ visible: true })).toBeVisible();
   await page.getByLabel("Name", { exact: true }).fill(name);
   await page.getByRole("radio", { name: level, exact: true }).check();
@@ -136,8 +157,7 @@ export function stat(page: Page, label: string) {
 
 /** Phase 7: a walk-in picked from the club's members ("From members"). Ends on Queue. */
 export async function addMemberWalkIn(page: Page, name: string, payment: WalkInPayment["choice"] = "Paid cash") {
-  await page.getByRole("link", { name: "Walk-in" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Add walk-in" })).toBeVisible();
+  await openWalkIn(page);
   await page.getByLabel("From members").fill(name);
   await page.getByRole("list", { name: "Matching members" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name);

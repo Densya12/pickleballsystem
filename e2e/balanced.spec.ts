@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addWalkIn, banner, court, onCourt, openMore, openTab, SESSION_URL, startSession } from "./support/live";
+import { addWalkIn, banner, court, onCourt, openMore, openTab, SESSION_URL, startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // D29 Balanced teams and D30 level descriptions. Screenshots go to docs/qa/img/d29-*.png and d30-*.png.
@@ -51,7 +51,7 @@ test("a player picking a level sees what each level means, wrapped at 360 px", a
   test.setTimeout(120_000);
   await signInWithNewClub(page, "d30-levels", "Levels Club");
   await startSession(page, "Levels Night", { courts: 1 });
-  await page.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(page);
   const path = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
 
   const player = await (await browser.newContext({ viewport: { width: 360, height: 780 } })).newPage();

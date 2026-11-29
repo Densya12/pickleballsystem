@@ -1,20 +1,22 @@
-import { Button, IconLink } from "@/components/ui";
-import { PlusIcon, QrIcon } from "@/components/ui/icons";
+import Link from "next/link";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { rotationLabel } from "@/lib/club/options";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 
-/** Courts / Queue top row: QR icon button and "+ Walk-in" pill. */
-export function LiveHeaderActions({ sessionId, t }: { sessionId: string; t: Dictionary }) {
+/**
+ * Courts top row (D36): "Games & standings ›". Adding players (Walk-in, Show
+ * QR) moved to the center "+" of the session tab bar; Games & standings is
+ * also in More.
+ */
+export function GamesStandingsLink({ sessionId, t }: { sessionId: string; t: Dictionary }) {
   return (
-    <>
-      <IconLink href={`/s/${sessionId}/qr`} label={t.live.showQr}>
-        <QrIcon className="size-[18px]" />
-      </IconLink>
-      <Button href={`/s/${sessionId}/walk-in`} size="pill" className="h-10 px-4 font-medium">
-        <PlusIcon className="size-4" />
-        {t.live.walkIn}
-      </Button>
-    </>
+    <Link
+      href={`/s/${sessionId}/games`}
+      className="-mr-1 inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-sm font-medium text-ink hover:bg-subtle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      {t.games.link}
+      <ChevronRightIcon className="size-4 text-chevron" />
+    </Link>
   );
 }
 

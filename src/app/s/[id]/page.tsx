@@ -33,7 +33,7 @@ import { formatDuration, sessionSummary } from "@/lib/summary/summary";
 import { ArchiveControl } from "./_components/ArchiveControl";
 import { CourtsView } from "./_components/CourtsView";
 import { DraftControls } from "./_components/DraftControls";
-import { LiveHeaderActions, LiveLine } from "./_components/LiveHeader";
+import { GamesStandingsLink, LiveLine } from "./_components/LiveHeader";
 import { SessionDetails } from "./_components/SessionDetails";
 import { SessionFrame } from "./_components/SessionFrame";
 import { UnpaidList } from "./_components/UnpaidList";
@@ -138,7 +138,7 @@ async function Courts({ session }: { session: Session }) {
       tab="courts"
       title={session.name}
       subtitle={<LiveLine rotation={session.rotation} playing={state.playingCount} waiting={state.queue.length} t={t} />}
-      actions={<LiveHeaderActions sessionId={session.id} t={t} />}
+      actions={<GamesStandingsLink sessionId={session.id} t={t} />}
       courts={state.courts}
       queueCount={state.queue.length}
       paymentsBadge={state.payments.toCheck + state.payments.unpaid}

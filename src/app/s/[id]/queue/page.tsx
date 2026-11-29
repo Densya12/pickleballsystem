@@ -6,7 +6,6 @@ import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { getLiveState } from "@/lib/queue/data";
 import { getSession } from "@/lib/session/data";
-import { LiveHeaderActions } from "../_components/LiveHeader";
 import { QueueView } from "../_components/QueueView";
 import { SessionDetails } from "../_components/SessionDetails";
 import { SessionFrame } from "../_components/SessionFrame";
@@ -42,7 +41,6 @@ async function QueueContent({ params, searchParams }: Pick<PageProps<"/s/[id]/qu
       tab="queue"
       title={t.live.queueTitle}
       subtitle={t.live.queueSubtitle(state.queue.length)}
-      actions={<LiveHeaderActions sessionId={session.id} t={t} />}
       courts={state.courts}
       queueCount={state.queue.length}
       paymentsBadge={state.payments.toCheck + state.payments.unpaid}

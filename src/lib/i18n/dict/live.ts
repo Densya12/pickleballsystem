@@ -8,6 +8,10 @@ const en = {
   homeLink: "Home",
   showQr: "Show QR",
   walkIn: "Walk-in",
+  // D36: the center "+" in the session tab bar and its sheet.
+  addPlayers: "Add players",
+  addWalkInLine: "Add someone by name. They join the end of the line.",
+  addQrLine: "Players scan it to check in on their own phone.",
   /** "Live · All off · 10 playing · 8 in queue" */
   liveLine: (rotation: string, playing: number, waiting: number) => `Live · ${rotation} · ${playing} playing · ${waiting} in queue`,
   // Courts
@@ -240,6 +244,9 @@ const fil: typeof en = {
   homeLink: "Home",
   showQr: "Ipakita ang QR",
   walkIn: "Walk-in",
+  addPlayers: "Magdagdag ng players",
+  addWalkInLine: "Idagdag gamit ang pangalan. Sa dulo ng pila sila.",
+  addQrLine: "I-scan nila para mag-check in sa sarili nilang phone.",
   liveLine: (rotation: string, playing: number, waiting: number) => `Live · ${rotation} · ${playing} naglalaro · ${waiting} nakapila`,
   courtMeta: (format: string, game: { number: number; minutes: number } | null) =>
     game ? `Laro ${game.number} · ${game.minutes} min` : `${format} · Bakante`,

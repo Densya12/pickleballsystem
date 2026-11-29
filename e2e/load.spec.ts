@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { court, finishGame, openTab, queueRows, SESSION_URL } from "./support/live";
+import { court, finishGame, openTab, queueRows, SESSION_URL, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // Acceptance (Phase 6): 10 player phones in one session. Every player must
@@ -30,7 +30,7 @@ test("10 phones: every player sees 'You\'re up' within 5 seconds of the call", a
   await expect(organizer).toHaveURL(SESSION_URL);
   const courtsUrl = organizer.url();
 
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const path = new URL((await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await organizer.goto(`${courtsUrl}/queue`);
 

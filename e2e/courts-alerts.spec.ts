@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { addWalkIn, court, onCourt, openMore, openPlayer, openTab, SESSION_URL, startSession, finishGame } from "./support/live";
+import { addWalkIn, court, onCourt, openMore, openPlayer, openTab, SESSION_URL, startSession, finishGame, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 // Phase 6: the players' Courts view (D14, BR21) and Tagatawag (D17).
@@ -9,7 +9,7 @@ async function phone(browser: Browser): Promise<Page> {
 }
 
 async function joinPath(organizer: Page): Promise<string> {
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const path = new URL((await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await organizer.getByRole("link", { name: "Courts" }).click();
   await expect(organizer).toHaveURL(SESSION_URL);

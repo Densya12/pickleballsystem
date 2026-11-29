@@ -17,50 +17,109 @@ export type TabItem = {
   badgeLabel?: string;
 };
 
+/**
+ * The raised round button in the middle of a tab bar (D36: "+" Add players).
+ * Its label is the accessible name (the button shows only the icon).
+ */
+export type TabCenterAction = {
+  label: string;
+  icon: ReactNode;
+  onClick?: () => void;
+  /** While its sheet is open. */
+  expanded: boolean;
+  disabled?: boolean;
+};
+
 const item =
-  "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full py-[7px] text-xs font-medium " +
+  "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full py-[7px] text-xs font-medium whitespace-nowrap " +
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/** A floating pill tab bar at the bottom (D19), above the home indicator. */
-export function TabBar({ label, items, current, width = "w-[84px]" }: { label: string; items: TabItem[]; current: string; width?: string }) {
+/**
+ * A floating pill tab bar at the bottom (D19), above the home indicator.
+ * With `center`, a raised round button sits after the first `centerAfter`
+ * tabs (D36); it rises about 14 px above the bar, which the pages' bottom
+ * padding (PageShell) and the offline guard's position already leave room for.
+ */
+export function TabBar({
+  label,
+  items,
+  current,
+  width = "w-[84px]",
+  center,
+  centerAfter = 2,
+}: {
+  label: string;
+  items: TabItem[];
+  current: string;
+  width?: string;
+  center?: TabCenterAction;
+  centerAfter?: number;
+}) {
+  const tabs = items.map((tab) => {
+    const active = tab.key === current;
+    const className = cn(item, width, active ? "bg-primary text-on-primary" : "text-muted hover:text-ink");
+    // "Payments, 4 to act on": the badge is read as part of the tab's name.
+    const name = tab.badge && tab.badgeLabel ? `${tab.label}, ${tab.badgeLabel}` : undefined;
+    const content = (
+      <>
+        {tab.icon}
+        <span>{tab.label}</span>
+        {tab.badge ? (
+          // At the icon's top right, whatever the tab's width.
+          <span className="absolute top-[3px] right-[calc(50%-21px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-badge px-1 text-xs leading-none font-semibold text-on-badge">
+            <span aria-hidden="true">{tab.badge}</span>
+          </span>
+        ) : null}
+      </>
+    );
+    return tab.href ? (
+      <Link
+        key={tab.key}
+        href={tab.href}
+        aria-current={active ? "page" : undefined}
+        aria-label={name}
+        data-nav-label={tab.navLabel ?? tab.label}
+        className={className}
+      >
+        {content}
+      </Link>
+    ) : (
+      <button key={tab.key} type="button" onClick={tab.onClick} disabled={tab.disabled} aria-haspopup="dialog" aria-label={name} className={className}>
+        {content}
+      </button>
+    );
+  });
+
+  if (center) {
+    tabs.splice(
+      centerAfter,
+      0,
+      <div key="center" className="flex w-[58px] shrink-0 items-start justify-center" data-tab-center="">
+        <button
+          type="button"
+          onClick={center.onClick}
+          disabled={center.disabled}
+          aria-label={center.label}
+          aria-haspopup="dialog"
+          aria-expanded={center.expanded}
+          className={cn(
+            "flex size-14 -translate-y-3.5 items-center justify-center rounded-full bg-primary text-on-primary shadow-float",
+            "transition-transform active:scale-95 hover:bg-primary/90 disabled:opacity-50",
+            "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
+          )}
+        >
+          {center.icon}
+        </button>
+      </div>,
+    );
+  }
+
   return (
     <nav
       aria-label={label}
       className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] left-1/2 z-30 flex -translate-x-1/2 gap-0.5 rounded-full border border-tabbar bg-surface/95 p-1.5 shadow-float backdrop-blur print:hidden"
     >
-      {items.map((tab) => {
-        const active = tab.key === current;
-        const className = cn(item, width, active ? "bg-primary text-on-primary" : "text-muted hover:text-ink");
-        // "Payments, 4 to act on": the badge is read as part of the tab's name.
-        const name = tab.badge && tab.badgeLabel ? `${tab.label}, ${tab.badgeLabel}` : undefined;
-        const content = (
-          <>
-            {tab.icon}
-            <span>{tab.label}</span>
-            {tab.badge ? (
-              <span className="absolute top-[3px] right-[18px] flex h-4 min-w-4 items-center justify-center rounded-full bg-badge px-1 text-xs leading-none font-semibold text-on-badge">
-                <span aria-hidden="true">{tab.badge}</span>
-              </span>
-            ) : null}
-          </>
-        );
-        return tab.href ? (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            aria-current={active ? "page" : undefined}
-            aria-label={name}
-            data-nav-label={tab.navLabel ?? tab.label}
-            className={className}
-          >
-            {content}
-          </Link>
-        ) : (
-          <button key={tab.key} type="button" onClick={tab.onClick} disabled={tab.disabled} aria-haspopup="dialog" aria-label={name} className={className}>
-            {content}
-          </button>
-        );
-      })}
+      {tabs}
     </nav>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { addWalkIn, court, endSession, PAYMENTS_URL, QUEUE_URL, SESSION_URL, startSession, finishGame } from "./support/live";
+import { addWalkIn, court, endSession, PAYMENTS_URL, QUEUE_URL, SESSION_URL, startSession, finishGame, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 /*
@@ -103,7 +103,7 @@ test.describe("skeleton loading", () => {
   test("throttled: Courts, Queue, Payments, Home and My place show skeletons, then content; CLS on Courts and Home", async ({ page, context, browser }, testInfo) => {
     test.setTimeout(120_000);
     const courtsUrl = await seedClub(page);
-    await page.getByRole("link", { name: "Show QR" }).click();
+    await openShowQr(page);
     const joinPath = new URL((await page.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
 
     await watch(page);

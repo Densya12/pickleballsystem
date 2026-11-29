@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addWalkIn, banner, court, onCourt, openTab, queueRows, startSession } from "./support/live";
+import { addWalkIn, banner, court, onCourt, openTab, queueRows, startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
 test("singles: a doubles court and a singles court in winners stay", async ({ page: organizer, browser }) => {
@@ -35,7 +35,7 @@ test("singles: a doubles court and a singles court in winners stay", async ({ pa
 
   // Four walk-ins, then a phone player, then one more walk-in.
   for (const name of ["Ana", "Ben", "Carlo", "Dina"]) await addWalkIn(organizer, name);
-  await organizer.getByRole("link", { name: "Show QR" }).click();
+  await openShowQr(organizer);
   const path = new URL((await organizer.getByText(/\/j\/[A-Z2-9]{6}(?:[A-Z2-9]{2})?$/).textContent())!).pathname;
   await organizer.getByRole("link", { name: "Courts" }).click();
 

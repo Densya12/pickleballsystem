@@ -20,7 +20,7 @@ import {
 import { DownloadIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
-import { LiveHeaderActions } from "./LiveHeader";
+import { GamesStandingsLink } from "./LiveHeader";
 
 /*
  * First-load skeletons for a live session's screens (D19). The page shell is
@@ -46,7 +46,8 @@ function SessionTabSkeleton({
   title?: string;
   titleSkeleton?: number | string;
   subtitle?: ReactNode;
-  actions: "live" | "payments";
+  /** Courts: Games & standings; Queue: nothing; Payments: Download. */
+  actions: "courts" | "queue" | "payments";
   children: ReactNode;
 }) {
   const t = useT();
@@ -57,13 +58,13 @@ function SessionTabSkeleton({
         <>
           <BackLink href="/" label={t.live.homeLink} />
           <div className="flex items-center gap-2">
-            {actions === "live" ? (
-              <LiveHeaderActions sessionId={id} t={t} />
-            ) : (
+            {actions === "courts" ? (
+              <GamesStandingsLink sessionId={id} t={t} />
+            ) : actions === "payments" ? (
               <IconLink href={`/s/${id}/export`} label={t.payments.downloadList} prefetch={false}>
                 <DownloadIcon className="size-[18px]" />
               </IconLink>
-            )}
+            ) : null}
           </div>
         </>
       }
@@ -86,7 +87,7 @@ export function CourtsSkeleton({ sessionName }: { sessionName?: string }) {
       title={sessionName}
       titleSkeleton="72%"
       subtitle={<SkeletonLine size="inherit" width={190} />}
-      actions="live"
+      actions="courts"
     >
       <div className="flex flex-col gap-2.5">
         {[0, 1, 2].map((i) => (
@@ -131,7 +132,7 @@ function QueueRows({ count, badge = true, tone }: { count: number; badge?: boole
 export function QueueSkeleton() {
   const t = useT();
   return (
-    <SessionTabSkeleton tab="queue" title={t.live.queueTitle} subtitle={<SkeletonLine size="inherit" width={210} />} actions="live">
+    <SessionTabSkeleton tab="queue" title={t.live.queueTitle} subtitle={<SkeletonLine size="inherit" width={210} />} actions="queue">
       <div className="flex flex-col gap-5">
         <Section id="up-next-loading" label={t.live.upNextSection}>
           <QueueRows count={4} tone="next" />

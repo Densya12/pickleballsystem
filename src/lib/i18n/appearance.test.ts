@@ -42,3 +42,14 @@ describe("Appearance and archive strings (D34, D35)", () => {
     expect(fil.archive.notEnded).not.toBe(en.archive.notEnded);
   });
 });
+
+describe("Add players strings (D36)", () => {
+  it("English and Taglish", () => {
+    expect(en.live.addPlayers).toBe("Add players");
+    expect(en.live.addWalkInLine).toBe("Add someone by name. They join the end of the line.");
+    expect(en.live.addQrLine).toBe("Players scan it to check in on their own phone.");
+    expect(fil.live.addPlayers).toBe("Magdagdag ng players");
+    expect(fil.live.addWalkInLine).not.toBe(en.live.addWalkInLine);
+    expect(fil.live.addQrLine).not.toBe(en.live.addQrLine);
+  });
+});
