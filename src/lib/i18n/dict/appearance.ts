@@ -1,4 +1,4 @@
-/** Appearance (D34) and archiving past sessions (D35). */
+/** Appearance (D34) and archiving past sessions (D35; the list is Settings › Archived sessions). */
 
 const appearanceEn = {
   title: "Appearance",
@@ -28,7 +28,10 @@ const archiveEn = {
   archiveHint: "Hides it from Past on Home. Games, standings, payments and the CSV stay, and players' links still work.",
   archived: (name: string) => `Archived ${name}`,
   restored: (name: string) => `Restored ${name}`,
-  archivedSection: (count: number) => `Archived (${count})`,
+  findLater: "Find it later in Settings › Archived sessions.",
+  settingsRow: "Archived sessions",
+  pageTitle: "Archived sessions",
+  empty: "No archived sessions.",
   restore: "Restore",
   restoreLabel: (name: string) => `Restore ${name}`,
   restoring: "Restoring…",
@@ -45,7 +48,10 @@ const archiveFil: typeof archiveEn = {
   archiveHint: "Itatago ito sa Nakaraan sa Home. Mananatili ang mga laro, standings, bayad at CSV, at gagana pa rin ang link ng mga player.",
   archived: (name: string) => `Na-archive ang ${name}`,
   restored: (name: string) => `Naibalik ang ${name}`,
-  archivedSection: (count: number) => `Naka-archive (${count})`,
+  findLater: "Makikita mo ito sa Settings › Mga naka-archive na session.",
+  settingsRow: "Mga naka-archive na session",
+  pageTitle: "Mga naka-archive na session",
+  empty: "Walang naka-archive na session.",
   restore: "Ibalik",
   restoreLabel: (name: string) => `Ibalik ang ${name}`,
   restoring: "Ibinabalik…",

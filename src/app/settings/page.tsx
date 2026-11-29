@@ -7,6 +7,7 @@ import { FeedbackRow, ListGroup, ListRow, PageShell, Section } from "@/component
 import { requireClub } from "@/lib/auth/dal";
 import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
+import { countArchivedSessions } from "@/lib/session/data";
 import { createClient } from "@/lib/supabase/server";
 import { signOutAction } from "./actions";
 import { ReadAloudSetting } from "./ReadAloudSetting";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   title: en.settings.pageTitle,
 };
 
-/** Settings (D19): club pages, language, appearance (D34), read calls aloud, the guide, sign out. */
+/** Settings (D19): club pages and archived sessions (D35), language, appearance (D34), read calls aloud, the guide, sign out. */
 export default function SettingsPage() {
   return (
     <Suspense fallback={<SettingsSkeleton />}>
@@ -28,10 +29,12 @@ export default function SettingsPage() {
 async function SettingsContent() {
   const [{ club, role }, t] = await Promise.all([requireClub("/settings"), getT()]);
   const supabase = await createClient();
-  const [{ data: staff }, { data: isAdmin }] = await Promise.all([
+  const [{ data: staff }, { data: isAdmin }, archivedCount] = await Promise.all([
     supabase.rpc("list_club_staff", { p_club_id: club.id }),
     // D32: only admins see the Admin row (the page itself is not-found for everyone else).
     supabase.rpc("is_platform_admin"),
+    // D35: archived sessions live here, with their number (none shown at 0).
+    countArchivedSessions(club.id),
   ]);
   const value = (text: string) => <span className="max-w-[45%] truncate text-sm text-muted">{text}</span>;
 
@@ -46,6 +49,9 @@ async function SettingsContent() {
             {role === "owner" && <ListRow href="/settings/qr">{t.settings.clubQr}</ListRow>}
             <ListRow href="/settings/organizers" trailing={value(String(staff?.length ?? 1))}>
               {t.settings.coOrganizers}
+            </ListRow>
+            <ListRow href="/settings/archived" trailing={archivedCount > 0 ? value(String(archivedCount)) : undefined} data-settings-row="archived">
+              {t.archive.settingsRow}
             </ListRow>
           </ListGroup>
         </Section>

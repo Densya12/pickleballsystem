@@ -186,6 +186,7 @@ export function SettingsSkeleton() {
             <ListRow href="/settings/organizers" trailing={value(14)}>
               {t.settings.coOrganizers}
             </ListRow>
+            <ListRow href="/settings/archived">{t.archive.settingsRow}</ListRow>
           </ListGroup>
         </Section>
         <Section id="app-loading" label={t.settings.app}>
@@ -351,6 +352,28 @@ export function AdminSkeleton() {
             </ListGroup>
           </Section>
         ))}
+      </SkeletonRegion>
+    </PageShell>
+  );
+}
+
+/** Settings › Archived sessions (D35): rows with a name, a date line and Restore. */
+export function ArchivedSessionsSkeleton() {
+  const t = useT();
+  return (
+    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.archive.pageTitle} titleSize="xl">
+      <SkeletonRegion>
+        <ListGroup className="skeleton-card">
+          {[58, 46, 64].map((w) => (
+            <li key={w} className="flex items-center gap-3 px-4 py-3">
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <SkeletonLine width={`${w}%`} />
+                <SkeletonLine size="sm" width="70%" />
+              </span>
+              <Skeleton width={84} height={44} rounded="full" />
+            </li>
+          ))}
+        </ListGroup>
       </SkeletonRegion>
     </PageShell>
   );

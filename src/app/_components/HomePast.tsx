@@ -3,48 +3,43 @@
 import Link from "next/link";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { archiveSessionAction, unarchiveSessionAction } from "@/app/s/[id]/_lib/archive-actions";
+import { CollapseRow } from "@/components/session/CollapseRow";
 import { FeedbackBanner } from "@/components/session/FeedbackBanner";
+import { FloatingToast } from "@/components/session/FloatingToast";
 import { BottomSheet, Button, EmptyState, ListGroup, Notice, Section } from "@/components/ui";
-import { ArchiveIcon, ChevronRightIcon, MoreIcon } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
+import { ArchiveIcon, MoreIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
-import { groupPastSessions, type PastRow, type PendingMove } from "@/lib/session/archive";
+import {
+  ARCHIVE_UNDO_MS,
+  groupPastSessions,
+  prefersReducedMotion,
+  ROW_FADE_MS,
+  type PastRow,
+  type PendingMove,
+} from "@/lib/session/archive";
 
-/** About 6 seconds to undo an archive (D35). */
-const UNDO_MS = 6_000;
-/** The row collapses and fades (none with reduced motion). */
-const FADE_MS = 200;
-
-type Toast =
-  | { kind: "archived"; row: PastRow; deadline: number; ready: boolean }
-  | { kind: "restored"; row: PastRow }
-  | { kind: "error"; text: string };
-
-const reducedMotion = () => {
-  try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return false;
-  }
-};
+type Toast = { kind: "archived"; row: PastRow; deadline: number; ready: boolean } | { kind: "error"; text: string };
 
 /**
- * Home › Past with a More (⋯) button per row to archive it, and Archived (N)
- * at the bottom, collapsed, with Restore (D35). Rows move at once; the server
- * lists follow after the action's refresh.
+ * Home › Past with a More (⋯) button per row to archive it (D35). The row
+ * collapses, and a toast offers Undo and says where to find it later
+ * (Settings › Archived sessions). Rows move at once; the server's list
+ * follows after the action's refresh.
  */
-export function HomePast({ past, archived, archivedCount }: { past: PastRow[]; archived: PastRow[]; archivedCount: number }) {
+export function HomePast({ past }: { past: PastRow[] }) {
   const t = useT();
   const [pending, addPending] = useOptimistic<Record<string, PendingMove>, { id: string; move: PendingMove }>(
     {},
     (state, { id, move }) => ({ ...state, [id]: move }),
   );
-  const [, startTransition] = useTransition();
+  const [busy, startTransition] = useTransition();
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
+  // Rows archived from this page, so Undo can bring one back at once.
+  const [archivedHere, setArchivedHere] = useState<PastRow[]>([]);
   const [menuFor, setMenuFor] = useState<PastRow | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastRef = useRef<HTMLDivElement>(null);
-  const groups = groupPastSessions({ past, archived, archivedCount }, pending);
+  const rows = groupPastSessions({ past, archived: archivedHere.filter((r) => !past.some((p) => p.id === r.id)), archivedCount: 0 }, pending).past;
 
   const stopLeaving = (id: string) =>
     setLeaving((current) => {
@@ -56,7 +51,8 @@ export function HomePast({ past, archived, archivedCount }: { past: PastRow[]; a
   function archive(row: PastRow) {
     setMenuFor(null);
     setLeaving((current) => new Set(current).add(row.id));
-    setToast({ kind: "archived", row, deadline: Date.now() + UNDO_MS, ready: false });
+    setArchivedHere((current) => [...current.filter((r) => r.id !== row.id), { ...row, archivedAt: new Date().toISOString() }]);
+    setToast({ kind: "archived", row, deadline: Date.now() + ARCHIVE_UNDO_MS, ready: false });
     const run = () =>
       startTransition(async () => {
         addPending({ id: row.id, move: "archive" });
@@ -70,12 +66,12 @@ export function HomePast({ past, archived, archivedCount }: { past: PastRow[]; a
               : current,
         );
       });
-    if (reducedMotion()) run();
-    else window.setTimeout(run, FADE_MS);
+    if (prefersReducedMotion()) run();
+    else window.setTimeout(run, ROW_FADE_MS);
   }
 
-  function restore(row: PastRow, from: "undo" | "archived") {
-    setToast(from === "undo" ? null : { kind: "restored", row });
+  function undo(row: PastRow) {
+    setToast(null);
     startTransition(async () => {
       addPending({ id: row.id, move: "restore" });
       const result = await unarchiveSessionAction(row.id);
@@ -83,10 +79,10 @@ export function HomePast({ past, archived, archivedCount }: { past: PastRow[]; a
     });
   }
 
-  // The toast goes away by itself: Archived after its undo time, the others after the same time.
+  // The toast goes away by itself: after its undo time (errors after the same time).
   useEffect(() => {
     if (!toast) return;
-    const wait = toast.kind === "archived" ? Math.max(0, toast.deadline - Date.now()) : UNDO_MS;
+    const wait = toast.kind === "archived" ? Math.max(0, toast.deadline - Date.now()) : ARCHIVE_UNDO_MS;
     const timer = window.setTimeout(() => setToast(null), wait);
     return () => window.clearTimeout(timer);
   }, [toast]);
@@ -100,44 +96,37 @@ export function HomePast({ past, archived, archivedCount }: { past: PastRow[]; a
   return (
     <>
       <Section id="past" label={t.home.past}>
-        {groups.past.length > 0 ? (
-          <ListGroup>
-            {groups.past.map((row) => (
-              <PastItem key={row.id} row={row} leaving={leaving.has(row.id)} onMore={() => setMenuFor(row)} />
+        {rows.length > 0 ? (
+          // data-busy: an archive or undo is on its way (tests wait for it before reloading).
+          <ListGroup data-busy={busy || undefined}>
+            {rows.map((row) => (
+              <CollapseRow key={row.id} data-past-row={row.id} leaving={leaving.has(row.id)}>
+                <Link
+                  href={`/s/${row.id}`}
+                  className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
+                    <span className="text-sm text-muted">{row.line}</span>
+                  </span>
+                  <span className="shrink-0 font-medium">{row.trailing}</span>
+                </Link>
+                <button
+                  type="button"
+                  aria-label={t.archive.options(row.name)}
+                  aria-haspopup="dialog"
+                  onClick={() => setMenuFor(row)}
+                  className="mx-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-subtle focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+                >
+                  <MoreIcon className="size-5" />
+                </button>
+              </CollapseRow>
             ))}
           </ListGroup>
         ) : (
           <EmptyState>{t.home.noPast}</EmptyState>
         )}
       </Section>
-
-      {groups.archivedCount > 0 && (
-        <details className="group" data-archived-section="">
-          <summary className="section-label mx-1 flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-control focus-visible:outline-3 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
-            <ChevronRightIcon className="size-4 shrink-0 transition-transform group-open:rotate-90" />
-            <span>{t.archive.archivedSection(groups.archivedCount)}</span>
-          </summary>
-          <ListGroup className="mt-1">
-            {groups.archived.map((row) => (
-              <li key={row.id} data-archived-row={row.id} className="flex items-center gap-2 pr-3">
-                <Link
-                  href={`/s/${row.id}`}
-                  className="flex min-h-12 min-w-0 flex-1 flex-col py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
-                >
-                  <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
-                  <span className="text-sm text-muted">{row.line}</span>
-                </Link>
-                <Button variant="outline" size="sm" aria-label={t.archive.restoreLabel(row.name)} onClick={() => restore(row, "archived")}>
-                  {t.archive.restore}
-                </Button>
-              </li>
-            ))}
-          </ListGroup>
-          {groups.archived.length < groups.archivedCount && (
-            <p className="mx-1 mt-2 text-sm text-muted">{t.archive.archivedMore(groups.archived.length, groups.archivedCount)}</p>
-          )}
-        </details>
-      )}
 
       <BottomSheet open={menuFor !== null} onClose={() => setMenuFor(null)} title={menuFor?.name ?? ""} subtitle={menuFor?.line}>
         {menuFor && (
@@ -146,7 +135,9 @@ export function HomePast({ past, archived, archivedCount }: { past: PastRow[]; a
               <ArchiveIcon className="size-[18px]" />
               {t.archive.archive}
             </Button>
-            <p className="px-1 text-sm text-muted">{t.archive.archiveHint}</p>
+            <p className="px-1 text-sm text-muted" data-testid="archive-note">
+              {t.archive.archiveHint} {t.archive.findLater}
+            </p>
             <Button variant="ghost" size="md" fullWidth onClick={() => setMenuFor(null)}>
               {t.common.cancel}
             </Button>
@@ -155,64 +146,19 @@ export function HomePast({ past, archived, archivedCount }: { past: PastRow[]; a
       </BottomSheet>
 
       {toast && (
-        <div
-          ref={toastRef}
-          tabIndex={-1}
-          className="fixed inset-x-0 bottom-[calc(max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))+4.75rem)] z-40 mx-auto w-full max-w-app px-4 outline-none"
-          data-home-toast={toast.kind}
-        >
+        <FloatingToast ref={toastRef} kind={toast.kind} aboveTabBar>
           {toast.kind === "error" ? (
             <Notice kind="error">{toast.text}</Notice>
           ) : (
             <FeedbackBanner
-              text={toast.kind === "archived" ? t.archive.archived(toast.row.name) : t.archive.restored(toast.row.name)}
+              text={t.archive.archived(toast.row.name)}
+              detail={t.archive.findLater}
               onClose={() => setToast(null)}
-              undo={
-                toast.kind === "archived"
-                  ? { deadline: toast.deadline, disabled: !toast.ready, onUndo: () => restore(toast.row, "undo") }
-                  : null
-              }
+              undo={{ deadline: toast.deadline, disabled: !toast.ready, onUndo: () => undo(toast.row) }}
             />
           )}
-        </div>
+        </FloatingToast>
       )}
     </>
-  );
-}
-
-function PastItem({ row, leaving, onMore }: { row: PastRow; leaving: boolean; onMore: () => void }) {
-  const t = useT();
-  return (
-    <li
-      data-past-row={row.id}
-      data-leaving={leaving || undefined}
-      // Collapses (grid rows 1fr -> 0fr) and fades in about 200 ms; globals.css turns transitions off with reduced motion.
-      className={cn(
-        "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
-        leaving ? "pointer-events-none grid-rows-[0fr] border-transparent opacity-0" : "grid-rows-[1fr] opacity-100",
-      )}
-    >
-      <div className="flex min-h-0 items-center overflow-hidden">
-        <Link
-          href={`/s/${row.id}`}
-          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
-        >
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
-            <span className="text-sm text-muted">{row.line}</span>
-          </span>
-          <span className="shrink-0 font-medium">{row.trailing}</span>
-        </Link>
-        <button
-          type="button"
-          aria-label={t.archive.options(row.name)}
-          aria-haspopup="dialog"
-          onClick={onMore}
-          className="mx-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-subtle focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
-        >
-          <MoreIcon className="size-5" />
-        </button>
-      </div>
-    </li>
   );
 }

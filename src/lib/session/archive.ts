@@ -1,5 +1,18 @@
+/** About 6 seconds to undo an archive (D35). */
+export const ARCHIVE_UNDO_MS = 6_000;
+/** Archived and restored rows collapse and fade in about 200 ms (none with reduced motion). */
+export const ROW_FADE_MS = 200;
+
+export function prefersReducedMotion(): boolean {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Home › Past and Archived (D35). The server sends both lists; while an
+ * Home › Past and Settings › Archived sessions (D35). The server sends both lists; while an
  * archive or restore is on its way, the row moves at once (optimistic) and the
  * count follows. Once the server's lists already show the move, nothing is
  * moved twice, so the pending state can stay until the refresh lands.
