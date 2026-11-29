@@ -37,6 +37,9 @@ export function clubErrorMessage(error: DbErrorLike, t: Dictionary): string {
       return t.club.inviteRevoked;
     case "not_organizer_account":
       return t.auth.notOrganizerAccount;
+    // D31: not on the pilot's allowlist (e.g. an older /club/new form).
+    case "not_invited":
+      return t.club.notInvited;
   }
   if (error.code === "42501") return t.club.ownerOnly;
   if (isFeeCapViolation(error)) return t.club.feeTooHigh;

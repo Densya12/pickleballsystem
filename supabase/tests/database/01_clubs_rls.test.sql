@@ -8,16 +8,18 @@ insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data) v
   ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner.a@example.com', '{"full_name":"Owner A"}'),
   ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner.b@example.com', '{"full_name":"Owner B"}'),
   ('33333333-3333-3333-3333-333333333333', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'organizer.c@example.com', '{}');
+-- D31 (invite-only pilot): the two owners may create clubs; their tokens carry their email.
+insert into private.organizer_allowlist (email) values ('owner.a@example.com'), ('owner.b@example.com');
 
 -- A creates Club A + an invite.
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","email":"owner.a@example.com"}', true);
 set local role authenticated;
 select set_config('test.club_a', public.create_club('Club A', 'Makati')::text, true);
 insert into public.club_invites (club_id) values (current_setting('test.club_a')::uuid);
 reset role;
 
 -- B creates Club B + an invite.
-select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","email":"owner.b@example.com"}', true);
 set local role authenticated;
 select set_config('test.club_b', public.create_club('Club B', 'Pasig')::text, true);
 insert into public.club_invites (club_id) values (current_setting('test.club_b')::uuid);

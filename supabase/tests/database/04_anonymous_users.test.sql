@@ -8,6 +8,8 @@ insert into auth.users (id, instance_id, aud, role, email, is_anonymous) values
   ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner.a@example.com', false),
   ('77777777-7777-7777-7777-777777777777', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', null, true),
   ('55555555-5555-5555-5555-555555555555', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'organizer.e@example.com', false);
+-- D31 (invite-only pilot): the real accounts may create clubs; their tokens carry their email.
+insert into private.organizer_allowlist (email) values ('owner.a@example.com'), ('organizer.e@example.com');
 
 insert into public.clubs (id, name, created_by) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Club A', '11111111-1111-1111-1111-111111111111');
@@ -52,7 +54,7 @@ reset role;
 -- Controls: real organizer accounts are not affected
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims',
-  '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated","is_anonymous":false}', true);
+  '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated","is_anonymous":false,"email":"organizer.e@example.com"}', true);
 set local role authenticated;
 select is(public.accept_invite('tok-for-player'), 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid,
   'A real account (is_anonymous = false) can still use the same invite');
@@ -72,7 +74,7 @@ select is((select role from public.club_staff
 
 -- Claims without is_anonymous at all (older tokens) behave as non-anonymous.
 select set_config('request.jwt.claims',
-  '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","email":"owner.a@example.com"}', true);
 set local role authenticated;
 select lives_ok($$ select public.create_club('Club A2', null) $$,
   'Missing is_anonymous claim is treated as a real account');

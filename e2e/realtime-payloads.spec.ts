@@ -1,6 +1,7 @@
 import { createClient, type RealtimePostgresChangesPayload, type SupabaseClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
 import type { Database } from "../src/lib/supabase/database.types";
+import { allowlistOrganizer } from "./support/db";
 import { magicLinkFor, uniqueEmail } from "./support/organizer";
 
 /**
@@ -65,6 +66,8 @@ test("Realtime payloads never carry display_token, device_id or user_id", async 
   // Organizer: magic link (token_hash from the local Mailpit inbox).
   const organizer = client();
   const email = uniqueEmail("payloads");
+  // D31: only allowlisted organizers create clubs.
+  allowlistOrganizer(email);
   await ok(organizer.auth.signInWithOtp({ email, options: { emailRedirectTo: "http://localhost:3000/auth/confirm" } }));
   const tokenHash = new URL((await magicLinkFor(email)).replace("&token_hash", "?x=1&token_hash")).searchParams.get("token_hash");
   await ok(organizer.auth.verifyOtp({ type: "email", token_hash: tokenHash! }));
@@ -136,6 +139,8 @@ test("NF14: Realtime never gives a player another player's payment or reference"
   test.setTimeout(60_000);
   const organizer = client();
   const email = uniqueEmail("nf14");
+  // D31: only allowlisted organizers create clubs.
+  allowlistOrganizer(email);
   await ok(organizer.auth.signInWithOtp({ email, options: { emailRedirectTo: "http://localhost:3000/auth/confirm" } }));
   const tokenHash = new URL((await magicLinkFor(email)).replace("&token_hash", "?x=1&token_hash")).searchParams.get("token_hash");
   await ok(organizer.auth.verifyOtp({ type: "email", token_hash: tokenHash! }));

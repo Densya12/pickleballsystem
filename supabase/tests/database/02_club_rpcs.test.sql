@@ -10,10 +10,13 @@ insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data) v
   ('44444444-4444-4444-4444-444444444444', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'outsider.d@example.com', '{}'),
   ('55555555-5555-5555-5555-555555555555', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner.e@example.com', '{"name":"Owner E"}');
 
+-- D31 (invite-only pilot): A may create clubs; A's token carries the email.
+insert into private.organizer_allowlist (email) values ('owner.a@example.com');
+
 -- ---------------------------------------------------------------------------
 -- create_club
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","email":"owner.a@example.com"}', true);
 set local role authenticated;
 select set_config('test.club_a', public.create_club('  Club A  ', '  Makati  ')::text, true);
 select isnt(nullif(current_setting('test.club_a'), ''), null, 'create_club returns an id');

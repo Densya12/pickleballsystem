@@ -335,6 +335,10 @@ async function runOne(clubId, { courts, n, preset, rotation, seed, callMode = "a
 
 const stamp = Date.now();
 await must(org.auth.signUp({ email: `sim-${stamp}@example.com`, password: `SimPass-${stamp}!` }), "sign up");
+// D31 (invite-only pilot): allowlist the simulation's organizer in the LOCAL database, as the owner of Pilaball would.
+execSync(
+  `docker exec ${process.env.SUPABASE_DB_CONTAINER ?? "supabase_db_PickleBallSystem"} psql -U postgres -d postgres -q -c "insert into private.organizer_allowlist (email, note) values ('sim-${stamp}@example.com', 'simulation') on conflict do nothing"`,
+);
 const clubId = await must(org.rpc("create_club", { p_name: `Simulation ${stamp}`, p_city: null }), "create_club");
 
 const COURTS = ONLY ? [Number(ONLY[0])] : QUICK ? [2] : [2, 5];

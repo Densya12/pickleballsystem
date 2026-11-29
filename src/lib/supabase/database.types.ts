@@ -259,6 +259,9 @@ isOneToOne: false
 "call_next":
 { Args: { "p_court_id": string }; Returns: string
                            },
+"can_create_club":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "checkin_preview":
 { Args: { "p_join_code": string }; Returns: {
               "courts_count": number,"ends_at": string,"fee": number,"gcash_name": string,"gcash_number": string,"name": string,"pay_first": boolean,"starts_at": string,"status": string,"waiting": number

@@ -12,6 +12,8 @@ describe("clubErrorMessage", () => {
     [{ message: "not_owner", code: "42501" }, en.club.ownerOnly],
     // Same errcode as not_owner, but must not be shown as "owner only".
     [{ message: "not_organizer_account", code: "42501" }, en.auth.notOrganizerAccount],
+    // D31: not on the pilot's allowlist: a friendly message, not "something went wrong".
+    [{ message: "not_invited", code: "P0001" }, en.club.notInvited],
     [{ message: "new row violates row-level security policy", code: "42501" }, en.club.ownerOnly],
     [{ message: "violates check constraint", code: "23514" }, en.club.invalidInput],
     [{ message: "fetch failed" }, en.club.generic],
@@ -19,6 +21,25 @@ describe("clubErrorMessage", () => {
 
   it("speaks Taglish when the device is set to Taglish", () => {
     expect(clubErrorMessage({ message: "last_owner" }, fil)).toBe("Hindi pwedeng alisin ang huling owner ng club.");
+  });
+});
+
+describe("D31: invite-only (English and Taglish)", () => {
+  it("not_invited explains the pilot and what to do", () => {
+    expect(clubErrorMessage({ message: "not_invited", code: "P0001" }, en)).toBe(
+      "Pilaball is invite-only for now. Message us and we'll set up your club.",
+    );
+    expect(clubErrorMessage({ message: "not_invited", code: "P0001" }, fil)).toBe(
+      "Invite-only muna ang Pilaball. Mag-message sa amin at kami na ang mag-a-set up ng club mo.",
+    );
+  });
+
+  it("the invite-only screen's words", () => {
+    expect(en.club.inviteOnlyTitle).toBe("Pilaball is invite-only for now");
+    expect(en.club.inviteOnlyBody).toBe("We're adding clubs one at a time during the pilot. Message us and we'll set up your club.");
+    expect(en.club.inviteOnlyInvite).toBe("Got an invite link from a club? Open it from your messages.");
+    expect(fil.club.inviteOnlyTitle).toBe("Invite-only muna ang Pilaball");
+    expect(fil.club.inviteOnlyInvite).toBe("May invite link ka galing sa isang club? Buksan ito mula sa messages mo.");
   });
 });
 
