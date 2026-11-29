@@ -1,9 +1,16 @@
 /** Club: create, validation, errors, invites. */
+import { APP_NAME } from "@/lib/brand";
 
 const en = {
   newPageTitle: "Create your club",
   newTitle: "Create your club",
   newSubtitle: "You can change this later in Settings.",
+  // D31: invite-only organizers during the pilot (instead of the form)
+  inviteOnlyTitle: `${APP_NAME} is invite-only for now`,
+  inviteOnlyBody: "We're adding clubs one at a time during the pilot. Message us and we'll set up your club.",
+  inviteOnlyContact: "Email us:",
+  inviteOnlyInvite: "Got an invite link from a club? Open it from your messages.",
+  notInvited: `${APP_NAME} is invite-only for now. Message us and we'll set up your club.`,
   name: "Club name",
   namePlaceholder: "e.g. Makati Picklers",
   city: "City",
@@ -52,6 +59,11 @@ const fil: typeof en = {
   newPageTitle: "Gawin ang club mo",
   newTitle: "Gawin ang club mo",
   newSubtitle: "Pwede mong baguhin ito mamaya sa Settings.",
+  inviteOnlyTitle: `Invite-only muna ang ${APP_NAME}`,
+  inviteOnlyBody: "Isa-isa muna naming dinadagdag ang mga club habang pilot pa. Mag-message sa amin at kami na ang mag-a-set up ng club mo.",
+  inviteOnlyContact: "Mag-email sa amin:",
+  inviteOnlyInvite: "May invite link ka galing sa isang club? Buksan ito mula sa messages mo.",
+  notInvited: `Invite-only muna ang ${APP_NAME}. Mag-message sa amin at kami na ang mag-a-set up ng club mo.`,
   name: "Pangalan ng club",
   namePlaceholder: "hal. Makati Picklers",
   city: "Lungsod",

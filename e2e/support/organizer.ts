@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { allowlistOrganizer } from "./db";
 
 /**
  * Signed-in e2e flows use the local Supabase stack (`npx supabase start`).
@@ -31,8 +32,17 @@ export async function magicLinkFor(email: string): Promise<string> {
   return link!;
 }
 
-/** Signs in a new organizer with an email magic link. Ends on /club/new. */
+/**
+ * Signs in a new organizer with an email magic link. Ends on /club/new: the
+ * form when the email is allowlisted (D31), otherwise the invite-only screen.
+ */
 export async function signInNewOrganizer(page: Page, email: string): Promise<void> {
+  await signInWithEmail(page, email);
+  await expect(page).toHaveURL(/\/club\/new$/);
+}
+
+/** The magic-link sign-in itself; ends wherever the app sends the user (Home for staff). */
+export async function signInWithEmail(page: Page, email: string): Promise<void> {
   await page.goto("/login");
   // D22: Google is the main action; email is one tap away.
   await page.getByRole("button", { name: "Use email instead" }).click();
@@ -42,13 +52,15 @@ export async function signInNewOrganizer(page: Page, email: string): Promise<voi
   await expect(page.getByText(email, { exact: true })).toBeVisible();
 
   await page.goto(await magicLinkFor(email));
-  await expect(page).toHaveURL(/\/club\/new$/);
 }
 
-/** New organizer with a new club. Ends on Home. */
-export async function signInWithNewClub(page: Page, prefix: string, clubName: string): Promise<void> {
-  await signInNewOrganizer(page, uniqueEmail(prefix));
+/** New organizer (allowlisted, D31) with a new club. Ends on Home. Returns the email. */
+export async function signInWithNewClub(page: Page, prefix: string, clubName: string): Promise<string> {
+  const email = uniqueEmail(prefix);
+  allowlistOrganizer(email);
+  await signInNewOrganizer(page, email);
   await page.getByLabel("Club name").fill(clubName);
   await page.getByRole("button", { name: "Create club" }).click();
   await expect(page.getByRole("heading", { level: 1, name: clubName })).toBeVisible();
+  return email;
 }
