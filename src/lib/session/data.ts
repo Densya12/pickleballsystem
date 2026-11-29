@@ -40,48 +40,64 @@ export type Session = Pick<
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const PAST_SESSIONS_LIMIT = 10;
-/** Home › Archived (D35) lists the most recently archived; the count covers all of them. */
+/** Settings › Archived sessions (D35) lists the most recently archived; the count covers all of them. */
 export const ARCHIVED_SESSIONS_LIMIT = 50;
 
 /**
  * Home lists: the live session (BR1: at most one), drafts by start, recent
- * ended sessions that aren't archived, the archived ones (D35, newest archive
- * first, with their total), and the session to repeat.
+ * ended sessions that aren't archived (D35), and the session to repeat.
  */
 export async function getHomeSessions(clubId: string) {
   const supabase = await createClient();
   const base = () => supabase.from("sessions").select(COLUMNS).eq("club_id", clubId);
 
-  const [live, drafts, ended, archived, last] = await Promise.all([
+  const [live, drafts, ended, last] = await Promise.all([
     base().eq("status", "live").maybeSingle(),
     base().eq("status", "draft").order("starts_at", { ascending: true }),
     base().eq("status", "ended").is("archived_at", null).order("ended_at", { ascending: false }).limit(PAST_SESSIONS_LIMIT),
-    supabase
-      .from("sessions")
-      .select(COLUMNS, { count: "exact" })
-      .eq("club_id", clubId)
-      .not("archived_at", "is", null)
-      .order("archived_at", { ascending: false })
-      .limit(ARCHIVED_SESSIONS_LIMIT),
     // "Ulitin" (D18): the most recently created ended or draft session (archived ones too: it copies settings).
     base().in("status", ["draft", "ended"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
-  for (const result of [live, drafts, ended, archived, last]) {
+  for (const result of [live, drafts, ended, last]) {
     if (result.error) throw new Error(`Could not load sessions: ${result.error.message}`);
   }
 
   const endedSessions = (ended.data ?? []) as Session[];
-  const archivedSessions = (archived.data ?? []) as Session[];
   return {
     live: (live.data as Session | null) ?? null,
     drafts: (drafts.data ?? []) as Session[],
     ended: endedSessions,
-    archived: archivedSessions,
-    archivedCount: archived.count ?? archivedSessions.length,
-    endedStats: await getEndedStats([...endedSessions, ...archivedSessions].map((s) => s.id)),
+    endedStats: await getEndedStats(endedSessions.map((s) => s.id)),
     lastRepeatable: (last.data as Session | null) ?? null,
   };
+}
+
+/** Settings › Archived sessions (D35): newest archive first, the total, and players/collected per session. */
+export async function getArchivedSessions(clubId: string) {
+  const supabase = await createClient();
+  const { data, count, error } = await supabase
+    .from("sessions")
+    .select(COLUMNS, { count: "exact" })
+    .eq("club_id", clubId)
+    .not("archived_at", "is", null)
+    .order("archived_at", { ascending: false })
+    .limit(ARCHIVED_SESSIONS_LIMIT);
+  if (error) throw new Error(`Could not load archived sessions: ${error.message}`);
+  const sessions = (data ?? []) as Session[];
+  return { sessions, count: count ?? sessions.length, stats: await getEndedStats(sessions.map((s) => s.id)) };
+}
+
+/** The number on Settings › Archived sessions. */
+export async function countArchivedSessions(clubId: string): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("sessions")
+    .select("id", { count: "exact", head: true })
+    .eq("club_id", clubId)
+    .not("archived_at", "is", null);
+  if (error) throw new Error(`Could not count archived sessions: ${error.message}`);
+  return count ?? 0;
 }
 
 /** "{players} players · ₱{collected} nakolekta" for past sessions (confirmed payments only). */

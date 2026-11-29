@@ -12,13 +12,29 @@ describe("Appearance and archive strings (D34, D35)", () => {
     expect(en.archive.options("Tuesday Night")).toBe("Options for Tuesday Night");
     expect(en.archive.archived("Tuesday Night")).toBe("Archived Tuesday Night");
     expect(en.archive.restoreLabel("Tuesday Night")).toBe("Restore Tuesday Night");
-    expect(en.archive.archivedSection(3)).toBe("Archived (3)");
     expect(en.archive.archive).toBe("Archive");
     expect(en.archive.archiveSession).toBe("Archive session");
     expect(fil.archive.options("Tuesday Night")).toBe("Mga opsyon para sa Tuesday Night");
     expect(fil.archive.archived("Tuesday Night")).toBe("Na-archive ang Tuesday Night");
-    expect(fil.archive.archivedSection(3)).toBe("Naka-archive (3)");
     expect(fil.archive.restore).toBe("Ibalik");
+  });
+
+  it("archived sessions live in Settings › Archived sessions, and the sheet and toast say so", () => {
+    expect(en.archive.settingsRow).toBe("Archived sessions");
+    expect(en.archive.pageTitle).toBe("Archived sessions");
+    expect(en.archive.empty).toBe("No archived sessions.");
+    expect(en.archive.findLater).toBe("Find it later in Settings › Archived sessions.");
+    expect(en.archive.archivedMore(50, 61)).toBe("Showing the latest 50 of 61.");
+    expect(en.archive.restored("Tuesday Night")).toBe("Restored Tuesday Night");
+    expect(fil.archive.settingsRow).toBe("Mga naka-archive na session");
+    expect(fil.archive.pageTitle).toBe("Mga naka-archive na session");
+    expect(fil.archive.empty).toBe("Walang naka-archive na session.");
+    expect(fil.archive.findLater).toBe("Makikita mo ito sa Settings › Mga naka-archive na session.");
+    expect(fil.archive.archivedMore(50, 61)).toBe("Ipinapakita ang huling 50 sa 61.");
+    expect(fil.archive.restored("Tuesday Night")).toBe("Naibalik ang Tuesday Night");
+    // The toast and the sheet point at the same place as the Settings row.
+    expect(en.archive.findLater).toContain(en.archive.settingsRow);
+    expect(fil.archive.findLater).toContain(fil.archive.settingsRow);
   });
 
   it("the not-ended error has its own message", () => {

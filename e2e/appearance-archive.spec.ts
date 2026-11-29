@@ -5,7 +5,7 @@ import { signInWithNewClub } from "./support/organizer";
 
 // Phase 13. D34: dark theme (System / Light / Dark per device, no light flash
 // on load, a players' switch). D35: archive ended sessions from Home and the
-// summary, Undo, Archived (N), Restore.
+// summary, Undo, Settings › Archived sessions with Restore.
 // Screenshots (light and dark, 390x844 and 360x640) go to docs/qa/img/d34-*.png
 // and docs/qa/img/d35-*.png.
 
@@ -242,8 +242,8 @@ test("dark theme: players' switch persists; hero surfaces stay dark; contrast on
   await piaContext.close();
 });
 
-test("archive a past session from Home: Undo, Archived (N), Restore; and from the summary", async ({ page }) => {
-  test.setTimeout(120_000);
+test("archive from Home with Undo; restore from Settings › Archived sessions; the summary's Archive and Restore", async ({ page }) => {
+  test.setTimeout(150_000);
   await page.setViewportSize(SIZES[0][1]);
   await signInWithNewClub(page, "d35-archive", "Archive Club");
   for (const name of ["Monday Smash", "Tuesday Rally"]) {
@@ -251,75 +251,110 @@ test("archive a past session from Home: Undo, Archived (N), Restore; and from th
     await endSession(page);
     await page.goto("/");
   }
-
+  const FIND_LATER = "Find it later in Settings › Archived sessions.";
   const past = page.getByRole("region", { name: "Past" });
   const rows = past.locator("[data-past-row]");
+  const settingsRow = page.locator('[data-settings-row="archived"]');
+  const archivedRows = page.locator("[data-archived-row]");
   await expect(rows).toHaveCount(2);
-  const archivedSection = page.locator("[data-archived-section]");
-  await expect(archivedSection).toHaveCount(0);
-  const monday = rows.filter({ hasText: "Monday Smash" });
+  // Home has no Archived section any more.
+  await expect(page.getByText(/^Archived \(/)).toHaveCount(0);
+  await expect(page.locator("details")).toHaveCount(0);
 
-  // The row collapses and fades in about 200 ms.
+  // Settings › Archived sessions: the row is there with no number at 0.
+  await page.goto("/settings");
+  await expect(page.getByRole("region", { name: "Club" }).locator('[data-settings-row="archived"]')).toHaveText("Archived sessions");
+  await page.goto("/");
+
+  // Archive Monday from Home: the row collapses and fades in about 200 ms.
+  const monday = rows.filter({ hasText: "Monday Smash" });
   expect(await monday.evaluate((el) => getComputedStyle(el).transitionDuration)).toContain("0.2s");
   const more = page.getByRole("button", { name: "Options for Monday Smash" });
   const moreBox = await more.boundingBox();
   expect([moreBox?.width, moreBox?.height]).toEqual([44, 44]);
   await more.click();
   const sheet = page.getByRole("dialog", { name: "Monday Smash" });
+  await expect(sheet.getByTestId("archive-note")).toContainText(FIND_LATER);
   await sheet.getByRole("button", { name: "Archive", exact: true }).click();
-  const toast = page.locator('[data-home-toast="archived"]');
+  const toast = page.locator('[data-toast="archived"]');
   await expect(toast).toContainText("Archived Monday Smash");
+  await expect(toast).toContainText(FIND_LATER);
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText("Tuesday Rally");
-  await expect(archivedSection.locator("summary")).toHaveText("Archived (1)");
-  await shots(page, "d35-home-archived-toast");
+  await shots(page, "d35-home-toast");
 
   // Undo (for about 6 seconds) puts it back.
   await toast.getByRole("button", { name: /^Undo \(\d+s\)$/ }).click();
   await expect(rows).toHaveCount(2);
-  await expect(archivedSection).toHaveCount(0);
+  await expect(page.locator("[data-busy]")).toHaveCount(0);
   await page.reload();
   await expect(rows).toHaveCount(2);
 
-  // Archive again and let the toast go: it's under Archived (1), collapsed.
+  // Archive again: Settings shows the number, and the page lists it.
   await page.getByRole("button", { name: "Options for Monday Smash" }).click();
   await sheet.getByRole("button", { name: "Archive", exact: true }).click();
   await expect(toast).toBeVisible();
-  await expect(toast).toHaveCount(0, { timeout: 10_000 });
-  await page.reload();
   await expect(rows).toHaveCount(1);
-  await expect(archivedSection.locator("summary")).toHaveText("Archived (1)");
-  await expect(archivedSection).not.toHaveAttribute("open", "");
-  const archivedRow = archivedSection.locator("[data-archived-row]");
-  await expect(archivedRow).toBeHidden();
-  await archivedSection.locator("summary").click();
-  await expect(archivedRow).toContainText("Monday Smash");
-  await shots(page, "d35-home-archived");
+  await expect(page.locator("[data-busy]")).toHaveCount(0);
+  await page.goto("/settings");
+  await expect(settingsRow).toHaveText(/^Archived sessions\s*1$/);
+  await page.getByRole("heading", { level: 1, name: "Settings" }).scrollIntoViewIfNeeded();
+  await shots(page, "d35-settings");
+  await settingsRow.getByRole("link").click();
+  await expect(page).toHaveURL(/\/settings\/archived$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Archived sessions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(archivedRows).toHaveCount(1);
+  await expect(archivedRows).toContainText("Monday Smash");
+  await expect(archivedRows).toContainText(/\w{3} \d{1,2} · \d+ players? · (₱[\d,]+|Free)/);
+  const restore = page.getByRole("button", { name: "Restore Monday Smash" });
+  expect((await restore.boundingBox())?.height).toBe(44);
+  await shots(page, "d35-archived-page");
 
-  // It opens normally: the summary says it's archived.
-  await archivedRow.getByRole("link", { name: /Monday Smash/ }).click();
+  // Taglish.
+  await page.context().addCookies([{ name: "opq-lang", value: "fil", domain: "localhost", path: "/" }]);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Mga naka-archive na session" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ibalik ang Monday Smash" })).toBeVisible();
+  await shots(page, "d35-archived-page-tl");
+  await page.goto("/settings");
+  await expect(settingsRow).toHaveText(/^Mga naka-archive na session\s*1$/);
+  await page.context().addCookies([{ name: "opq-lang", value: "en", domain: "localhost", path: "/" }]);
+  await setTheme(page, "light");
+
+  // It opens its summary normally.
+  await page.goto("/settings/archived");
+  await archivedRows.getByRole("link", { name: /Monday Smash/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Summary" })).toBeVisible();
   await expect(page.getByText("This session is archived, so it's not in Past on Home. Nothing else changed.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Download (Excel)" })).toBeVisible();
-  await page.goto("/");
-  await archivedSection.locator("summary").click();
-  await archivedRow.getByRole("button", { name: "Restore Monday Smash" }).click();
-  await expect(rows).toHaveCount(2);
-  await expect(archivedSection).toHaveCount(0);
-  await expect(page.locator('[data-home-toast="restored"]')).toContainText("Restored Monday Smash");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "Archived sessions" })).toBeVisible();
 
-  // From the summary: Archive session, then Restore.
+  // Restore: the row collapses, "Restored Monday Smash", and the list is empty.
+  expect(await archivedRows.first().evaluate((el) => getComputedStyle(el).transitionDuration)).toContain("0.2s");
+  await page.getByRole("button", { name: "Restore Monday Smash" }).click();
+  await expect(page.locator('[data-toast="restored"]')).toContainText("Restored Monday Smash");
+  await expect(archivedRows).toHaveCount(0);
+  await expect(page.getByText("No archived sessions.")).toBeVisible();
+  await expect(page.locator("[data-busy]")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("No archived sessions.")).toBeVisible();
+  await page.goto("/settings");
+  await expect(settingsRow).toHaveText("Archived sessions");
+  await page.goto("/");
+  await expect(rows).toHaveCount(2);
+
+  // From the summary: Archive session (it shows up in Settings), then Restore on the summary.
   await rows.filter({ hasText: "Tuesday Rally" }).getByRole("link").click();
   await expect(page.getByRole("heading", { level: 1, name: "Summary" })).toBeVisible();
   await page.getByRole("button", { name: "Archive session" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Archived Tuesday Rally" })).toBeVisible();
   await expect(page.locator('[data-archive-control="archived"]')).toBeVisible();
   await shots(page, "d35-summary-archived");
-  await page.goto("/");
-  await expect(rows).toHaveCount(1);
-  await expect(archivedSection.locator("summary")).toHaveText("Archived (1)");
-  await archivedSection.locator("summary").click();
-  await archivedRow.getByRole("link", { name: /Tuesday Rally/ }).click();
+  await page.goto("/settings/archived");
+  await expect(archivedRows).toHaveCount(1);
+  await archivedRows.getByRole("link", { name: /Tuesday Rally/ }).click();
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect(page.locator('[data-archive-control="active"]')).toBeVisible();
   await page.goto("/");
@@ -332,5 +367,7 @@ test("archive a past session from Home: Undo, Archived (N), Restore; and from th
   await page.getByRole("button", { name: "Options for Tuesday Rally" }).click();
   await page.getByRole("dialog", { name: "Tuesday Rally" }).getByRole("button", { name: "Archive", exact: true }).click();
   await expect(rows).toHaveCount(1);
-  await expect(archivedSection.locator("summary")).toHaveText("Archived (1)");
+  await expect(page.locator("[data-busy]")).toHaveCount(0);
+  await page.goto("/settings");
+  await expect(settingsRow).toHaveText(/^Archived sessions\s*1$/);
 });

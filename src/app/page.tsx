@@ -5,7 +5,6 @@ import { MainTabBar } from "@/components/nav/MainTabBar";
 import { Button, EmptyState, ListGroup, PageShell, Section } from "@/components/ui";
 import { ArrowRightIcon, ChevronRightIcon, PlusIcon, RepeatIcon } from "@/components/ui/icons";
 import { requireClub } from "@/lib/auth/dal";
-import { formatPeso } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locale";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -13,12 +12,13 @@ import { getLiveState } from "@/lib/queue/data";
 import { getHomeSessions, type Session } from "@/lib/session/data";
 import { dateBadge, dayPart, formatShortDate, formatTime, formatTimeRange } from "@/lib/session/time";
 import { HomeSkeleton } from "@/components/skeletons/OrganizerSkeletons";
-import type { PastRow } from "@/lib/session/archive";
+import { toPastRow } from "@/lib/session/past-row";
 import { HomePast } from "./_components/HomePast";
 
 /**
  * Home (D19): the live session as a dark card (hero, dark in both themes, D34), New session / Repeat last,
- * then upcoming and past sessions, and archived ones at the bottom (D35).
+ * then upcoming and past sessions (each can be archived, D35; the archived
+ * ones are in Settings › Archived sessions).
  * Members and Settings are in the tab bar.
  */
 export default function Home() {
@@ -31,20 +31,9 @@ export default function Home() {
 
 async function HomeContent() {
   const [{ user, club }, t, locale] = await Promise.all([requireClub(), getT(), getLocale()]);
-  const { live, drafts, ended, archived, archivedCount, endedStats, lastRepeatable } = await getHomeSessions(club.id);
+  const { live, drafts, ended, endedStats, lastRepeatable } = await getHomeSessions(club.id);
   const liveState = live ? await getLiveState(live.id, { withPreview: false }) : null;
   const firstName = user.name?.split(/\s+/)[0];
-  const pastRow = (session: Session): PastRow => {
-    const stats = endedStats.get(session.id);
-    return {
-      id: session.id,
-      name: session.name,
-      line: t.home.pastLine(formatShortDate(new Date(session.starts_at), locale), t.common.players(stats?.players ?? 0)),
-      trailing: session.fee > 0 ? formatPeso(stats?.collected ?? 0) : t.common.free,
-      endedAt: session.ended_at ?? session.starts_at,
-      archivedAt: session.archived_at,
-    };
-  };
 
   return (
     <PageShell
@@ -90,11 +79,7 @@ async function HomeContent() {
           )}
         </Section>
 
-        <HomePast
-          past={ended.map(pastRow)}
-          archived={archived.map(pastRow)}
-          archivedCount={archivedCount}
-        />
+        <HomePast past={ended.map((session) => toPastRow(session, endedStats.get(session.id), t, locale))} />
       </div>
     </PageShell>
   );
