@@ -41,7 +41,7 @@ export function ClubQrCard({ qr }: { qr: ClubQr }) {
         <div
           role="img"
           aria-label={t.settings.clubQrAlt(qr.url)}
-          className="w-full max-w-56 print:max-w-[12cm] [&_svg]:h-auto [&_svg]:w-full"
+          className="w-full max-w-56 rounded-control bg-qr p-2 print:max-w-[12cm] [&_svg]:h-auto [&_svg]:w-full"
           dangerouslySetInnerHTML={{ __html: qr.svg }}
         />
         <p className="hidden text-center text-3xl font-semibold print:block">{t.settings.printTitle}</p>

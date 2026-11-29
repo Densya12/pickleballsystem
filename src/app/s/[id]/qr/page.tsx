@@ -68,7 +68,7 @@ async function QrContent({ params }: Pick<PageProps<"/s/[id]/qr">, "params">) {
             <div
               role="img"
               aria-label={t.live.qrAlt(url)}
-              className="w-full max-w-64 print:max-w-[12cm] [&_svg]:h-auto [&_svg]:w-full"
+              className="w-full max-w-64 rounded-control bg-qr p-2 print:max-w-[12cm] [&_svg]:h-auto [&_svg]:w-full"
               dangerouslySetInnerHTML={{ __html: svg }}
             />
             <p className="text-center">

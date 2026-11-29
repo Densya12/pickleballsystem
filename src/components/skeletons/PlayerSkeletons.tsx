@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PlayerSwitches } from "@/components/theme/PlayerSwitches";
 import {
   BackLink,
   ListGroup,
@@ -18,7 +18,7 @@ import {
 import { useT } from "@/lib/i18n/client";
 
 /*
- * First-load skeletons for the players' screens. The EN | TL switch is real.
+ * First-load skeletons for the players' screens. The theme switch and EN | TL are real.
  * "You're up" has no skeleton of its own: it is drawn from the same data as
  * My place, so the first load shows the My place skeleton and then whichever
  * state the data says (in line, resting, or called).
@@ -27,7 +27,7 @@ import { useT } from "@/lib/i18n/client";
 const languageTop = (
   <>
     <span />
-    <LanguageSwitch />
+    <PlayerSwitches />
   </>
 );
 
@@ -110,7 +110,7 @@ export function PlayerCourtsSkeleton() {
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />
-          <LanguageSwitch />
+          <PlayerSwitches />
         </>
       }
       eyebrow={<SkeletonLine size="inherit" width={150} />}
@@ -152,7 +152,7 @@ export function PlayerStandingsSkeleton() {
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />
-          <LanguageSwitch />
+          <PlayerSwitches />
         </>
       }
       eyebrow={<SkeletonLine size="inherit" width={150} />}

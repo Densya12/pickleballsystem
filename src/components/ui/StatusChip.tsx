@@ -19,7 +19,8 @@ const STYLES: Record<StatusKind, string> = {
 
 const DOT: Partial<Record<StatusKind, string>> = {
   notReady: "bg-warn-dot",
-  live: "bg-[#1e2a06]",
+  // The chip's own text color (on-accent).
+  live: "bg-current",
 };
 
 /** One word per state, everywhere (D19); never color alone. */

@@ -2,6 +2,7 @@
 
 import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { MainTabBar } from "@/components/nav/MainTabBar";
 import {
   BackLink,
@@ -39,7 +40,7 @@ export function HomeSkeleton() {
     >
       <SkeletonRegion className="flex flex-col gap-6">
         <div className="flex flex-col gap-3">
-          <div className="skeleton-dark rounded-[22px] bg-primary p-[18px]">
+          <div className="skeleton-dark rounded-[22px] border border-hero bg-hero p-[18px]">
             <div className="flex items-center justify-between gap-2">
               <Skeleton width={58} height={24} rounded="full" />
               <SkeletonLine size="sm" width={96} />
@@ -78,7 +79,7 @@ export function HomeSkeleton() {
                 <SkeletonLine width="56%" />
                 <SkeletonLine size="sm" width="72%" />
               </span>
-              <ChevronRightIcon className="size-4 shrink-0 text-[#9aa09c]" />
+              <ChevronRightIcon className="size-4 shrink-0 text-chevron" />
             </li>
           </ListGroup>
         </Section>
@@ -128,7 +129,7 @@ export function MembersSkeleton() {
                 <SkeletonLine width={`${w}%`} />
                 <SkeletonLine size="sm" width="44%" />
               </span>
-              <ChevronRightIcon className="size-4 shrink-0 text-[#9aa09c]" />
+              <ChevronRightIcon className="size-4 shrink-0 text-chevron" />
             </li>
           ))}
         </ListGroup>
@@ -192,6 +193,11 @@ export function SettingsSkeleton() {
             <li className="flex flex-col gap-2.5 px-4 py-3">
               <span>{t.settings.language}</span>
               <LanguageSwitch look="full" label={t.settings.language} />
+            </li>
+            <li className="flex flex-col gap-2.5 px-4 py-3">
+              <span>{t.appearance.title}</span>
+              <ThemeSwitch />
+              <span className="text-sm text-muted">{t.appearance.systemHint}</span>
             </li>
             <li className="flex min-h-[72px] items-center gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col">

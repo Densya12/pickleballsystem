@@ -223,14 +223,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "call_mode": string,"cash_accepted": boolean,"club_id": string,"court_formats": (string)[],"courts_count": number,"created_at": string,"created_by": string | null,"display_token": string,"ended_at": string | null,"ends_at": string,"fee": number,"gcash_name": string | null,"gcash_number": string | null,"id": string,"join_code": string,"matchmaking": string,"name": string,"pay_first": boolean,"payment_method": string,"payment_method_other": string | null,"points_to": number,"rotation": string,"started_at": string | null,"starts_at": string,"status": string
+                    "archived_at": string | null,"archived_by": string | null,"call_mode": string,"cash_accepted": boolean,"club_id": string,"court_formats": (string)[],"courts_count": number,"created_at": string,"created_by": string | null,"display_token": string,"ended_at": string | null,"ends_at": string,"fee": number,"gcash_name": string | null,"gcash_number": string | null,"id": string,"join_code": string,"matchmaking": string,"name": string,"pay_first": boolean,"payment_method": string,"payment_method_other": string | null,"points_to": number,"rotation": string,"started_at": string | null,"starts_at": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "call_mode"?: string,"cash_accepted"?: boolean,"club_id": string,"court_formats": (string)[],"courts_count": number,"created_at"?: string,"created_by"?: string | null,"display_token"?: string,"ended_at"?: string | null,"ends_at": string,"fee": number,"gcash_name"?: string | null,"gcash_number"?: string | null,"id"?: string,"join_code"?: string,"matchmaking"?: string,"name": string,"pay_first"?: boolean,"payment_method"?: string,"payment_method_other"?: string | null,"points_to": number,"rotation": string,"started_at"?: string | null,"starts_at": string,"status"?: string
+                    "archived_at"?: string | null,"archived_by"?: string | null,"call_mode"?: string,"cash_accepted"?: boolean,"club_id": string,"court_formats": (string)[],"courts_count": number,"created_at"?: string,"created_by"?: string | null,"display_token"?: string,"ended_at"?: string | null,"ends_at": string,"fee": number,"gcash_name"?: string | null,"gcash_number"?: string | null,"id"?: string,"join_code"?: string,"matchmaking"?: string,"name": string,"pay_first"?: boolean,"payment_method"?: string,"payment_method_other"?: string | null,"points_to": number,"rotation": string,"started_at"?: string | null,"starts_at": string,"status"?: string
                   }
                   Update: {
-                    "call_mode"?: string,"cash_accepted"?: boolean,"club_id"?: string,"court_formats"?: (string)[],"courts_count"?: number,"created_at"?: string,"created_by"?: string | null,"display_token"?: string,"ended_at"?: string | null,"ends_at"?: string,"fee"?: number,"gcash_name"?: string | null,"gcash_number"?: string | null,"id"?: string,"join_code"?: string,"matchmaking"?: string,"name"?: string,"pay_first"?: boolean,"payment_method"?: string,"payment_method_other"?: string | null,"points_to"?: number,"rotation"?: string,"started_at"?: string | null,"starts_at"?: string,"status"?: string
+                    "archived_at"?: string | null,"archived_by"?: string | null,"call_mode"?: string,"cash_accepted"?: boolean,"club_id"?: string,"court_formats"?: (string)[],"courts_count"?: number,"created_at"?: string,"created_by"?: string | null,"display_token"?: string,"ended_at"?: string | null,"ends_at"?: string,"fee"?: number,"gcash_name"?: string | null,"gcash_number"?: string | null,"id"?: string,"join_code"?: string,"matchmaking"?: string,"name"?: string,"pay_first"?: boolean,"payment_method"?: string,"payment_method_other"?: string | null,"points_to"?: number,"rotation"?: string,"started_at"?: string | null,"starts_at"?: string,"status"?: string
                   }
                   Relationships: [
                     {
@@ -279,6 +279,9 @@ isOneToOne: false
                            },
 "admin_revoke_organizer_invite":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"archive_session":
+{ Args: { "p_session_id": string }; Returns: undefined
                            },
 "call_mixed":
 { Args: { "p_court_id": string }; Returns: string
@@ -442,6 +445,9 @@ isOneToOne: false
                            },
 "swap_sides":
 { Args: { "p_court_id": string,"p_other_id": string,"p_player_id": string }; Returns: undefined
+                           },
+"unarchive_session":
+{ Args: { "p_session_id": string }; Returns: undefined
                            },
 "undo_last":
 { Args: { "p_session_id": string }; Returns: string

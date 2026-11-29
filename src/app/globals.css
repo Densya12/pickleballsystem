@@ -9,6 +9,10 @@
  *   --text-color-ink         -> text-ink
  *   --border-color-hairline  -> border-hairline
  * WCAG AA contrast of every text/background pair used is noted next to it.
+ *
+ * Dark theme (D34): the same token names, re-lit under [data-theme="dark"]
+ * further down; no new hues. Surfaces that are dark on purpose (the Live card,
+ * You're up, the sign-in hero) use the hero tokens and stay dark in both.
  */
 @theme {
   /* Backgrounds */
@@ -36,6 +40,16 @@
   /* Skeleton blocks (loading): quiet but visible. On the page (#F4F4F1) and inside white cards. */
   --background-color-skeleton: #e9e9e4;
   --background-color-skeleton-card: #f1f1ed;
+  /* Dark on purpose in both themes (D34): Live card, You're up, sign-in hero. */
+  --background-color-hero: #111412;
+  /* QR codes always sit on a white tile (D34). */
+  --background-color-qr: #ffffff;
+  /* The selected segment of a segmented control (Language, Appearance). */
+  --background-color-segment: #ffffff;
+  /* Switch track when off (Toggle). */
+  --background-color-switch-off: #d7d7d1;
+  /* Dimmed page behind a bottom sheet. */
+  --background-color-scrim: rgb(17 20 18 / 0.4);
 
   /* Text */
   --text-color-ink: #111412; /* 18.5:1 on white, 16.8:1 on page */
@@ -43,10 +57,14 @@
   --text-color-secondary: #4d5350; /* labels: 7.87:1 on white, 6.83:1 on chip */
   --text-color-placeholder: #6b716d;
   --text-color-on-primary: #ffffff;
-  --text-color-on-dark-muted: #b8bdb9; /* 9.73:1 on ink */
+  --text-color-on-dark-muted: #b8bdb9; /* on hero: 9.73:1 on ink, 8.25:1 on dark hero #202421 */
+  --text-color-on-hero: #ffffff; /* 18.9:1 on ink, 15.7:1 on dark hero */
+  --text-color-on-badge: #ffffff; /* 5.02:1 on badge */
+  /* Row chevrons and other decorative arrows (non-text, next to a label). */
+  --text-color-chevron: #9aa09c;
   --text-color-on-accent: #1e2a06; /* 11.8:1 on lime */
   --text-color-on-accent-soft: #2d3b0b; /* 10.9:1 on accent-soft */
-  --text-color-accent: #c9f26b; /* on ink only: 14.5:1 */
+  --text-color-accent: #c9f26b; /* on hero only: 14.5:1 on ink, 12.3:1 on dark hero */
   --text-color-success: #3f7a12; /* 5.24:1 on white */
   --text-color-warn: #8a4b08; /* 5.99:1 on warn, 6.79:1 on white */
   --text-color-danger: #b42318; /* 6.57:1 on white */
@@ -62,6 +80,8 @@
   --border-color-tabbar: #e8e8e3;
   --border-color-ink: #111412;
   --border-color-danger: #b42318;
+  /* The hero's edge: none in light; a hairline in dark, where depth comes from lighter surfaces. */
+  --border-color-hero: transparent;
 
   /* Focus ring */
   --outline-color-focus: #111412;
@@ -103,9 +123,88 @@
   --text-display-number--line-height: 1;
 }
 
+/*
+ * Court drawing (MiniCourt). Plain variables: SVG fills, not utilities.
+ */
+:root {
+  color-scheme: light;
+  --court-green: #24583d;
+  --court-kitchen: #2e6b4a;
+  --court-line: #ffffff;
+}
+
+/*
+ * Dark theme (D34, design "v9 · Dark theme (system)"). data-theme is set on
+ * <html> before the first paint (THEME_SCRIPT in src/lib/theme/theme.ts).
+ * Screen only: printing (QR pages) stays light. Contrast on surface #191C1A /
+ * page #0F1110 is noted next to each text color.
+ */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --court-green: #28553c;
+    --court-kitchen: #2f6247;
+    --court-line: #c9d1ca;
+
+    --background-color-page: #0f1110;
+    --background-color-surface: #191c1a;
+    --background-color-subtle: #202421;
+    --background-color-info: #1c1f1d;
+    --background-color-primary: #eceeea;
+    --background-color-accent: #c9f26b;
+    --background-color-accent-soft: #252f17;
+    --background-color-accent-faint: #1c2218;
+    --background-color-success: #252f17;
+    --background-color-warn: #33270f;
+    --background-color-chip: #262a27;
+    --background-color-live: #7cc23e; /* 7.89:1 on surface */
+    --background-color-badge: #e08a3c;
+    --background-color-warn-dot: #d9822b;
+    --background-color-danger-soft: #3a1d1a;
+    --background-color-skeleton: #202421;
+    --background-color-skeleton-card: #262a27;
+    --background-color-hero: #202421;
+    --background-color-segment: #363b37;
+    --background-color-switch-off: #363b37;
+    --background-color-scrim: rgb(0 0 0 / 0.6);
+
+    --text-color-ink: #eceeea; /* 14.7:1 on surface, 16.2:1 on page */
+    --text-color-muted: #8e958f; /* 5.60:1 on surface, 6.18:1 on page, 4.74:1 on chip */
+    --text-color-secondary: #b6bcb7; /* 7.53:1 on chip */
+    --text-color-placeholder: #8e958f;
+    --text-color-on-primary: #111412; /* 15.9:1 on primary #ECEEEA */
+    --text-color-on-accent: #1e2a06; /* 11.8:1 on lime */
+    --text-color-on-accent-soft: #d5ee9e; /* 11.1:1 on accent-soft */
+    --text-color-success: #a6d16e; /* 7.99:1 on success, 9.79:1 on surface */
+    --text-color-warn: #edb15f; /* 7.69:1 on warn, 9.04:1 on surface */
+    --text-color-danger: #f39a90; /* 8.05:1 on surface, 7.18:1 on danger-soft */
+    /* The badge stays #E08A3C; white on it is 2.67:1, ink is 6.95:1. */
+    --text-color-on-badge: #111412;
+    --text-color-chevron: #6e756f;
+
+    --border-color-hairline: #262a27;
+    --border-color-field: #727a74; /* 3.89:1 on surface, 4.29:1 on page, 3.56:1 on subtle */
+    --border-color-quiet: #363b37;
+    --border-color-tabbar: #2a2f2b;
+    --border-color-ink: #eceeea;
+    --border-color-danger: #f39a90;
+    --border-color-hero: #262a27;
+
+    --outline-color-focus: #c9f26b;
+  }
+
+  /* Depth comes from the lighter surfaces; shadows stay very subtle. Tailwind
+     inlines shadow values, so their color is changed (it is read per element). */
+  :root[data-theme="dark"] .shadow-float,
+  :root[data-theme="dark"] .shadow-chip {
+    --tw-shadow-color: rgb(0 0 0 / 0.25);
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    background-color: var(--background-color-page);
   }
 
   body {

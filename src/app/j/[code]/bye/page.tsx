@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PlayerSwitches } from "@/components/theme/PlayerSwitches";
 import { Button, PageShell } from "@/components/ui";
 import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
@@ -25,7 +25,7 @@ async function Bye({ params }: Pick<PageProps<"/j/[code]/bye">, "params">) {
       top={
         <>
           <span />
-          <LanguageSwitch />
+          <PlayerSwitches />
         </>
       }
       title={t.player.byeTitle}

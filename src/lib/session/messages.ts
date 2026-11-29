@@ -14,6 +14,8 @@ export function sessionErrorMessage(error: DbErrorLike, t: Dictionary): string {
       return t.session.notFound;
     case "not_staff":
       return t.session.notStaff;
+    case "session_not_ended":
+      return t.archive.notEnded;
     case "not_organizer_account":
       return t.auth.notOrganizerAccount;
   }

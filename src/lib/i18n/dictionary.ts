@@ -5,6 +5,7 @@
  * has two languages and no plural rules beyond what the functions handle.
  */
 import { admin, start } from "./dict/admin";
+import { appearance, archive } from "./dict/appearance";
 import { auth } from "./dict/auth";
 import { club } from "./dict/club";
 import { choices, common, levels, nav, status } from "./dict/common";
@@ -39,6 +40,8 @@ export const en = {
   start: start.en,
   members: members.en,
   settings: settings.en,
+  appearance: appearance.en,
+  archive: archive.en,
   player: player.en,
   guide: guide.en,
   legal: legal.en,
@@ -65,6 +68,8 @@ export const fil: Dictionary = {
   start: start.fil,
   members: members.fil,
   settings: settings.fil,
+  appearance: appearance.fil,
+  archive: archive.fil,
   player: player.fil,
   guide: guide.fil,
   legal: legal.fil,

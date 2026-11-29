@@ -76,6 +76,9 @@ Source of truth for the look: `docs/design/v5/`.
 - Tap only: no swipe-only actions. Every action needs a visible button.
 - Use the tokens in `src/app/globals.css` and the components in `src/components/ui/` before adding
   new ones. No extra UI libraries.
+- Dark theme (D34): every color comes from a token, which `[data-theme="dark"]` re-lights; no
+  hard-coded hex in components. Surfaces dark on purpose (Live card, You're up, sign-in) use
+  `bg-hero border-hero text-on-hero`, not `bg-primary` (light in dark mode). QR codes sit on `bg-qr`.
 
 ## Language (D20)
 

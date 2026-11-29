@@ -2,7 +2,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PlayerSwitches } from "@/components/theme/PlayerSwitches";
 import { Notice, PageShell } from "@/components/ui";
 import { getClubEntry } from "@/lib/club/entry";
 import { en } from "@/lib/i18n/dictionary";
@@ -36,7 +36,7 @@ async function ClubEntryContent({ params }: Pick<PageProps<"/c/[code]">, "params
       top={
         <>
           <span />
-          <LanguageSwitch />
+          <PlayerSwitches />
         </>
       }
       eyebrow={t.system.clubEntryEyebrow}

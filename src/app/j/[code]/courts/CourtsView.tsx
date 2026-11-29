@@ -1,7 +1,7 @@
 "use client";
 
 import { MiniCourt } from "@/components/court/MiniCourt";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PlayerSwitches } from "@/components/theme/PlayerSwitches";
 import { BackLink, Button, EmptyState, ListGroup, Notice, PageShell, Section, StatusChip } from "@/components/ui";
 import { BellIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -43,7 +43,7 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />
-          <LanguageSwitch />
+          <PlayerSwitches />
         </>
       }
       eyebrow={view.session.name}
@@ -53,7 +53,7 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
         {sync === "lost" && <Notice kind="error">{t.live.connectionLost}</Notice>}
 
         {state.kind === "playing" && !acked && (
-          <div role="alert" className="flex flex-col gap-3 rounded-card bg-primary p-4 text-on-primary">
+          <div role="alert" className="flex flex-col gap-3 rounded-card border border-hero bg-hero p-4 text-on-hero">
             <p className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent">
               <BellIcon className="size-3.5" />
               {t.player.youreUp}

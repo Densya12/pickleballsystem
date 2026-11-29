@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { BallShapes } from "./Ball";
 
 type Props = {
-  /** "light": ink text on a light background (the ball gets a thin ink edge). "dark": white text on ink. */
+  /** "light": ink text on the page (the ball gets a thin ink edge). "dark": white text on the hero (dark in both themes). */
   tone?: "light" | "dark";
   /** Font size in px. Without it the wordmark takes the surrounding font size (e.g. a text-* class). */
   size?: number;
@@ -34,7 +34,7 @@ export function Wordmark({ tone = "light", size, className }: Props) {
       style={size ? { fontSize: `${size}px` } : undefined}
       className={cn(
         "inline-block pt-[0.2em] font-display leading-none font-semibold tracking-[-0.03em] whitespace-nowrap",
-        dark ? "text-on-primary" : "text-ink",
+        dark ? "text-on-hero" : "text-ink",
         className,
       )}
     >

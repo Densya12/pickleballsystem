@@ -73,13 +73,13 @@ export function MiniCourt({
         className="absolute inset-0 block size-full overflow-hidden rounded-control"
         preserveAspectRatio="none"
       >
-        <rect x="0" y="0" width="440" height="200" fill="#24583D" />
-        <rect x="150" y="0" width="140" height="200" fill="#2E6B4A" />
-        <g fill="none" stroke="#FFFFFF" strokeOpacity="0.9" strokeWidth="3">
+        <rect x="0" y="0" width="440" height="200" style={{ fill: "var(--court-green)" }} />
+        <rect x="150" y="0" width="140" height="200" style={{ fill: "var(--court-kitchen)" }} />
+        <g fill="none" style={{ stroke: "var(--court-line)" }} strokeOpacity="0.9" strokeWidth="3">
           <rect x="6" y="6" width="428" height="188" />
           <path d="M150 6V194M290 6V194M6 100H150M290 100H434" />
         </g>
-        <path d="M220 0V200" stroke="#FFFFFF" strokeWidth="5" />
+        <path d="M220 0V200" style={{ stroke: "var(--court-line)" }} strokeWidth="5" />
       </svg>
       {players.slice(0, spots.length).map((player, index) => {
         const chipClass = cn(
