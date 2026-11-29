@@ -30,6 +30,7 @@ import { getSession, type Session } from "@/lib/session/data";
 import { formatSchedule } from "@/lib/session/time";
 import { getSummaryData } from "@/lib/summary/data";
 import { formatDuration, sessionSummary } from "@/lib/summary/summary";
+import { ArchiveControl } from "./_components/ArchiveControl";
 import { CourtsView } from "./_components/CourtsView";
 import { DraftControls } from "./_components/DraftControls";
 import { LiveHeaderActions, LiveLine } from "./_components/LiveHeader";
@@ -166,7 +167,7 @@ async function Draft({ session }: { session: Session }) {
   );
 }
 
-/** Summary: what happened, who still owes, and the export. */
+/** Summary: what happened, who still owes, the export, and Archive session (D35). */
 async function Summary({ session }: { session: Session }) {
   const [{ players, gamesCount }, t, locale] = await Promise.all([getSummaryData(session.id), getT(), getLocale()]);
   const summary = sessionSummary({ startedAt: session.started_at, endedAt: session.ended_at, fee: session.fee, players, gamesCount });
@@ -209,7 +210,7 @@ async function Summary({ session }: { session: Session }) {
                 <span className="font-display text-2xl leading-none font-semibold">{formatPeso(payments.confirmedTotal)}</span>
                 <span className="text-sm text-muted">{t.payments.ofTotal(formatPeso(payments.expectedTotal))}</span>
               </p>
-              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: "#eeeeea" }} aria-hidden="true">
+              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-chip" aria-hidden="true">
                 <div className="bg-live" style={{ width: `${(payments.confirmed.length / counted) * 100}%` }} />
                 <div className="bg-accent" style={{ width: `${(payments.pending.length / counted) * 100}%` }} />
               </div>
@@ -261,6 +262,8 @@ async function Summary({ session }: { session: Session }) {
         <Section id="summary-details" label={t.session.details}>
           <SessionDetails session={session} t={t} framed />
         </Section>
+
+        <ArchiveControl sessionId={session.id} name={session.name} archived={session.archived_at !== null} />
 
         <ListGroup className="empty:hidden">
           <FeedbackRow label={t.common.feedback} />

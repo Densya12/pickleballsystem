@@ -24,7 +24,7 @@ function Inner({ children, trailing, chevron }: RowContent) {
     <>
       <span className="flex min-w-0 flex-1 flex-col">{children}</span>
       {trailing}
-      {chevron && <ChevronRightIcon className="size-4 shrink-0 text-[#9aa09c]" />}
+      {chevron && <ChevronRightIcon className="size-4 shrink-0 text-chevron" />}
     </>
   );
 }

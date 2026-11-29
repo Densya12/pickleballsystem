@@ -58,7 +58,7 @@ export default function DesignSystemPage() {
               <Wordmark size={30} />
               <Wordmark size={40} />
             </div>
-            <div className="flex flex-wrap items-end gap-4 rounded-control bg-primary p-4" data-testid="wordmarks-dark">
+            <div className="flex flex-wrap items-end gap-4 rounded-control bg-hero p-4" data-testid="wordmarks-dark">
               <Wordmark tone="dark" size={20} />
               <Wordmark tone="dark" size={30} />
               <Wordmark tone="dark" size={40} />

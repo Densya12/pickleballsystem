@@ -55,8 +55,7 @@ export function PaymentsView({ session, players }: Props) {
         <div
           role="img"
           aria-label={t.payments.progress(summary.confirmed.length, summary.pending.length, summary.counted.length)}
-          className="mt-3 flex h-1.5 overflow-hidden rounded-full"
-          style={{ backgroundColor: "#eeeeea" }}
+          className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-chip"
         >
           <div className="bg-live" style={{ width: `${paidShare}%` }} />
           <div className="bg-accent" style={{ width: `${checkShare}%` }} />
@@ -181,7 +180,7 @@ function PaidList({
         <span className="font-medium">{t.payments.paidList(players.length).replace(/\s*\(\d+\)$/, "")}</span>
         <span className="flex items-center gap-1 text-sm text-muted">
           {players.length}
-          <ChevronRightIcon className="size-4 text-[#9aa09c] transition-transform group-open:rotate-90" />
+          <ChevronRightIcon className="size-4 text-chevron transition-transform group-open:rotate-90" />
         </span>
       </summary>
       {players.length === 0 ? (

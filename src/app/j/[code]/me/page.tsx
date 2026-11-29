@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PlayerSwitches } from "@/components/theme/PlayerSwitches";
 import { ListGroup, ListRow, Notice, PageShell } from "@/components/ui";
 import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
@@ -48,7 +48,7 @@ async function Ended({ standingsHref }: { standingsHref?: string }) {
       top={
         <>
           <span />
-          <LanguageSwitch />
+          <PlayerSwitches />
         </>
       }
       title={t.player.endedTitle}

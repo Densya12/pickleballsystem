@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { MainTabBar } from "@/components/nav/MainTabBar";
 import { FeedbackRow, ListGroup, ListRow, PageShell, Section } from "@/components/ui";
 import { requireClub } from "@/lib/auth/dal";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   title: en.settings.pageTitle,
 };
 
-/** Settings (D19): club pages, language, read calls aloud, the guide, sign out. */
+/** Settings (D19): club pages, language, appearance (D34), read calls aloud, the guide, sign out. */
 export default function SettingsPage() {
   return (
     <Suspense fallback={<SettingsSkeleton />}>
@@ -54,6 +55,11 @@ async function SettingsContent() {
             <li className="flex flex-col gap-2.5 px-4 py-3">
               <span id="language-label">{t.settings.language}</span>
               <LanguageSwitch look="full" label={t.settings.language} />
+            </li>
+            <li className="flex flex-col gap-2.5 px-4 py-3">
+              <span id="appearance-label">{t.appearance.title}</span>
+              <ThemeSwitch labelledBy="appearance-label" />
+              <span className="text-sm text-muted">{t.appearance.systemHint}</span>
             </li>
             <ReadAloudSetting />
           </ListGroup>

@@ -34,8 +34,9 @@ describe("MiniCourt", () => {
   it("draws the court (surface, kitchens, net) and is decorative", () => {
     const { container } = render(<MiniCourt format="doubles" players={[]} />);
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    expect(container.querySelector('rect[fill="#24583D"]')).not.toBeNull();
-    expect(container.querySelector('rect[x="150"][width="140"][fill="#2E6B4A"]')).not.toBeNull();
+    // Colors are CSS variables (globals.css), re-lit in the dark theme (D34).
+    expect(container.querySelector<SVGRectElement>('rect[width="440"]')?.style.fill).toBe("var(--court-green)");
+    expect(container.querySelector<SVGRectElement>('rect[x="150"][width="140"]')?.style.fill).toBe("var(--court-kitchen)");
     expect(container.querySelector('path[d="M220 0V200"]')).toHaveAttribute("stroke-width", "5");
     expect(container.querySelectorAll("[data-chip]")).toHaveLength(0);
   });

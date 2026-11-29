@@ -393,7 +393,7 @@ function MoreSheet({
             className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
           >
             <span className="flex-1">{t.session.details}</span>
-            <ChevronRightIcon className={cn("size-4 text-[#9aa09c] transition-transform", showDetails && "rotate-90")} />
+            <ChevronRightIcon className={cn("size-4 text-chevron transition-transform", showDetails && "rotate-90")} />
           </button>
           {showDetails && <div className="border-t border-hairline">{details}</div>}
         </li>

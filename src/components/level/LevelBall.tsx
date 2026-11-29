@@ -11,8 +11,8 @@ export function LevelBall({ filled, className }: { filled: boolean; className?: 
       {filled ? (
         <BallShapes edge />
       ) : (
-        // Outline: the form-field border (#878C88, >= 3:1 on white and on the page).
-        <circle cx="12" cy="12" r="10.4" fill="none" stroke="#878C88" strokeWidth="1.6" />
+        // Outline: the form-field border (border-field, >= 3:1 on the surface and the page in both themes).
+        <circle cx="12" cy="12" r="10.4" fill="none" style={{ stroke: "var(--border-color-field)" }} strokeWidth="1.6" />
       )}
     </svg>
   );

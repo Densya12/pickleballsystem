@@ -19,7 +19,7 @@ export function FeedbackRow({ label }: { label: string }) {
         className="flex min-h-12 items-center gap-3 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
       >
         <span className="flex-1">{label}</span>
-        <ExternalIcon className="size-4 shrink-0 text-[#9aa09c]" />
+        <ExternalIcon className="size-4 shrink-0 text-chevron" />
       </a>
     </li>
   );

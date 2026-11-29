@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { MiniCourt } from "@/components/court/MiniCourt";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PlayerSwitches } from "@/components/theme/PlayerSwitches";
 import { Button, ListGroup, Notice, PageShell } from "@/components/ui";
 import { BellIcon, CheckIcon, ChevronRightIcon, GridIcon, ListIcon, PauseIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
@@ -69,7 +69,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
   const top = (
     <>
       <span />
-      <LanguageSwitch />
+      <PlayerSwitches />
     </>
   );
   const notices = (
@@ -89,7 +89,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
       >
         <GridIcon className="size-5 text-muted" />
         <span className="flex-1 font-medium">{t.player.viewCourts}</span>
-        <ChevronRightIcon className="size-4 text-[#9aa09c]" />
+        <ChevronRightIcon className="size-4 text-chevron" />
       </Link>
     </li>
   );
@@ -102,7 +102,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
       >
         <ListIcon className="size-5 text-muted" />
         <span className="flex-1 font-medium">{t.games.playerLink}</span>
-        <ChevronRightIcon className="size-4 text-[#9aa09c]" />
+        <ChevronRightIcon className="size-4 text-chevron" />
       </Link>
     </li>
   );
@@ -126,11 +126,11 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
   if (state.kind === "playing" && !acked) {
     const game = view.games.find((g) => g.id === state.gameId);
     return (
-      <div className="flex min-h-dvh flex-col bg-primary text-on-primary" data-live-sync={sync} data-state="playing">
+      <div className="flex min-h-dvh flex-col bg-hero text-on-hero" data-live-sync={sync} data-state="playing">
         <div className="mx-auto flex w-full max-w-app flex-1 flex-col px-6 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex min-h-11 items-center justify-between">
             <span className="text-sm text-on-dark-muted">{view.session.name}</span>
-            <LanguageSwitch />
+            <PlayerSwitches onHero />
           </div>
           <div role="alert" className="mt-6 flex flex-col">
             <p className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent">
@@ -160,7 +160,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
           )}
           {notices}
           {state.notReady && (
-            <p role="status" className="mt-4 rounded-control bg-surface/10 px-3.5 py-2.5 text-sm">
+            <p role="status" className="mt-4 rounded-control bg-white/10 px-3.5 py-2.5 text-sm">
               {t.player.notReadyNoted}
             </p>
           )}
@@ -170,17 +170,17 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
             </Button>
             {!state.notReady &&
               (confirming === "not_ready" ? (
-                <div className="flex w-full flex-col gap-2 rounded-control bg-surface/10 p-3">
+                <div className="flex w-full flex-col gap-2 rounded-control bg-white/10 p-3">
                   <p className="text-sm">{t.player.notReadyQuestion}</p>
                   <Button variant="secondary" size="md" fullWidth disabled={busy} onClick={() => void act("player_not_ready")}>
                     {busy ? t.player.notifying : t.player.yesNotReady}
                   </Button>
-                  <Button variant="ghost" size="md" fullWidth className="text-on-primary hover:bg-surface/10" onClick={() => setConfirming(null)}>
+                  <Button variant="ghost" size="md" fullWidth className="text-on-hero hover:bg-white/10" onClick={() => setConfirming(null)}>
                     {t.common.cancel}
                   </Button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirming("not_ready")} className="min-h-10 text-sm font-medium text-[#e8e8e3]">
+                <button type="button" onClick={() => setConfirming("not_ready")} className="min-h-10 text-sm font-medium text-on-hero">
                   {t.player.notReadyYet}
                 </button>
               ))}

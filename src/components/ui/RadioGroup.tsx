@@ -92,7 +92,7 @@ export function RadioGroup<V extends string>({
               key={option.value}
               className={cn(
                 "relative flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-[10px] px-2 text-center text-sm font-medium text-secondary",
-                "has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-[0_1px_2px_rgba(17,20,18,0.08)]",
+                "has-[:checked]:bg-segment has-[:checked]:text-ink has-[:checked]:shadow-[0_1px_2px_rgba(17,20,18,0.08)]",
                 "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus",
                 "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
               )}

@@ -38,7 +38,7 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Props)
         if (event.target === ref.current) onClose();
       }}
       aria-labelledby={titleId}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto w-full max-w-app rounded-t-[24px] bg-page p-0 text-ink backdrop:bg-primary/40"
+      className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto w-full max-w-app rounded-t-[24px] bg-page p-0 text-ink backdrop:bg-scrim"
     >
       {open && (
         <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">

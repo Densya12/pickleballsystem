@@ -1,7 +1,7 @@
 "use client";
 
 import { StandingsTable } from "@/components/games/StandingsTable";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PlayerSwitches } from "@/components/theme/PlayerSwitches";
 import { BackLink, Notice, PageShell } from "@/components/ui";
 import type { StandingRow } from "@/lib/games/log";
 import { useT } from "@/lib/i18n/client";
@@ -28,7 +28,7 @@ export function StandingsView({
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />
-          <LanguageSwitch />
+          <PlayerSwitches />
         </>
       }
       eyebrow={sessionName}

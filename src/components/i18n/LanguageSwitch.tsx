@@ -9,8 +9,9 @@ import { cn } from "@/lib/cn";
 /**
  * Language choice, saved per device (D20). "compact" is the players' EN | TL
  * switch (top right); "full" is Settings › Language (English | Taglish).
+ * `onHero`: on a surface that is dark in both themes (You're up, D34).
  */
-export function LanguageSwitch({ look = "compact", label }: { look?: "compact" | "full"; label?: string }) {
+export function LanguageSwitch({ look = "compact", label, onHero = false }: { look?: "compact" | "full"; label?: string; onHero?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
@@ -28,7 +29,7 @@ export function LanguageSwitch({ look = "compact", label }: { look?: "compact" |
     <div
       role="radiogroup"
       aria-label={label ?? t.player.languageSwitch}
-      className={cn("flex rounded-control bg-subtle p-[3px]", look === "compact" ? "w-auto" : "w-full")}
+      className={cn("flex rounded-control p-[3px]", onHero ? "bg-white/10" : "bg-subtle", look === "compact" ? "w-auto" : "w-full")}
     >
       {options.map((option) => {
         const checked = option.value === locale;
@@ -43,7 +44,13 @@ export function LanguageSwitch({ look = "compact", label }: { look?: "compact" |
             className={cn(
               "touch-target flex flex-1 items-center justify-center rounded-[10px] font-medium",
               look === "compact" ? "h-8 min-w-10 px-2.5 text-xs" : "h-[34px] text-sm",
-              checked ? "bg-surface text-ink shadow-[0_1px_2px_rgba(17,20,18,0.08)]" : "text-secondary",
+              checked
+                ? onHero
+                  ? "bg-accent text-on-accent"
+                  : "bg-segment text-ink shadow-[0_1px_2px_rgba(17,20,18,0.08)]"
+                : onHero
+                  ? "text-on-dark-muted"
+                  : "text-secondary",
             )}
           >
             {look === "compact" ? option.short : option.long}
