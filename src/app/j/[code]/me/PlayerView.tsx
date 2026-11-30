@@ -180,7 +180,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
                   </Button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirming("not_ready")} className="min-h-10 text-sm font-medium text-on-hero">
+                <button type="button" onClick={() => setConfirming("not_ready")} className="touch-target min-h-10 text-sm font-medium text-on-hero">
                   {t.player.notReadyYet}
                 </button>
               ))}

@@ -47,8 +47,9 @@ async function HomeContent() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-3">
           {live && liveState && <LiveCard session={live} state={liveState} t={t} locale={locale} />}
-          <div className="flex gap-2.5">
-            <Button href="/sessions/new" variant="secondary" size="md" className="flex-1">
+          {/* Phase R: the two buttons stack when both labels don't fit (e.g. Taglish at 320 px). */}
+          <div className="flex flex-wrap gap-2.5">
+            <Button href="/sessions/new" variant="secondary" size="md" className="min-w-fit flex-1">
               <PlusIcon className="size-4" />
               {t.home.newSession}
             </Button>
@@ -58,7 +59,7 @@ async function HomeContent() {
                 href={`/sessions/new?ulitin=${lastRepeatable.id}`}
                 variant="secondary"
                 size="md"
-                className="flex-1"
+                className="min-w-fit flex-1"
                 aria-label={t.home.repeatLastOf(lastRepeatable.name)}
               >
                 <RepeatIcon className="size-4" />

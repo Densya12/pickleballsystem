@@ -265,7 +265,8 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-2">
+        // Phase R: wraps when both don't fit (e.g. Taglish at 320 px); the call stays on the right.
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {staying.length === 0 ? (
             <Button variant="ghost" size="sm" className="-ml-2 font-medium" disabled={busy} onClick={() => setConfirmFormat(true)}>
               {t.live.makeFormat(otherLabel)}
@@ -275,7 +276,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
           )}
           {eligibleCount >= callSize && preview?.status === "no_group" && onCallMixed ? (
             // D25 (f): no group fits the levels; the organizer can play queue order once.
-            <div className="flex flex-col items-end gap-1">
+            <div className="ml-auto flex flex-col items-end gap-1">
               <p className="text-sm text-warn" data-no-level-group="">
                 {noGroupText(t, preview)}
               </p>
@@ -287,6 +288,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
             <Button
               variant="lime"
               size="pill"
+              className="ml-auto"
               disabled={busy}
               aria-label={staying.length > 0 && !released ? `${t.live.callFill(callSize)} · ${court.label}` : undefined}
               onClick={() => onCall(court.id)}
@@ -294,7 +296,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
               {staying.length > 0 && !released ? t.live.callFill(callSize) : t.live.callNext(size)}
             </Button>
           ) : (
-            <Button variant="outline" size="pill" className="text-muted" disabled={busy} onClick={() => onNeedMore(callSize - eligibleCount)}>
+            <Button variant="outline" size="pill" className="ml-auto text-muted" disabled={busy} onClick={() => onNeedMore(callSize - eligibleCount)}>
               {t.live.needMore(callSize - eligibleCount)}
             </Button>
           )}
