@@ -8,13 +8,11 @@ payment tracking, guest check-in). UI copy is English by default with Taglish as
 
 ## Spec and phases
 
-- Source of truth: the **Build Spec** (first titled "Pickleball Open Play Queue — Build Spec"):
-  decisions **D1–D24**, business rules **BR1–BR21**, non-functional rules **NF1–NF14**. Cite the IDs
-  when a change implements or touches one.
+- Source of truth: **`docs/SPEC.md`** (exported from the Build Spec): decisions **D1–D39**, business
+  rules **BR1–BR21**, non-functional rules **NF1–NF14**, and the phased build plan. Cite the IDs when
+  a change implements or touches one.
 - Build **one phase at a time**. Don't start the next phase's features, tables or screens early.
-- Phase 0 (Foundation): design system, base components, Supabase wiring, tests, CI.
-- Phase 1 (Organizers and clubs): Google + magic-link sign-in, clubs/club_staff/club_invites with
-  RLS, settings, co-organizer invites.
+- Release, backup, rollback, env vars and common incidents: **`docs/RUNBOOK.md`**.
 
 ## Brand (D21)
 
@@ -47,6 +45,18 @@ pgTAP tests for its RLS in `supabase/tests/database/`, then `npm run db:types`. 
 before `npx supabase db push`.
 
 Fix failures; don't skip or weaken tests to make them pass.
+
+## Learning notes (every phase)
+
+Kenji wants to learn how each change works. End every phase report with a section
+"Para kay Kenji" in simple Taglish:
+
+- What we built, in 2–3 sentences, as if explaining to a classmate.
+- The flow: what happens step by step when a user taps the feature
+  (screen → server action/RPC → database → Realtime → screen), with file paths.
+- The 2–3 most important files to read, and what to look for in each.
+- One new concept used (e.g. RLS, SECURITY DEFINER, Suspense), explained simply.
+- One small exercise Kenji can try himself (a safe change to read or tweak locally).
 
 ## UI rules (v5 "Clean 2026", D19)
 
