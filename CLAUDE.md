@@ -46,6 +46,18 @@ before `npx supabase db push`.
 
 Fix failures; don't skip or weaken tests to make them pass.
 
+## Learning notes (every phase)
+
+Kenji wants to learn how each change works. End every phase report with a section
+"Para kay Kenji" in simple Taglish:
+
+- What we built, in 2–3 sentences, as if explaining to a classmate.
+- The flow: what happens step by step when a user taps the feature
+  (screen → server action/RPC → database → Realtime → screen), with file paths.
+- The 2–3 most important files to read, and what to look for in each.
+- One new concept used (e.g. RLS, SECURITY DEFINER, Suspense), explained simply.
+- One small exercise Kenji can try himself (a safe change to read or tweak locally).
+
 ## UI rules (v5 "Clean 2026", D19)
 
 Source of truth for the look: `docs/design/v5/`.
