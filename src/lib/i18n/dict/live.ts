@@ -12,6 +12,9 @@ const en = {
   addPlayers: "Add players",
   addWalkInLine: "Add someone by name. They join the end of the line.",
   addQrLine: "Players scan it to check in on their own phone.",
+  // D38: desktop only.
+  addShortcut: "Shortcut: press N to open Add players.",
+  sessionSettings: "Session settings",
   /** "Live · All off · 10 playing · 8 in queue" */
   liveLine: (rotation: string, playing: number, waiting: number) => `Live · ${rotation} · ${playing} playing · ${waiting} in queue`,
   // Courts
@@ -247,6 +250,8 @@ const fil: typeof en = {
   addPlayers: "Magdagdag ng players",
   addWalkInLine: "Idagdag gamit ang pangalan. Sa dulo ng pila sila.",
   addQrLine: "I-scan nila para mag-check in sa sarili nilang phone.",
+  addShortcut: "Shortcut: pindutin ang N para buksan ang Magdagdag ng players.",
+  sessionSettings: "Settings ng session",
   liveLine: (rotation: string, playing: number, waiting: number) => `Live · ${rotation} · ${playing} naglalaro · ${waiting} nakapila`,
   courtMeta: (format: string, game: { number: number; minutes: number } | null) =>
     game ? `Laro ${game.number} · ${game.minutes} min` : `${format} · Bakante`,

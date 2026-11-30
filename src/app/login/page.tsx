@@ -71,7 +71,7 @@ async function LoginContent({ searchParams }: Pick<PageProps<"/login">, "searchP
 function LoginShell({ hero, sheet }: { hero: ReactNode; sheet: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col items-center bg-hero text-on-hero">
-      <div className="flex w-full max-w-app flex-1 flex-col">
+      <div className="flex w-full max-w-app flex-1 flex-col sm:max-w-[480px]">
         <div className="overflow-x-clip px-6 pt-[max(3.5rem,calc(env(safe-area-inset-top)+1rem))] pb-6 [@media(max-height:699px)]:pt-[max(2rem,env(safe-area-inset-top))] [@media(max-height:699px)]:pb-5 [@media(max-height:599px)]:pt-[max(1rem,env(safe-area-inset-top))] [@media(max-height:599px)]:pb-4">
           <Wordmark tone="dark" className="text-3xl" />
           {hero}

@@ -79,6 +79,10 @@ Source of truth for the look: `docs/design/v5/`.
 - Dark theme (D34): every color comes from a token, which `[data-theme="dark"]` re-lights; no
   hard-coded hex in components. Surfaces dark on purpose (Live card, You're up, sign-in) use
   `bg-hero border-hero text-on-hero`, not `bg-primary` (light in dark mode). QR codes sit on `bg-qr`.
+- Responsive shell (D38): phones (< 640 px) never change. Organizer routes live in `src/app/(organizer)/`,
+  whose layout renders the desktop sidebar (>= 1024 px; tab bars are `lg:hidden`). Pick a `PageShell`
+  `width`: `readable` (forms, default), `wide` (lists), `narrow` (player, sign-in, guide, legal). Session
+  pages register with the sidebar via `useSidebarSession` / `<SidebarSession>`.
 
 ## Language (D20)
 

@@ -1,0 +1,160 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DesktopSidebar, isAddPlayersShortcut, mainItemFor, sessionItemFor } from "./DesktopSidebar";
+import { SidebarProvider, SidebarSession } from "./SidebarContext";
+import type { ShellData, SidebarSessionInfo } from "./types";
+
+let pathname = "/";
+vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+
+const ID = "44444444-4444-4444-4444-444444444444";
+const SHELL: ShellData = { clubName: "Pasig Paddlers", userLabel: "Kenji", role: "owner", isAdmin: false };
+const LIVE: SidebarSessionInfo = { id: ID, name: "Friday Night", status: "live", queueCount: 7, paymentsBadge: 3, showPayments: true };
+
+function renderSidebar(shell: ShellData | null = SHELL, session?: SidebarSessionInfo) {
+  return render(
+    <SidebarProvider>
+      <DesktopSidebar shell={shell} />
+      {session && <SidebarSession info={session} />}
+    </SidebarProvider>,
+  );
+}
+
+function setDesktop(matches: boolean) {
+  vi.stubGlobal("matchMedia", vi.fn(() => ({ matches, addEventListener: () => {}, removeEventListener: () => {} })));
+}
+
+beforeEach(() => {
+  pathname = "/";
+  setDesktop(true);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("DesktopSidebar (D38)", () => {
+  it("is desktop only: hidden below 1024 px (lg:flex), not printed", () => {
+    const { container } = renderSidebar();
+    const aside = container.querySelector("aside")!;
+    expect(aside.className).toContain("hidden");
+    expect(aside.className).toContain("lg:flex");
+    expect(aside.className).toContain("w-64");
+    expect(aside.className).toContain("print:hidden");
+  });
+
+  it("shows the mark, the club, Home · Members · Settings with the active one, and the organizer", () => {
+    pathname = "/members/abc";
+    renderSidebar();
+    expect(screen.getByText("Pasig Paddlers")).toBeInTheDocument();
+    const club = screen.getByRole("navigation", { name: "Main menu" });
+    expect(within(club).getByRole("link", { name: "Members" })).toHaveAttribute("aria-current", "page");
+    expect(within(club).getByRole("link", { name: "Members" }).className).toContain("bg-primary");
+    expect(within(club).getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+    expect(within(club).getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
+    expect(within(club).queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.getByText("Kenji")).toBeInTheDocument();
+    expect(screen.getByText("Owner")).toBeInTheDocument();
+    expect(screen.getByText("K")).toBeInTheDocument();
+  });
+
+  it("Admin under Settings only for admins", () => {
+    pathname = "/admin";
+    renderSidebar({ ...SHELL, isAdmin: true, role: "organizer" });
+    expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Organizer")).toBeInTheDocument();
+  });
+
+  it("no session block unless a page registers a session", () => {
+    renderSidebar();
+    expect(screen.queryByRole("navigation", { name: "Session" })).not.toBeInTheDocument();
+  });
+
+  it("a live session: LIVE, its name, + Add players, Courts · Queue (count) · Payments (badge) · Games & standings · Session settings", () => {
+    pathname = `/s/${ID}/queue`;
+    const openSettings = vi.fn();
+    renderSidebar(SHELL, { ...LIVE, openSettings });
+    const block = screen.getByRole("navigation", { name: "Session" });
+    expect(block).toHaveTextContent("LIVE");
+    expect(block).toHaveTextContent("Friday Night");
+    expect(within(block).getByRole("button", { name: "Add players" }).className).toContain("bg-primary");
+    expect(within(block).getByRole("link", { name: "Courts" })).toHaveAttribute("href", `/s/${ID}`);
+    expect(within(block).getByRole("link", { name: "Queue · 7" })).toHaveAttribute("aria-current", "page");
+    expect(within(block).getByRole("link", { name: "Payments, 3 to act on" })).toHaveAttribute("href", `/s/${ID}/payments`);
+    expect(within(block).getByRole("link", { name: "Games & standings" })).toHaveAttribute("href", `/s/${ID}/games`);
+    fireEvent.click(within(block).getByRole("button", { name: "Session settings" }));
+    expect(openSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it("free sessions have no Payments; without the More contents, Session settings links to Courts", () => {
+    renderSidebar(SHELL, { ...LIVE, showPayments: false, queueCount: null });
+    const block = screen.getByRole("navigation", { name: "Session" });
+    expect(within(block).queryByRole("link", { name: /Payments/ })).not.toBeInTheDocument();
+    expect(within(block).getByRole("link", { name: "Queue" })).toBeInTheDocument();
+    expect(within(block).getByRole("link", { name: "Session settings" })).toHaveAttribute("href", `/s/${ID}?settings=1`);
+  });
+
+  it("an ended session: its summary (no Add players)", () => {
+    pathname = `/s/${ID}`;
+    renderSidebar(SHELL, { ...LIVE, status: "ended" });
+    const block = screen.getByRole("navigation", { name: "Session" });
+    expect(within(block).getByRole("link", { name: "Summary" })).toHaveAttribute("aria-current", "page");
+    expect(within(block).queryByRole("button", { name: "Add players" })).not.toBeInTheDocument();
+  });
+
+  it("while loading: the club items are real, the club and organizer are skeletons", () => {
+    renderSidebar(null);
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+    expect(screen.queryByText("Owner")).not.toBeInTheDocument();
+  });
+
+  it("below 1024 px there is no session block at all (the tab bar has the +)", () => {
+    setDesktop(false);
+    renderSidebar(SHELL, LIVE);
+    expect(screen.queryByRole("navigation", { name: "Session" })).not.toBeInTheDocument();
+    act(() => void fireEvent.keyDown(window, { key: "n" }));
+    expect(screen.queryByRole("button", { name: "Add players" })).not.toBeInTheDocument();
+  });
+
+  it("N opens Add players on desktop, with the shortcut tip", () => {
+
+    setDesktop(true);
+    renderSidebar(SHELL, LIVE);
+    act(() => void fireEvent.keyDown(window, { key: "n" }));
+    expect(screen.getByRole("button", { name: "Add players" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Shortcut: press N to open Add players.", { selector: "p" })).toBeInTheDocument();
+  });
+});
+
+describe("sidebar helpers", () => {
+  it("mainItemFor", () => {
+    expect(mainItemFor("/")).toBe("home");
+    expect(mainItemFor("/members")).toBe("members");
+    expect(mainItemFor("/members/new")).toBe("members");
+    expect(mainItemFor("/settings/archived")).toBe("settings");
+    expect(mainItemFor("/admin")).toBe("admin");
+    expect(mainItemFor(`/s/${ID}`)).toBeNull();
+    expect(mainItemFor("/membersx")).toBeNull();
+  });
+
+  it("sessionItemFor", () => {
+    expect(sessionItemFor(`/s/${ID}`, ID)).toBe("courts");
+    expect(sessionItemFor(`/s/${ID}/queue`, ID)).toBe("queue");
+    expect(sessionItemFor(`/s/${ID}/payments`, ID)).toBe("payments");
+    expect(sessionItemFor(`/s/${ID}/games`, ID)).toBe("games");
+    expect(sessionItemFor(`/s/${ID}/walk-in`, ID)).toBeNull();
+    expect(sessionItemFor("/s/other", ID)).toBeNull();
+  });
+
+  it("isAddPlayersShortcut: N or n, no modifiers, not repeated, not while typing", () => {
+    const button = document.createElement("button");
+    const input = document.createElement("input");
+    const area = document.createElement("textarea");
+    const base = { metaKey: false, ctrlKey: false, altKey: false, repeat: false, target: button };
+    expect(isAddPlayersShortcut({ ...base, key: "n" })).toBe(true);
+    expect(isAddPlayersShortcut({ ...base, key: "N" })).toBe(true);
+    expect(isAddPlayersShortcut({ ...base, key: "m" })).toBe(false);
+    expect(isAddPlayersShortcut({ ...base, key: "n", metaKey: true })).toBe(false);
+    expect(isAddPlayersShortcut({ ...base, key: "n", ctrlKey: true })).toBe(false);
+    expect(isAddPlayersShortcut({ ...base, key: "n", repeat: true })).toBe(false);
+    expect(isAddPlayersShortcut({ ...base, key: "n", target: input })).toBe(false);
+    expect(isAddPlayersShortcut({ ...base, key: "n", target: area })).toBe(false);
+  });
+});

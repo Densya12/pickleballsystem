@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
   return (
-    <Suspense fallback={<PageShell>{null}</PageShell>}>
+    <Suspense fallback={<PageShell width="narrow">{null}</PageShell>}>
       <InviteContent params={params} />
     </Suspense>
   );
@@ -33,7 +33,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 
   if (status === "valid" && preview?.already_staff) {
     return (
-      <PageShell title={t.club.inviteAlready(preview.club_name)} titleSize="xl" footer={<Button href="/" fullWidth>{t.club.inviteGoHome}</Button>}>
+      <PageShell width="narrow" title={t.club.inviteAlready(preview.club_name)} titleSize="xl" footer={<Button href="/" fullWidth>{t.club.inviteGoHome}</Button>}>
         {null}
       </PageShell>
     );
@@ -41,7 +41,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 
   if (status === "valid" && preview) {
     return (
-      <PageShell title={t.club.inviteJoinTitle(preview.club_name)} titleSize="xl" footer={<JoinForm token={token} />}>
+      <PageShell width="narrow" title={t.club.inviteJoinTitle(preview.club_name)} titleSize="xl" footer={<JoinForm token={token} />}>
         <Card>
           <p>{t.club.inviteJoinBody}</p>
         </Card>
@@ -50,7 +50,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
   }
 
   return (
-    <PageShell
+    <PageShell width="narrow"
       title={t.club.inviteUnusable}
       titleSize="xl"
       footer={

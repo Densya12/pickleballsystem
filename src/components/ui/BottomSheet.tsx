@@ -11,7 +11,12 @@ type Props = {
   children: ReactNode;
 };
 
-/** A modal sheet from the bottom (native <dialog>: focus trap and Escape for free). */
+/**
+ * A modal sheet from the bottom (native <dialog>: focus trap, Escape, the
+ * scrim and focus return for free). D38: phones as before (the 430 px
+ * column); tablets (>= 640 px) a bottom sheet capped at 560 px, centered;
+ * desktop (>= 1024 px) a centered dialog, same API.
+ */
 export function BottomSheet({ open, onClose, title, subtitle, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -38,11 +43,16 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Props)
         if (event.target === ref.current) onClose();
       }}
       aria-labelledby={titleId}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto w-full max-w-app rounded-t-[24px] bg-page p-0 text-ink backdrop:bg-scrim"
+      data-sheet=""
+      className={
+        "fixed inset-x-0 top-auto bottom-0 m-0 mx-auto w-full max-w-app rounded-t-[24px] bg-page p-0 text-ink backdrop:bg-scrim " +
+        "sm:max-w-[560px] " +
+        "lg:inset-0 lg:m-auto lg:h-fit lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:rounded-[24px] lg:shadow-float"
+      }
     >
       {open && (
-        <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-input" />
+        <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:px-6 lg:pt-6 lg:pb-6">
+          <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-input lg:hidden" />
           <div className="px-1">
             <h2 id={titleId} className="font-display text-xl [overflow-wrap:anywhere]">
               {title}

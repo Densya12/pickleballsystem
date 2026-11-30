@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/app/settings/actions", () => ({ signOutAction: vi.fn() }));
+vi.mock("@/app/(organizer)/settings/actions", () => ({ signOutAction: vi.fn() }));
 
 import { en, fil } from "@/lib/i18n/dictionary";
 import { InviteOnly } from "./InviteOnly";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveAsMemberAction } from "@/app/s/[id]/_lib/member-actions";
+import { saveAsMemberAction } from "@/app/(organizer)/s/[id]/_lib/member-actions";
 import { Button, Notice } from "@/components/ui";
 import { CheckIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";

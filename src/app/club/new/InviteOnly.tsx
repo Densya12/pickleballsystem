@@ -1,6 +1,6 @@
 import { Button, Card } from "@/components/ui";
 import type { Dictionary } from "@/lib/i18n/dictionary";
-import { signOutAction } from "@/app/settings/actions";
+import { signOutAction } from "@/app/(organizer)/settings/actions";
 
 /**
  * D31: during the pilot, a signed-in organizer who isn't on the allowlist and

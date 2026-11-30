@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /** After leaving (BR18). Joining again puts the player at the end of the queue. */
 export default function ByePage({ params }: PageProps<"/j/[code]/bye">) {
   return (
-    <Suspense fallback={<PageShell>{null}</PageShell>}>
+    <Suspense fallback={<PageShell width="narrow">{null}</PageShell>}>
       <Bye params={params} />
     </Suspense>
   );
@@ -21,7 +21,7 @@ export default function ByePage({ params }: PageProps<"/j/[code]/bye">) {
 async function Bye({ params }: Pick<PageProps<"/j/[code]/bye">, "params">) {
   const [{ code }, t] = await Promise.all([params, getT()]);
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <span />

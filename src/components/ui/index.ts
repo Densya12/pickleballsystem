@@ -8,7 +8,7 @@ export { IconButton, IconLink } from "./IconButton";
 export { Input, type InputProps } from "./Input";
 export { EmptyState, ListGroup, ListRow, RowText, Section, SectionLabel } from "./List";
 export { Notice, type NoticeKind, type NoticeProps } from "./Notice";
-export { PageShell, type PageShellProps } from "./PageShell";
+export { PageShell, pageColumn, type PageShellProps, type PageWidth } from "./PageShell";
 export { RadioGroup, type RadioGroupProps, type RadioOption } from "./RadioGroup";
 export { StatusChip, type StatusKind } from "./StatusChip";
 export { Stepper, type StepperProps } from "./Stepper";

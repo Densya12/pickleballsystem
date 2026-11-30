@@ -24,7 +24,7 @@ export function StandingsView({
   const t = useT();
   const sync = useSessionSync(sessionId);
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />

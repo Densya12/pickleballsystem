@@ -22,7 +22,7 @@ export default function GuidePage() {
 async function Guide() {
   const t = await getT();
   return (
-    <PageShell
+    <PageShell width="narrow"
       className="print:bg-surface"
       top={<BackLink href="/settings" label={t.settings.title} />}
       title={t.guide.title}
