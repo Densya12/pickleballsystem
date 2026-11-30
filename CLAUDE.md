@@ -8,13 +8,11 @@ payment tracking, guest check-in). UI copy is English by default with Taglish as
 
 ## Spec and phases
 
-- Source of truth: the **Build Spec** (first titled "Pickleball Open Play Queue — Build Spec"):
-  decisions **D1–D24**, business rules **BR1–BR21**, non-functional rules **NF1–NF14**. Cite the IDs
-  when a change implements or touches one.
+- Source of truth: **`docs/SPEC.md`** (exported from the Build Spec): decisions **D1–D39**, business
+  rules **BR1–BR21**, non-functional rules **NF1–NF14**, and the phased build plan. Cite the IDs when
+  a change implements or touches one.
 - Build **one phase at a time**. Don't start the next phase's features, tables or screens early.
-- Phase 0 (Foundation): design system, base components, Supabase wiring, tests, CI.
-- Phase 1 (Organizers and clubs): Google + magic-link sign-in, clubs/club_staff/club_invites with
-  RLS, settings, co-organizer invites.
+- Release, backup, rollback, env vars and common incidents: **`docs/RUNBOOK.md`**.
 
 ## Brand (D21)
 

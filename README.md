@@ -3,7 +3,10 @@
 Mobile-first web app (PWA) for running pickleball open play: queue and rotation rules for the
 organizer, payment tracking, and guest check-in for players.
 
-**Status: Phase 7 (pilot ready).** Organizers run open play from one phone: courts and queue
+**Status: in pilot with one club.** What the app should do: [docs/SPEC.md](docs/SPEC.md). How to
+release, back up and roll back: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
+Organizers run open play from one phone: courts and queue
 (doubles and singles, all-off or winners-stay rotation), walk-ins and club members, payments
 (GCash reference or cash, pay-first holds), undo for 30 seconds, an offline outbox, call-outs read
 aloud (Tagatawag), and a session summary with a CSV export. Players check in from the club's QR on
