@@ -36,6 +36,7 @@ export function HomeSkeleton() {
       eyebrow={<SkeletonLine size="inherit" width={150} />}
       titleSkeleton="62%"
       titleSize="xl"
+      width="wide"
       tabBar={<MainTabBar current="home" />}
     >
       <SkeletonRegion className="flex flex-col gap-6">
@@ -118,6 +119,7 @@ export function MembersSkeleton() {
           </Button>
         </>
       }
+      width="wide"
       tabBar={<MainTabBar current="members" />}
     >
       <SkeletonRegion className="flex flex-col gap-3">
@@ -313,7 +315,7 @@ export function NewSessionSkeleton() {
 export function GuideSkeleton() {
   const t = useT();
   return (
-    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.guide.title} subtitle={t.guide.subtitle}>
+    <PageShell width="narrow" top={<BackLink href="/settings" label={t.settings.title} />} title={t.guide.title} subtitle={t.guide.subtitle}>
       <SkeletonRegion className="flex flex-col gap-5">
         {[0, 1, 2, 3].map((i) => (
           <SkeletonCard key={i} className="flex flex-col gap-2">

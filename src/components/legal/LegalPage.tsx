@@ -13,7 +13,7 @@ export function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
   return (
     <Suspense
       fallback={
-        <PageShell titleSkeleton="50%">
+        <PageShell width="narrow" titleSkeleton="50%">
           <Card className="flex flex-col gap-2">
             <SkeletonLine width="90%" />
             <SkeletonLine width="80%" />
@@ -32,7 +32,7 @@ async function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
   const sections = kind === "terms" ? t.legal.termsSections : t.legal.privacySections;
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <BackLink href="/login" label={t.auth.pageTitle} />

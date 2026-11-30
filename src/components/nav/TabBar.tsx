@@ -35,7 +35,8 @@ const item =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
- * A floating pill tab bar at the bottom (D19), above the home indicator.
+ * A floating pill tab bar at the bottom (D19), above the home indicator, on
+ * phones and tablets; from 1024 px the desktop sidebar replaces it (D38).
  * With `center`, a raised round button sits after the first `centerAfter`
  * tabs (D36); it rises about 14 px above the bar, which the pages' bottom
  * padding (PageShell) and the offline guard's position already leave room for.
@@ -117,7 +118,7 @@ export function TabBar({
   return (
     <nav
       aria-label={label}
-      className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] left-1/2 z-30 flex -translate-x-1/2 gap-0.5 rounded-full border border-tabbar bg-surface/95 p-1.5 shadow-float backdrop-blur print:hidden"
+      className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] left-1/2 z-30 flex -translate-x-1/2 gap-0.5 rounded-full border border-tabbar bg-surface/95 p-1.5 shadow-float backdrop-blur lg:hidden print:hidden"
     >
       {tabs}
     </nav>

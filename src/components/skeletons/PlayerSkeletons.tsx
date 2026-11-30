@@ -34,7 +34,7 @@ const languageTop = (
 /** Check-in: session line and name, the name/level card, the payment card, Join queue. */
 export function CheckInSkeleton() {
   return (
-    <PageShell top={languageTop} eyebrow={<SkeletonLine size="inherit" width={140} />} titleSkeleton="74%">
+    <PageShell width="narrow" top={languageTop} eyebrow={<SkeletonLine size="inherit" width={140} />} titleSkeleton="74%">
       <SkeletonRegion className="flex flex-col gap-3">
         <SkeletonCard className="flex flex-col gap-4">
           <SkeletonField labelWidth={48} />
@@ -67,7 +67,7 @@ export function CheckInSkeleton() {
 export function PlaceInLineSkeleton() {
   const t = useT();
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={languageTop}
       eyebrow={<SkeletonLine size="inherit" width={150} />}
       titleSkeleton="42%"
@@ -106,7 +106,7 @@ export function PlayerCourtsSkeleton() {
   const t = useT();
   const code = String(useParams<{ code: string }>().code ?? "");
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />
@@ -148,7 +148,7 @@ export function PlayerStandingsSkeleton() {
   const t = useT();
   const code = String(useParams<{ code: string }>().code ?? "");
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />

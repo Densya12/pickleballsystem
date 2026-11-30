@@ -44,7 +44,7 @@ async function PwestoContent({ params }: Pick<PageProps<"/j/[code]/me">, "params
 async function Ended({ standingsHref }: { standingsHref?: string }) {
   const t = await getT();
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <span />

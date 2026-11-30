@@ -39,7 +39,7 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
   const lineup = courtsLineup(view.players, view.courtFormats, view.rules, undefined, predictedIds(view.preview, view.courtFormats));
 
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <BackLink href={`/j/${code}/me`} label={t.player.backToPlace} />

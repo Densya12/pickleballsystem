@@ -127,7 +127,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
     const game = view.games.find((g) => g.id === state.gameId);
     return (
       <div className="flex min-h-dvh flex-col bg-hero text-on-hero" data-live-sync={sync} data-state="playing">
-        <div className="mx-auto flex w-full max-w-app flex-1 flex-col px-6 pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="mx-auto flex w-full max-w-app flex-1 flex-col px-6 sm:max-w-[480px] pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex min-h-11 items-center justify-between">
             <span className="text-sm text-on-dark-muted">{view.session.name}</span>
             <PlayerSwitches onHero />
@@ -340,7 +340,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
   }
 
   return (
-    <PageShell top={top} eyebrow={view.session.name} title={title} footer={footer}>
+    <PageShell width="narrow" top={top} eyebrow={view.session.name} title={title} footer={footer}>
       <div className="flex flex-col gap-3" data-live-sync={sync} data-state={state.kind}>
         {notices}
         {body}

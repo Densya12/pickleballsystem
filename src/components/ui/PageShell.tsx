@@ -17,15 +17,34 @@ export type PageShellProps = {
   children: ReactNode;
   /** The screen's one main button, kept at the bottom. */
   footer?: ReactNode;
-  /** A floating tab bar; content is padded so nothing hides behind it. */
+  /** A floating tab bar; content is padded so nothing hides behind it. Hidden from 1024 px (the sidebar takes over, D38). */
   tabBar?: ReactNode;
+  /**
+   * D38 widths. Phones (< 640 px) always get the 430 px column.
+   * - readable (default): forms and settings; 720 px on tablets, a ~640 px column on desktop.
+   * - wide: lists (Home, Members, Courts, Queue, Payments, Games); 720 px on tablets, up to ~1200 px on desktop.
+   * - narrow: player pages, sign-in, guide and legal pages; the phone layout, centered, up to 480 px.
+   */
+  width?: PageWidth;
   className?: string;
 };
 
-const column = "mx-auto w-full max-w-app px-4";
+export type PageWidth = "readable" | "wide" | "narrow";
+
+const WIDTHS: Record<PageWidth, string> = {
+  // Each includes the side padding: 16 px, then 32 px on desktop.
+  readable: "max-w-app px-4 sm:max-w-[720px] lg:max-w-[704px] lg:px-8",
+  wide: "max-w-app px-4 sm:max-w-[720px] lg:max-w-[1264px] lg:px-8",
+  narrow: "max-w-app px-4 sm:max-w-[480px]",
+};
+
+export function pageColumn(width: PageWidth = "readable"): string {
+  return cn("mx-auto w-full", WIDTHS[width]);
+}
 
 /** Mobile-first frame (D19): top row, large title, content, then a main button or a tab bar. */
-export function PageShell({ top, eyebrow, title, titleSkeleton, titleSize = "lg", subtitle, children, footer, tabBar, className }: PageShellProps) {
+export function PageShell({ top, eyebrow, title, titleSkeleton, titleSize = "lg", subtitle, children, footer, tabBar, width = "readable", className }: PageShellProps) {
+  const column = pageColumn(width);
   const titleClass = cn("title-large [overflow-wrap:anywhere]", titleSize === "xl" && "text-3xl tracking-[-0.5px]", Boolean(eyebrow) && "mt-0.5");
   return (
     <div className={cn("flex min-h-dvh flex-col bg-page", className)}>
@@ -49,7 +68,8 @@ export function PageShell({ top, eyebrow, title, titleSkeleton, titleSize = "lg"
         className={cn(
           column,
           "flex-1 pt-4",
-          tabBar ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : footer ? "pb-6" : "pb-10",
+          // The floating tab bar (phones and tablets) needs room; on desktop the sidebar replaces it.
+          tabBar ? "pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10" : footer ? "pb-6" : "pb-10",
         )}
       >
         {children}

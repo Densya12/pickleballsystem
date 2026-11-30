@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  */
 export default function ClubEntryPage({ params }: PageProps<"/c/[code]">) {
   return (
-    <Suspense fallback={<PageShell>{null}</PageShell>}>
+    <Suspense fallback={<PageShell width="narrow">{null}</PageShell>}>
       <ClubEntryContent params={params} />
     </Suspense>
   );
@@ -32,7 +32,7 @@ async function ClubEntryContent({ params }: Pick<PageProps<"/c/[code]">, "params
   const t = await getT();
 
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={
         <>
           <span />

@@ -42,7 +42,7 @@ async function CheckInContent({ params }: Pick<PageProps<"/j/[code]">, "params">
   const [preview, t] = await Promise.all([code ? getCheckinPreview(code) : Promise.resolve(null), getT()]);
   if (!code || !preview || preview.status !== "live") {
     return (
-      <PageShell top={languageTop} title={t.player.closedTitle}>
+      <PageShell width="narrow" top={languageTop} title={t.player.closedTitle}>
         <Notice kind="error">{t.player.closed}</Notice>
       </PageShell>
     );
@@ -53,7 +53,7 @@ async function CheckInContent({ params }: Pick<PageProps<"/j/[code]">, "params">
   if (view?.me) redirect(`/j/${code}/me`);
 
   return (
-    <PageShell
+    <PageShell width="narrow"
       top={languageTop}
       eyebrow={
         <span className="flex items-center gap-1.5">
