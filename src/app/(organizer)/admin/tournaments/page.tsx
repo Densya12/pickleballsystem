@@ -18,7 +18,7 @@ async function Content() {
   return <PageShell title={t.tournament.title} top={<BackLink href="/admin" label={t.admin.title} />} subtitle={t.tournament.privacy}>
     <div className="flex flex-col gap-6">
       <DraftForm />
-      {data?.length ? <ListGroup>{data.map((draft) => <ListRow key={draft.id} href={`/admin/tournaments/${draft.id}`}><RowText title={draft.name} detail={t.tournament.draft} /></ListRow>)}</ListGroup> : <p className="text-muted">{t.tournament.empty}</p>}
+      {data?.length ? <ListGroup>{data.map((draft) => <ListRow key={draft.id} href={`/admin/tournaments/${draft.id}`}><RowText title={draft.name} detail={draft.status === "draft" ? t.tournament.draft : t.tournament.drawn} /></ListRow>)}</ListGroup> : <p className="text-muted">{t.tournament.empty}</p>}
     </div>
   </PageShell>;
 }

@@ -64,6 +64,37 @@ locally for review with `npx supabase migration up --local`, then `npm run db:ty
 application remains Kenji's responsibility after SQL review. T1 refreshes the desk screen after
 a successful Server Action.
 
+## T2 pool draw for review (D44)
+
+Open an admin tournament and choose **Pool draw**. Configure pool count and teams advancing per
+pool. A draw requires 4–64 confirmed roster entries, at least two entries per pool, and qualifiers
+that every pool can supply. The screen shows balanced pool sizes and fixture counts before drawing.
+The proposed Kapatid Cup example is 32 teams, eight pools, two qualifiers; it is not a fixed format.
+
+Random and manual previews are browser state only: neither changes the saved roster or revision.
+Changing configuration clears the preview. A slot's accessible team selector swaps with the chosen
+team's previous slot, preserving both exact coverage and balanced sizes. Regenerating a random
+preview is allowed until confirmation. Reloading discards an unconfirmed preview.
+
+Confirmation explicitly locks the roster, draft details, pool assignments and draw settings.
+`admin_confirm_tournament_draw` locks the tournament row, checks the preview revision and validates
+all assignments against that event's roster. It saves pools, ordered membership, generated fixtures
+and the drawn status in one transaction. The database generates its own circle-method fixtures;
+it never accepts a browser-supplied fixture list. Odd pools have idle rounds, not fake opponents.
+
+A request UUID and its original revision/payload make exact confirmation retries idempotent.
+A changed payload under the same UUID is rejected; a competing different confirmation cannot
+replace a saved draw. T1's shared draft guard rejects all subsequent roster/detail edits.
+The new admin state RPC returns roster, revision, status, pools and fixtures in one snapshot.
+All new tables have RLS and no direct client access. New RPCs check platform-admin authorization;
+no court-scorer permissions or public reads are introduced.
+
+Migration: `supabase/migrations/20261206120000_tournament_pool_draw.sql`. Only local Supabase is
+used for implementation verification; Kenji reviews and applies the remote migration.
+Required examples: 32/8 → 48 fixtures; 30/8 → six pools of four and two of three, 42 fixtures;
+4/1 → six fixtures. Expand **Round-robin fixtures** within a pool to see opponents and idle rounds.
+Fixtures refer to roster entries, with no pair/squad, category lineup, scoring or knockout decisions.
+
 ## Data model (sketch — refine in T1)
 
 | Table | Holds |
