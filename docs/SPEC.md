@@ -127,6 +127,12 @@ All twenty decisions are settled. Approved rows are not reopened without new evi
 | D39 | Responsive shell (W1) | Approved | Phone (<640px) unchanged. Tablet 640–1023px: content in a 720px column, sheets 560px wide. Desktop ≥1024px: 256px sidebar with + Add players and the N shortcut, sheets open as dialogs, More becomes Session settings. Mobile stays the priority (design: UI canvas v12). Shipped in PR #29; the commit message calls it D38, which is locked partners in this table |
 | D44 | Tournament mode (admin only) | Approved (planned T1–T6) | First use: Kapatid Cup 2026, a municipal inter-barangay tournament. Creating and running tournaments is for platform admins only (private.platform\_admins), checked in the database, not only hidden in the UI; clubs never see it. Players and spectators still open the public live board by link or QR, with no sign-in. Team count, pool size and teams advancing per pool are settings, not code (Kapatid Cup: 32 teams, 8 pools of 4, top 2 to a Round of 16); uneven pools differ by at most one team, non-power-of-two brackets use byes; 4 to 64 teams at first. Teams are editable until the draw; a withdrawal after the draw forfeits its games. D40–D43 are reserved for the on-hold P1/P2 proposals |
 
+**D44 follow-up (planned for T3–T6).** Platform admins run the tournament desk. Signed-in court
+scorers can record points during play and submit final results for their assigned event and court.
+The desk handles final-result corrections. Each saved point updates the public phone board and the
+event's fullscreen TV view. See
+[court scorers and the shared TV](TOURNAMENT.md#court-scorers-and-one-shared-tv-t3t6).
+
 ## Business rules
 
 The queue is first come, first served; a player is skipped only while unpaid (when pay-first is on) or paused, and keeps their place. Each rule has an ID so tests can point at it.

@@ -1,0 +1,69 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { requireTournamentAdmin } from "@/lib/tournament/admin";
+import { getT } from "@/lib/i18n/server";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { entryErrors, type RosterEntry } from "@/lib/tournament/roster";
+
+export type TournamentResult = { error?: string; id?: string };
+export type DraftInput = { name: string; date: string; courts: string };
+
+function errorMessage(message: string, t: Dictionary) {
+  if (message.includes("tournament_stale")) return t.tournament.stale;
+  if (message.includes("tournament_roster_limit")) return t.tournament.limit;
+  if (message.includes("not_found") || message.includes("not_draft")) return t.tournament.notFound;
+  if (message.includes("invalid_tournament_roster")) return t.tournament.importInvalid;
+  return t.tournament.error;
+}
+
+export async function saveDraftAction(id: string | null, revision: number, input: DraftInput): Promise<TournamentResult> {
+  const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
+  if (!input.name.trim() || [...input.name.trim()].length > 120) return { error: t.tournament.invalidName };
+  if (input.courts && (!/^\d+$/.test(input.courts) || +input.courts < 1 || +input.courts > 64)) return { error: t.tournament.invalidCourts };
+  if (input.date && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !Number.isFinite(Date.parse(input.date)) || new Date(input.date).toISOString().slice(0, 10) !== input.date)) return { error: t.tournament.invalidDate };
+  const args = { p_name: input.name.trim(), p_event_date: input.date || undefined, p_court_count: input.courts ? +input.courts : undefined };
+  if (id) {
+    const { error } = await db.rpc("admin_update_tournament", { ...args, p_id: id, p_revision: revision });
+    if (error) return { error: errorMessage(error.message, t) };
+  } else {
+    const { data, error } = await db.rpc("admin_create_tournament", args);
+    if (error || !data) return { error: errorMessage(error?.message ?? "", t) };
+    refresh();
+    return { id: data };
+  }
+  refresh();
+  return {};
+}
+
+export async function saveTeamAction(tournamentId: string, revision: number, entry: RosterEntry, teamId?: string): Promise<TournamentResult> {
+  const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
+  if (entryErrors(entry).length) return { error: t.tournament.importInvalid };
+  const { error } = await db.rpc("admin_save_tournament_team", {
+    p_tournament_id: tournamentId, p_revision: revision, p_name: entry.name.trim(),
+    p_players: entry.players.map((p) => p.trim()), p_team_id: teamId,
+  });
+  if (error) return { error: errorMessage(error.message, t) };
+  refresh();
+  return {};
+}
+
+export async function removeTeamAction(tournamentId: string, revision: number, teamId: string): Promise<TournamentResult> {
+  const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
+  const { error } = await db.rpc("admin_remove_tournament_team", { p_tournament_id: tournamentId, p_revision: revision, p_team_id: teamId });
+  if (error) return { error: errorMessage(error.message, t) };
+  refresh();
+  return {};
+}
+
+export async function importRosterAction(tournamentId: string, revision: number, entries: RosterEntry[]): Promise<TournamentResult> {
+  const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
+  if (!entries.length || entries.length > 64) return { error: t.tournament.limit };
+  if (entries.some((e) => entryErrors(e).length)) return { error: t.tournament.importInvalid };
+  const { error } = await db.rpc("admin_import_tournament_teams", { p_tournament_id: tournamentId, p_revision: revision,
+    p_rows: entries.map((e) => ({ name: e.name.trim(), players: e.players.map((p) => p.trim()) })),
+  });
+  if (error) return { error: errorMessage(error.message, t) };
+  refresh();
+  return {};
+}

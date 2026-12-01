@@ -3,6 +3,7 @@ import { DesktopSidebar } from "@/components/shell/DesktopSidebar";
 import { SidebarProvider } from "@/components/shell/SidebarContext";
 import type { ShellData } from "@/components/shell/types";
 import { getAuthUser, getCurrentMembership } from "@/lib/auth/dal";
+import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -32,7 +33,11 @@ async function getShellData(): Promise<ShellData | null> {
   if (!user) return null;
   const supabase = await createClient();
   const [membership, admin] = await Promise.all([getCurrentMembership(user.id), supabase.rpc("is_platform_admin")]);
-  if (!membership) return null;
+  if (!membership) {
+    if (admin.data !== true) return null;
+    const t = await getT();
+    return { clubName: t.admin.title, userLabel: user.name ?? user.email ?? "", role: "admin", isAdmin: true };
+  }
   return {
     clubName: membership.club.name,
     userLabel: user.name ?? user.email ?? "",

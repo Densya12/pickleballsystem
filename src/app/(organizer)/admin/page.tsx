@@ -3,12 +3,13 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminSkeleton } from "@/components/skeletons/OrganizerSkeletons";
-import { BackLink, PageShell } from "@/components/ui";
+import { BackLink, Button, ListGroup, ListRow, PageShell } from "@/components/ui";
 import { requireUser } from "@/lib/auth/dal";
 import { originFromHeaders } from "@/lib/http/origin";
 import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { signOutAction } from "../settings/actions";
 import { AdminView } from "./AdminView";
 
 export const metadata: Metadata = {
@@ -41,7 +42,19 @@ async function AdminContent() {
   const origin = originFromHeaders(headerList);
 
   return (
-    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.admin.title} titleSize="xl">
+    <PageShell
+      top={
+        <>
+          <BackLink href="/" label={t.nav.home} />
+          <form action={signOutAction}>
+            <Button type="submit" variant="ghost" size="md">{t.settings.signOut}</Button>
+          </form>
+        </>
+      }
+      title={t.admin.title}
+      titleSize="xl"
+    >
+      <ListGroup className="mb-6"><ListRow href="/admin/tournaments">{t.tournament.title}</ListRow></ListGroup>
       <AdminView
         links={(invites.data ?? []).map((i) => ({
           id: i.id,

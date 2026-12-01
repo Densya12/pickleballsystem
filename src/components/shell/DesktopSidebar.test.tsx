@@ -62,6 +62,16 @@ describe("DesktopSidebar (D38)", () => {
     expect(screen.getByText("Organizer")).toBeInTheDocument();
   });
 
+  it("D44: a clubless admin can open tournaments without club navigation", () => {
+    pathname = "/admin/tournaments/example";
+    renderSidebar({ clubName: "Admin", userLabel: "Desk", role: "admin", isAdmin: true });
+    const nav = screen.getByRole("navigation", { name: "Main menu" });
+    expect(within(nav).getByRole("link", { name: "Tournaments" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
+    expect(within(nav).queryByRole("link", { name: "Members" })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
+  });
+
   it("no session block unless a page registers a session", () => {
     renderSidebar();
     expect(screen.queryByRole("navigation", { name: "Session" })).not.toBeInTheDocument();

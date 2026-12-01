@@ -37,7 +37,7 @@ export function mainItemFor(pathname: string): "home" | "members" | "settings" |
   if (pathname === "/") return "home";
   if (pathname === "/members" || pathname.startsWith("/members/")) return "members";
   if (pathname === "/settings" || pathname.startsWith("/settings/")) return "settings";
-  if (pathname === "/admin") return "admin";
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return "admin";
   return null;
 }
 
@@ -92,12 +92,17 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
       </div>
 
       <nav aria-label={t.nav.mainMenu} className="px-3">
-        <p className="section-label mb-1 px-3">{t.settings.club}</p>
+        <p className="section-label mb-1 px-3">{shell?.role === "admin" ? t.admin.title : t.settings.club}</p>
         <ul className="flex flex-col gap-0.5">
+          {shell?.role !== "admin" && <>
           <Item href="/" icon={<HomeIcon />} label={t.nav.home} active={main === "home"} />
           <Item href="/members" icon={<UsersIcon />} label={t.nav.members} active={main === "members"} />
           <Item href="/settings" icon={<GearIcon />} label={t.nav.settings} active={main === "settings"} />
-          {shell?.isAdmin && <Item href="/admin" icon={null} label={t.admin.settingsLink} active={main === "admin"} indent />}
+          </>}
+          {shell?.isAdmin && <>
+            <Item href="/admin" icon={null} label={t.admin.settingsLink} active={pathname === "/admin"} indent />
+            <Item href="/admin/tournaments" icon={null} label={t.tournament.title} active={pathname.startsWith("/admin/tournaments")} indent />
+          </>}
         </ul>
       </nav>
 
@@ -111,7 +116,7 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
             </span>
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">{shell.userLabel}</span>
-              <span className="text-sm text-muted">{shell.role === "owner" ? t.settings.owner : t.settings.organizer}</span>
+              <span className="text-sm text-muted">{shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : t.settings.organizer}</span>
             </span>
           </>
         ) : (

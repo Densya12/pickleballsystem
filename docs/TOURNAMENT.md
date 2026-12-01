@@ -13,13 +13,13 @@ players and spectators.
 
 ## Product rules (approved)
 
-- **Admin only (D44).** Creating and running tournaments is for platform admins only
-  (`private.platform_admins`, `private.is_platform_admin()`, `private.assert_platform_admin()` from
-  migration 20261203120000). Every tournament RPC checks it in the database; hiding the UI is not enough.
-  Clubs and organizers never see tournament mode. Tournament desk staff are made platform admins by hand
-  (SQL editor) before an event and removed after (see docs/ops/invite-only.md).
+- **Tournament desk (D44).** Platform admins create tournaments, manage the event, call matches,
+  assign scorers and correct saved results. T1 draft access uses `private.platform_admins` and its
+  existing database checks. T3 adds a court-scoped exception to the original admin-only plan for
+  live point entry and initial result submission. Club organizer status grants no tournament permissions.
 - **Public board.** Players and spectators open a public live board by link or QR: courts now, up next,
-  pool standings, bracket. Read only, no sign-in (same pattern as the player courts view).
+  pool standings, bracket. Read only, no sign-in (same pattern as the player courts view). T5 also
+  includes a fullscreen layout for one shared TV covering all courts at the event.
 - **Numbers are settings, not code.** Team count, teams per pool, teams advancing per pool are stored per
   tournament. Kapatid Cup: 32 teams, 8 pools of 4, top 2 to a Round of 16, then QF, SF, Final (63 games).
   - Uneven pools differ by at most one team (30 teams in pools of 4 → some pools of 3).
@@ -27,9 +27,42 @@ players and spectators.
   - Limits at first: 4 to 64 teams.
 - **Teams are editable until the draw.** After the draw the list is locked; a team that withdraws forfeits
   its remaining games (loss, no score).
-- **Scores are entered at the tournament desk** (admin accounts). Score corrections are allowed and
-  everything derived (standings, bracket) follows.
+- **Scoring from multiple courts.** A signed-in scorer uses their own phone to add points as play
+  progresses and submit a final result for matches on their assigned court. The desk can score any
+  court and correct finalized results. Every update uses the same tournament and match records.
 - **The desk calls each match.** The app proposes the next match for a free court; a person taps Call.
+
+## T1 implementation for review (D44)
+
+The working tree implements private draft setup and roster management at `/admin/tournaments`.
+Only platform admins can open it, including admins without a club. The existing `/admin` page
+links to Tournaments and provides Sign out. Admins without a club land on the tournament list
+after sign-in.
+
+- Require a tournament name (1–120 characters); date and court count are optional. Drafts allow
+  0–64 roster entries; the four-team minimum belongs to a later draw, not draft saving.
+- Each entry has a team/barangay name and 1–64 player names (1–100 characters each). This is a
+  storage safety limit, not a decision that an entry is a pair or a squad.
+- Paste one entry per line: `Team name | Player 1 | Player 2 | …` (no header). Preview rows can be
+  corrected before saving. Invalid rows block the entire import. Imports append to the saved
+  roster and run in one database transaction; an error rolls back every inserted row.
+- Possible duplicates (normalized team names or repeated player names, including saved entries)
+  are warnings requiring review in the UI. They are not unique database constraints: different
+  people may share names. Existing roster rows also display the warnings.
+- Every read/write RPC reuses the existing platform-admin check. Both tables have RLS enabled
+  and no direct client access. Edits lock the parent draft and compare its revision, so a stale
+  screen must reload instead of silently overwriting another admin's changes.
+- Registration and the ₱300 payment are verified outside Pilaball; the organizers supply the
+  confirmed roster. The fee basis and event-day registration policy remain unconfirmed.
+- T1 has no payment tracking, public registration, arrival check-in, pool allocations, matches,
+  scoring settings, tiebreakers, bracket, or public board. Those need their later phase decisions.
+
+Migrations: `supabase/migrations/20261205120000_tournament_drafts.sql` and
+`supabase/migrations/20261205120100_tournament_creator_on_delete.sql`. The follow-up clears the
+creator reference when an account is deleted and preserves the draft and roster. Apply both
+locally for review with `npx supabase migration up --local`, then `npm run db:types`. Remote
+application remains Kenji's responsibility after SQL review. T1 refreshes the desk screen after
+a successful Server Action.
 
 ## Data model (sketch — refine in T1)
 
@@ -45,6 +78,30 @@ Standings are **computed** from done matches, never stored, so a correction can'
 Follow the existing patterns: RLS on, writes only through SECURITY DEFINER RPCs with `search_path = ''`,
 pgTAP tests for every RPC, Realtime on the tables the public board reads.
 
+## Court scorers and one shared TV (T3–T6)
+
+- **Permissions.** The desk grants and revokes a scorer assignment for a specific event and court.
+  The database checks the current assignment and the match's current court when a scorer reads
+  scorer-only details, records a point, or submits a result, including after a reassignment or reconnect. A scorer
+  has no access to draft setup, match calls, other courts' write controls, or saved score corrections.
+- **Live points and final results.** During play, the scorer taps +1 for the team that scored.
+  The live score updates after each accepted tap. The scorer can fix an entry mistake before
+  finalizing. The final result is a separate submission that validates the event's scoring rules
+  and updates standings or bracket advancement. Later corrections go through the desk.
+- **Simultaneous submissions.** Different courts can score concurrently. For the same match, a
+  point or result update applies against the current score revision. Retrying an accepted action
+  returns its saved outcome without adding another point or duplicating a result. Conflicting
+  or stale actions show the latest score for review. The audit log records who changed the score
+  and when.
+- **One source for both displays.** The public phone board and fullscreen TV view read the same
+  published event data. Each committed point automatically refreshes the affected court's live
+  score on both views. A final result or correction also refreshes any affected standings and
+  bracket. On reconnect both views fetch the latest snapshot. The TV can run from a laptop
+  connected over HDMI.
+- **Board content.** Show current matches by court with live scores, completed match scores,
+  up next, and standings. Confirm which sections should share the TV screen and whether the
+  knockout bracket should also appear on the TV.
+
 ## How the features work
 
 - **Round robin in a pool of 4** (3 rounds, 6 games): R1 1v4, 2v3 · R2 1v3, 4v2 · R3 1v2, 3v4. Use the
@@ -57,7 +114,9 @@ pgTAP tests for every RPC, Realtime on the tables the public board reads.
 - **Knockout:** seeded from pool results, 1st of one pool vs 2nd of another (A1 v B2, B1 v A2, …) so pool
   mates meet as late as possible. Each match knows `next_match` and `next_slot`; a result moves the winner
   forward. **Open:** confirm pairing, third-place match.
-- **Weak signal:** score entry goes through the existing outbox pattern (saved on the phone, sent later).
+- **Weak signal:** use the existing outbox pattern for pending score actions and replay them in
+  order. The scorer sees which actions are pending. The board keeps the latest server-confirmed
+  score until new updates sync. A conflict stops replay for that match so the desk can reconcile it.
 
 ## Phases
 
@@ -65,10 +124,10 @@ pgTAP tests for every RPC, Realtime on the tables the public board reads.
 | --- | --- | --- |
 | T1 | Tables, admin gate, create a tournament, add/edit/remove teams (paste a list), admin UI entry point | Little |
 | T2 | Draw into pools (random or manual), round-robin schedule generation | No |
-| T3 | Day of: check-in, next-match suggestion, call to court, score entry and correction | Scoring format |
+| T3 | Day of: check-in, next-match suggestion, court calls, scorer assignments, live point entry, final results and desk corrections | Scoring format and who will score on event day |
 | T4 | Standings, tiebreakers, knockout bracket, advancement, byes, third place | Yes |
-| T5 | Public live board (courts, up next, standings, bracket) | No |
-| T6 | Load test (many spectators on Realtime), dry run, polish | — |
+| T5 | Public live phone board and fullscreen TV view for one event, with automatic per-point updates, finalized results and reconnect | Final TV layout and public name policy |
+| T6 | Rehearse two scorers adding points on different courts, competing edits to one match, finalization and TV recovery after disconnect. Load test spectators | — |
 
 ## Open questions (asked to the organizers)
 
@@ -80,6 +139,8 @@ pgTAP tests for every RPC, Realtime on the tables the public board reads.
 6. Date, start time, venue, court count, one day or more. 7. Time limit and rest between games.
 8. Late arrival and forfeit rule. 9. Team list source and format. 10. Who draws the pools.
 11. Venue internet. 12. Public display of player names (Data Privacy Act; mention it at registration).
+13. Who scores per court and who is on the desk? 14. Which information should stay on the shared TV:
+    current matches, standings, or both? Should it also show recent results or the knockout bracket?
 
 ## Risks
 

@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { MainTabBar } from "@/components/nav/MainTabBar";
 import { Button, EmptyState, ListGroup, PageShell, Section } from "@/components/ui";
 import { ArrowRightIcon, ChevronRightIcon, PlusIcon, RepeatIcon } from "@/components/ui/icons";
-import { requireClub } from "@/lib/auth/dal";
+import { requireClub, requireUser, getCurrentMembership } from "@/lib/auth/dal";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locale";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -30,6 +32,12 @@ export default function Home() {
 }
 
 async function HomeContent() {
+  const signedIn = await requireUser();
+  if (!await getCurrentMembership(signedIn.id)) {
+    const db = await createClient();
+    const { data: admin } = await db.rpc("is_platform_admin");
+    if (admin === true) redirect("/admin/tournaments");
+  }
   const [{ user, club }, t, locale] = await Promise.all([requireClub(), getT(), getLocale()]);
   const { live, drafts, ended, endedStats, lastRepeatable } = await getHomeSessions(club.id);
   const liveState = live ? await getLiveState(live.id, { withPreview: false }) : null;
