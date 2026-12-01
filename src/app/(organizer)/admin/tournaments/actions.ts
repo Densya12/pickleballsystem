@@ -12,7 +12,8 @@ export type DraftInput = { name: string; date: string; courts: string };
 function errorMessage(message: string, t: Dictionary) {
   if (message.includes("tournament_stale")) return t.tournament.stale;
   if (message.includes("tournament_roster_limit")) return t.tournament.limit;
-  if (message.includes("not_found") || message.includes("not_draft")) return t.tournament.notFound;
+  if (message.includes("not_draft")) return t.tournament.locked;
+  if (message.includes("not_found")) return t.tournament.notFound;
   if (message.includes("invalid_tournament_roster")) return t.tournament.importInvalid;
   return t.tournament.error;
 }
@@ -64,6 +65,23 @@ export async function importRosterAction(tournamentId: string, revision: number,
     p_rows: entries.map((e) => ({ name: e.name.trim(), players: e.players.map((p) => p.trim()) })),
   });
   if (error) return { error: errorMessage(error.message, t) };
+  refresh();
+  return {};
+}
+
+/** D44/T2: the database validates coverage/configuration and generates all fixtures atomically. */
+export async function confirmDrawAction(id: string, revision: number, requestId: string, qualifiers: number, pools: string[][]): Promise<TournamentResult> {
+  const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
+  const { error } = await db.rpc("admin_confirm_tournament_draw", {
+    p_id: id, p_revision: revision, p_request_id: requestId, p_qualifiers: qualifiers, p_pools: pools,
+  });
+  if (error) {
+    if (error.message.includes("invalid_tournament_draw")) return { error: t.tournament.configError };
+    if (error.message.includes("tournament_draw_conflict")) return { error: t.tournament.drawConflict };
+    if (error.message.includes("tournament_stale")) return { error: t.tournament.stale };
+    if (error.message.includes("tournament_not_draft")) return { error: t.tournament.locked };
+    return { error: t.tournament.drawError };
+  }
   refresh();
   return {};
 }
