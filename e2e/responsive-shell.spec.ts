@@ -73,10 +73,12 @@ test("no horizontal scroll at 360–1440 px; the tab bar on phones and tablets, 
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await horizontalOverflow(page), `${label} at ${name}: horizontal scroll`).toBeLessThanOrEqual(0);
       if (isDesktop(name)) {
-        await expect(sidebar(page), `${label} at ${name}: sidebar`).toBeVisible();
+        await expect(sidebar(page).filter({ visible: true }), `${label} at ${name}: one visible sidebar`).toHaveCount(1);
         if (bar) await expect(page.locator("nav.fixed").filter({ visible: true })).toHaveCount(0);
       } else {
-        await expect(sidebar(page), `${label} at ${name}: no sidebar`).toBeHidden();
+        // Cache Components may retain hidden copies of the sidebar during navigation.
+        // Assert that none of them is visible on a phone/tablet.
+        await expect(sidebar(page).filter({ visible: true }), `${label} at ${name}: no sidebar`).toHaveCount(0);
         if (bar) await expect(page.getByRole("navigation", { name: bar }), `${label} at ${name}: tab bar`).toBeVisible();
       }
     }

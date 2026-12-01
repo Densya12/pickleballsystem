@@ -3,7 +3,7 @@ export type ShellData = {
   clubName: string;
   /** The organizer's name, or the email when there is no name. */
   userLabel: string;
-  role: "owner" | "organizer";
+  role: "owner" | "organizer" | "admin";
   isAdmin: boolean;
 };
 

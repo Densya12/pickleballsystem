@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -75,7 +75,7 @@ isOneToOne: false
                     "cash_accepted"?: boolean,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_call_mode"?: string,"default_fee"?: number,"default_matchmaking"?: string,"default_points"?: number,"default_rotation"?: string,"entry_code"?: string,"gcash_name"?: string | null,"gcash_number"?: string | null,"id"?: string,"name"?: string,"payment_method"?: string,"payment_method_other"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"courts": {
                   Row: {
@@ -241,6 +241,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tournament_teams": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"players": (string)[],"tournament_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"players": (string)[],"tournament_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"players"?: (string)[],"tournament_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_teams_tournament_id_fkey"
+      columns: ["tournament_id"]
+isOneToOne: false
+      referencedRelation: "tournaments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tournaments": {
+                  Row: {
+                    "court_count": number | null,"created_at": string,"created_by": string | null,"event_date": string | null,"id": string,"name": string,"revision": number,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"event_date"?: string | null,"id"?: string,"name": string,"revision"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"event_date"?: string | null,"id"?: string,"name"?: string,"revision"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 }
           }
           Views: {
@@ -264,6 +298,17 @@ isOneToOne: false
               "expires_at": string,"token": string
             }[]
                            },
+"admin_create_tournament":
+{ Args: { "p_court_count"?: number,"p_event_date"?: string,"p_name": string }; Returns: string
+                           },
+"admin_get_tournament":
+{ Args: { "p_id": string }; Returns: {
+              "court_count": number,"event_date": string,"id": string,"name": string,"revision": number,"teams": Json
+            }[]
+                           },
+"admin_import_tournament_teams":
+{ Args: { "p_revision": number,"p_rows": Json,"p_tournament_id": string }; Returns: number
+                           },
 "admin_list_allowlist":
 { Args: Record<PropertyKey, never>; Returns: {
               "added_at": string,"email": string,"note": string
@@ -274,11 +319,38 @@ isOneToOne: false
               "created_at": string,"expires_at": string,"id": string,"note": string,"revoked_at": string,"status": string,"token": string,"used_at": string,"used_email": string
             }[]
                            },
+"admin_list_tournaments":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "court_count": number | null,
+"created_at": string,
+"created_by": string | null,
+"event_date": string | null,
+"id": string,
+"name": string,
+"revision": number,
+"status": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "tournaments"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "admin_remove_from_allowlist":
 { Args: { "p_email": string }; Returns: boolean
                            },
+"admin_remove_tournament_team":
+{ Args: { "p_revision": number,"p_team_id": string,"p_tournament_id": string }; Returns: undefined
+                           },
 "admin_revoke_organizer_invite":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_save_tournament_team":
+{ Args: { "p_name": string,"p_players": (string)[],"p_revision": number,"p_team_id"?: string,"p_tournament_id": string }; Returns: string
+                           },
+"admin_update_tournament":
+{ Args: { "p_court_count"?: number,"p_event_date"?: string,"p_id": string,"p_name": string,"p_revision": number }; Returns: undefined
                            },
 "archive_session":
 { Args: { "p_session_id": string }; Returns: undefined
@@ -573,11 +645,11 @@ export type CompositeTypes<
 export const Constants = {
   "graphql_public": {
           Enums: {
-            
+
           }
         },"public": {
           Enums: {
-            
+
           }
         }
 } as const

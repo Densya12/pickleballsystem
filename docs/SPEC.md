@@ -1,4 +1,4 @@
-<!-- Exported from the Pilaball Build Spec (Claude Docs) on 2026-11-30. The Claude Docs copy is the working copy; re-export and replace this file when the spec changes. -->
+<!-- Exported from the Pilaball Build Spec (Claude Docs) on 2026-12-01. The Claude Docs copy is the working copy; re-export and replace this file when the spec changes. -->
 
 # Pickleball Open Play Queue — Build Spec v0.1
 
@@ -123,8 +123,15 @@ All twenty decisions are settled. Approved rows are not reopened without new evi
 | D35 | Archive past sessions | Approved | Ended sessions only (never draft or live) can be archived by any staff from Home › Past (⋯ › Archive, short collapse animation, Undo toast) or the session summary, and restored from Settings › Archived sessions (a list with Restore; Home no longer shows an Archived section). Data is untouched. Deleting ended sessions is not offered during the pilot |
 | D36 | Center "+" Add players | Approved (after Phase 13) | Option B from UI canvas v10: session tab bar Courts · Queue · + · Payments · More. The + opens an "Add players" bottom sheet with Walk-in and Show QR (labeled). The Walk-in and QR buttons leave the header; Games & standings gets a link at the top of Courts and stays in More. The fan (option A) was not chosen |
 | D37 | Refined More sheet | Approved (after D36) | UI canvas v11. Show QR and Games & standings leave More. Game rules (After a game, Next game, Who plays together) become rows showing the current value; tapping one opens a drill-in list with one-line descriptions and ‹ More. One hint for the group: "Changes apply from the next game." "This phone" groups Read calls aloud. Session details is a row. End session sits apart at the bottom (red text on white) with a confirm that says what happens |
-| D38 | Locked partners | Planned (Phase 17) | From a TikTok organizer: groups of four are usually random, but some pairs practicing for tournaments want to be "locked in" as partners for every game. The organizer locks two players in the Queue; they are always on the same team, called only when both are up (no jumping the line), and return to the line together. Opponents are chosen as usual (random, balanced by level when Balanced teams is on); no pair-vs-pair preference. If one rests, the pair waits or the organizer lets the other "Play solo for now"; leaving unlocks; locked pairs skip singles courts. No groups of four |
+| D38 | Locked partners | Planned (Phase 17) | From a TikTok organizer: groups of four are usually random, but some pairs practicing for tournaments want to be "locked in" as partners for every game. The organizer locks two players in the Queue; they are always on the same team, called only when both are up (no jumping the line), and return to the line together. Opponents are chosen as usual (random, balanced by level when Balanced teams is on); no pair-vs-pair preference. If one rests, the other may play solo with a random partner until the partner is back in line (confirmed by the organizer, 2026-11-30); leaving unlocks; locked pairs skip singles courts. No groups of four |
 | D39 | Responsive shell (W1) | Approved | Phone (<640px) unchanged. Tablet 640–1023px: content in a 720px column, sheets 560px wide. Desktop ≥1024px: 256px sidebar with + Add players and the N shortcut, sheets open as dialogs, More becomes Session settings. Mobile stays the priority (design: UI canvas v12). Shipped in PR #29; the commit message calls it D38, which is locked partners in this table |
+| D44 | Tournament mode (admin only) | Approved (planned T1–T6) | First use: Kapatid Cup 2026, a municipal inter-barangay tournament. Creating and running tournaments is for platform admins only (private.platform\_admins), checked in the database, not only hidden in the UI; clubs never see it. Players and spectators still open the public live board by link or QR, with no sign-in. Team count, pool size and teams advancing per pool are settings, not code (Kapatid Cup: 32 teams, 8 pools of 4, top 2 to a Round of 16); uneven pools differ by at most one team, non-power-of-two brackets use byes; 4 to 64 teams at first. Teams are editable until the draw; a withdrawal after the draw forfeits its games. D40–D43 are reserved for the on-hold P1/P2 proposals |
+
+**D44 follow-up (planned for T3–T6).** Platform admins run the tournament desk. Signed-in court
+scorers can record points during play and submit final results for their assigned event and court.
+The desk handles final-result corrections. Each saved point updates the public phone board and the
+event's fullscreen TV view. See
+[court scorers and the shared TV](TOURNAMENT.md#court-scorers-and-one-shared-tv-t3t6).
 
 ## Business rules
 
@@ -322,6 +329,62 @@ Eight phases, each small enough to test on its own; the pilot starts after Phase
 - **Objective:** the app is ready for the pilot club's real sessions.
 - **Scope:** session summary and Excel/CSV export; Mga member screen with dues status and "save as member"; offline handling for organizer taps (NF10); error and empty states; a one-page guide for the pilot club; an in-app feedback link.
 - **Acceptance:** a full dry run (3 courts, 18 test players, 90 minutes) finishes with no blocking bug.
+
+## Upcoming phases
+
+The plan after the pilot launch, as of 2026-12-01, in build order. Phases 8–14, W1 and the handover docs are done (D25–D37, D39). Each phase runs on its own branch with the same definition of done; the report ends with "Para kay Kenji".
+
+**Change of plan (2026-12-01):** a municipal inter-barangay tournament wants to use Pilaball. Tournament mode becomes the focus, behind an admin/per-club feature flag. Phase R finishes as planned; P1, P2 and Phases 15–17 below are on hold until tournament mode is specified. Waiting for the tournament's date, format and size.
+
+### Phase R — Mobile responsiveness
+
+- **Status:** in progress (branch phase-r-mobile). No database change.
+- **Objective:** every screen works on any phone, 320–430px wide, portrait and landscape, English and Taglish, light and dark.
+- **Scope:** audit with screenshots at 7 viewports and a short-keyboard case; fix P0–P2 findings with existing tokens; findings in docs/qa/2026-11-mobile-responsive.md. Copy or behavior changes are listed as product decisions, not made.
+- **Acceptance:** no horizontal scroll, no clipped text, 44px targets, last item reachable above the tab bar, sheet buttons visible on short screens; new e2e/mobile-responsive.spec.ts; tablet and desktop (D39) unchanged.
+
+### Phase P1 — Polish
+
+- **Status:** waiting for Kenji's approval of D40 and D41. Includes a migration (db push).
+- **Objective:** remove two small frictions found in use.
+- **Scope:** (a) D40, proposed: skeletons show only what is always on the screen (Home: title, New session and Repeat last, a neutral list; no dark live card), and appear only after about 300ms; the same rule checked on every skeleton. (b) D41, proposed, amends BR13 and BR15: the GCash reference becomes optional; 4 or more digits accepted; GCash without a reference shows as "Pending · no ref" with name and amount, and still counts as paid for the line (BR14). (c) Runbook: the CLI no longer asks for the password on db dump; the Vercel function region must stay Seoul (icn1), next to Supabase (ap-northeast-2).
+- **Acceptance:** Home loads with no card appearing and disappearing, with and without a live session; check-in with GCash and no reference works; pgTAP covers the new reference rule.
+
+### Phase 15 — Refined More sheet
+
+- **Status:** ready (D37, design: UI canvas v11).
+- **Objective:** a clean, minimal More sheet now that QR and Games & standings live in the center "+" and the header.
+- **Scope:** remove QR and Games & standings from More; keep session management (session details, End session) in a clearer order; on desktop it is Session settings.
+- **Acceptance:** every action that left More is still one tap away; End session keeps its confirmation.
+
+### Phase 15b — Edit session details
+
+- **Status:** waiting for the organizer: which details, and whether while live.
+- **Objective:** an organizer can fix a session's settings after creating it (organizer feedback, 2026-11-30).
+- **Scope:** an Edit entry from More › Session details; draft sessions edit everything; live sessions edit only what is safe (to be decided per field: courts, points, fee, rotation, call mode, matchmaking, payment details).
+- **Acceptance:** edits respect the rules already in play (no removing a court with a game on it, fee changes don't rewrite recorded payments); every edit shows on other phones within 2 seconds (NF9).
+
+### Phase 16 — Game timer
+
+- **Status:** waiting for the tie rule.
+- **Objective:** organizers who play timed games can see and act on time.
+- **Scope:** session setting Off, 10, 12 or 15 minutes, changeable while live (applies to games that start after the change); a countdown on each court; at zero, "Time's up" with sound or vibration on the organizer's phone and the winner picker asking who is ahead; the game never ends by itself.
+- **Acceptance:** the countdown survives a reload and a second phone; changing the setting leaves running games alone.
+
+### Phase 17 — Locked partners
+
+- **Status:** ready (D38).
+- **Objective:** two players practicing together are always on the same team.
+- **Scope:** lock and unlock two players in the Queue; called together, return together; opponents chosen as usual; if one rests, the other plays solo until the partner is back; locked pairs skip singles courts.
+- **Acceptance:** a locked pair is never split while both are in line; the matchmaking simulation still passes.
+
+### Waiting or on hold
+
+- **Faster input:** waiting to learn which step is slow (adding players, recording payments or setting up a session), and whether the organizer uses the Members list.
+- **Slots per session (0/16):** waiting for the pilot club.
+- **Phase 8.2 — Front door:** needs a contact email.
+- **W2 and W3 — Full desktop view:** after mobile work.
+- **Sponsor placement:** waiting for Kenji to choose app-wide or per club; candidate spots are a "Supported by" line on My place, the courts view and standings.
 
 ## Pilot and feedback plan
 

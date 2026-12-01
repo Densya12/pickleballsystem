@@ -28,6 +28,8 @@ jobs:
   # RLS + RPC tests (pgTAP) against a throwaway local Postgres with all migrations applied.
   db:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_PORT: 55432
     steps:
       - uses: actions/checkout@v4
 
@@ -37,5 +39,12 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - name: Check database port listeners
+        run: |
+          docker ps --format 'table {{.Names}}\t{{.Ports}}'
+          ss -ltn
       - run: npx supabase db start
       - run: npm run test:db
+      - name: Stop CI database
+        if: always()
+        run: npx supabase stop
