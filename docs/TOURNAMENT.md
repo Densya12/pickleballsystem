@@ -64,6 +64,45 @@ locally for review with `npx supabase migration up --local`, then `npm run db:ty
 application remains Kenji's responsibility after SQL review. T1 refreshes the desk screen after
 a successful Server Action.
 
+## T1b roster upload for review (D44)
+
+Draft tournaments offer **Upload roster** alongside the existing **Paste roster**. Admins can
+upload `.xlsx`, UTF-8 `.csv`, `.docx` or text-based `.pdf` files. Excel and CSV templates have one
+row per team, with Team / Barangay and Player 1–4 headers; add more numbered Player columns up
+to Player 64 if needed. Empty trailing player cells are omitted; internal empty player cells
+remain validation errors. Flexible pairs/squads use the existing roster rules.
+
+Extraction runs in memory on the app server, using ExcelJS, csv-parse, fflate, fast-xml-parser
+and PDF.js. No external AI/OCR service, document transfer to another provider, or persistent file
+storage is introduced. PDF.js requires Node 22.13 or newer (CI uses Node 22). The package lock
+includes patched cross-spawn and an ExcelJS-scoped UUID override compatible with its v4 API.
+PDF worker/font/CMap assets are included explicitly in Next.js server traces.
+
+Limits: 3 MB per file, 100 preview rows, 200 physical spreadsheet/source rows, 65 columns,
+10 worksheets, 20 PDF pages, 100,000 extracted text characters, and 12 MB ZIP expansion.
+Complex files exceeding these limits should be split or copied into the templates.
+
+Recognized headers map team/player columns; Word tables are prioritized. Unknown headers,
+paragraphs, extra columns, merged/multiline cells, formulas and non-text cells are flagged.
+Formulas are not evaluated. Unstructured text starts with blank team/player fields for manual
+grouping. Text PDF columns are inferred only when a recognizable header is present, and every
+PDF row requires comparison with its source. Names are not spell-corrected, autocompleted, or
+Unicode-normalized. Source sheet/row, Word table/paragraph/part and PDF page/row are retained in
+the preview, with extracted text and a temporary local link to the original document.
+
+**OCR is not included.** A PDF page without selectable text blocks extraction of the whole file,
+including mixed text/scanned PDFs, so no page silently disappears. The screen directs admins to
+export a searchable PDF, remove blank pages, or use Excel/CSV templates or Paste Roster.
+
+The preview shows team and player-entry counts and supports editing, adding and removing rows.
+All marked extraction issues require explicit review; duplicates are checked against both the
+upload and saved roster. Every data edit or file replacement clears prior acknowledgements.
+The server repeats the review, admin, draft and revision checks. Saving appends through the
+existing atomic `admin_import_tournament_teams` RPC, which enforces the 64-team total, revision
+and post-draw lock. Extraction/parsing failures never write roster data. Uploaded documents and
+source metadata are not retained after import; only reviewed team/player names are stored.
+No database migration is needed for T1b.
+
 ## T2 pool draw for review (D44)
 
 Open an admin tournament and choose **Pool draw**. Configure pool count and teams advancing per

@@ -7,6 +7,8 @@ import { useT } from "@/lib/i18n/client";
 import { checkRoster, parseRoster, type RosterEntry, type RosterTeam } from "@/lib/tournament/roster";
 import { importRosterAction, removeTeamAction, saveTeamAction, type TournamentResult } from "./actions";
 
+import { UploadRoster } from "./UploadRoster";
+
 const textAreaClass = "min-h-28 w-full rounded-control border border-field bg-surface px-3.5 py-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
 function PlayerField({ value, onChange, label, hint, error, id }: { value: string; onChange: (s: string) => void; label: string; hint: string; error?: string; id: string }) {
   return <div className="flex flex-col gap-1.5">
@@ -81,12 +83,13 @@ export function RosterEditor({ tournamentId, revision, teams }: { tournamentId: 
         </form>}
       </fieldset>
     </Section>
+    <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} />
     <Section id="paste-roster" label={t.pasteTitle}>
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
         <label htmlFor="paste-roster-text" className="text-sm font-medium text-secondary">{t.paste}</label>
         <textarea id="paste-roster-text" className={textAreaClass} value={paste} aria-describedby="paste-hint" onChange={(e) => { setPaste(e.target.value); setPreview(null); setReviewed(false); }} />
         <p id="paste-hint" className="text-xs text-muted">{t.pasteHint}</p>
-        <Button variant="outline" onClick={() => { setPreview(parseRoster(paste)); setEditReviewed(false); setError(""); }}>{t.preview}</Button>
+        <Button variant="outline" onClick={() => { setPreview(parseRoster(paste)); setReviewed(false); setError(""); }}>{t.preview}</Button>
         {preview !== null && <section aria-label={t.previewTitle} className="flex flex-col gap-4">
           <h3 className="font-semibold">{t.previewTitle}</h3><p className="text-sm text-muted">{t.importHint}</p>
           {tooMany && <Notice kind="error">{t.limit}</Notice>}
