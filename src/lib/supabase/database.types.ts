@@ -459,6 +459,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tournament_publications": {
+                  Row: {
+                    "derived": Json | null,"derived_builds": number,"derived_dirty": boolean,"dirty": boolean,"enabled": boolean,"public_code": string,"settings_revision": number,"show_players": boolean,"snapshot": Json | null,"tournament_id": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "derived"?: Json | null,"derived_builds"?: number,"derived_dirty"?: boolean,"dirty"?: boolean,"enabled"?: boolean,"public_code"?: string,"settings_revision"?: number,"show_players"?: boolean,"snapshot"?: Json | null,"tournament_id": string,"version"?: number
+                  }
+                  Update: {
+                    "derived"?: Json | null,"derived_builds"?: number,"derived_dirty"?: boolean,"dirty"?: boolean,"enabled"?: boolean,"public_code"?: string,"settings_revision"?: number,"show_players"?: boolean,"snapshot"?: Json | null,"tournament_id"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_publications_tournament_id_fkey"
+      columns: ["tournament_id"]
+isOneToOne: true
+      referencedRelation: "tournaments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tournament_score_actions": {
                   Row: {
                     "actor": string | null,"after_value": NonNullable<Json>,"before_value": NonNullable<Json>,"created_at": string,"fixture_id": string,"payload": NonNullable<Json>,"request_id": string
@@ -596,6 +616,9 @@ isOneToOne: false
               "court_count": number,"event_date": string,"id": string,"name": string,"revision": number,"teams": Json
             }[]
                            },
+"admin_get_tournament_publication":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "admin_get_tournament_state":
 { Args: { "p_id": string }; Returns: {
               "court_count": number,"draw": Json,"event_date": string,"id": string,"name": string,"revision": number,"status": string,"teams": Json
@@ -664,6 +687,9 @@ isOneToOne: false
 "admin_save_tournament_team":
 { Args: { "p_name": string,"p_players": (string)[],"p_revision": number,"p_team_id"?: string,"p_tournament_id": string }; Returns: string
                            },
+"admin_set_tournament_publication":
+{ Args: { "p_confirm_names"?: boolean,"p_enabled": boolean,"p_id": string,"p_revision": number,"p_show_players": boolean }; Returns: Json
+                           },
 "admin_tournament_advancement":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -715,6 +741,9 @@ isOneToOne: false
                            },
 "finish_game":
 { Args: { "p_court_id": string,"p_game_id": string,"p_winner_ids"?: (string)[] }; Returns: string
+                           },
+"get_tournament_public_board":
+{ Args: { "p_code": string,"p_known_version"?: number }; Returns: Json
                            },
 "invite_preview":
 { Args: { "p_token": string }; Returns: {
