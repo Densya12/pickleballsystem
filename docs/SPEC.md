@@ -133,6 +133,11 @@ The desk handles final-result corrections. Each saved point updates the public p
 event's fullscreen TV view. See
 [court scorers and the shared TV](TOURNAMENT.md#court-scorers-and-one-shared-tv-t3t6).
 
+**D44 T5 implementation for review.** Drawn events can be explicitly published with a stable
+link/QR and signed-out phone/TV pages. Player names require deliberate admin opt-in. A dedicated
+read-only database projection filters private data and is checked using two-second polling;
+unpublishing blocks subsequent reads. See [T5 behavior and local walkthrough](TOURNAMENT.md#t5-public-phone-board-and-tv-d44).
+
 ## Business rules
 
 The queue is first come, first served; a player is skipped only while unpaid (when pay-first is on) or paused, and keeps their place. Each rule has an ID so tests can point at it.

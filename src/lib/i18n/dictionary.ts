@@ -1,3 +1,4 @@
+import { publicBoard } from "./dict/public-board";
 import { advancement } from "./dict/advancement";
 import { tournamentDesk } from "./dict/tournament-desk";
 /**
@@ -44,6 +45,7 @@ export const en = {
   tournament: tournament.en,
   tournamentDesk: tournamentDesk.en,
   advancement: advancement.en,
+  publicBoard: publicBoard.en,
   rosterUpload: rosterUpload.en,
   start: start.en,
   members: members.en,
@@ -76,6 +78,7 @@ export const fil: Dictionary = {
   tournament: tournament.fil,
   tournamentDesk: tournamentDesk.fil,
   advancement: advancement.fil,
+  publicBoard: publicBoard.fil,
   rosterUpload: rosterUpload.fil,
   start: start.fil,
   members: members.fil,

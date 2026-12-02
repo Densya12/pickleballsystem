@@ -1,7 +1,8 @@
 # Tournament mode — design notes
 
-Status: planned (decision D44 in docs/SPEC.md). Written 2026-12-01. Details marked **Open** are waiting
-for the organizers' answers; build what does not depend on them first.
+Status: T1, T1b, T2, T3 and T4 are merged; T5 is implemented for review. T6 rehearsal and T7 usability
+remain planned (decision D44 in docs/SPEC.md). Originally written 2026-12-01. Details marked **Open**
+are waiting for the organizers' answers; build what does not depend on them first.
 
 ## Why
 
@@ -350,6 +351,125 @@ confirm the two-team final. Assign a signed-in scorer, call/start/score/finalize
 observe the champion. Separately preview a pool-score correction and examine the changed path before
 confirming. Repeat with a started final to inspect the required director resolution.
 
+## T5 public phone board and TV (D44)
+
+T5 adds explicit publishing for a drawn event. Open a tournament as a platform admin, then
+**Public tournament board**. Enable the public board and save to get a stable link, locally
+generated QR, and **Open TV display**. Turning publication off blocks the next database read,
+including requests that ask whether the version is unchanged. Republish retains the same link.
+Drafts cannot be published. No club membership is required for the admin.
+
+Team/barangay names are public by default. Player names are absent from the public JSON until
+an admin enables them and explicitly acknowledges public display. Disabling that setting removes
+them from subsequent snapshots. Previously seen or downloaded public information cannot be
+retracted from a spectator's device; an offline screen keeps its last view with a delayed label.
+
+### Public boundary and update flow
+
+Migration `supabase/migrations/20261209120000_tournament_public_board.sql` adds the private-access
+`tournament_publications` table with RLS and no direct anonymous/authenticated table grants.
+The two admin publication RPCs recheck `private.assert_platform_admin()`. The dedicated
+`get_tournament_public_board(code, known_version)` RPC is read-only and accepts only the random
+public code; it rechecks enabled/drawn state on every request. It returns an explicit whitelist,
+with opaque team/match/node references. Account IDs, court scorer assignments, arrival data,
+audit records, private reasons/notes, revision tokens and request IDs never enter the projection.
+
+A source write marks the event's cached projection dirty. Deferred database triggers rebuild it
+at transaction end, after T4 propagation, so a rolled-back impact preview cannot become public.
+Each committed score action updates the public version. Normal point actions reuse the derived
+T4 standings/bracket cache; finalized/corrected results and director decisions recompute it.
+Spectator reads fetch the saved projection rather than running the private T4 model per viewer.
+Changing publication settings uses its own revision, so points do not stale the settings form.
+
+Both `/t/[code]` and `/t/[code]/tv` use `/t/[code]/data`. This endpoint always calls Supabase with
+an anonymous client, even if organizer cookies are present, and responds with `Cache-Control:
+no-store`. Unchanged versions return a small acknowledgement. There are no public table or
+Realtime subscriptions. This is **polling**: a new check is scheduled two seconds after the
+previous request completes, with immediate checks after online/focus recovery. Rapid score
+changes can be coalesced into the latest saved snapshot; the board is not an action replay.
+
+The shared poller allows only one request at a time, times out stalled requests, invalidates old
+lifecycle/reconnect requests, and rejects older versions and cross-event responses. Temporary
+failures retain the saved view and last successful check time with a delayed indicator. A
+successful unavailable response removes the event view. Reconnecting fetches current data.
+Hidden Next.js screens stop polling through effect cleanup. Later T6 still needs spectator load
+and venue-network rehearsal; this cache is a starting point, not a capacity claim.
+
+### Phone and TV behavior
+
+The five labeled views are **Courts · Up next · Results · Standings · Bracket**. Courts prioritize
+active matches. Current-game points, games won from played scores, and the saved match winner
+are separate. Results distinguish actual games from administrative reported scores and include
+entry-level withdrawals. Standings, unresolved ties, qualifiers, byes, optional third place,
+director-review flags and champion come from T4. Bracket rounds use a tap-accessible selector
+instead of a wide bracket canvas. Both dictionaries and the existing device language/theme
+behavior are reused.
+
+Up next shows confirmed court calls separately from suggested matchups. Suggestions are the
+first 80 scheduled candidates in round order, excluding withdrawn or invalid bracket routes;
+arrival, rest and the desk still decide actual calls. There are no promised start times.
+
+The dedicated TV route has no organizer shell or event controls. It pages two courts/match cards
+at a time and two standings chunks at a time (up to three entries per chunk); eight pools and
+larger court counts remain navigable. It includes manual page controls, optional 12-second
+auto-paging, and a user-triggered fullscreen action with a browser fallback message. Connect a
+laptop by HDMI, select the TV input and enter fullscreen. Scores use the existing 88px number
+token, names 28px, and supporting TV copy 20px or larger. Long opt-in player lists are limited to
+two lines on TV; the phone board retains the full names. Actual readability at the venue still
+needs the T6 physical-device rehearsal.
+
+### Local verification (2026-12-02)
+
+- `npm run lint`: passed, zero errors; four existing unused-variable warnings in `qa/scratch/`.
+- `npm run typecheck`: passed.
+- `npm test`: 744 tests passed in 80 files.
+- `npm run build`: passed; the final Playwright runs also built and served the production app.
+- `npm run test:db`: 1,951 assertions passed in 42 files, including 65 T5 assertions.
+- `npm run test:e2e`: final full run 111 passed (5.1 minutes). The first full run had 110
+  passes and one timeout navigating Queue → Courts in the existing `outbox-conflict` test;
+  that test passed in the full rerun. Its implementation was not changed.
+- Final targeted `npx playwright test e2e/tournament-public-board.spec.ts --workers=1`: all three
+  scenarios passed against a fresh build, including the final all-view director
+  review banner. Signed-out phone widths 320/360/390/430 and desktop 1920×1080 were exercised.
+- `npm run db:types`: regenerated against the local stack; generated trailing whitespace cleaned.
+- `git diff --check`: passed. Original T7 roadmap preserved; unrelated `work/` untouched.
+
+Measured latency is **accepted scorer RPC response → Playwright-observed public render**, not
+server commit timing or a capacity benchmark. The final full run measured phone 1,787/2,291ms
+and TV 1,787/2,291ms. The final focused run measured phone 1,800/1,797ms and TV 1,801/1,797ms.
+Each run samples one point on each of two courts, observed on both public screens. Corrections,
+next-game changes, finalization, reload persistence, offline recovery, stale-response rejection,
+unpublishing, name opt-in, eight-court/pool paging, T4 byes/third place/champion and administrative
+scores were also verified. Unit tests cover overlapping/restarted requests and stale versions;
+database tests cover nested-field filtering, authorization, cross-event isolation, rolled-back
+previews, cached standings, ties, director decisions and entry-level withdrawals.
+
+No required check remains blocked. Venue Wi-Fi, physical QR scanning/HDMI readability, and large
+spectator load remain T6 rehearsal work. Automated checks use local dummy events and browser
+contexts, not physical phones or a physical TV. No remote migration, commit, push or deployment
+was performed. The migration and implementation are left uncommitted for Kenji's review.
+
+### Important files and safe local walkthrough
+
+- `src/lib/tournament/public-board/`: public types, anonymous server reader, shared phone/TV
+  presentation, request scheduler and browser hook.
+- `src/app/t/[code]/`: signed-out phone, TV and no-store data routes.
+- `src/app/(organizer)/admin/tournaments/[id]/board/`: admin publication page, explicit name
+  acknowledgement and server action; the parent tournament page links here.
+- `src/lib/i18n/dict/public-board.ts`: English/Taglish copy.
+- `supabase/tests/database/42_tournament_public_board.test.sql`,
+  `src/lib/tournament/public-board/poller.test.ts`, and `e2e/tournament-public-board.spec.ts`:
+  database boundaries, update sequencing and integrated dummy-event scenarios.
+
+Use the **local** Supabase stack and the repository's local environment settings. Apply the
+migration locally with `npx supabase migration up --local`, regenerate types with `npm run db:types`, then run `npm run dev`. Use a dummy drawn tournament and signed-in local admin.
+Publish with player names off. Open its public phone link in a signed-out window and its TV
+link in another window. Assign dummy signed-in scorers to two courts from the desk, call their
+matches, and save points: both public screens update without manual refresh. Try a correction,
+next game and finalization. Disconnect/reconnect one public window to see saved-data recovery.
+Unpublish from the admin page: both online public views become unavailable. No remote migration,
+publication, commit or deployment is required for this exercise.
+
 ## Data model (sketch — refine in T1)
 
 | Table | Holds |
@@ -414,6 +534,30 @@ pgTAP tests for every RPC, Realtime on the tables the public board reads.
 | T4 | Standings, tiebreakers, knockout bracket, advancement, byes, third place | Yes |
 | T5 | Public live phone board and fullscreen TV view for one event, with automatic per-point updates, finalized results and reconnect | Final TV layout and public name policy |
 | T6 | Rehearse two scorers adding points on different courts, competing edits to one match, finalization and TV recovery after disconnect. Load test spectators | — |
+| T7 | Tournament UI/UX audit, navigation redesign and implementation, followed by task-based usability checks | Kenji's review of the proposed flow |
+
+## T7 usability and navigation
+
+Kenji's hands-on feedback on 2026-12-02: tournament screens are confusing and difficult to
+navigate. After T5 and T6, run a dedicated usability phase and finish it before event readiness
+is signed off.
+
+- Observe the full path from creating a draft and importing teams through drawing pools,
+  check-in, court calls, scoring and qualification. Record confusing labels, missing navigation,
+  repeated steps and screens that require excessive scrolling.
+- Propose clear navigation appropriate to event preparation, the live desk, assigned scorers,
+  and public viewers. Keep frequent event-day actions readily reachable and put advanced rule
+  settings and exceptional-result controls behind clearly labeled entry points.
+- Show the current event stage and the next available action. Use plain-language labels,
+  consistent back links, and clear saved, pending, offline and conflict feedback.
+- Review the proposed flow with Kenji, then implement it using the existing design tokens,
+  responsive shell and English/Taglish copy patterns.
+- Verify on phone and desktop that a teammate can locate a tournament, import teams, confirm
+  a draw, check arrivals, call a match, record points, and find standings and the public board.
+  Record where help is needed, refine the flow, and rerun the affected functional checks.
+
+The agreed sequence is feature completion, rehearsal, then navigation and usability refinement.
+Any blocking usability finding discovered during T5 or T6 is addressed in its current phase.
 
 ## Open questions (asked to the organizers)
 

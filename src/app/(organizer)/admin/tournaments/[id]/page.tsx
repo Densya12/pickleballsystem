@@ -29,6 +29,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <DraftForm draft={draft} />
         <RosterEditor tournamentId={id} revision={draft.revision} teams={teams} />
       </> : <>
+        <Button href={`/admin/tournaments/${id}/board`} variant="outline">{t.publicBoard.title}</Button>
         <Button href={`/admin/tournaments/${id}/desk`} variant="outline">{t.tournamentDesk.title}</Button>
         <Button href={`/admin/tournaments/${id}/advancement`} variant="outline">{t.advancement.title}</Button>
         <Notice kind="info">{t.tournament.locked}</Notice>
