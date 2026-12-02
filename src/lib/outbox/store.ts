@@ -69,3 +69,8 @@ export function subscribeOutbox(onChange: () => void): () => void {
     window.removeEventListener("storage", onChange);
   };
 }
+
+/** Keep a failed tournament action in place so reload cannot resume its dependent actions. */
+export function patchOutboxItem(sessionId: string, itemId: string, args: OutboxItem["args"]): void {
+  writeRaw(sessionId, JSON.stringify(loadOutbox(sessionId).map(i => i.id === itemId ? {...i,args:{...i.args,...args}} : i)));
+}

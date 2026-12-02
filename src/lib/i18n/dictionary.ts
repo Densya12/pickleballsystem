@@ -1,3 +1,4 @@
+import { tournamentDesk } from "./dict/tournament-desk";
 /**
  * Typed dictionaries (D20). Each area's module defines `en` and a `fil`
  * typed as `typeof en`, so a missing or extra key fails typecheck; this file
@@ -40,6 +41,7 @@ export const en = {
   games: games.en,
   admin: admin.en,
   tournament: tournament.en,
+  tournamentDesk: tournamentDesk.en,
   rosterUpload: rosterUpload.en,
   start: start.en,
   members: members.en,
@@ -70,6 +72,7 @@ export const fil: Dictionary = {
   games: games.fil,
   admin: admin.fil,
   tournament: tournament.fil,
+  tournamentDesk: tournamentDesk.fil,
   rosterUpload: rosterUpload.fil,
   start: start.fil,
   members: members.fil,

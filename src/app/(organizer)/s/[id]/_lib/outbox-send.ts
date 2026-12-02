@@ -29,6 +29,8 @@ const str = (value: unknown) => String(value ?? "");
 export async function sendOrganizerAction(item: Pick<OutboxItem, "kind" | "sessionId" | "args">): Promise<SentResult> {
   const { sessionId, args } = item;
   switch (item.kind) {
+    case "tournament_score":
+      throw new Error("invalid_outbox_scope");
     case "call_next":
       return callNextAction(sessionId, str(args.courtId));
     case "call_mixed":

@@ -134,6 +134,99 @@ Required examples: 32/8 → 48 fixtures; 30/8 → six pools of four and two of t
 4/1 → six fixtures. Expand **Round-robin fixtures** within a pool to see opponents and idle rounds.
 Fixtures refer to roster entries, with no pair/squad, category lineup, scoring or knockout decisions.
 
+## T3 tournament desk and court scoring (D44)
+
+After confirming a draw, open **Tournament desk** at
+`/admin/tournaments/[id]/desk`. Platform admins retain event control without club membership.
+Assigned signed-in scorers open `/tournaments/[id]`; `/tournaments` lists their assignments.
+A scorer with no club lands there after sign-in. Share the scoring link with existing club users.
+No tournament controls are granted by club organizer status.
+
+### Event operations and arrival
+
+Configure 1–64 courts, minimum rest (0–86,400 seconds), points to win (1–99), winning margin
+(1–10), games needed to win (1–5), and rally/side-out point awarding. The best-of-three-to-11,
+win-by-two sample is **provisional**, not a confirmed event rule. The desk must explicitly confirm
+valid scoring settings before a match starts. Scorers award points under those rules; serving,
+server order and faults are not automated. Each started match stores its own rules snapshot.
+Later event changes do not alter that match, including final-result corrections.
+
+Check-in records arrival only; organizers still handle registration and ₱300 payment externally.
+A called/playing team's arrival cannot change. A call can be cancelled only before play begins.
+The roster and pool draw remain locked throughout T3.
+
+### Calls, scoring and corrections
+
+Scheduled fixtures are ordered by round, pool and fixture ID. The first eligible fixture is
+marked as the suggestion; the desk explicitly chooses a court and calls it. Database eligibility
+requires both teams arrived, neither reserved, and configured rest elapsed since either team's
+latest actual finish. Ineligible rows explain arrival, team use or rest. The database checks these
+conditions again inside Call, locks the event and reserves the court and both teams atomically.
+An active-court unique index and team-reservation primary keys also prevent duplicate use.
+
+The desk assigns one signed-in scorer by email per event/court; replacing or clearing that
+assignment takes effect on subsequent reads, score writes and retries. Scorers see matches on
+their own courts, no private player lists or audit history, and cannot call/cancel matches,
+change settings/arrival, manage assignments or correct finalized results. Admins can score any court.
+
+Start play snapshots the current confirmed rules. Large labeled +1 controls award points; −1
+corrects the current game's accidental point, with the same audit trail. Complete a game before
+starting the next. Each match is an ordinary contest between two registered entries, containing
+one or multiple games. No category lineups or squad tie scoring are inferred. A terminal game
+must stop at its first winning point, including deuce; the database rejects negative scores,
+extra points, skipped incomplete games and extra games after a match is decided.
+
+Finalization is explicit, validates the saved game results, records the match winner and actual
+finish time, and releases the court/teams. Finish time is the server-accepted finalization time;
+an offline finalization keeps the court reserved until replay and conservatively starts rest
+when accepted. Desk corrections require a reason and a complete valid
+replacement game list under the original rules; they update the saved winner but preserve the
+actual finish/rest clock. Audit records contain actor, request/payload, time and before/after values.
+No standings or knockout propagation happens in T3.
+
+### Synchronization and offline replay
+
+Authorized open screens fetch a checked database snapshot automatically every two seconds and
+on reconnect. Polling intentionally rechecks current court assignments on each read; no public
+Realtime/table access is added. T5 can consume the same persisted game scores/results through
+its future public access boundary. Hidden Next.js screens pause their polling effects.
+
+Score actions use the existing localStorage outbox and replay machinery, in a separate key per
+signed-in user/event. A UUID is persisted **before** the first send. Each match's queued actions
+chain expected score revisions. Exact accepted retries return their recorded result once;
+permissions are checked before recognizing a retry. A stale revision, changed permission or
+match-state failure durably blocks that match's dependent actions, including across reloads.
+Other matches may continue. The user reviews the latest saved score and discards that match's
+pending actions before retrying manually; the app never rebases conflicting points silently.
+The screen shows server-confirmed scores and separate pending counts while offline. Browser
+Web Locks serialize tabs where available; request IDs/revisions protect all clients regardless.
+As with the existing outbox, unavailable localStorage falls back to memory for the current page.
+Desk operations require a connection. Settings forms retain their loaded revision; explicit
+**Reload saved state** reloads fields after a conflicting edit.
+
+### SQL and local walkthrough
+
+Migration: `supabase/migrations/20261207120000_tournament_desk.sql`.
+It adds operational columns, arrival timestamps, fixture state/game/rules/result storage,
+reservations, scorer assignments and score audit/request records. New tables have RLS with no
+client table access. Checked SECURITY DEFINER RPCs use an empty search path:
+`admin_tournament_desk`, `tournament_desk_state`, `tournament_scorer_events`, `tournament_score`.
+Existing T1/T2 RPCs retain their admin and draft locks. Database types are regenerated locally.
+Kenji reviews/applies the migration remotely; implementation uses only local Supabase.
+
+For a safe local exercise, draw four dummy teams in one pool. Configure two courts, zero rest,
+one game to three with margin one, and explicitly confirm these **test** rules. Mark all four
+arrived and call the two first-round fixtures to different courts. Sign in two dummy scorers,
+assign their emails, and open the shared scoring link on two phones. Start both matches, add a
+point on each, reload and verify persistence. Take one phone offline, queue a point, reconnect,
+then finalize a completed match. Try a desk correction with a reason. Rehearse revocation and
+conflicting offline edits before using the app at an event.
+
+No-show, withdrawal, retirement, time-limit and squad-category rules remain **unresolved**.
+T3 applies no automatic penalties or forfeits. Older design sketches proposing automatic
+withdrawal forfeits are not implemented; that behavior requires an organizer decision.
+T4 owns standings/tiebreakers/advancement; T5 owns public phone/TV views.
+
 ## Data model (sketch — refine in T1)
 
 | Table | Holds |
