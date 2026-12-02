@@ -25,8 +25,8 @@ players and spectators.
   - Uneven pools differ by at most one team (30 teams in pools of 4 → some pools of 3).
   - A knockout field that is not a power of two uses byes for the top seeds.
   - Limits at first: 4 to 64 teams.
-- **Teams are editable until the draw.** After the draw the list is locked; a team that withdraws forfeits
-  its remaining games (loss, no score).
+- **Teams are editable until the draw.** After the draw the list is locked. T4 applies the
+  explicitly reviewed withdrawal/retirement/forfeit policy and preserves actual played scores.
 - **Scoring from multiple courts.** A signed-in scorer uses their own phone to add points as play
   progresses and submit a final result for matches on their assigned court. The desk can score any
   court and correct finalized results. Every update uses the same tournament and match records.
@@ -226,6 +226,129 @@ No-show, withdrawal, retirement, time-limit and squad-category rules remain **un
 T3 applies no automatic penalties or forfeits. Older design sketches proposing automatic
 withdrawal forfeits are not implemented; that behavior requires an organizer decision.
 T4 owns standings/tiebreakers/advancement; T5 owns public phone/TV views.
+
+## T4 standings, qualification and knockout (D44)
+
+Open **Standings and knockout** from a drawn tournament or the tournament desk:
+`/admin/tournaments/[id]/advancement`. Only platform admins may read, preview or confirm these
+operations. Court scorers retain their T3 court scope and do not receive advancement controls.
+The existing untracked `work/` directory is unrelated to T4 and is preserved.
+
+### Verified preset and supported settings
+
+Preset: **USA Pickleball 2026 — round-robin operations subset**, version `2026-15B4-v1`, verified
+2026-12-02 against the [official 2026 rulebook](https://usapickleball.org/docs/rules/USAP-Official-Rulebook.pdf)
+and the [official approved rule-change record 2073](https://rules.usapickleball.org/view/rule-changes-view-all/entry/2073/?sort%5Bid%5D=desc).
+The saved policy records name, version, source, verification date and implemented sections
+15.B.4.a–f, 15.B.5, 22.K, 23.A.4 and 23.B.4. It does **not** claim full rulebook/sanctioning
+compliance, officiating, serving, time-outs, technical-penalty automation or ratings submission.
+Kapatid Cup settings remain provisional until explicitly reviewed and confirmed.
+
+The preset orders counted match wins, then head-to-head wins, overall point difference,
+tied-group point difference, difference against the next win tier, and total points scored.
+The original equal-win group remains the reference throughout; head-to-head is not restarted
+on a reduced subset. Within this implementation, the next-win-tier reference is the nearest
+higher win total, or the next lower total for a top tie, aggregated over that tier if several
+entries share it. This interpretation is displayed for organizer review. Remaining equal vectors
+stay unresolved until an audited director order; UUID/name display ordering never breaks a tie.
+The screen exposes each criterion's numeric value and the separating criterion.
+
+Supported custom settings reorder or omit these five tiebreakers; select exclusion or retained
+results for exceptional outcomes; choose next-eligible or director-selected same-pool replacements;
+choose reviewed cross-pool or manual pairing; enable third place; and override scoring per stage.
+The screen lists differences from the software preset. Pairing/replacement defaults and seed-tier
+ordering are local event settings, not additional claims about federation rules. Pairing policy
+and third-place inclusion lock when the bracket is confirmed. T3 scoring snapshots remain intact.
+
+Unequal pools qualify by their own finish positions and saved T2 qualifier count. Cross-pool seed
+tiers use pool position and pool number, with manual reviewed slot swaps. No cross-pool raw point
+or point-difference comparison, normalized win-percentage ranking or borrowing places from another
+pool is implemented. A pool unable to provide its configured number of eligible qualifiers blocks
+confirmation. At least two total qualifiers are needed for a knockout.
+
+### Standings and exceptional outcomes
+
+Standings are computed from the current finalized fixture records, never saved as a mutable table.
+They show played/won/lost, points for/against and difference. Under the preset, a pool entry affected
+by withdrawal, retirement or match forfeit is ineligible and all of its pool results are omitted
+from counted standings. Actual played scores remain stored. The custom retained-result policy
+keeps prior results and counts administrative match wins with their separate reported scores.
+A withdrawal still makes that entry ineligible for qualification under either policy.
+
+Exceptions are explicitly scoped to pool or knockout. A knockout forfeit does not retrospectively
+erase pool results. Withdrawal is disallowed while that entry is playing in the selected stage;
+retirement identifies the affected current/upcoming contest. The desk supplies a reason and reviews
+impact before confirmation. Retirement retains completed games and the actual retiring-side points;
+its administrative report supplies the opponent's required winning points and remaining games.
+Match-forfeit reports use zero for the forfeiting side; unplayed withdrawal reports use zero-zero.
+These reports are separate from `games`, the actual played scores. No points-to-win are guessed:
+required scoring settings must exist. Reservations are released and unplayed results invent no court
+or rest interval. No time-limit, game-forfeit/technical-penalty or category-based squad engine is added.
+
+Director tie orders are bound to the current pool-result/rule fingerprint and resolve only rows
+otherwise tied under the selected criteria. They cannot override higher wins or criterion values.
+Director replacements select exactly T2's qualifier count from eligible entries in that pool.
+Corrections invalidate outdated rulings/replacements rather than silently reusing them.
+
+### Qualification, byes and progression
+
+Every relevant pool must be settled, all ties resolved and replacements current before confirmation.
+The preview shows qualifiers, seed tiers, explicit empty bye slots and first opponents. Accessible
+selectors swap assignments, preserving exact coverage. The cross-pool suggestion tries to delay
+pool-mate meetings; cross-pool policy rejects same-pool first opponents when multiple pools exist.
+Every first-round pair must contain at least one qualifier. Two qualifiers create a direct final.
+
+A confirmed bracket is a topologically ordered graph of winner/loser sources. A bye settles a node
+without a fixture or played score. Actual ready contests use the existing T3 fixture table, court
+calls, rest checks, assignments, score revisions, outbox, finalization and score audit. Each accepted
+finalization advances its winner; semifinal losers feed optional third place. The final's saved
+winner is exposed as champion. Third place with fewer than four entrants may be settled by a bye;
+a two-team final has no fabricated third-place contest.
+
+### Impact, corrections and concurrency
+
+Rules, exceptions, tie decisions, replacements, bracket confirmation and post-qualification result
+corrections go through **preview → explicit review acknowledgement → confirmation**. Preview runs the
+real database mutation in a rolled-back subtransaction: no draft result, reservation or roster change
+leaks out. Its fingerprint binds both the reviewed payload and all current event/match revisions.
+Editing the form clears the preview. Saved changes during review make confirmation stale.
+A request UUID makes exact confirmations idempotent; conflicting payloads/revisions are rejected.
+All operations serialize on the event, following T3's lock order, and save audit before/after snapshots.
+
+A corrected source result updates safe downstream slots, cancels obsolete unstarted calls, releases
+reservations and flags changed contests. The desk must explicitly review those participants before
+calling again. If qualification becomes unresolved, knockout calls are blocked until it is settled.
+A director-held qualification review does not reject final score submissions from already-playing
+contests: those results persist and release reservations while advancement waits for current rulings.
+Once affected downstream play starts, confirmation requires a reasoned director resolution. The
+supported resolution **retains already-started contests and their actual participants/results**, while
+recording expected versus played participants. Automatic annulment, replay, reseeding an already-played
+contest or deleting a played record is not implemented. The T3 correction link opens the reviewed T4
+flow after bracket confirmation; direct old-style RPC correction cannot bypass it.
+
+The T4 admin read model refreshes every three seconds. T3 desk/scorer screens keep their two-second
+synchronization and permission checks. T5 can later publish a whitelisted read model; no public
+phone board, TV page or public table access is introduced here.
+
+### Migration and safe local exercise
+
+New migration:
+- `supabase/migrations/20261208120000_tournament_advancement.sql`
+
+It adds event policy/qualification state, bracket-source nodes, stage-scoped exceptional outcomes,
+director rulings and advancement audit/idempotency records, all behind RLS and checked RPCs. Existing
+T3 RPC signatures remain: their private implementations are wrapped for stage scoring/progression,
+and old private entry points cannot be invoked by clients. Once T4 rules are confirmed and results
+exist, scoring changes must use reviewed stage overrides; ordinary T3 court/rest operations remain available. Database types are regenerated locally.
+No previously shipped migration is edited. Kenji applies the reviewed migration remotely.
+
+Locally: start Supabase, apply migrations with `npx supabase migration up --local`, and run
+`npm run dev`. Draw four dummy entries into two pools, one qualifier per pool. Configure confirmed
+T3 test scoring (one game to two, win by one, zero rest), check all entries in and finish both pool
+matches. Open the T4 screen, review/confirm the preset with a reason, suggest slots and explicitly
+confirm the two-team final. Assign a signed-in scorer, call/start/score/finalize it through T3 and
+observe the champion. Separately preview a pool-score correction and examine the changed path before
+confirming. Repeat with a started final to inspect the required director resolution.
 
 ## Data model (sketch — refine in T1)
 

@@ -1,3 +1,4 @@
+import { advancement } from "./dict/advancement";
 import { tournamentDesk } from "./dict/tournament-desk";
 /**
  * Typed dictionaries (D20). Each area's module defines `en` and a `fil`
@@ -42,6 +43,7 @@ export const en = {
   admin: admin.en,
   tournament: tournament.en,
   tournamentDesk: tournamentDesk.en,
+  advancement: advancement.en,
   rosterUpload: rosterUpload.en,
   start: start.en,
   members: members.en,
@@ -73,6 +75,7 @@ export const fil: Dictionary = {
   admin: admin.fil,
   tournament: tournament.fil,
   tournamentDesk: tournamentDesk.fil,
+  advancement: advancement.fil,
   rosterUpload: rosterUpload.fil,
   start: start.fil,
   members: members.fil,

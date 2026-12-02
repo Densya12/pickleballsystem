@@ -1,0 +1,10 @@
+import {describe,expect,it} from 'vitest';
+import {PRESET,bracketSize,differences,seedPositions,suggestSlots,validSlots,type Qualifier} from './rules';
+function qualifiers(pools:number,q:number):Qualifier[]{return Array.from({length:q},(_,rank)=>Array.from({length:pools},(_,p)=>({team:`P${p+1}-${rank+1}`,name:`Pool ${p+1} team ${rank+1}`,pool:p+1,position:rank+1,seed:rank*pools+p+1}))).flat();}
+describe('D44/T4 reviewed single-elimination preview',()=>{
+ it('records a bounded 2026 preset and reports customized behavior',()=>{expect(PRESET.version).toBe('2026-15B4-v1');expect(PRESET.source).toMatch(/^https:\/\/usapickleball.org\//);expect(PRESET.tiebreakers).toHaveLength(5);expect(differences(structuredClone(PRESET))).toEqual([]);expect(differences({...PRESET,exceptions:'retain_results',third_place:true})).toEqual(['exceptions','third_place']);});
+ it('uses a direct final for two teams and power-of-two slots for 2–64 teams',()=>{expect(bracketSize(1)).toBe(0);expect(bracketSize(65)).toBe(0);expect(bracketSize(2)).toBe(2);for(let n=2;n<=64;n++){const qs=qualifiers(n,1),slots=suggestSlots(qs);expect(validSlots(slots,qs)).toBe(true);expect(slots.filter(x=>x===null)).toHaveLength(bracketSize(n)-n);for(let i=0;i<slots.length;i+=2)expect(slots[i]||slots[i+1]).toBeTruthy();}});
+ it('keeps the 16-team field unique and separates eight pairs of pool mates into opposite halves',()=>{const qs=qualifiers(8,2),slots=suggestSlots(qs);expect(validSlots(slots,qs)).toBe(true);for(let p=1;p<=8;p++)expect(Math.floor(slots.indexOf(`P${p}-1`)/8)).not.toBe(Math.floor(slots.indexOf(`P${p}-2`)/8));});
+ it('validates custom slot coverage and explicitly placed byes',()=>{const qs=qualifiers(3,1);expect(validSlots([qs[0].team,null,qs[1].team,qs[2].team],qs)).toBe(true);expect(validSlots([qs[0].team,qs[1].team,null,null],qs)).toBe(false);expect(validSlots([qs[0].team,qs[0].team,qs[1].team,null],qs)).toBe(false);expect(validSlots(['unknown',null,qs[1].team,qs[2].team],qs)).toBe(false);});
+ it('produces balanced traditional seed positions',()=>{expect(seedPositions(8)).toEqual([1,8,4,5,2,7,3,6]);expect(seedPositions(3)).toEqual([]);});
+});

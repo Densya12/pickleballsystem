@@ -59,3 +59,13 @@ No-show, withdrawal, retirement and time-limit outcomes remain undecided: no aut
 or forfeits are applied. See the T3 section in [design notes](TOURNAMENT.md) for operational,
 authorization, audit, offline replay and local verification details. Standings/advancement remain T4;
 public phone and TV displays remain T5.
+
+## T4 implementation boundary (D44)
+
+T4 implements reviewed rule settings, computed pool standings, stage-scoped administrative outcomes,
+qualification, explicitly confirmed single elimination with byes and optional third place, and
+revision-safe progression/corrections. The verified 2026 preset is an operations subset; reviewed
+local pairing/replacement conventions and custom rules do not imply full federation compliance.
+See [T4 design and local exercise](TOURNAMENT.md#t4-standings-qualification-and-knockout-d44) for
+source sections, tiebreak interpretation, supported settings, director resolution and migration paths.
+Category squads remain separate. No public phone/TV board is added before T5.
