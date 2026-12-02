@@ -85,3 +85,21 @@ export async function confirmDrawAction(id: string, revision: number, requestId:
   refresh();
   return {};
 }
+
+/** T1b review boundary; the existing import RPC remains the only atomic roster writer. */
+export async function importUploadedRosterAction(id: string, revision: number, rows: import("@/lib/tournament/upload/types").UploadRow[], duplicatesReviewed: boolean): Promise<TournamentResult> {
+  const [db,t] = await Promise.all([requireTournamentAdmin(),getT()]);
+  const {validReviewPayload,reviewError} = await import("@/lib/tournament/upload/types");
+  if (!validReviewPayload(rows)) return {error:t.tournament.importInvalid};
+  const {data,error} = await db.rpc("admin_get_tournament_state",{p_id:id});
+  if (error || !data?.[0]) return {error:t.tournament.notFound};
+  const state = data[0];
+  if (state.status !== "draft") return {error:t.tournament.locked};
+  if (state.revision !== revision) return {error:t.tournament.stale};
+  const problem = reviewError(rows,state.teams as RosterEntry[],duplicatesReviewed === true);
+  if (problem === "limit") return {error:t.tournament.limit};
+  if (problem === "invalid") return {error:t.tournament.importInvalid};
+  if (problem === "issues") return {error:t.rosterUpload.reviewRequired};
+  if (problem === "duplicates") return {error:t.rosterUpload.duplicatesRequired};
+  return importRosterAction(id,revision,rows.map((r) => r.entry));
+}
