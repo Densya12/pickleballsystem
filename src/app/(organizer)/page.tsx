@@ -37,6 +37,8 @@ async function HomeContent() {
     const db = await createClient();
     const { data: admin } = await db.rpc("is_platform_admin");
     if (admin === true) redirect("/admin/tournaments");
+    const { data: assignments } = await db.rpc("tournament_scorer_events");
+    if (Array.isArray(assignments) && assignments.length) redirect("/tournaments");
   }
   const [{ user, club }, t, locale] = await Promise.all([requireClub(), getT(), getLocale()]);
   const { live, drafts, ended, endedStats, lastRepeatable } = await getHomeSessions(club.id);

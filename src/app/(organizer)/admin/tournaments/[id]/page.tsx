@@ -29,6 +29,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <DraftForm draft={draft} />
         <RosterEditor tournamentId={id} revision={draft.revision} teams={teams} />
       </> : <>
+        <Button href={`/admin/tournaments/${id}/desk`} variant="outline">{t.tournamentDesk.title}</Button>
         <Notice kind="info">{t.tournament.locked}</Notice>
         <Section id="locked-roster" label={`${t.tournament.roster} · ${t.tournament.count(teams.length)}`}>
           <ul className="divide-y divide-hairline">{teams.map((team) => <li key={team.id} className="py-3 [overflow-wrap:anywhere]">

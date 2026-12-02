@@ -243,14 +243,14 @@ isOneToOne: false
                   ]
                 },"tournament_fixtures": {
                   Row: {
-                    "id": string,"pool_id": string,"round_number": number,"team_a": string,"team_b": string,"tournament_id": string
+                    "called_at": string | null,"court_number": number | null,"finished_at": string | null,"games": NonNullable<Json>,"id": string,"pool_id": string,"round_number": number,"score_revision": number,"scoring_rules": Json | null,"started_at": string | null,"status": string,"team_a": string,"team_b": string,"tournament_id": string,"winner": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"pool_id": string,"round_number": number,"team_a": string,"team_b": string,"tournament_id": string
+                    "called_at"?: string | null,"court_number"?: number | null,"finished_at"?: string | null,"games"?: NonNullable<Json>,"id"?: string,"pool_id": string,"round_number": number,"score_revision"?: number,"scoring_rules"?: Json | null,"started_at"?: string | null,"status"?: string,"team_a": string,"team_b": string,"tournament_id": string,"winner"?: string | null
                   }
                   Update: {
-                    "id"?: string,"pool_id"?: string,"round_number"?: number,"team_a"?: string,"team_b"?: string,"tournament_id"?: string
+                    "called_at"?: string | null,"court_number"?: number | null,"finished_at"?: string | null,"games"?: NonNullable<Json>,"id"?: string,"pool_id"?: string,"round_number"?: number,"score_revision"?: number,"scoring_rules"?: Json | null,"started_at"?: string | null,"status"?: string,"team_a"?: string,"team_b"?: string,"tournament_id"?: string,"winner"?: string | null
                   }
                   Relationships: [
                     {
@@ -271,6 +271,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tournament_pools"
       referencedColumns: ["id","tournament_id"]
+    },{
+      foreignKeyName: "tournament_fixtures_winner_fkey"
+      columns: ["winner"]
+isOneToOne: false
+      referencedRelation: "tournament_teams"
+      referencedColumns: ["id"]
     }
                   ]
                 },"tournament_pool_teams": {
@@ -319,16 +325,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"tournament_teams": {
+                },"tournament_score_actions": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"players": (string)[],"tournament_id": string
+                    "actor": string | null,"after_value": NonNullable<Json>,"before_value": NonNullable<Json>,"created_at": string,"fixture_id": string,"payload": NonNullable<Json>,"request_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"players": (string)[],"tournament_id": string
+                    "actor"?: string | null,"after_value": NonNullable<Json>,"before_value": NonNullable<Json>,"created_at"?: string,"fixture_id": string,"payload": NonNullable<Json>,"request_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"players"?: (string)[],"tournament_id"?: string
+                    "actor"?: string | null,"after_value"?: NonNullable<Json>,"before_value"?: NonNullable<Json>,"created_at"?: string,"fixture_id"?: string,"payload"?: NonNullable<Json>,"request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_score_actions_fixture_id_fkey"
+      columns: ["fixture_id"]
+isOneToOne: false
+      referencedRelation: "tournament_fixtures"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tournament_scorers": {
+                  Row: {
+                    "court_number": number,"tournament_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "court_number": number,"tournament_id": string,"user_id": string
+                  }
+                  Update: {
+                    "court_number"?: number,"tournament_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_scorers_tournament_id_fkey"
+      columns: ["tournament_id"]
+isOneToOne: false
+      referencedRelation: "tournaments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tournament_team_reservations": {
+                  Row: {
+                    "fixture_id": string,"team_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "fixture_id": string,"team_id": string
+                  }
+                  Update: {
+                    "fixture_id"?: string,"team_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tournament_team_reservations_fixture_id_fkey"
+      columns: ["fixture_id"]
+isOneToOne: false
+      referencedRelation: "tournament_fixtures"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournament_team_reservations_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: true
+      referencedRelation: "tournament_teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tournament_teams": {
+                  Row: {
+                    "arrived_at": string | null,"created_at": string,"id": string,"name": string,"players": (string)[],"tournament_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"players": (string)[],"tournament_id": string
+                  }
+                  Update: {
+                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"players"?: (string)[],"tournament_id"?: string
                   }
                   Relationships: [
                     {
@@ -341,14 +413,14 @@ isOneToOne: false
                   ]
                 },"tournaments": {
                   Row: {
-                    "court_count": number | null,"created_at": string,"created_by": string | null,"draw_payload": Json | null,"draw_request_id": string | null,"draw_source_revision": number | null,"event_date": string | null,"id": string,"name": string,"pool_count": number | null,"qualifiers_per_pool": number | null,"revision": number,"status": string,"updated_at": string
+                    "court_count": number | null,"created_at": string,"created_by": string | null,"draw_payload": Json | null,"draw_request_id": string | null,"draw_source_revision": number | null,"event_date": string | null,"games_to_win": number | null,"id": string,"minimum_rest_seconds": number,"name": string,"points_to_win": number | null,"pool_count": number | null,"qualifiers_per_pool": number | null,"revision": number,"rules_confirmed": boolean,"scoring_format": string | null,"status": string,"updated_at": string,"winning_margin": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"id"?: string,"name": string,"pool_count"?: number | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"status"?: string,"updated_at"?: string
+                    "court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name": string,"points_to_win"?: number | null,"pool_count"?: number | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"updated_at"?: string,"winning_margin"?: number | null
                   }
                   Update: {
-                    "court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"id"?: string,"name"?: string,"pool_count"?: number | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"status"?: string,"updated_at"?: string
+                    "court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name"?: string,"points_to_win"?: number | null,"pool_count"?: number | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"updated_at"?: string,"winning_margin"?: number | null
                   }
                   Relationships: [
 
@@ -414,13 +486,19 @@ isOneToOne: false
 "draw_request_id": string | null,
 "draw_source_revision": number | null,
 "event_date": string | null,
+"games_to_win": number | null,
 "id": string,
+"minimum_rest_seconds": number,
 "name": string,
+"points_to_win": number | null,
 "pool_count": number | null,
 "qualifiers_per_pool": number | null,
 "revision": number,
+"rules_confirmed": boolean,
+"scoring_format": string | null,
 "status": string,
-"updated_at": string
+"updated_at": string,
+"winning_margin": number | null
             }[]
                           SetofOptions: {
         from: "*"
@@ -439,6 +517,9 @@ isOneToOne: false
                            },
 "admin_save_tournament_team":
 { Args: { "p_name": string,"p_players": (string)[],"p_revision": number,"p_team_id"?: string,"p_tournament_id": string }; Returns: string
+                           },
+"admin_tournament_desk":
+{ Args: { "p_args": Json,"p_id": string,"p_kind": string,"p_revision": number }; Returns: undefined
                            },
 "admin_update_tournament":
 { Args: { "p_court_count"?: number,"p_event_date"?: string,"p_id": string,"p_name": string,"p_revision": number }; Returns: undefined
@@ -608,6 +689,15 @@ isOneToOne: false
                            },
 "swap_sides":
 { Args: { "p_court_id": string,"p_other_id": string,"p_player_id": string }; Returns: undefined
+                           },
+"tournament_desk_state":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"tournament_score":
+{ Args: { "p_args": Json,"p_kind": string,"p_match": string,"p_request": string,"p_revision": number }; Returns: Json
+                           },
+"tournament_scorer_events":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "unarchive_session":
 { Args: { "p_session_id": string }; Returns: undefined

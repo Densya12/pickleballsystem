@@ -6,6 +6,7 @@
  */
 
 export const QUEUEABLE_KINDS = [
+  "tournament_score",
   "call_next",
   "finish_game",
   "add_walk_in",
@@ -33,6 +34,7 @@ export function isQueueable(kind: string): kind is OutboxKind {
 
 /** Errors that mean "this already happened" when an action is sent again. */
 const ALREADY_DONE: Record<OutboxKind, readonly string[]> = {
+  tournament_score: [],
   call_next: ["court_busy"],
   finish_game: ["game_already_finished"],
   // A resend returns the same player (p_client_id), so it never errors for being a repeat.

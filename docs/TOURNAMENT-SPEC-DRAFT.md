@@ -49,3 +49,13 @@ Finalize the fixture, lineup, and score model after the organizers confirm wheth
 ## Next organizer decision
 
 Ask first whether one barangay entry is a doubles pair or a squad, which rulebook applies, and what scoring is used in pools and knockout. Ask for their sample roster and scoresheet. Confirm attendance, ranking and bracket rules before implementing advancement. The teammate can later run the desk and spectator flows in the isolated preview, with Cowork helping operate the browser and record observed results.
+
+## T3 implementation boundary (D44)
+
+The desk/scorer phase supports ordinary matches between registered entries, with one or multiple
+games under saved points/margin/games-to-win settings. The provisional sample requires explicit
+organizer confirmation before scoring. Category-based squad ties still need a separate decision.
+No-show, withdrawal, retirement and time-limit outcomes remain undecided: no automatic penalties
+or forfeits are applied. See the T3 section in [design notes](TOURNAMENT.md) for operational,
+authorization, audit, offline replay and local verification details. Standings/advancement remain T4;
+public phone and TV displays remain T5.
