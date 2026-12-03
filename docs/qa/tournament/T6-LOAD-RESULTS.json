@@ -1,0 +1,301 @@
+{
+  "scope": "D44/T6; local-only, not production capacity",
+  "baseMain": "f5dcfdd",
+  "measurementRuns": [
+    {
+      "viewers": 10,
+      "successfulViewers": 10,
+      "syntheticViewers": 8,
+      "browserViewers": 2,
+      "operatorBrowsers": 3,
+      "activeSeconds": 30,
+      "drainedSeconds": 30.009,
+      "requests": 147,
+      "requestsPerSecond": 4.9,
+      "errors": 0,
+      "errorRate": 0,
+      "snapshots": 40,
+      "unchanged": 107,
+      "response": {
+        "samples": 147,
+        "p50ms": 21,
+        "p95ms": 960,
+        "maxMs": 1744
+      },
+      "acceptedScoreToRender": {
+        "phone": {
+          "samples": 8,
+          "p50ms": 1812,
+          "p95ms": 2828,
+          "maxMs": 2828
+        },
+        "tv": {
+          "samples": 8,
+          "p50ms": 1324,
+          "p95ms": 1908,
+          "maxMs": 1908
+        },
+        "desk": {
+          "samples": 8,
+          "p50ms": 1818,
+          "p95ms": 1908,
+          "maxMs": 1908
+        }
+      },
+      "scoreAction": {
+        "samples": 8,
+        "p50ms": 76,
+        "p95ms": 124,
+        "maxMs": 124
+      },
+      "failures": [],
+      "backendErrors": [],
+      "environment": {
+        "platform": "darwin",
+        "cpu": "Apple M5",
+        "cores": 10,
+        "ramGB": 16,
+        "node": "v22.23.2",
+        "app": "http://localhost:3106",
+        "localOnly": true
+      },
+      "scorePattern": "Both scorer phones alternate +1 and correction -1 on side A; bounded scores permit longer runs",
+      "cadence": "2 seconds after each response; synthetic starts staggered over first 2 seconds; includes unchanged and changing versions; initial navigation/warmup excluded"
+    },
+    {
+      "viewers": 50,
+      "successfulViewers": 50,
+      "syntheticViewers": 48,
+      "browserViewers": 2,
+      "operatorBrowsers": 3,
+      "activeSeconds": 30,
+      "drainedSeconds": 30.001,
+      "requests": 732,
+      "requestsPerSecond": 24.4,
+      "errors": 0,
+      "errorRate": 0,
+      "snapshots": 202,
+      "unchanged": 530,
+      "response": {
+        "samples": 732,
+        "p50ms": 13,
+        "p95ms": 339,
+        "maxMs": 1098
+      },
+      "acceptedScoreToRender": {
+        "phone": {
+          "samples": 8,
+          "p50ms": 1800,
+          "p95ms": 2489,
+          "maxMs": 2489
+        },
+        "tv": {
+          "samples": 8,
+          "p50ms": 1800,
+          "p95ms": 2489,
+          "maxMs": 2489
+        },
+        "desk": {
+          "samples": 8,
+          "p50ms": 1807,
+          "p95ms": 2048,
+          "maxMs": 2048
+        }
+      },
+      "scoreAction": {
+        "samples": 8,
+        "p50ms": 73,
+        "p95ms": 156,
+        "maxMs": 156
+      },
+      "failures": [],
+      "backendErrors": [],
+      "environment": {
+        "platform": "darwin",
+        "cpu": "Apple M5",
+        "cores": 10,
+        "ramGB": 16,
+        "node": "v22.23.2",
+        "app": "http://localhost:3106",
+        "localOnly": true
+      },
+      "scorePattern": "Both scorer phones alternate +1 and correction -1 on side A; bounded scores permit longer runs",
+      "cadence": "2 seconds after each response; synthetic starts staggered over first 2 seconds; includes unchanged and changing versions; initial navigation/warmup excluded"
+    },
+    {
+      "viewers": 100,
+      "successfulViewers": 100,
+      "syntheticViewers": 98,
+      "browserViewers": 2,
+      "operatorBrowsers": 3,
+      "activeSeconds": 30,
+      "drainedSeconds": 30.002,
+      "requests": 1493,
+      "requestsPerSecond": 49.766666666666666,
+      "errors": 0,
+      "errorRate": 0,
+      "snapshots": 400,
+      "unchanged": 1093,
+      "response": {
+        "samples": 1493,
+        "p50ms": 11,
+        "p95ms": 22,
+        "maxMs": 144
+      },
+      "acceptedScoreToRender": {
+        "phone": {
+          "samples": 8,
+          "p50ms": 1796,
+          "p95ms": 1798,
+          "maxMs": 1798
+        },
+        "tv": {
+          "samples": 8,
+          "p50ms": 1796,
+          "p95ms": 1798,
+          "maxMs": 1798
+        },
+        "desk": {
+          "samples": 8,
+          "p50ms": 1797,
+          "p95ms": 2292,
+          "maxMs": 2292
+        }
+      },
+      "scoreAction": {
+        "samples": 8,
+        "p50ms": 61,
+        "p95ms": 76,
+        "maxMs": 76
+      },
+      "failures": [],
+      "backendErrors": [],
+      "environment": {
+        "platform": "darwin",
+        "cpu": "Apple M5",
+        "cores": 10,
+        "ramGB": 16,
+        "node": "v22.23.2",
+        "app": "http://localhost:3106",
+        "localOnly": true
+      },
+      "scorePattern": "Both scorer phones alternate +1 and correction -1 on side A; bounded scores permit longer runs",
+      "cadence": "2 seconds after each response; synthetic starts staggered over first 2 seconds; includes unchanged and changing versions; initial navigation/warmup excluded"
+    },
+    {
+      "viewers": 100,
+      "successfulViewers": 100,
+      "syntheticViewers": 98,
+      "browserViewers": 2,
+      "operatorBrowsers": 3,
+      "activeSeconds": 60,
+      "drainedSeconds": 60.004,
+      "requests": 2782,
+      "requestsPerSecond": 46.36666666666667,
+      "errors": 0,
+      "errorRate": 0,
+      "snapshots": 916,
+      "unchanged": 1866,
+      "response": {
+        "samples": 2782,
+        "p50ms": 84,
+        "p95ms": 667,
+        "maxMs": 1051
+      },
+      "acceptedScoreToRender": {
+        "phone": {
+          "samples": 18,
+          "p50ms": 1793,
+          "p95ms": 3019,
+          "maxMs": 3019
+        },
+        "tv": {
+          "samples": 18,
+          "p50ms": 1793,
+          "p95ms": 3019,
+          "maxMs": 3019
+        },
+        "desk": {
+          "samples": 18,
+          "p50ms": 1794,
+          "p95ms": 2302,
+          "maxMs": 2302
+        }
+      },
+      "scoreAction": {
+        "samples": 18,
+        "p50ms": 76,
+        "p95ms": 245,
+        "maxMs": 245
+      },
+      "failures": [],
+      "backendErrors": [],
+      "environment": {
+        "platform": "darwin",
+        "cpu": "Apple M5",
+        "cores": 10,
+        "ramGB": 16,
+        "node": "v22.23.2",
+        "app": "http://localhost:3106",
+        "localOnly": true
+      },
+      "scorePattern": "Both scorer phones alternate +1 and correction -1 on side A; bounded scores permit longer runs",
+      "cadence": "2 seconds after each response; synthetic starts staggered over first 2 seconds; includes unchanged and changing versions; initial navigation/warmup excluded"
+    }
+  ],
+  "hardwareAndVenue": "Awaiting manual verification; no physical phones, camera scans or TV/HDMI tested",
+  "limitations": [
+    "Two actual public browser renderers per case; other viewers are independent HTTP poll loops",
+    "Render p95 uses 8 or 18 samples and includes assertion-observation delay",
+    "No event-day SLA or production spectator capacity established"
+  ],
+  "rehearsal": {
+    "event": "8f17e422-5d2f-479e-96b9-3b7aade471b9",
+    "roster": 32,
+    "poolFixtures": 48,
+    "knockoutFixtures": 15,
+    "qualifiers": 16,
+    "champion": "T6 Barangay 01",
+    "elapsedSeconds": 107.757,
+    "rules": "COMPRESSED TEST ONLY: 1 game to 3, margin 1, zero rest"
+  },
+  "rehearsalCasesPassed": 5,
+  "verificationWindow": "2026-12-02\u201303 Asia/Manila",
+  "verification": {
+    "lint": {
+      "errors": 0,
+      "existingWarnings": 4
+    },
+    "typecheck": "passed",
+    "build": "passed",
+    "unit": {
+      "passed": 754,
+      "files": 81
+    },
+    "database": {
+      "passed": 1951,
+      "files": 42
+    },
+    "rehearsal": {
+      "passed": 5,
+      "elapsedMinutes": 2.8
+    },
+    "browserDefaultThreeWorkers": {
+      "passed": 108,
+      "failed": 3,
+      "elapsedMinutes": 7.4,
+      "failures": [
+        "organizer-invites:44 full-page screenshot capture timed out at 10000ms",
+        "organizer-invites:86 full-page screenshot capture timed out at 10000ms",
+        "wait-for-call:32 Queue to Courts URL assertion timed out at 5000ms"
+      ]
+    },
+    "browserSingleWorker": {
+      "passed": 111,
+      "failed": 0,
+      "elapsedMinutes": 16.0
+    },
+    "migrations": "none",
+    "manualHardwareAndVenue": "awaiting verification"
+  }
+}
