@@ -22,7 +22,11 @@ export function suggestSlots(qualifiers:Qualifier[]):(string|null)[]{
  const pool=new Map(qualifiers.map(q=>[q.team,q.pool]));
  const cost=(rows:(string|null)[])=>{let score=0;for(let i=0;i<size;i++)for(let j=i+1;j<size;j++)if(rows[i]&&rows[j]&&pool.get(rows[i]!)===pool.get(rows[j]!)){let span=2;while(Math.floor(i/span)!==Math.floor(j/span))span*=2;score+=size/span;}return score;};
  // Preserve each seed tier's relative strength: swaps are only within the same pool finish position.
- let improved=true;while(improved){improved=false;const before=cost(slots);outer:for(let i=0;i<size;i++)for(let j=i+1;j<size;j++){
+ let improved=true;while(improved){improved=false;const before=cost(slots);
+ // Cost cannot be negative. A zero-cost seed layout is already optimal; enumerating
+ // every swap here needlessly blocks preview for larger, distinct-pool fields.
+ if(before===0)break;
+ outer:for(let i=0;i<size;i++)for(let j=i+1;j<size;j++){
   const a=qualifiers.find(q=>q.team===slots[i]),b=qualifiers.find(q=>q.team===slots[j]);if(!a||!b||a.position!==b.position)continue;
   [slots[i],slots[j]]=[slots[j],slots[i]];if(cost(slots)<before){improved=true;break outer;}[slots[i],slots[j]]=[slots[j],slots[i]];
  }}return slots;

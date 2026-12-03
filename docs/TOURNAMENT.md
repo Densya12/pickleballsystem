@@ -1,8 +1,8 @@
 # Tournament mode — design notes
 
-Status: T1, T1b, T2, T3 and T4 are merged; T5 is implemented for review. T6 rehearsal and T7 usability
-remain planned (decision D44 in docs/SPEC.md). Originally written 2026-12-01. Details marked **Open**
-are waiting for the organizers' answers; build what does not depend on them first.
+Status: T1, T1b, T2, T3, T4 and T5 are merged. T6 automated rehearsal is implemented for review;
+physical/venue verification is still pending. T7 usability remains planned (decision D44 in
+`docs/SPEC.md`). Originally written 2026-12-01. Details marked **Open** await organizer decisions.
 
 ## Why
 
@@ -469,6 +469,30 @@ matches, and save points: both public screens update without manual refresh. Try
 next game and finalization. Disconnect/reconnect one public window to see saved-data recovery.
 Unpublish from the admin page: both online public views become unavailable. No remote migration,
 publication, commit or deployment is required for this exercise.
+
+## T6 full rehearsal and local spectator load (D44)
+
+The repeatable T6 suite exercises 32 dummy teams through 48 pool matches, 16 qualifiers and
+15 knockout matches, with independent standings/advancement checks and two assigned scorer
+browsers. Separate cases cover a played third-place contest, exact ties and director decisions,
+queued-action reload/revocation, shared-team call contention, and corrections before/after
+started downstream play. Scores are compressed test settings, not event duration or rule approval.
+
+Local-only load cases use the actual public polling endpoint with 10, 50 and 100 total viewers,
+including real phone/TV browser renderers and a desk plus two scorer browsers. A fresh-server
+60-second 100-viewer repeat is retained alongside the short runs. These measurements do not
+establish production or venue capacity. Printed QR, physical HDMI/readability, connectivity,
+power, sleep and sound checks remain explicitly awaiting manual verification.
+
+One bracket-preview performance issue was reproduced and fixed: a conflict-free seeded layout
+now returns without searching swaps that cannot improve its zero conflict cost. Seeds, rules,
+authorization and audit behavior remain intact. No schema or remote migration is introduced.
+Broader navigation work remains T7; its roadmap below is preserved.
+
+Commands, measurements, exact verification results, limitations and the event checklist:
+[T6 rehearsal report](qa/tournament/T6-REHEARSAL.md). Run `npm run test:tournament:rehearsal` and
+`npm run test:tournament:load` only with the local app/database configuration. Changes remain
+uncommitted for review; no remote migration, deployment or service-plan change is part of T6.
 
 ## Data model (sketch — refine in T1)
 
