@@ -1,0 +1,227 @@
+{
+  "code": "7b0dd9ba9f4540cb9372fdff3b6a1d24",
+  "kind": "snapshot",
+  "board": {
+    "code": "7b0dd9ba9f4540cb9372fdff3b6a1d24",
+    "event": {
+      "date": null,
+      "name": "QA04 dummy tournament 1796382562216",
+      "courts": 2,
+      "players_visible": false
+    },
+    "teams": [
+      {
+        "ref": "9fdc4ac8f83532490bbec808ce839db1",
+        "name": "QA 00 ÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑ"
+      },
+      {
+        "ref": "f8223ae51cd32b4d88f4684c5ffe1cbe",
+        "name": "QA 01 Niño"
+      },
+      {
+        "ref": "68cddbb2d6253eea4f8e418228c89023",
+        "name": "QA 02 CSV"
+      },
+      {
+        "ref": "32e6f92620d75a549d3fc018d8d4460c",
+        "name": "QA 03 CSV"
+      }
+    ],
+    "bracket": [],
+    "matches": [
+      {
+        "a": "f8223ae51cd32b4d88f4684c5ffe1cbe",
+        "b": "32e6f92620d75a549d3fc018d8d4460c",
+        "ref": "0e16bccbddd91bf04a5fc6b597a8e5e3",
+        "pool": 1,
+        "court": 1,
+        "games": [
+          {
+            "a": 1,
+            "b": 0
+          }
+        ],
+        "round": 1,
+        "rules": {
+          "games": 1,
+          "margin": 1,
+          "points": 3
+        },
+        "stage": "pool",
+        "status": "playing",
+        "winner": null,
+        "outcome": null,
+        "finished_at": null,
+        "needs_review": false
+      },
+      {
+        "a": "9fdc4ac8f83532490bbec808ce839db1",
+        "b": "68cddbb2d6253eea4f8e418228c89023",
+        "ref": "ad5349ef2b47a80eb1747f7aae360d11",
+        "pool": 1,
+        "court": null,
+        "games": [],
+        "round": 1,
+        "rules": null,
+        "stage": "pool",
+        "status": "scheduled",
+        "winner": null,
+        "outcome": null,
+        "finished_at": null,
+        "needs_review": false
+      },
+      {
+        "a": "68cddbb2d6253eea4f8e418228c89023",
+        "b": "f8223ae51cd32b4d88f4684c5ffe1cbe",
+        "ref": "88b896d3ba2f804b5ee3c511e0dc7249",
+        "pool": 1,
+        "court": null,
+        "games": [],
+        "round": 2,
+        "rules": null,
+        "stage": "pool",
+        "status": "scheduled",
+        "winner": null,
+        "outcome": null,
+        "finished_at": null,
+        "needs_review": false
+      },
+      {
+        "a": "9fdc4ac8f83532490bbec808ce839db1",
+        "b": "32e6f92620d75a549d3fc018d8d4460c",
+        "ref": "6c9e9174b86932ca0d907fe8db6df298",
+        "pool": 1,
+        "court": null,
+        "games": [],
+        "round": 2,
+        "rules": null,
+        "stage": "pool",
+        "status": "scheduled",
+        "winner": null,
+        "outcome": null,
+        "finished_at": null,
+        "needs_review": false
+      },
+      {
+        "a": "32e6f92620d75a549d3fc018d8d4460c",
+        "b": "68cddbb2d6253eea4f8e418228c89023",
+        "ref": "7fc3fd94affc9d2b8af9ea2024105ca8",
+        "pool": 1,
+        "court": null,
+        "games": [],
+        "round": 3,
+        "rules": null,
+        "stage": "pool",
+        "status": "scheduled",
+        "winner": null,
+        "outcome": null,
+        "finished_at": null,
+        "needs_review": false
+      },
+      {
+        "a": "9fdc4ac8f83532490bbec808ce839db1",
+        "b": "f8223ae51cd32b4d88f4684c5ffe1cbe",
+        "ref": "489f2c6d2aae26ce0f99ea0c85f58a75",
+        "pool": 1,
+        "court": null,
+        "games": [],
+        "round": 3,
+        "rules": null,
+        "stage": "pool",
+        "status": "scheduled",
+        "winner": null,
+        "outcome": null,
+        "finished_at": null,
+        "needs_review": false
+      }
+    ],
+    "up_next": [
+      {
+        "kind": "suggested",
+        "match": "ad5349ef2b47a80eb1747f7aae360d11"
+      },
+      {
+        "kind": "suggested",
+        "match": "88b896d3ba2f804b5ee3c511e0dc7249"
+      },
+      {
+        "kind": "suggested",
+        "match": "6c9e9174b86932ca0d907fe8db6df298"
+      },
+      {
+        "kind": "suggested",
+        "match": "7fc3fd94affc9d2b8af9ea2024105ca8"
+      },
+      {
+        "kind": "suggested",
+        "match": "489f2c6d2aae26ce0f99ea0c85f58a75"
+      }
+    ],
+    "version": 1,
+    "champion": null,
+    "outcomes": [],
+    "standings": [
+      {
+        "rows": [
+          {
+            "rank": 1,
+            "team": "f8223ae51cd32b4d88f4684c5ffe1cbe",
+            "wins": 0,
+            "losses": 0,
+            "played": 0,
+            "scored": 0,
+            "conceded": 0,
+            "eligible": true,
+            "difference": 0,
+            "unresolved": true
+          },
+          {
+            "rank": 1,
+            "team": "32e6f92620d75a549d3fc018d8d4460c",
+            "wins": 0,
+            "losses": 0,
+            "played": 0,
+            "scored": 0,
+            "conceded": 0,
+            "eligible": true,
+            "difference": 0,
+            "unresolved": true
+          },
+          {
+            "rank": 1,
+            "team": "9fdc4ac8f83532490bbec808ce839db1",
+            "wins": 0,
+            "losses": 0,
+            "played": 0,
+            "scored": 0,
+            "conceded": 0,
+            "eligible": true,
+            "difference": 0,
+            "unresolved": true
+          },
+          {
+            "rank": 1,
+            "team": "68cddbb2d6253eea4f8e418228c89023",
+            "wins": 0,
+            "losses": 0,
+            "played": 0,
+            "scored": 0,
+            "conceded": 0,
+            "eligible": true,
+            "difference": 0,
+            "unresolved": true
+          }
+        ],
+        "number": 1,
+        "complete": false
+      }
+    ],
+    "qualifiers": [],
+    "generated_at": "2026-12-04T11:09:40.177343+00:00",
+    "rules_confirmed": false,
+    "director_reviewed": false,
+    "qualification_state": "rules_pending",
+    "qualification_pending": false
+  },
+  "version": 1
+}

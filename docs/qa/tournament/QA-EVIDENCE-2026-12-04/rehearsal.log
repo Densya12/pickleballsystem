@@ -1,0 +1,41 @@
+
+> open-play-queue@0.1.0 test:tournament:rehearsal
+> node qa/tournament/preflight.mjs && playwright test --config playwright.tournament.config.ts rehearsal.spec.ts
+
+[WebServer] (node:23311) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23313) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23327) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23329) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23330) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23333) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23331) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23350) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:23351) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+T6 REHEARSAL {"event":"b515464a-4a77-4c47-8764-0823eaacba54","roster":32,"poolFixtures":48,"knockoutFixtures":15,"qualifiers":16,"champion":"T6 Barangay 01","elapsedSeconds":79.382,"rules":"COMPRESSED TEST ONLY: 1 game to 3, margin 1, zero rest"}
+  ✓  1 [mobile-chromium] › qa/tournament/rehearsal.spec.ts:9:1 › T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, independent standings and champion (1.3m)
+  ✓  2 [mobile-chromium] › qa/tournament/rehearsal.spec.ts:137:1 › T6: queued points survive reload; revoked replay remains blocked after reassignment (6.9s)
+  ✓  3 [mobile-chromium] › qa/tournament/rehearsal.spec.ts:176:1 › T6: actual third-place contest uses semifinal losers, independent of the final (6.1s)
+  ✓  4 [mobile-chromium] › qa/tournament/rehearsal.spec.ts:210:1 › T6: exact circular ties remain public until explicit director decisions settle qualification (7.8s)
+  ✓  5 [mobile-chromium] › qa/tournament/rehearsal.spec.ts:245:1 › T6: qualifier-changing corrections cancel unstarted calls and require director retention after play starts (6.6s)
+
+  5 passed (1.9m)

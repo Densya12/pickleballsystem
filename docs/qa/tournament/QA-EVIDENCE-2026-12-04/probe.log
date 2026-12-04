@@ -1,0 +1,10 @@
+manual_paste_file_reload {"teams":4}
+case_spacing_duplicate {"warning":1,"saveDisabled":true}
+draw_reload {"state":"drawn"}
+not_arrived_call {"error":"match_ineligible","reason":"arrival"}
+actual_session_authorization {"attempts":58,"unexpected":[]}
+public_privacy {"emailLeak":false,"internalIdLeaks":[],"keys":["code","event","teams","bracket","matches","up_next","version","champion","outcomes","standings","qualifiers","generated_at","rules_confirmed","director_reviewed","qualification_state","qualification_pending"]}
+offline_replay {"before":[{"a":1,"b":0}],"after":[{"a":2,"b":0}]}
+rest_call {"error":"match_ineligible","reason":"rest"}
+roster_lock {"error":"tournament_not_draft"}
+unpublished {"status":404}

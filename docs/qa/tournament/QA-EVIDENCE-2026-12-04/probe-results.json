@@ -1,0 +1,2565 @@
+{
+  "head": "a1879e7",
+  "started": "2026-12-04T11:09:21.331Z",
+  "observations": [
+    {
+      "name": "manual_paste_file_reload",
+      "data": {
+        "teams": 4
+      }
+    },
+    {
+      "name": "case_spacing_duplicate",
+      "data": {
+        "warning": 1,
+        "saveDisabled": true
+      }
+    },
+    {
+      "name": "draw_reload",
+      "data": {
+        "state": "drawn"
+      }
+    },
+    {
+      "name": "not_arrived_call",
+      "data": {
+        "error": "match_ineligible",
+        "reason": "arrival"
+      }
+    },
+    {
+      "name": "actual_session_authorization",
+      "data": {
+        "attempts": 58,
+        "unexpected": []
+      }
+    },
+    {
+      "name": "public_privacy",
+      "data": {
+        "emailLeak": false,
+        "internalIdLeaks": [],
+        "keys": [
+          "code",
+          "event",
+          "teams",
+          "bracket",
+          "matches",
+          "up_next",
+          "version",
+          "champion",
+          "outcomes",
+          "standings",
+          "qualifiers",
+          "generated_at",
+          "rules_confirmed",
+          "director_reviewed",
+          "qualification_state",
+          "qualification_pending"
+        ]
+      }
+    },
+    {
+      "name": "offline_replay",
+      "data": {
+        "before": [
+          {
+            "a": 1,
+            "b": 0
+          }
+        ],
+        "after": [
+          {
+            "a": 2,
+            "b": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "rest_call",
+      "data": {
+        "error": "match_ineligible",
+        "reason": "rest"
+      }
+    },
+    {
+      "name": "roster_lock",
+      "data": {
+        "error": "tournament_not_draft"
+      }
+    },
+    {
+      "name": "unpublished",
+      "data": {
+        "status": 404
+      }
+    }
+  ],
+  "roles": [
+    {
+      "role": "organizer",
+      "rpc": "admin_list_tournaments",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_get_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_get_tournament_state",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_create_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_update_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_save_tournament_team",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_remove_tournament_team",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_import_tournament_teams",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_confirm_tournament_draw",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_tournament_desk",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_preview_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_confirm_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_get_tournament_publication",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "admin_set_tournament_publication",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "rpc": "tournament_score",
+      "denied": true,
+      "error": "tournament_forbidden",
+      "code": "P0001"
+    },
+    {
+      "role": "organizer",
+      "route": "details",
+      "denied": true
+    },
+    {
+      "role": "organizer",
+      "route": "/draw",
+      "denied": true
+    },
+    {
+      "role": "organizer",
+      "route": "/desk",
+      "denied": true
+    },
+    {
+      "role": "organizer",
+      "route": "/advancement",
+      "denied": true
+    },
+    {
+      "role": "organizer",
+      "route": "/board",
+      "denied": true
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_list_tournaments",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_get_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_get_tournament_state",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_create_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_update_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_save_tournament_team",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_remove_tournament_team",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_import_tournament_teams",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_confirm_tournament_draw",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_tournament_desk",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_preview_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_confirm_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_get_tournament_publication",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "admin_set_tournament_publication",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "anonymous player",
+      "rpc": "tournament_score",
+      "denied": true,
+      "error": "tournament_forbidden",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_list_tournaments",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_get_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_get_tournament_state",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_create_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_update_tournament",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_save_tournament_team",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_remove_tournament_team",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_import_tournament_teams",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_confirm_tournament_draw",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_tournament_desk",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_preview_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_confirm_tournament_advancement",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_get_tournament_publication",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "admin_set_tournament_publication",
+      "denied": true,
+      "error": "not_admin",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "rpc": "tournament_score",
+      "denied": true,
+      "error": "tournament_forbidden",
+      "code": "P0001"
+    },
+    {
+      "role": "other-court scorer",
+      "route": "details",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "route": "/draw",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "route": "/desk",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "route": "/advancement",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "route": "/board",
+      "denied": true
+    }
+  ],
+  "matrix": [
+    {
+      "label": "draft",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 604,
+      "bad": [
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        }
+      ]
+    },
+    {
+      "label": "standings",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 564,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 534,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 494,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 142,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 180,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 604,
+      "bad": [
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        },
+        {
+          "text": "Result correction and qualification impact",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 292,
+          "client": 286
+        }
+      ]
+    },
+    {
+      "label": "standings",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 564,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 360,
+      "height": 800,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 534,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 494,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 430,
+      "height": 932,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 142,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 844,
+      "height": 390,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 180,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 768,
+      "height": 1024,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 604,
+      "bad": [
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        }
+      ]
+    },
+    {
+      "label": "standings",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 564,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 534,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 494,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 142,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 180,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "light",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 604,
+      "bad": [
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        },
+        {
+          "text": "Score correction at epekto sa qualification",
+          "x": 16,
+          "right": 304,
+          "width": 288,
+          "scroll": 295,
+          "client": 286
+        }
+      ]
+    },
+    {
+      "label": "standings",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 320,
+      "height": 568,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 564,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 360,
+      "height": 800,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 534,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 390,
+      "height": 844,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 494,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 430,
+      "height": 932,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 142,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 844,
+      "height": 390,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 180,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 768,
+      "height": 1024,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draft",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "draw",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "desk",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "standings",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "publish",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "public",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    },
+    {
+      "label": "tv",
+      "width": 1440,
+      "height": 900,
+      "lang": "fil",
+      "theme": "dark",
+      "overflow": 0,
+      "bad": []
+    }
+  ],
+  "counts": [
+    {
+      "teams": 4,
+      "pools": 1,
+      "sizes": [
+        4
+      ],
+      "fixtures": 6,
+      "expected": 6
+    },
+    {
+      "teams": 30,
+      "pools": 8,
+      "sizes": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "fixtures": 42,
+      "expected": 42
+    },
+    {
+      "teams": 32,
+      "pools": 8,
+      "sizes": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "fixtures": 48,
+      "expected": 48
+    },
+    {
+      "teams": 64,
+      "pools": 16,
+      "sizes": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "fixtures": 96,
+      "expected": 96
+    },
+    {
+      "teams": 6,
+      "pools": 3,
+      "sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixtures": 3,
+      "expected": 3
+    }
+  ],
+  "screenshots": [
+    "01-draft-manual-paste-file-390.png",
+    "02-duplicate-warning.png",
+    "03-draw-preview.png",
+    "04-scorer-identities-390.png",
+    "05-public-live-390.png",
+    "06-standings-bracket-390.png",
+    "layout-desk-320-en-light.png",
+    "layout-desk-360-en-light.png",
+    "layout-desk-390-en-light.png",
+    "layout-desk-430-en-light.png",
+    "layout-desk-844-en-light.png",
+    "layout-desk-768-en-light.png",
+    "layout-desk-320-en-dark.png",
+    "layout-desk-360-en-dark.png",
+    "layout-desk-390-en-dark.png",
+    "layout-desk-430-en-dark.png",
+    "layout-desk-844-en-dark.png",
+    "layout-desk-768-en-dark.png",
+    "layout-desk-320-fil-light.png",
+    "layout-desk-360-fil-light.png",
+    "layout-desk-390-fil-light.png",
+    "layout-desk-430-fil-light.png",
+    "layout-desk-844-fil-light.png",
+    "layout-desk-768-fil-light.png",
+    "layout-desk-320-fil-dark.png",
+    "layout-desk-360-fil-dark.png",
+    "layout-desk-390-fil-dark.png",
+    "layout-desk-430-fil-dark.png",
+    "layout-desk-844-fil-dark.png",
+    "layout-desk-768-fil-dark.png",
+    "07-unpublished.png"
+  ],
+  "states": {
+    "event": "cbb6f491-92be-4881-a633-d40821fa7b9d"
+  },
+  "finished": "2026-12-04T11:12:01.710Z"
+}
