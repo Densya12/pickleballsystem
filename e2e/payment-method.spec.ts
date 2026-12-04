@@ -4,10 +4,10 @@ import { signInWithNewClub } from "./support/organizer";
 
 // Brand-neutral payments: Settings › Club details › Payment (method, account,
 // cash accepted), and a player paying with Maya. A club on another method must
-// never see "GCash". Screenshots at 390x844 go to docs/qa/img/pay-*.png.
+// never see "GCash". Screenshots at 390x844 go to test-results/qa-img/pay-*.png.
 
 const SIZE = { width: 390, height: 844 };
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/qa/img/pay-${name}.png`, fullPage: true });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/pay-${name}.png`, fullPage: true });
 
 /** Fails if "GCash" is on screen (visible text only: hidden radio values and scripts don't count). */
 async function noGcash(page: Page) {

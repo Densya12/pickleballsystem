@@ -5,10 +5,10 @@ import { signInWithNewClub } from "./support/organizer";
 // D27: Match log and Standings. The organizer finishes a game, opens Games &
 // standings from More, corrects the result and the teams; the standings follow,
 // live on a player's phone too. Courts and the queue stay as they were.
-// Screenshots at 390x844 go to docs/qa/img/d27-*.png.
+// Screenshots at 390x844 go to test-results/qa-img/d27-*.png.
 
 const SIZE = { width: 390, height: 844 };
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/qa/img/d27-${name}.png`, fullPage: true });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/d27-${name}.png`, fullPage: true });
 
 /** The standings as "rank name W-L/games" lines. */
 async function standings(page: Page): Promise<string[]> {

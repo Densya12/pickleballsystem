@@ -6,11 +6,11 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { BrandMark } from "@/components/brand/BrandMark";
 import { AddPlayersSheet } from "@/components/session/AddPlayersSheet";
 import { Button, SkeletonLine, StatusChip } from "@/components/ui";
-import { GearIcon, GridIcon, HomeIcon, ListIcon, MoreIcon, PlusIcon, UsersIcon, WalletIcon } from "@/components/ui/icons";
+import { GearIcon, GridIcon, HomeIcon, ListIcon, MoreIcon, PlusIcon, QrIcon, UsersIcon, WalletIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
-import { useSidebarSessionValue } from "./SidebarContext";
-import { initialOf, type ShellData, type SidebarSessionInfo } from "./types";
+import { useSidebarEventValue, useSidebarSessionValue } from "./SidebarContext";
+import { initialOf, type ShellData, type SidebarEventInfo, type SidebarSessionInfo } from "./types";
 
 const DESKTOP = "(min-width: 1024px)";
 
@@ -71,6 +71,7 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
   const t = useT();
   const pathname = usePathname() ?? "/";
   const session = useSidebarSessionValue();
+  const event = useSidebarEventValue();
   const main = mainItemFor(pathname);
   // The session block (and its Add players dialog) only exists on desktop: the tab bar covers smaller screens.
   const desktop = useIsDesktop();
@@ -107,6 +108,7 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
       </nav>
 
       {session && desktop && <SessionBlock session={session} pathname={pathname} />}
+      {event && desktop && <EventBlock event={event} pathname={pathname} />}
 
       <div className="mt-auto flex items-center gap-3 border-t border-hairline px-5 py-4" data-sidebar-user="">
         {shell ? (
@@ -124,6 +126,42 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
         )}
       </div>
     </aside>
+  );
+}
+
+/** Which desk item the path belongs to (T7 tabs, and the public board page). */
+export function eventItemFor(pathname: string, eventId: string): "courts" | "arrivals" | "standings" | "setup" | "board" | null {
+  const base = `/admin/tournaments/${eventId}`;
+  if (pathname === `${base}/desk`) return "courts";
+  if (pathname === `${base}/desk/arrivals`) return "arrivals";
+  if (pathname === `${base}/standings` || pathname.startsWith(`${base}/standings/`)) return "standings";
+  if (pathname === `${base}/setup` || pathname.startsWith(`${base}/setup/`)) return "setup";
+  if (pathname === `${base}/board`) return "board";
+  return null;
+}
+
+/** T7 (D46): the open tournament: its name (to its home), stage, the four desk tabs and the public board. */
+function EventBlock({ event, pathname }: { event: SidebarEventInfo; pathname: string }) {
+  const t = useT();
+  const f = t.tournamentFlow;
+  const base = `/admin/tournaments/${event.id}`;
+  const current = eventItemFor(pathname, event.id);
+  return (
+    <nav aria-label={f.deskMenu} className="mt-5 border-t border-hairline px-3 pt-5" data-sidebar-event="">
+      <div className="mb-3 flex flex-col items-start gap-1.5 px-3">
+        <span className="inline-flex items-center rounded-full bg-chip px-2.5 py-[3px] text-xs font-medium text-secondary">{event.stageLabel}</span>
+        <Link href={base} className="rounded-control font-display text-lg leading-tight font-semibold [overflow-wrap:anywhere] hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          {event.name}
+        </Link>
+      </div>
+      <ul className="flex flex-col gap-0.5">
+        <Item href={`${base}/desk`} icon={<GridIcon />} label={f.tabs.courts} active={current === "courts"} />
+        <Item href={`${base}/desk/arrivals`} icon={<UsersIcon />} label={f.tabs.arrivals} active={current === "arrivals"} />
+        <Item href={`${base}/standings`} icon={<ListIcon />} label={f.tabs.standings} active={current === "standings"} />
+        <Item href={`${base}/setup`} icon={<GearIcon />} label={f.tabs.setup} active={current === "setup"} />
+        <Item href={`${base}/board`} icon={<QrIcon />} label={f.rows.board} active={current === "board"} />
+      </ul>
+    </nav>
   );
 }
 

@@ -25,7 +25,7 @@ test("offline: tab bar, Home, Games & standings, the + sheet's Show QR and Walk-
   await expect(notice("Queue")).toBeVisible();
   await expect(page).toHaveURL(SESSION_URL);
   await expect(sessionTabs(page)).toBeVisible();
-  await page.screenshot({ path: "docs/qa/img/fix-qa-01-offline-tab.png" });
+  await page.screenshot({ path: "test-results/qa-img/fix-qa-01-offline-tab.png" });
 
   await page.getByRole("link", { name: "Home" }).click();
   await expect(notice("Home")).toBeVisible();

@@ -13,14 +13,17 @@ async function setup(page:Page) {
   await page.getByRole("textbox",{name:"Tournament name",exact:true}).fill(name);
   await page.getByRole("button",{name:"Create draft",exact:true}).click();
   await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
-  return {email,id:new URL(page.url()).pathname.split("/").at(-1)!};
+  // T7: adding teams happens on Teams, from the home's Next card.
+  await page.getByRole("link",{name:"Add teams",exact:true}).click();
+  await expect(page.getByRole("heading",{level:1,name:"Teams",exact:true})).toBeVisible();
+  return {email,id:new URL(page.url()).pathname.split("/").at(-2)!};
 }
 async function upload(page:Page,name:string,data:Uint8Array) {
   await page.getByLabel("Roster file",{exact:true}).filter({visible:true}).setInputFiles({name,mimeType:"application/octet-stream",buffer:Buffer.from(data)});
   await page.getByRole("button",{name:"Extract preview",exact:true}).click();
 }
 const uploaded=(page:Page) => page.getByRole("region",{name:"Review uploaded roster",exact:true});
-const save=(page:Page) => page.getByRole("button",{name:"Import reviewed entries",exact:true});
+const save=(page:Page) => page.getByRole("button",{name:"Save reviewed teams",exact:true});
 const csv=(text:string) => new TextEncoder().encode(text);
 
 test("T1b: 32-team XLSX previews 64 players, downloads templates, saves exact names, and reloads",async({page}) => {
@@ -31,11 +34,11 @@ test("T1b: 32-team XLSX previews 64 players, downloads templates, saves exact na
     expect((await download).suggestedFilename()).toMatch(/roster-template\.(xlsx|csv)/);
   }
   await upload(page,"confirmed.xlsx",await excelFixture());
-  await expect(uploaded(page).getByText("32 teams · 64 player entries",{exact:true})).toBeVisible();
+  await expect(uploaded(page).getByText("32 teams · 64 players",{exact:true})).toBeVisible();
   await expect(uploaded(page).getByRole("group",{name:"Row 1",exact:true})).toContainText("Sheet Confirmed names · Row 2");
   expect((await snapshot(email,id)).teams).toHaveLength(0);
   await expect(save(page)).toBeEnabled(); await save(page).click();
-  await expect(page.getByRole("region",{name:"Confirmed roster · 32 entries",exact:true})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Teams · 32 teams",exact:true})).toBeVisible();
   await page.reload();
   const saved=await snapshot(email,id);
   expect(saved.teams).toHaveLength(32);
@@ -49,7 +52,7 @@ test("T1b: 32-team XLSX previews 64 players, downloads templates, saves exact na
 for(const format of ["docx","pdf"] as const) test(`T1b: ${format} table retains names and associations with editable review`,async({page}) => {
   const {email,id}=await setup(page);
   await upload(page,`names.${format}`,format==="docx" ? wordFixture() : await pdfFixture());
-  await expect(uploaded(page).getByText("2 teams · 4 player entries",{exact:true})).toBeVisible();
+  await expect(uploaded(page).getByText("2 teams · 4 players",{exact:true})).toBeVisible();
   const first=uploaded(page).getByRole("group",{name:"Row 1",exact:true});
   await expect(first.getByRole("textbox",{name:"Team or barangay name",exact:true})).toHaveValue("Barangay Niño");
   await expect(first.getByRole("textbox",{name:"Player names",exact:true})).toHaveValue("José Dela Cruz\nAna María");
@@ -60,7 +63,7 @@ for(const format of ["docx","pdf"] as const) test(`T1b: ${format} table retains 
     await reviews.nth(0).check(); await reviews.nth(1).check();
   }
   await save(page).click();
-  await expect(page.getByRole("region",{name:"Confirmed roster · 2 entries",exact:true})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Teams · 2 teams",exact:true})).toBeVisible();
   expect((await snapshot(email,id)).teams.find((r) => r.name==="Barangay Niño")?.players).toEqual(["José Dela Cruz","Ana María"]);
 });
 
@@ -90,10 +93,10 @@ test("T1b: missing fields and roster limits block import; parsing errors and sca
   await uploaded(page).getByRole("group",{name:"Row 1",exact:true}).getByRole("textbox",{name:"Team or barangay name",exact:true}).fill("North");
   await uploaded(page).getByRole("group",{name:"Row 2",exact:true}).getByRole("textbox",{name:"Player names",exact:true}).fill("Dan\nCai");
   await save(page).click();
-  await expect(page.getByRole("region",{name:"Confirmed roster · 2 entries",exact:true})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Teams · 2 teams",exact:true})).toBeVisible();
   const initial=await snapshot(email,id);
   await upload(page,"too-many.xlsx",await excelFixture(64));
-  await expect(uploaded(page).getByText("A draft can have up to 64 entries. Import 1–64 rows within the remaining space.",{exact:true})).toBeVisible();
+  await expect(uploaded(page).getByText("A draft can have up to 64 teams. Import 1–64 rows within the remaining space.",{exact:true})).toBeVisible();
   await expect(save(page)).toBeDisabled();
   await upload(page,"broken.xlsx",csv("not a spreadsheet"));
   await expect(page.getByText(/This file could not be read/)).toBeVisible();
@@ -113,7 +116,7 @@ test("T1b: server rejects stale previews and uploads after draw confirmation",as
   await expect(page.getByText("This draft changed on another screen. Reload before editing again.",{exact:true})).toBeVisible();
   expect((await snapshot(email,id)).teams).toHaveLength(0);
   await page.getByRole("button",{name:"Reload draft",exact:true}).click();
-  await expect(page.getByRole("heading",{level:1,name:"Changed",exact:true})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Changed",exact:true})).toBeVisible();
   await expect(page.getByText("This draft changed on another screen. Reload before editing again.",{exact:true})).toHaveCount(0);
   await upload(page,"names.csv",csv(data)); await expect(uploaded(page)).toBeVisible();
   const entries=JSON.stringify(["A","B","C","D"].map((name) => ({name,players:[`Player ${name}`]})));
@@ -121,7 +124,7 @@ test("T1b: server rejects stale previews and uploads after draw confirmation",as
   const before=await snapshot(email,id); const pools=JSON.stringify([before.teams.map((t) => t.id)]);
   await localAdminRpc(email,`select public.admin_confirm_tournament_draw(${sqlLiteral(id)},${before.revision},${sqlLiteral(crypto.randomUUID())},2,${sqlLiteral(pools)}::jsonb)`);
   await save(page).click();
-  await expect(page.getByText("The draw is confirmed. The roster and pool assignments are locked.",{exact:true})).toBeVisible();
+  await expect(page.getByText("The draw is confirmed. The teams and pool assignments are locked.",{exact:true})).toBeVisible();
   const result=await page.request.post(`/admin/tournaments/${id}/roster-file`,{headers:{Origin:new URL(page.url()).origin,"X-Roster-Filename":"names.csv","X-Roster-Revision":String(before.revision)},data});
   expect(result.status()).toBe(409);
   const template=await page.request.get(`/admin/tournaments/${id}/roster-template?format=xlsx`); expect(template.status()).toBe(409);

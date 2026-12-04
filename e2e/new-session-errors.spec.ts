@@ -33,7 +33,7 @@ for (const size of [
     const alert = page.getByRole("alert").filter({ hasText: "Another session is live" });
     await expect(alert).toBeFocused();
     await expect.poll(() => inViewport(page, alert)).toBe(true);
-    if (size.viewport) await page.screenshot({ path: "docs/qa/img/fix-qa-04-br1-in-view.png" });
+    if (size.viewport) await page.screenshot({ path: "test-results/qa-img/fix-qa-04-br1-in-view.png" });
     await start.scrollIntoViewIfNeeded();
     const nearButton = page.locator("form > div").last().getByText("Another session is live. End it before starting a new one.");
     await expect(nearButton).toBeVisible();

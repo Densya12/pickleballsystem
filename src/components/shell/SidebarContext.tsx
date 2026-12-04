@@ -1,20 +1,28 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import type { SidebarSessionInfo } from "./types";
+import type { SidebarEventInfo, SidebarSessionInfo } from "./types";
 
 type Entry = { token: symbol; info: SidebarSessionInfo } | null;
 
 // Two contexts: pages only need the (stable) setter, so registering never re-renders them.
 const SetSession = createContext<Dispatch<SetStateAction<Entry>> | null>(null);
 const SessionValue = createContext<SidebarSessionInfo | null>(null);
+type EventEntry = { token: symbol; info: SidebarEventInfo } | null;
+const SetEvent = createContext<Dispatch<SetStateAction<EventEntry>> | null>(null);
+const EventValue = createContext<SidebarEventInfo | null>(null);
 
 /** Wraps the organizer pages and the desktop sidebar (D38). */
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [entry, setEntry] = useState<Entry>(null);
+  const [event, setEvent] = useState<EventEntry>(null);
   return (
     <SetSession.Provider value={setEntry}>
-      <SessionValue.Provider value={entry?.info ?? null}>{children}</SessionValue.Provider>
+      <SetEvent.Provider value={setEvent}>
+        <SessionValue.Provider value={entry?.info ?? null}>
+          <EventValue.Provider value={event?.info ?? null}>{children}</EventValue.Provider>
+        </SessionValue.Provider>
+      </SetEvent.Provider>
     </SetSession.Provider>
   );
 }
@@ -43,5 +51,28 @@ export function useSidebarSession(info: SidebarSessionInfo | null): void {
 /** For server pages (summary, Games, Walk-in, QR): registers the session and renders nothing. */
 export function SidebarSession(props: { info: SidebarSessionInfo }) {
   useSidebarSession(props.info);
+  return null;
+}
+
+/** The tournament the open page is about (T7 event block). */
+export function useSidebarEventValue(): SidebarEventInfo | null {
+  return useContext(EventValue);
+}
+
+/** A tournament page tells the sidebar which event it shows (same rules as useSidebarSession). */
+export function useSidebarEvent(info: SidebarEventInfo | null): void {
+  const set = useContext(SetEvent);
+  const { id, name, stageLabel } = info ?? ({} as Partial<SidebarEventInfo>);
+  useEffect(() => {
+    if (!set || !id || !name || !stageLabel) return;
+    const token = Symbol(id);
+    set({ token, info: { id, name, stageLabel } });
+    return () => set((current) => (current?.token === token ? null : current));
+  }, [set, id, name, stageLabel]);
+}
+
+/** For server pages (tournament home, board): registers the event and renders nothing. */
+export function SidebarEvent(props: { info: SidebarEventInfo }) {
+  useSidebarEvent(props.info);
   return null;
 }

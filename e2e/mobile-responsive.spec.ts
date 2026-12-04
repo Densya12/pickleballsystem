@@ -86,7 +86,7 @@ test("phones 320–844 px, English and Taglish: no sideways scroll, last items a
         await expectLayout(page, `${name} ${at}`, { tabBar: true });
         // After-screenshots of the worst findings (docs/qa/2026-11-mobile-responsive.md): Taglish at 320 px.
         if (lang === "fil" && viewport.width === 320 && (name === "Home" || name === "Courts")) {
-          await page.screenshot({ path: `docs/qa/img/r-after-${name.toLowerCase()}-320x568-tl.png` });
+          await page.screenshot({ path: `test-results/qa-img/r-after-${name.toLowerCase()}-320x568-tl.png` });
         }
       }
 
@@ -104,7 +104,7 @@ test("phones 320–844 px, English and Taglish: no sideways scroll, last items a
         await last.scrollIntoViewIfNeeded();
         await expect(last, `${name} ${at}: last button`).toBeInViewport();
         if (lang === "fil" && viewport.width === 320 && name === "Add players sheet") {
-          await page.screenshot({ path: "docs/qa/img/r-after-add-players-sheet-320x568-tl.png" });
+          await page.screenshot({ path: "test-results/qa-img/r-after-add-players-sheet-320x568-tl.png" });
         }
         expect(await sideways(page), `${name} ${at}: sideways scroll`).toBeLessThanOrEqual(0);
         await page.keyboard.press("Escape");

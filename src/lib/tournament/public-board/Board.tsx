@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
 import { Button } from '@/components/ui';
 import { useT } from '@/lib/i18n/client';
+import { poolLabel } from '@/lib/tournament/draw';
 import { gamesWon, type PublicBoard, type PublicMatch, type PublicSource } from './types';
 import { useBoard } from './useBoard';
 type View = 'courts' | 'upcoming' | 'results' | 'standings' | 'bracket';
@@ -31,7 +32,7 @@ export function TournamentBoard({ code, initial, tv = false }: { code: string; i
   function matchCard(m: PublicMatch, label?: string) {
     const wins = gamesWon(m), current = m.games.at(-1);
     return <article key={m.ref} data-testid={`public-match-${m.ref}`} className={`${card} ${tv ? 'text-2xl' : 'text-body'}`}>
-      <p className={`${tv ? 'text-xl' : 'text-sm'} text-muted`}>{label ?? `${stage(m.stage)} ${m.pool ?? ''} · ${p.round} ${m.round}`} · {t.tournamentDesk[m.status]}</p>
+      <p className={`${tv ? 'text-xl' : 'text-sm'} text-muted`}>{label ?? `${m.pool ? t.tournament.pool(poolLabel(m.pool - 1)) : stage(m.stage)} · ${p.round} ${m.round}`} · {t.tournamentDesk[m.status]}</p>
       {m.court && <p>{p.court} {m.court}</p>}
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
         <div>{team(m.a)}</div><strong className={tv ? 'text-display-number tabular-nums' : 'text-3xl tabular-nums'}>{current?.a ?? '–'}</strong>
@@ -65,7 +66,7 @@ export function TournamentBoard({ code, initial, tv = false }: { code: string; i
     if (view === 'standings') items = board.standings.flatMap(pool => {
       const chunks = tv ? Array.from({ length: Math.ceil(pool.rows.length / 3) }, (_, i) => pool.rows.slice(i * 3, i * 3 + 3)) : [pool.rows];
       return chunks.map((rows, chunk) => <section key={`${pool.number}-${chunk}`} className={card}>
-        <h2 className="text-2xl font-semibold">{a.pool} {pool.number}{chunks.length > 1 ? ` · ${chunk + 1}/${chunks.length}` : ''}</h2>
+        <h2 className="text-2xl font-semibold">{t.tournament.pool(poolLabel(pool.number - 1))}{chunks.length > 1 ? ` · ${chunk + 1}/${chunks.length}` : ''}</h2>
         {!pool.complete && <p>{p.unsettled}</p>}
         <ol className="divide-y divide-hairline">{rows.map(row => <li key={row.team} className="py-3">
           <p className={`${tv ? 'text-2xl' : 'text-lg'} font-semibold`}>{row.rank ?? '–'}. {name(row.team)}</p>

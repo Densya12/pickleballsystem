@@ -96,7 +96,7 @@ export function SectionLabel({ id, children, className }: { id?: string; childre
   );
 }
 
-/** A labelled section: muted label + its content. */
+/** A labelled section: muted label + its content. `id` is on the section, so "#id" links land on it (T7-03). */
 export function Section({
   id,
   label,
@@ -109,7 +109,7 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={`${id}-label`} className={cn("flex flex-col", className)}>
+    <section id={id} aria-labelledby={`${id}-label`} className={cn("flex flex-col scroll-mt-4", className)}>
       <SectionLabel id={`${id}-label`}>{label}</SectionLabel>
       {children}
     </section>

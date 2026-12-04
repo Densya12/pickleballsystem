@@ -37,7 +37,7 @@ test("offline Remove of a player who was called meanwhile: 'Not sent' with the r
   await context.setOffline(false);
   const failed = page.getByRole("alert").filter({ hasText: "Not sent: Remove O5." });
   await expect(failed).toContainText("O5 is on court now.", { timeout: 20_000 });
-  await page.screenshot({ path: "docs/qa/img/fix-qa-02-not-sent.png" });
+  await page.screenshot({ path: "test-results/qa-img/fix-qa-02-not-sent.png" });
   await page.getByRole("button", { name: "Discard this action" }).click();
   await expect(failed).toHaveCount(0);
 

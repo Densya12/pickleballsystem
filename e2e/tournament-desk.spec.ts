@@ -10,25 +10,43 @@ async function setup(page:Page){
  const id=await localAdminRpc<string>(email,`select to_jsonb(public.admin_create_tournament('T3 dummy desk'))`);
  await localAdminRpc(email,`select to_jsonb(public.admin_import_tournament_teams(${q(id)},0,'[{"name":"North","players":["Ana"]},{"name":"South","players":["Ben"]},{"name":"East","players":["Carlo"]},{"name":"West","players":["Dina"]}]'))`);
  await localAdminRpc(email,`select to_jsonb(public.admin_confirm_tournament_draw(${q(id)},1,gen_random_uuid(),1,(select jsonb_build_array(jsonb_agg(x->>'id')) from public.admin_get_tournament(${q(id)}),jsonb_array_elements(teams)x)))`);
- await page.goto(`/admin/tournaments/${id}/desk`);await expect(page.getByRole('heading',{name:'T3 dummy desk'})).toBeVisible();
+ await page.goto(`/admin/tournaments/${id}/desk`);await expect(page.getByRole('heading',{level:1,name:'Courts'})).toBeVisible();
  return {email,id};
+}
+const tab=(page:Page,name:string)=>page.getByRole('navigation',{name:'Desk'}).filter({visible:true}).getByRole('link',{name,exact:true});
+/** T7: the desk's settings live in Setup, one short form each (pattern C). */
+async function configure(page:Page){
+ await tab(page,'Setup').click();await page.getByRole('link',{name:/^Courts (Not set yet|\d)/}).filter({visible:true}).click();
+ await page.getByRole('button',{name:'More courts'}).click();await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Courts saved.'})).toBeVisible();
+ await page.getByRole('link',{name:'Setup',exact:true}).click();await page.getByRole('link',{name:/^Rest between matches/}).click();
+ await page.getByRole('radio',{name:'No rest'}).check();await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Rest time saved.'})).toBeVisible();
+ await page.getByRole('link',{name:'Setup',exact:true}).click();await page.getByRole('link',{name:/^Scoring rules/}).click();
+ await page.getByRole('radio',{name:/Custom/}).check();await page.getByLabel('Points to win a game').fill('3');await page.getByLabel('Win by',{exact:true}).fill('1');await page.getByLabel('Games to win the match').fill('1');
+ await page.getByLabel('Organizers confirmed these rules').check();await page.getByRole('button',{name:'Save',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Saved'})).toBeVisible();await expect(page.getByRole('status').filter({hasText:'Scoring rules saved.'})).toBeVisible();
+ await page.getByRole('link',{name:'Setup',exact:true}).click();await expect(page.getByRole('link',{name:/^Scoring rules.*1 game to 3 · win by 1 · Side-out.*Confirmed/})).toBeVisible();
 }
 const group=(page:Page,m:DeskMatch)=>page.getByRole('group',{name:`${m.name_a} vs ${m.name_b}`,exact:true});
 test('T3: phone desk configures, checks arrival, calls; two scorer devices sync, persist, replay offline, finalize and correct',async({page,browser})=>{
  test.setTimeout(120_000);await page.setViewportSize({width:390,height:844});
  const {email,id}=await setup(page);
- await page.getByLabel('Court count',{exact:true}).fill('2');await page.getByLabel('Minimum rest (seconds)').fill('0');await page.getByLabel('Points to win a game').fill('3');await page.getByLabel('Winning margin',{exact:true}).fill('1');await page.getByLabel('Games to win the match').fill('1');await page.getByLabel('Organizers have confirmed these scoring settings').check();await page.getByRole('button',{name:'Save settings',exact:true}).click();await expect(page.getByText('Saved.',{exact:true})).toBeVisible();
+ await configure(page);
+ const saved=await snapshot(email,id);expect([saved.court_count,saved.rest,saved.points,saved.margin,saved.needed,saved.format,saved.confirmed]).toEqual([2,0,3,1,1,'side_out',true]);
+ await tab(page,'Arrivals').click();await expect(page.getByRole('heading',{level:1,name:'Arrivals'})).toBeVisible();
  // Use the arrival UI, waiting for each current revision before the next tap.
  for(let n=0;n<4;n++){await page.getByRole('button',{name:'Mark arrived',exact:true}).first().click();await expect.poll(async()=> (await snapshot(email,id)).teams.filter(t=>t.arrived).length).toBe(n+1);await expect(page.getByRole('button',{name:'Mark arrived',exact:true})).toHaveCount(3-n);}
  let state=await snapshot(email,id);const [one,two]=state.fixtures.filter(f=>f.round_number===1);
+ await tab(page,'Courts').click();await expect(page.getByLabel('Call to court')).toHaveValue('1');
  await page.getByTestId(`fixture-${one.id}`).getByRole('button',{name:'Call match · Court 1',exact:true}).click();await expect(group(page,one).getByText('Called',{exact:true})).toBeVisible();
- await page.getByLabel('Court',{exact:true}).selectOption('2');await page.getByTestId(`fixture-${two.id}`).getByRole('button',{name:'Call match · Court 2',exact:true}).click();await expect(group(page,two).getByText('Called',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('Call to court')).toHaveValue('2');await page.getByLabel('Call to court').selectOption('2');await page.getByTestId(`fixture-${two.id}`).getByRole('button',{name:'Call match · Court 2',exact:true}).click();await expect(group(page,two).getByText('Called',{exact:true})).toBeVisible();
  const context1=await browser.newContext({viewport:{width:390,height:844}}),context2=await browser.newContext({viewport:{width:390,height:844}});
  try{
  const p1=await context1.newPage(),p2=await context2.newPage();const e1=uniqueEmail('t3-scorer1'),e2=uniqueEmail('t3-scorer2');
  await Promise.all([signInFrom(p1,'/tournaments',e1),signInFrom(p2,'/tournaments',e2)]);
  await op(email,id,'assign',{court:1,email:e1});await op(email,id,'assign',{court:2,email:e2});
- await p1.goto(`/admin/tournaments/${id}/desk`);await expect(p1.getByRole('heading',{name:'T3 dummy desk'})).toHaveCount(0);
+ // PD-9: the desk names each court's scorer by email, never a user ID.
+ await expect(page.getByText(`Scorers: ${e1}`,{exact:true})).toBeVisible();await expect(page.getByText(`Scorers: ${e2}`,{exact:true})).toBeVisible();
+ await p1.goto(`/admin/tournaments/${id}/desk`);await expect(p1.getByRole('heading',{name:"This page can't be found"})).toBeVisible();
  await Promise.all([p1.goto(`/tournaments/${id}`),p2.goto(`/tournaments/${id}`)]);
  await Promise.all([group(p1,one).getByRole('button',{name:'Start play',exact:true}).click(),group(p2,two).getByRole('button',{name:'Start play',exact:true}).click()]);
  await expect(group(p1,one).getByText('Playing',{exact:true})).toBeVisible();await expect(group(p2,two).getByText('Playing',{exact:true})).toBeVisible();
@@ -75,5 +93,5 @@ test('T3: competing calls and score revisions are serialized; conflicts stop off
  await localAdminRpc(email,`select public.tournament_score(${q(m.id)},${current.score_revision},gen_random_uuid(),'point','{"side":"b","delta":1}')`);
  await page.context().setOffline(false);await expect(group(page,m).getByText('Not sent. Review the latest saved score. Replay has stopped for this match.')).toBeVisible();await expect(page.getByTestId(`score-${m.id}-0`)).toHaveText('Game 1: 1 – 1');
  await page.reload();await expect(group(page,m).getByText('Not sent. Review the latest saved score. Replay has stopped for this match.')).toBeVisible();await group(page,m).getByRole('button',{name:'Discard this match’s pending actions and reload'}).click();await expect(group(page,m).getByRole('status')).toHaveCount(0);
- const context=await browser.newContext();try{const outsider=await context.newPage();const user=uniqueEmail('t3-no-access');await signInFrom(outsider,'/tournaments',user);await outsider.goto(`/tournaments/${id}`);await expect(outsider.getByRole('heading',{name:'T3 dummy desk'})).toHaveCount(0);}finally{await context.close();}
+ const context=await browser.newContext();try{const outsider=await context.newPage();const user=uniqueEmail('t3-no-access');await signInFrom(outsider,'/tournaments',user);await outsider.goto(`/tournaments/${id}`);await expect(outsider.getByRole('heading',{name:"This page can't be found"})).toBeVisible();}finally{await context.close();}
 });

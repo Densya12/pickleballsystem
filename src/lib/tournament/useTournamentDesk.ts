@@ -13,7 +13,6 @@ export function nextScoreRevision(match:DeskMatch,items:OutboxItem[]) {
 export function useTournamentDesk(initial:DeskState,userId:string){
  const db=useState(createClient)[0];
  const [state,setState]=useState<DeskState|null>(initial);
- const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const key=`t3:${userId}:${initial.id}`;
  const items=useSyncExternalStore(subscribeOutbox,()=>loadOutbox(key),emptyOutbox);
@@ -74,15 +73,15 @@ export function useTournamentDesk(initial:DeskState,userId:string){
    args:{match:match.id,revision:String(nextScoreRevision({...match,score_revision:Math.max(match.score_revision,acceptedRevisions.current.get(match.id)??0)},pending)),kind,payload:JSON.stringify(args)}});
   void replay().catch(()=>{});
  }
- async function desk(kind:string,args:Json,revision?:number){
-  if(!state || !navigator.onLine){setError('offline');return false;}
-  setBusy(true);setError('');
+ /** A desk change (T3 admin_tournament_desk). Resolves to null when saved, else the error (a database code, 'offline' or 'error'). */
+ async function desk(kind:string,args:Json,revision?:number):Promise<string|null>{
+  if(!state || !navigator.onLine)return 'offline';
+  setBusy(true);
   try{
    const {error}=await db.rpc('admin_tournament_desk',{p_id:state.id,p_revision:revision??state.revision,p_kind:kind,p_args:args});
-   if(error)setError(error.message);
-   await refresh();return !error;
-  }catch{setError('error');return false;}finally{setBusy(false);}
+   await refresh();return error?error.message:null;
+  }catch{return 'error';}finally{setBusy(false);}
  }
  function discard(match:string){for(const i of loadOutbox(key).filter(i=>i.args.match===match))removeFromOutbox(key,i.id);void refresh();}
- return{state,error,online,items,busy,score,desk,discard,refresh};
+ return{state,online,items,busy,score,desk,discard,refresh};
 }

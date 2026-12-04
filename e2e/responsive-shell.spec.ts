@@ -4,7 +4,7 @@ import { signInWithNewClub } from "./support/organizer";
 
 // W1 / D38: the responsive shell. Phones (< 640 px) as before; tablets a wider
 // column with the same bottom tab bar; desktop (>= 1024 px) a left sidebar.
-// Screenshots (light and dark, 390x844, 768x1024, 1440x900) go to docs/qa/img/d38-*.png.
+// Screenshots (light and dark, 390x844, 768x1024, 1440x900) go to test-results/qa-img/d38-*.png.
 
 const VIEWPORTS = {
   phone360: { width: 360, height: 640 },
@@ -213,7 +213,7 @@ test("screenshots: Home, Courts and Settings, light and dark, at 390x844, 768x10
       await page.waitForLoadState("networkidle");
       for (const theme of ["light", "dark"] as const) {
         await setTheme(page, theme);
-        await page.screenshot({ path: `docs/qa/img/d38-${name}-${theme}-${VIEWPORTS[size].width}.png` });
+        await page.screenshot({ path: `test-results/qa-img/d38-${name}-${theme}-${VIEWPORTS[size].width}.png` });
       }
       await setTheme(page, "light");
     }

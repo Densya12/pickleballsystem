@@ -6,8 +6,8 @@ import { signInWithNewClub } from "./support/organizer";
 // Phase 13. D34: dark theme (System / Light / Dark per device, no light flash
 // on load, a players' switch). D35: archive ended sessions from Home and the
 // summary, Undo, Settings › Archived sessions with Restore.
-// Screenshots (light and dark, 390x844 and 360x640) go to docs/qa/img/d34-*.png
-// and docs/qa/img/d35-*.png.
+// Screenshots (light and dark, 390x844 and 360x640) go to test-results/qa-img/d34-*.png
+// and test-results/qa-img/d35-*.png.
 
 const SIZES = [
   ["390", { width: 390, height: 844 }],
@@ -35,7 +35,7 @@ async function shots(page: Page, name: string) {
     await setTheme(page, theme);
     for (const [label, size] of SIZES) {
       await page.setViewportSize(size);
-      await page.screenshot({ path: `docs/qa/img/${name}-${theme}-${label}.png`, fullPage: true });
+      await page.screenshot({ path: `test-results/qa-img/${name}-${theme}-${label}.png`, fullPage: true });
     }
   }
   await page.setViewportSize(SIZES[0][1]);

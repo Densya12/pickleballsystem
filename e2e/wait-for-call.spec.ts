@@ -4,10 +4,10 @@ import { signInWithNewClub } from "./support/organizer";
 
 // D26: "Wait for me": Done frees the court, the organizer taps Call. Winners
 // stay on court as "staying". Phones ring only at Call. Screenshots at 390x844
-// go to docs/qa/img/d26-*.png.
+// go to test-results/qa-img/d26-*.png.
 
 const SIZE = { width: 390, height: 844 };
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/qa/img/d26-${name}.png` });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/d26-${name}.png` });
 
 async function phone(browser: Browser) {
   const context = await browser.newContext({ viewport: SIZE });

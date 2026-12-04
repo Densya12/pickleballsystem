@@ -5,9 +5,9 @@ import { signInNewOrganizer, signInWithEmail, signInWithNewClub, uniqueEmail } f
 // D31: invite-only organizers during the pilot. Signing in stays open; creating a
 // club needs the allowlist (added in the local database, as the owner of Pilaball
 // does in the SQL editor); joining a club by invite link doesn't. Screenshots at
-// 390x844 and 360x640 go to docs/qa/img/d31-*.png.
+// 390x844 and 360x640 go to test-results/qa-img/d31-*.png.
 
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/qa/img/d31-${name}.png`, fullPage: true });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/d31-${name}.png`, fullPage: true });
 
 async function expectInviteOnly(page: Page) {
   await expect(page).toHaveURL(/\/club\/new$/);

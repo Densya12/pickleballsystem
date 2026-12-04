@@ -24,3 +24,11 @@ export type SidebarSessionInfo = {
 export function initialOf(label: string): string {
   return label.trim().charAt(0).toUpperCase() || "?";
 }
+
+/** T7 (D46): the tournament the open page is about, for the sidebar's event block. */
+export type SidebarEventInfo = {
+  id: string;
+  name: string;
+  /** The stage chip's words, e.g. "Pool play". */
+  stageLabel: string;
+};

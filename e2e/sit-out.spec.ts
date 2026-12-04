@@ -4,10 +4,10 @@ import { signInWithNewClub } from "./support/organizer";
 
 // D26 follow-up: a staying winner can sit out the next game: from their phone
 // ("Sit out this game") or the organizer's "Send to line". Screenshots at
-// 390x844 go to docs/qa/img/d26-sit-out-*.png.
+// 390x844 go to test-results/qa-img/d26-sit-out-*.png.
 
 const SIZE = { width: 390, height: 844 };
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/qa/img/d26-sit-out-${name}.png` });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/d26-sit-out-${name}.png` });
 
 async function phone(browser: Browser) {
   const context = await browser.newContext({ viewport: SIZE });
