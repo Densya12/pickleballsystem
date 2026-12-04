@@ -1,0 +1,4765 @@
+{
+  "phase": "before",
+  "covered": [
+    {
+      "screen": "Login",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Login",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Login",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Login (email)",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club new",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Home",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Home",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Home",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 8
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 3
+    },
+    {
+      "screen": "Courts",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Courts",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Courts",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Courts",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Queue",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Payments",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 421
+    },
+    {
+      "screen": "Payments",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 421
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Games and standings",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 7
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 3
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 23
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 4
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 3
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Walk-in",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Session QR",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Summary",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Members",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 3
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Settings",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Settings",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 2
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Archived sessions",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Admin",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Guide",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Club QR entry",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "360x340 keyboard",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Check-in",
+      "viewport": "360x340 keyboard",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (queued)",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 1
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (held)",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "My place (paused)",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (player)",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Invite",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Start",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Terms",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "360x800",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "375x667",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "390x844",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "430x932",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "667x375",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "844x390",
+      "lang": "en",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "320x568",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "360x800",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "375x667",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "390x844",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "430x932",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "667x375",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Privacy",
+      "viewport": "844x390",
+      "lang": "fil",
+      "findings": 0
+    },
+    {
+      "screen": "Courts (dark)",
+      "viewport": "320x568",
+      "lang": "en",
+      "findings": 0
+    }
+  ],
+  "rows": [
+    {
+      "screen": "Login",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "b",
+      "detail": "text overlaps: a \"Terms\" / a \"Privacy Policy\"",
+      "shot": "r-before-login-360x800.png"
+    },
+    {
+      "screen": "Login",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "targets overlap: a \"Terms\" / a \"Privacy Policy\"",
+      "shot": "r-before-login-360x800.png"
+    },
+    {
+      "screen": "Login",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text overlaps: a \"Terms\" / a \"Privacy Policy\"",
+      "shot": "r-before-login-360x800-tl.png"
+    },
+    {
+      "screen": "Login",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "targets overlap: a \"Terms\" / a \"Privacy Policy\"",
+      "shot": "r-before-login-360x800-tl.png"
+    },
+    {
+      "screen": "Home",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 44px; widest: a \"Ulitin: Sabado Smash Draft Session\"",
+      "shot": "r-before-home-320x568-tl.png"
+    },
+    {
+      "screen": "Home",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: a \"Ulitin: Sabado Smash Draft Session\"",
+      "shot": "r-before-home-320x568-tl.png"
+    },
+    {
+      "screen": "Home",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 4px; widest: a \"Ulitin: Sabado Smash Draft Session\"",
+      "shot": "r-before-home-360x800-tl.png"
+    },
+    {
+      "screen": "Home",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: a \"Ulitin: Sabado Smash Draft Session\"",
+      "shot": "r-before-home-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 83\u00d736: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 83\u00d736: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 83\u00d736: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-320x568.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-360x800.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-375x667.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-390x844.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-430x932.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-667x375.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-844x390.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 125\u00d736: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 83\u00d736: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 83\u00d736: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 83\u00d736: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-320x568-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 145\u00d736: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-360x800-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 153\u00d736: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-375x667-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 160\u00d736: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-390x844-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 180\u00d736: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-430x932-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 299\u00d736: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-667x375-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 325\u00d736: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "New session",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-new-session-844x390-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 74px; widest: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-320x568-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-320x568-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Iba pa\"",
+      "shot": "r-before-courts-320x568-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 33px; widest: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-360x800-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-360x800-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 18px; widest: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-375x667-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-375x667-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 3px; widest: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-390x844-tl.png"
+    },
+    {
+      "screen": "Courts",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Tawagin ang susunod na 4\"",
+      "shot": "r-before-courts-390x844-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 74px; widest: dialog \"Magdagdag ng players Walk-in Idagdag gamit ang pangalan. Sa \"",
+      "shot": "r-before-add-players-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: h2 \"Magdagdag ng players\"",
+      "shot": "r-before-add-players-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Walk-in\"",
+      "shot": "r-before-add-players-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Idagdag gamit ang pangalan. Sa dulo ng pila sila.\"",
+      "shot": "r-before-add-players-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Ipakita ang QR\"",
+      "shot": "r-before-add-players-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"I-scan nila para mag-check in sa sarili nilang phone.\"",
+      "shot": "r-before-add-players-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Huwag\"",
+      "shot": "r-before-add-players-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 33px; widest: dialog \"Magdagdag ng players Walk-in Idagdag gamit ang pangalan. Sa \"",
+      "shot": "r-before-add-players-sheet-360x800-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: h2 \"Magdagdag ng players\"",
+      "shot": "r-before-add-players-sheet-360x800-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Huwag\"",
+      "shot": "r-before-add-players-sheet-360x800-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 18px; widest: dialog \"Magdagdag ng players Walk-in Idagdag gamit ang pangalan. Sa \"",
+      "shot": "r-before-add-players-sheet-375x667-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Huwag\"",
+      "shot": "r-before-add-players-sheet-375x667-tl.png"
+    },
+    {
+      "screen": "Add players sheet",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 3px; widest: dialog \"Magdagdag ng players Walk-in Idagdag gamit ang pangalan. Sa \"",
+      "shot": "r-before-add-players-sheet-390x844-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-320x568.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-360x800.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-375x667.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-390x844.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-430x932.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-667x375.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-844x390.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 74px; widest: dialog \"Iba pa Ipakita ang QR Mga laro at standings Pagkatapos ng la\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: h2 \"Iba pa\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Ipakita ang QR\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Mga laro at standings\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: p \"Magsisimula sa susunod na Tapos na.\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: p \"Magsisimula sa susunod na Done.\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Hintayin ako\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Pagka-Done, maghihintay ang court hanggang i-tap mo ang Call\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Kusang tawagin ang susunod\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Pagka-Done, tatawagin agad ang susunod na grupo\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: p \"Magsisimula sa susunod na tawag.\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Halo-halo\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Magkakalapit ang level (\u00b11), iba-ibang kasama\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Pantay na teams\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Puwedeng magkahalo ang level. Pinapantay ang dalawang team.\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Parehong level\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Pare-pareho ang level, iba-ibang kasama\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Puwedeng maghintay ang court hanggang may grupong pareho ang\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Sunod sa pila\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Sunod lang sa pila; hindi ginagamit ang level\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: span \"Detalye ng session\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Tapusin ang session\"",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-320x568-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 33px; widest: dialog \"Iba pa Ipakita ang QR Mga laro at standings Pagkatapos ng la\"",
+      "shot": "r-before-more-sheet-360x800-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: h2 \"Iba pa\"",
+      "shot": "r-before-more-sheet-360x800-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Tapusin ang session\"",
+      "shot": "r-before-more-sheet-360x800-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-360x800-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 18px; widest: dialog \"Iba pa Ipakita ang QR Mga laro at standings Pagkatapos ng la\"",
+      "shot": "r-before-more-sheet-375x667-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "b",
+      "detail": "text runs off the screen: button \"Tapusin ang session\"",
+      "shot": "r-before-more-sheet-375x667-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-375x667-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "a",
+      "detail": "page scrolls sideways by 3px; widest: dialog \"Iba pa Ipakita ang QR Mga laro at standings Pagkatapos ng la\"",
+      "shot": "r-before-more-sheet-390x844-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-390x844-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-430x932-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-667x375-tl.png"
+    },
+    {
+      "screen": "More sheet",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-more-sheet-844x390-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 83\u00d737: input",
+      "shot": "r-before-member-edit-320x568.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 83\u00d737: input",
+      "shot": "r-before-member-edit-320x568.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 83\u00d737: input",
+      "shot": "r-before-member-edit-320x568.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-member-edit-360x800.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-member-edit-360x800.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 97\u00d736: input",
+      "shot": "r-before-member-edit-360x800.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-member-edit-375x667.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-member-edit-375x667.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 102\u00d736: input",
+      "shot": "r-before-member-edit-375x667.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-member-edit-390x844.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-member-edit-390x844.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 107\u00d736: input",
+      "shot": "r-before-member-edit-390x844.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-member-edit-430x932.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-member-edit-430x932.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 120\u00d736: input",
+      "shot": "r-before-member-edit-430x932.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-member-edit-667x375.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-member-edit-667x375.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-member-edit-667x375.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-member-edit-844x390.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-member-edit-844x390.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-member-edit-844x390.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 120\u00d737: input",
+      "shot": "r-before-member-edit-430x932-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 120\u00d737: input",
+      "shot": "r-before-member-edit-430x932-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 120\u00d737: input",
+      "shot": "r-before-member-edit-430x932-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-member-edit-667x375-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-member-edit-667x375-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 199\u00d736: input",
+      "shot": "r-before-member-edit-667x375-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-member-edit-844x390-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-member-edit-844x390-tl.png"
+    },
+    {
+      "screen": "Member edit",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 217\u00d736: input",
+      "shot": "r-before-member-edit-844x390-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-320x568.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-320x568.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-360x800.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-360x800.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-375x667.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-375x667.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-390x844.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-390x844.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-430x932.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-430x932.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-667x375.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-667x375.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-844x390.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-844x390.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-320x568-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-320x568-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-360x800-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-360x800-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-375x667-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-375x667-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-390x844-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-390x844-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-430x932-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-430x932-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-667x375-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-667x375-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "b",
+      "detail": "truncated without the full text: span \"Samahan ng mga Manlalaro ng Pickleball sa Lungsod ng Pasig\"",
+      "shot": "r-before-settings-844x390-tl.png"
+    },
+    {
+      "screen": "Settings",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 50\u00d730: input",
+      "shot": "r-before-settings-844x390-tl.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "320x568",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 84\u00d740: button \"Not ready yet\"",
+      "shot": "r-before-my-place-called-320x568.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "360x800",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 84\u00d740: button \"Not ready yet\"",
+      "shot": "r-before-my-place-called-360x800.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "375x667",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 84\u00d740: button \"Not ready yet\"",
+      "shot": "r-before-my-place-called-375x667.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "390x844",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 84\u00d740: button \"Not ready yet\"",
+      "shot": "r-before-my-place-called-390x844.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "430x932",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 84\u00d740: button \"Not ready yet\"",
+      "shot": "r-before-my-place-called-430x932.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "667x375",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 84\u00d740: button \"Not ready yet\"",
+      "shot": "r-before-my-place-called-667x375.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "844x390",
+      "lang": "en",
+      "check": "c",
+      "detail": "target 84\u00d740: button \"Not ready yet\"",
+      "shot": "r-before-my-place-called-844x390.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "320x568",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 119\u00d740: button \"Hindi pa ako handa\"",
+      "shot": "r-before-my-place-called-320x568-tl.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "360x800",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 119\u00d740: button \"Hindi pa ako handa\"",
+      "shot": "r-before-my-place-called-360x800-tl.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "375x667",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 119\u00d740: button \"Hindi pa ako handa\"",
+      "shot": "r-before-my-place-called-375x667-tl.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "390x844",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 119\u00d740: button \"Hindi pa ako handa\"",
+      "shot": "r-before-my-place-called-390x844-tl.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "430x932",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 119\u00d740: button \"Hindi pa ako handa\"",
+      "shot": "r-before-my-place-called-430x932-tl.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "667x375",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 119\u00d740: button \"Hindi pa ako handa\"",
+      "shot": "r-before-my-place-called-667x375-tl.png"
+    },
+    {
+      "screen": "My place (called)",
+      "viewport": "844x390",
+      "lang": "fil",
+      "check": "c",
+      "detail": "target 119\u00d740: button \"Hindi pa ako handa\"",
+      "shot": "r-before-my-place-called-844x390-tl.png"
+    }
+  ],
+  "removed": {
+    "count": 5894,
+    "reason": "False positives: rows inside the closed Paid <details> on Payments are not rendered but still have a box (checks b and d). The check skips them since the after-run."
+  }
+}

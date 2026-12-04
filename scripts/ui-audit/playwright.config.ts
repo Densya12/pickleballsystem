@@ -13,7 +13,7 @@ const baseURL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: ".",
-  testMatch: "ui-audit.spec.ts",
+  testMatch: /(ui-audit|mobile-audit)\.spec\.ts$/,
   workers: 1,
   reporter: "list",
   timeout: 900_000,

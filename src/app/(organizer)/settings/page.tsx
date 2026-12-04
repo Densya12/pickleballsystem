@@ -36,7 +36,11 @@ async function SettingsContent() {
     // D35: archived sessions live here, with their number (none shown at 0).
     countArchivedSessions(club.id),
   ]);
-  const value = (text: string) => <span className="max-w-[45%] truncate text-sm text-muted">{text}</span>;
+  const value = (text: string) => (
+    <span className="max-w-[45%] truncate text-sm text-muted" title={text}>
+      {text}
+    </span>
+  );
 
   return (
     <PageShell title={t.settings.title} titleSize="xl" tabBar={<MainTabBar current="settings" />}>

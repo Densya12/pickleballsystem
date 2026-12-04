@@ -91,13 +91,14 @@ export function RadioGroup<V extends string>({
             <label
               key={option.value}
               className={cn(
-                "relative flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-[10px] px-2 text-center text-sm font-medium text-secondary",
+                "touch-target relative flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-[10px] px-2 text-center text-sm font-medium text-secondary",
                 "has-[:checked]:bg-segment has-[:checked]:text-ink has-[:checked]:shadow-[0_1px_2px_rgba(17,20,18,0.08)]",
                 "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus",
                 "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
               )}
             >
-              <input {...inputProps(option)} className="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed" />
+              {/* z-10: above the label's 44 px tap area (touch-target ::after), like the chips. */}
+              <input {...inputProps(option)} className="absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed" />
               <span>{option.label}</span>
             </label>
           ))}

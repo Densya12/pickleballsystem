@@ -57,12 +57,13 @@ export function HomeSkeleton() {
               <SkeletonCircle size={36} className="ml-auto self-center" />
             </div>
           </div>
-          <div className="flex gap-2.5">
-            <Button href="/sessions/new" variant="secondary" size="md" className="flex-1">
+          {/* Phase R: the two buttons stack when both labels don't fit (e.g. Taglish at 320 px). */}
+          <div className="flex flex-wrap gap-2.5">
+            <Button href="/sessions/new" variant="secondary" size="md" className="min-w-fit flex-1">
               <PlusIcon className="size-4" />
               {t.home.newSession}
             </Button>
-            <Button variant="secondary" size="md" className="flex-1" disabled>
+            <Button variant="secondary" size="md" className="min-w-fit flex-1" disabled>
               <RepeatIcon className="size-4" />
               {t.home.repeatLast}
             </Button>
