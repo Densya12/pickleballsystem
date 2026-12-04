@@ -5,6 +5,7 @@
  */
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import { isPaymentMethod, OTHER_NAME_MAX, OTHER_NAME_MIN, usesMobileNumber, type PaymentMethod } from "@/lib/payments/method";
+import { parsePhMobile } from "@/lib/phone/ph-mobile";
 
 export const CLUB_NAME_MIN = 2;
 export const CLUB_NAME_MAX = 60;
@@ -51,13 +52,23 @@ export function isValidGcashNumber(normalized: string): boolean {
   return /^09\d{9}$/.test(normalized);
 }
 
-/** GCash and Maya: a mobile number. Bank and other accounts: 4-30 digits. Mirrors clubs_gcash_number_format. */
-export function accountNumberError(method: PaymentMethod, normalized: string | null, t: Dictionary): string | undefined {
-  if (normalized === null) return undefined;
-  if (usesMobileNumber(method)) return isValidGcashNumber(normalized) ? undefined : t.club.mobileNumberInvalid;
+/**
+ * GCash and Maya: a Philippine mobile number in any common format (0917…, +63 917…,
+ * 63 917…, 917…), stored as 09XXXXXXXXX (T7 pattern D). Bank and other accounts:
+ * 4-30 digits. Mirrors clubs_gcash_number_format. Blank → null.
+ */
+export function parseAccountNumber(method: PaymentMethod, raw: string, t: Dictionary): { value: string | null; error?: string } {
+  if (usesMobileNumber(method)) {
+    const parsed = parsePhMobile(raw);
+    if (parsed === null) return { value: null };
+    if (parsed.ok) return { value: parsed.value };
+    return { value: normalizeGcashNumber(raw), error: parsed.error === "landline" ? t.club.mobileNumberLandline : t.club.mobileNumberInvalid };
+  }
+  const normalized = normalizeGcashNumber(raw);
+  if (normalized === null) return { value: null };
   return new RegExp(`^\\d{${ACCOUNT_NUMBER_MIN},${ACCOUNT_NUMBER_MAX}}$`).test(normalized)
-    ? undefined
-    : t.club.accountNumberInvalid(ACCOUNT_NUMBER_MIN, ACCOUNT_NUMBER_MAX);
+    ? { value: normalized }
+    : { value: normalized, error: t.club.accountNumberInvalid(ACCOUNT_NUMBER_MIN, ACCOUNT_NUMBER_MAX) };
 }
 
 export function validateClubName(name: string, t: Dictionary): string | undefined {
@@ -104,7 +115,6 @@ export function parseClubSettings(form: FormLike, t: Dictionary): ParseResult<Cl
   const name = text(form, "name");
   const city = text(form, "city") || null;
   const gcashName = text(form, "gcash_name") || null;
-  const gcashNumber = normalizeGcashNumber(text(form, "gcash_number"));
   const feeRaw = text(form, "default_fee");
   const methodRaw = text(form, "payment_method");
   const method: PaymentMethod = isPaymentMethod(methodRaw) ? methodRaw : "gcash";
@@ -117,12 +127,13 @@ export function parseClubSettings(form: FormLike, t: Dictionary): ParseResult<Cl
   const callModeRaw = text(form, "default_call_mode");
 
   const fee = /^\d+$/.test(feeRaw) ? Number(feeRaw) : Number.NaN;
+  const account = parseAccountNumber(method, text(form, "gcash_number"), t);
 
   const errors: Partial<Record<keyof ClubSettingsInput, string>> = {
     name: validateClubName(name, t),
     city: maxLength(city, CITY_MAX, t.club.tooLong(CITY_MAX)),
     gcash_name: maxLength(gcashName, GCASH_NAME_MAX, t.club.tooLong(GCASH_NAME_MAX)),
-    gcash_number: accountNumberError(method, gcashNumber, t),
+    gcash_number: account.error,
     payment_method: isPaymentMethod(methodRaw) ? undefined : t.club.paymentMethodInvalid,
     payment_method_other:
       method === "other" && (otherLength < OTHER_NAME_MIN || otherLength > OTHER_NAME_MAX)
@@ -141,7 +152,7 @@ export function parseClubSettings(form: FormLike, t: Dictionary): ParseResult<Cl
       name,
       city,
       gcash_name: gcashName,
-      gcash_number: gcashNumber,
+      gcash_number: account.value,
       default_fee: fee,
       payment_method: method,
       payment_method_other: otherName,

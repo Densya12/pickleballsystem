@@ -1,27 +1,46 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Button, Card, Input, Notice, RadioGroup } from "@/components/ui";
+import { useActionState, useRef, useState } from "react";
+import { Card, FormFooter, Input, Notice, PhoneInput, RadioGroup, SaveButton, SavedToast } from "@/components/ui";
 import { callModeChoices, matchmakingChoices, POINTS_CHOICES, rotationChoices } from "@/lib/club/options";
 import { OTHER_NAME_MAX, paymentMethodChoices, usesMobileNumber, type PaymentMethod } from "@/lib/payments/method";
 import type { CallMode, Matchmaking, Points, Rotation } from "@/lib/club/validation";
+import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
+import { isNetworkError } from "@/lib/outbox/rules";
 import { saveSettingsAction, type SettingsState } from "./actions";
 import type { ClubValues } from "./data";
 
-/** Settings › Club details: the club, its defaults for new sessions, and how players pay. */
+/**
+ * Settings › Club details: the club, its defaults for new sessions, and how players pay.
+ * T7 pattern C: Save stays at the bottom of the screen; "Saved ✓" on it and a toast after
+ * a save; field errors by their field (the first one is focused); other errors above Save.
+ */
 export function ClubSettingsForm({ club, isOwner }: { club: ClubValues; isOwner: boolean }) {
   const t = useT();
-  const [state, dispatch, pending] = useActionState<SettingsState, FormData>(saveSettingsAction, { status: "idle" });
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, dispatch, pending] = useActionState<SettingsState, FormData>(async (previous, formData) => {
+    try {
+      return await saveSettingsAction(previous, formData);
+    } catch (caught) {
+      // No signal: say so above Save and keep what was typed (the form resets to these values).
+      if (!isNetworkError(caught)) throw caught;
+      const values = Object.fromEntries([...formData].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+      return { status: "error", message: t.common.saveNetworkError, values };
+    }
+  }, { status: "idle" });
   const [edited, setEdited] = useState(false);
   const value = (field: keyof ClubValues) => state.values?.[field] ?? club[field];
   const errors = state.fieldErrors ?? {};
+  useFocusFirstError(formRef, state, Object.keys(errors).length > 0);
+  const saved = state.status === "saved" ? state : null;
   // Shows the Other name field and the right number hint as the method changes.
   const [method, setMethod] = useState<PaymentMethod>(value("payment_method") as PaymentMethod);
   const mobile = usesMobileNumber(method);
 
   return (
     <form
+      ref={formRef}
       noValidate
       action={(formData) => {
         setEdited(false);
@@ -31,9 +50,6 @@ export function ClubSettingsForm({ club, isOwner }: { club: ClubValues; isOwner:
       className="flex flex-col gap-3"
     >
       {!isOwner && <Notice kind="info">{t.common.ownerOnly}</Notice>}
-      {!edited && state.status !== "idle" && state.message && (
-        <Notice kind={state.status === "saved" ? "success" : "error"}>{state.message}</Notice>
-      )}
 
       <fieldset disabled={!isOwner} className="flex min-w-0 flex-col gap-3">
         <>
@@ -106,10 +122,10 @@ export function ClubSettingsForm({ club, isOwner }: { club: ClubValues; isOwner:
                 />
               )}
               <Input label={t.settings.accountName} name="gcash_name" maxLength={80} autoComplete="off" defaultValue={value("gcash_name")} error={errors.gcash_name} />
-              <Input
+              <PhoneInput
                 label={t.settings.accountNumber}
                 name="gcash_number"
-                inputMode={mobile ? "tel" : "numeric"}
+                mobile={mobile}
                 autoComplete="off"
                 hint={mobile ? t.settings.mobileNumberHint : t.settings.accountNumberHint}
                 defaultValue={value("gcash_number")}
@@ -131,10 +147,11 @@ export function ClubSettingsForm({ club, isOwner }: { club: ClubValues; isOwner:
       </fieldset>
 
       {isOwner && (
-        <Button type="submit" size="lg" fullWidth disabled={pending} className="mt-2">
-          {pending ? t.common.saving : t.common.save}
-        </Button>
+        <FormFooter error={!edited && state.status === "error" ? state.message : null}>
+          <SaveButton pending={pending} savedKey={saved} />
+        </FormFooter>
       )}
+      <SavedToast message={t.settings.clubSaved} showKey={saved} aboveFooter />
     </form>
   );
 }

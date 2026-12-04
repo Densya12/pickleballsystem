@@ -78,10 +78,10 @@ describe("skeleton CSS", () => {
     return css.slice(start, css.indexOf("}", start) + 1);
   };
 
-  it("appears after 150 ms (no flash on fast loads) and pulses slowly", () => {
+  it("appears after 300 ms, D40 (a) (no flash on fast loads) and pulses slowly", () => {
     const skeleton = rule(".skeleton");
     expect(skeleton).toContain("opacity: 0");
-    expect(skeleton).toMatch(/skeleton-in 200ms ease-out 150ms forwards/);
+    expect(skeleton).toMatch(/skeleton-in 200ms ease-out 300ms forwards/);
     expect(skeleton).toMatch(/skeleton-pulse 1\.4s/);
   });
 
@@ -89,7 +89,7 @@ describe("skeleton CSS", () => {
     const media = css.indexOf("@media (prefers-reduced-motion: reduce) {\n  .skeleton");
     expect(media).toBeGreaterThan(-1);
     const reduced = rule(".skeleton", media);
-    expect(reduced).toContain("animation: skeleton-in 0s linear 150ms forwards;");
+    expect(reduced).toContain("animation: skeleton-in 0s linear 300ms forwards;");
     expect(reduced).not.toContain("skeleton-pulse");
   });
 });

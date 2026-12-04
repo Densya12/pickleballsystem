@@ -27,7 +27,11 @@ import { useT } from "@/lib/i18n/client";
  * somewhere fixed) is real; only data becomes skeleton blocks.
  */
 
-/** Home: the dark live card, New session / Repeat last, 1 upcoming and 2 past rows. */
+/**
+ * Home (D40 (a)): only what is always there: the title, New session and Repeat
+ * last, and the Upcoming and Past groups as neutral rows. No dark live card: a
+ * club without a live session would see a card appear and vanish.
+ */
 export function HomeSkeleton() {
   const t = useT();
   return (
@@ -40,65 +44,35 @@ export function HomeSkeleton() {
       tabBar={<MainTabBar current="home" />}
     >
       <SkeletonRegion className="flex flex-col gap-6">
-        <div className="flex flex-col gap-3">
-          <div className="skeleton-dark rounded-[22px] border border-hero bg-hero p-[18px]">
-            <div className="flex items-center justify-between gap-2">
-              <Skeleton width={58} height={24} rounded="full" />
-              <SkeletonLine size="sm" width={96} />
-            </div>
-            <SkeletonLine size="xl" width="58%" className="mt-3.5 font-display" />
-            <div className="mt-3.5 flex items-end gap-5">
-              {[38, 52, 34].map((w) => (
-                <span key={w} className="flex flex-col">
-                  <SkeletonLine size="xl" width={28} />
-                  <SkeletonLine size="xs" width={w} />
-                </span>
-              ))}
-              <SkeletonCircle size={36} className="ml-auto self-center" />
-            </div>
-          </div>
-          {/* Phase R: the two buttons stack when both labels don't fit (e.g. Taglish at 320 px). */}
-          <div className="flex flex-wrap gap-2.5">
-            <Button href="/sessions/new" variant="secondary" size="md" className="min-w-fit flex-1">
-              <PlusIcon className="size-4" />
-              {t.home.newSession}
-            </Button>
-            <Button variant="secondary" size="md" className="min-w-fit flex-1" disabled>
-              <RepeatIcon className="size-4" />
-              {t.home.repeatLast}
-            </Button>
-          </div>
+        {/* Phase R: the two buttons stack when both labels don't fit (e.g. Taglish at 320 px). */}
+        <div className="flex flex-wrap gap-2.5">
+          <Button href="/sessions/new" variant="secondary" size="md" className="min-w-fit flex-1">
+            <PlusIcon className="size-4" />
+            {t.home.newSession}
+          </Button>
+          <Button variant="secondary" size="md" className="min-w-fit flex-1" disabled>
+            <RepeatIcon className="size-4" />
+            {t.home.repeatLast}
+          </Button>
         </div>
 
-        <Section id="upcoming-loading" label={t.home.upcoming}>
-          <ListGroup className="skeleton-card">
-            <li className="flex min-h-14 items-center gap-3.5 px-4 py-3">
-              <span className="flex w-11 shrink-0 flex-col items-center">
-                <SkeletonLine size="xs" width={26} />
-                <SkeletonLine size="xl" width={22} />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <SkeletonLine width="56%" />
-                <SkeletonLine size="sm" width="72%" />
-              </span>
-              <ChevronRightIcon className="size-4 shrink-0 text-chevron" />
-            </li>
-          </ListGroup>
-        </Section>
-
-        <Section id="past-loading" label={t.home.past}>
-          <ListGroup className="skeleton-card">
-            {[0, 1].map((i) => (
-              <li key={i} className="flex min-h-12 items-center gap-3 px-4 py-3">
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <SkeletonLine width={`${i ? 46 : 58}%`} />
-                  <SkeletonLine size="sm" width="40%" />
-                </span>
-                <SkeletonLine width={52} />
-              </li>
-            ))}
-          </ListGroup>
-        </Section>
+        {[
+          { id: "upcoming-loading", label: t.home.upcoming, rows: 1 },
+          { id: "past-loading", label: t.home.past, rows: 2 },
+        ].map((group) => (
+          <Section key={group.id} id={group.id} label={group.label}>
+            <ListGroup className="skeleton-card">
+              {Array.from({ length: group.rows }, (_, i) => (
+                <li key={i} className="flex min-h-14 items-center gap-3 px-4 py-3">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <SkeletonLine width={`${[56, 58, 46][i]}%`} />
+                    <SkeletonLine size="sm" width="40%" />
+                  </span>
+                </li>
+              ))}
+            </ListGroup>
+          </Section>
+        ))}
       </SkeletonRegion>
     </PageShell>
   );

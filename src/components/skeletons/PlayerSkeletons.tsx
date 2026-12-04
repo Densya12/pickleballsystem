@@ -63,9 +63,11 @@ export function CheckInSkeleton() {
   );
 }
 
-/** My place (in line): the big place number card, Payment and View courts rows, Take a break. */
+/**
+ * My place: the big card, Payment and View courts rows, Take a break. The card's
+ * label is a neutral line: the player may be in line, resting or called (D40 (a)).
+ */
 export function PlaceInLineSkeleton() {
-  const t = useT();
   return (
     <PageShell width="narrow"
       top={languageTop}
@@ -80,7 +82,7 @@ export function PlaceInLineSkeleton() {
     >
       <SkeletonRegion className="flex flex-col gap-3">
         <div className="skeleton-card flex flex-col items-center rounded-[24px] bg-surface px-5 pt-6 pb-5 text-center">
-          <p className="text-sm text-muted">{t.player.yourPlace}</p>
+          <SkeletonLine size="sm" width={72} />
           <SkeletonLine size="display-number" width={64} className="mt-0.5" />
           <Skeleton width={190} height={30} rounded="full" className="mt-3.5" />
           <SkeletonLine size="sm" width="60%" className="mt-4 w-full" />

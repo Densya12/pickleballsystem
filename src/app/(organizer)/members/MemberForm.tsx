@@ -1,23 +1,39 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button, Card, Input, Notice, RadioGroup } from "@/components/ui";
+import { useActionState, useRef } from "react";
+import { Card, FormFooter, Input, RadioGroup, SaveButton } from "@/components/ui";
+import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
+import { isNetworkError } from "@/lib/outbox/rules";
 import { duesChoices, NOTES_MAX, type DuesStatus, type Member } from "@/lib/members/members";
 import { LevelPicker } from "@/components/level/LevelPicker";
 import { PLAYER_NAME_MAX, type Level } from "@/lib/queue/players";
 import { saveMemberAction, type MemberFormState } from "./actions";
 
-/** Add or edit a member: name, level, dues, notes; one main button. */
+/**
+ * Add or edit a member: name, level, dues, notes; one main button, kept at the bottom
+ * (T7 pattern C). Field errors by their field, the first one focused; other errors above
+ * Save. A save opens Members, which says "… is saved."
+ */
 export function MemberForm({ member }: { member: Member | null }) {
   const t = useT();
-  const [state, formAction, pending] = useActionState<MemberFormState, FormData>(saveMemberAction.bind(null, member?.id ?? null), {});
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, formAction, pending] = useActionState<MemberFormState, FormData>(async (previous, formData) => {
+    try {
+      return (await saveMemberAction(member?.id ?? null, previous, formData)) ?? previous;
+    } catch (caught) {
+      // A redirect (the save worked) or a real error goes on; no signal keeps what was typed.
+      if (!isNetworkError(caught)) throw caught;
+      const values = Object.fromEntries([...formData].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+      return { error: t.common.saveNetworkError, values };
+    }
+  }, {});
   const value = (field: "display_name" | "level" | "dues_status" | "notes", fallback: string) => state.values?.[field] ?? fallback;
   const errors = state.fieldErrors ?? {};
+  useFocusFirstError(formRef, state, Object.keys(errors).length > 0);
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-3">
-      {state.error && <Notice kind="error">{state.error}</Notice>}
+    <form ref={formRef} action={formAction} noValidate className="flex flex-col gap-3">
       <Card className="flex flex-col gap-4">
         <Input
           label={t.members.name}
@@ -53,9 +69,9 @@ export function MemberForm({ member }: { member: Member | null }) {
           error={errors.notes}
         />
       </Card>
-      <Button type="submit" size="lg" fullWidth disabled={pending} className="mt-2">
-        {pending ? t.common.saving : t.common.save}
-      </Button>
+      <FormFooter error={state.error}>
+        <SaveButton pending={pending} />
+      </FormFooter>
     </form>
   );
 }
