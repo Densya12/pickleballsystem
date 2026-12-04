@@ -26,9 +26,9 @@ it("T1b requires every uncertain row to be reviewed and resets all acknowledgeme
   const preview=await openPreview();
   const first=within(preview).getByRole("group",{name:"Row 1"});
   const second=within(preview).getByRole("group",{name:"Row 2"});
-  const save=within(preview).getByRole("button",{name:"Import reviewed entries"});
+  const save=within(preview).getByRole("button",{name:"Save reviewed teams"});
   expect(save).toBeDisabled();
-  expect(within(preview).getByText("2 teams · 3 player entries")).toBeInTheDocument();
+  expect(within(preview).getByText("2 teams · 3 players")).toBeInTheDocument();
   fireEvent.click(within(first).getByRole("checkbox"));
   expect(save).toBeDisabled();
   fireEvent.click(within(second).getByRole("checkbox"));

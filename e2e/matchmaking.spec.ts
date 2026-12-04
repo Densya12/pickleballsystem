@@ -4,11 +4,11 @@ import { signInWithNewClub } from "./support/organizer";
 
 // Phase 9 (D25): levels 1-5, presets, group selection with an explaining banner,
 // teams and "Who won?" by side, the team swap, the organizer's level change,
-// Call mixed. Screenshots at 390x844 go to docs/qa/img/phase9-*.png.
+// Call mixed. Screenshots at 390x844 go to test-results/qa-img/phase9-*.png.
 
 const SIZE = { width: 390, height: 844 };
 const SAME_LEVEL_NOTE = "Courts may wait for a same-level group. Mixed works best for most sessions.";
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/qa/img/phase9-${name}.png` });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/phase9-${name}.png` });
 
 async function phone(browser: Browser) {
   const context = await browser.newContext({ viewport: SIZE });

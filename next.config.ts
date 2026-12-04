@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     ],
   },
   partialPrefetching: true,
+  // T7 (D46): Standings and knockout moved into the desk's Standings tab. Next keeps the query (?match=).
+  async redirects() {
+    return [{ source: "/admin/tournaments/:id/advancement", destination: "/admin/tournaments/:id/standings", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -34,7 +34,7 @@ test("duplicate names at check-in, the walk-in warning, and 'New' on the Queue t
   await expect(nameField).toHaveAccessibleDescription("That name is already in line. Add your last initial, e.g. Mark D.");
   await expect(nameField).toBeFocused();
   await expect(second).not.toHaveURL(/\/me$/);
-  await second.screenshot({ path: "docs/qa/img/fix-qa-05-name-taken.png" });
+  await second.screenshot({ path: "test-results/qa-img/fix-qa-05-name-taken.png" });
   // With a last initial it works.
   await nameField.fill("Mark D.");
   await second.getByRole("button", { name: "Join queue" }).click();
@@ -45,7 +45,7 @@ test("duplicate names at check-in, the walk-in warning, and 'New' on the Queue t
   await expect(queueRows(page).filter({ hasText: "Mark Santos" })).toContainText("New");
   await expect(queueRows(page).filter({ hasText: "Mark D." })).toContainText("New");
   await expect(queueRows(page).filter({ hasText: "Walk Bea" })).not.toContainText("New");
-  await page.screenshot({ path: "docs/qa/img/fix-qa-05-new-on-queue.png" });
+  await page.screenshot({ path: "test-results/qa-img/fix-qa-05-new-on-queue.png" });
 
   // Walk-in with a name already in line: a warning, then "Add anyway".
   await openWalkIn(page);

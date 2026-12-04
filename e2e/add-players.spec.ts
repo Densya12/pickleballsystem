@@ -5,7 +5,7 @@ import { signInWithNewClub } from "./support/organizer";
 // D36: the center "+" in the session tab bar opens "Add players" (Walk-in,
 // Show QR). The header no longer has QR or Walk-in; Courts has "Games &
 // standings ›". Screenshots (light and dark, 390x844 and 360x640) go to
-// docs/qa/img/d36-*.png.
+// test-results/qa-img/d36-*.png.
 
 const SIZES = [
   ["390", { width: 390, height: 844 }],
@@ -26,7 +26,7 @@ async function shots(page: Page, name: string) {
     await setTheme(page, theme);
     for (const [label, size] of SIZES) {
       await page.setViewportSize(size);
-      await page.screenshot({ path: `docs/qa/img/${name}-${theme}-${label}.png` });
+      await page.screenshot({ path: `test-results/qa-img/${name}-${theme}-${label}.png` });
     }
   }
   await setTheme(page, "light");

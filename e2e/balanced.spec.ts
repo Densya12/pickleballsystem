@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { addWalkIn, banner, court, onCourt, openMore, openTab, SESSION_URL, startSession, openShowQr } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
-// D29 Balanced teams and D30 level descriptions. Screenshots go to docs/qa/img/d29-*.png and d30-*.png.
+// D29 Balanced teams and D30 level descriptions. Screenshots go to test-results/qa-img/d29-*.png and d30-*.png.
 
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/qa/img/${name}.png`, fullPage: true });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/${name}.png`, fullPage: true });
 
 test("Balanced teams: Settings and More list it after Mixed; levels 4, 2, 3, 3 play 4+2 vs 3+3", async ({ page }) => {
   test.setTimeout(120_000);

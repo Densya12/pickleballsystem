@@ -130,7 +130,7 @@ test('T5: eight-pool TV paging, isolation, name opt-in and public stale response
     await tv.getByRole('button', { name: 'Next page', exact: true }).click(); await expect(tv.getByRole('heading', { name: 'Court 3', exact: true })).toBeVisible();
     await tv.getByRole('button', { name: 'Standings', exact: true }).click();
     await expect(tv.getByText('Page 1 / 8', { exact: true })).toBeVisible(); await tv.getByRole('button', { name: 'Next page', exact: true }).click();
-    await expect(tv.getByRole('heading', { name: 'Pool 2 · 1/2', exact: true })).toBeVisible();
+    await expect(tv.getByRole('heading', { name: 'Pool B · 1/2', exact: true })).toBeVisible();
     expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
     await page.getByLabel('Show player names publicly', { exact: true }).check(); await expect(page.getByRole('button', { name: 'Save publication settings' })).toBeDisabled();
     await page.getByLabel('I confirm these player names may be displayed publicly').check(); await page.getByRole('button', { name: 'Save publication settings' }).click();
