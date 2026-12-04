@@ -66,3 +66,48 @@ describe("PageShell widths (D38)", () => {
     expect(screen.getByRole("main").className).toContain("lg:pb-10");
   });
 });
+
+describe("PageShell sticky top bar (T7 pattern B)", () => {
+  it("keeps the top row in a sticky bar, with the large title as the only heading", () => {
+    const { container } = render(
+      <PageShell top={<a href="/settings">Settings</a>} title="Club details">
+        <p>Content</p>
+      </PageShell>,
+    );
+    const bar = container.querySelector("[data-top-bar]");
+    expect(bar).not.toBeNull();
+    expect(bar!.className).toContain("sticky");
+    expect(bar!.className).toContain("top-0");
+    expect(bar).toContainElement(screen.getByRole("link", { name: "Settings" }));
+    // The small title is drawn by CSS from an attribute: no second copy of the text.
+    const small = bar!.querySelector("[data-small-title]");
+    expect(small).toHaveAttribute("data-small-title", "Club details");
+    expect(small).toHaveAttribute("aria-hidden", "true");
+    expect(small).toHaveTextContent("");
+    expect(screen.getAllByText("Club details")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("no hairline and no small title before scrolling", () => {
+    const { container } = render(
+      <PageShell top={<span>Back</span>} title="Members">
+        <p>Content</p>
+      </PageShell>,
+    );
+    const bar = container.querySelector("[data-top-bar]")!;
+    expect(bar.className).toContain("border-transparent");
+    expect(bar.querySelector("[data-small-title]")!.className).toContain("opacity-0");
+  });
+
+  it("a title that isn't text needs smallTitle; without a top row the bar is an overlay that takes no space", () => {
+    const { container } = render(
+      <PageShell title={<span>Settings</span>} smallTitle="Settings">
+        <p>Content</p>
+      </PageShell>,
+    );
+    const bar = container.querySelector('[data-top-bar="overlay"]');
+    expect(bar).not.toBeNull();
+    expect(bar!.className).toContain("h-0");
+    expect(bar!.querySelector("[data-small-title]")).toHaveAttribute("data-small-title", "Settings");
+  });
+});

@@ -1,0 +1,55 @@
+
+> open-play-queue@0.1.0 test:db
+> supabase test db
+
+Target: local stack (127.0.0.1:54322)
+/Users/kenjiro/pilaball-qa/supabase/tests/database/01_clubs_rls.test.sql ................. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/02_club_rpcs.test.sql ................. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/03_extra_rpcs_security.test.sql ....... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/04_anonymous_users.test.sql ........... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/05_sessions_schema_rls.test.sql ....... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/06_session_lifecycle.test.sql ......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/07_session_isolation.test.sql ......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/08_queue_schema_rls.test.sql .......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/09_queue_engine.test.sql .............. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/10_queue_security.test.sql ............ ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/11_players.test.sql ................... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/12_singles.test.sql ................... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/13_payments.test.sql .................. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/14_fewer_steps.test.sql ............... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/15_members_cleanup.test.sql ........... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/16_rotation.test.sql .................. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/17_qa02_player_playing.test.sql ....... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/18_qa03_winners_few_waiting.test.sql .. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/19_qa05_checkin_limits.test.sql ....... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/20_qa06_codes.test.sql ................ ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/21_qa07_names.test.sql ................ 
+# Name	
+# Name	
+ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/22_qa09_swap_flag.test.sql ............ ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/23_qa10_payment_fee.test.sql .......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/24_qa12_rotation_streak.test.sql ...... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/25_phase9_levels.test.sql ............. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/26_phase9_presets.test.sql ............ ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/27_phase9_selection.test.sql .......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/28_phase9_teams.test.sql .............. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/29_phase9_preview.test.sql ............ ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/30_wait_for_call.test.sql ............. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/31_sit_out.test.sql ................... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/32_payment_method.test.sql ............ ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/33_match_log.test.sql ................. ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/34_balanced_teams.test.sql ............ ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/35_invite_only.test.sql ............... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/36_organizer_invites.test.sql ......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/37_archive_sessions.test.sql .......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/38_tournament_drafts.test.sql ......... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/39_tournament_draw.test.sql ........... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/40_tournament_desk.test.sql ........... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/41_tournament_advancement.test.sql .... ok
+/Users/kenjiro/pilaball-qa/supabase/tests/database/42_tournament_public_board.test.sql ... ok
+All tests successful.
+Files=42, Tests=1951, 14 wallclock secs ( 0.08 usr  0.05 sys +  0.15 cusr  0.07 csys =  0.35 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.3.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

@@ -55,7 +55,7 @@ test("pay first: GCash (to check) gets called, cash is held until received on Pa
   await organizer.getByLabel("Account name").fill("Juan Dela Cruz");
   await organizer.getByLabel("Account number").fill("0917 123 4567");
   await organizer.getByRole("button", { name: "Save" }).click();
-  await expect(organizer.getByText("Saved.")).toBeVisible();
+  await expect(organizer.getByText("Club details saved.")).toBeVisible();
   await organizer.goto("/");
 
   // Pay-first session, ₱150 (club default), 1 court, all off.

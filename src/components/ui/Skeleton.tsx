@@ -7,7 +7,12 @@ import { useT } from "@/lib/i18n/client";
 /*
  * Skeleton loading (first loads only). Shapes are decorative (aria-hidden);
  * the region around them says "Loading…" to screen readers and is aria-busy.
- * Animation and the 150 ms appear delay live in globals.css (.skeleton).
+ * Animation and the 300 ms appear delay live in globals.css (.skeleton).
+ *
+ * The rule (D40 (a)): a skeleton draws only what is always on the screen (the
+ * top row, a static title, the tab bar, buttons that are always there) and a
+ * neutral list. Never something that might not exist: the dark live card,
+ * notices, empty states, chips, or a section label that only shows with rows.
  */
 
 type Size = number | string;

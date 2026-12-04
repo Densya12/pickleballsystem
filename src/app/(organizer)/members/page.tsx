@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MainTabBar } from "@/components/nav/MainTabBar";
-import { Button, EmptyState, Notice, PageShell } from "@/components/ui";
+import { Button, EmptyState, PageShell, SavedToast } from "@/components/ui";
 import { PlusIcon } from "@/components/ui/icons";
 import { requireClub } from "@/lib/auth/dal";
 import { en } from "@/lib/i18n/dictionary";
@@ -43,9 +43,10 @@ async function MembersContent({ searchParams }: Pick<PageProps<"/members">, "sea
       tabBar={<MainTabBar current="members" />}
     >
       <div className="flex flex-col gap-4">
-        {typeof saved === "string" && <Notice kind="success">{t.members.savedBanner(saved)}</Notice>}
         {members.length > 0 ? <MembersList members={members} /> : <EmptyState>{t.members.empty}</EmptyState>}
       </div>
+      {/* T7 pattern C: after Save on Add or Edit member, a toast instead of a banner at the top. */}
+      <SavedToast message={typeof saved === "string" ? t.members.savedBanner(saved) : ""} showKey={typeof saved === "string" ? saved : null} aboveTabBar />
     </PageShell>
   );
 }

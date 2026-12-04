@@ -44,11 +44,12 @@ test("Settings › Club details › Payment: method, Other name, account, cash a
   await page.getByLabel("Account number").fill("0917 123 4567");
   await cash.getByRole("radio", { name: "Off" }).check();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  await expect(page.getByText("Club details saved.")).toBeVisible();
   await page.reload();
   await expect(method.getByRole("radio", { name: "Maya" })).toBeChecked();
   await expect(cash.getByRole("radio", { name: "Off" })).toBeChecked();
-  await expect(page.getByLabel("Account number")).toHaveValue("09171234567");
+  // Stored as 09171234567, shown spaced (T7 pattern D).
+  await expect(page.getByLabel("Account number")).toHaveValue("0917 123 4567");
   await payment.scrollIntoViewIfNeeded();
   await shot(page, "settings-payment");
 
@@ -56,7 +57,7 @@ test("Settings › Club details › Payment: method, Other name, account, cash a
   await method.getByRole("radio", { name: "Bank transfer" }).check();
   await page.getByLabel("Account number").fill("0012-3456-7890");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  await expect(page.getByText("Club details saved.")).toBeVisible();
 
   // The old "GCash and fee" link lands on Club details.
   await page.goto("/settings/payments");
@@ -75,7 +76,7 @@ test("a player pays with Maya; no cash choices; nothing says GCash anywhere", as
   await page.getByLabel("Account number").fill("0917 123 4567");
   await page.getByRole("group", { name: "Cash accepted" }).getByRole("radio", { name: "Off" }).check();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  await expect(page.getByText("Club details saved.")).toBeVisible();
   await page.goto("/");
 
   // New session: the same payment details, from Settings.

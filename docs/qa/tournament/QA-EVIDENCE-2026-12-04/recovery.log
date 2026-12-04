@@ -1,0 +1,3 @@
+two_phone_desk {"sharedUser":true,"arrivalRefresh":true}
+actual_session_concurrent_duplicate {"outcomes":["score_stale","accepted"],"afterRetry":[{"a":1,"b":0}]}
+scorer_back_reload {"savedScore":"1–0"}

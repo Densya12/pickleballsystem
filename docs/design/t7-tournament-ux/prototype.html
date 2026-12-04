@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T7 prototype · tournament home, desk, scorer, long form</title>
+<style>
+/* Pilaball v5 tokens, copied from src/app/globals.css (light + D34 dark). Prototype only. */
+:root{
+  --page:#f4f4f1;--surface:#fff;--subtle:#f1f1ed;--info:#f7f7f4;--primary:#111412;--accent:#c9f26b;--accent-soft:#eef7d6;
+  --success-bg:#eef7d6;--warn-bg:#fbefdf;--chip:#efefeb;--live:#5e9f1c;--danger-soft:#fdeceb;--hero:#111412;--qr:#fff;
+  --segment:#fff;--switch-off:#d7d7d1;--scrim:rgb(17 20 18/.4);
+  --ink:#111412;--muted:#6b716d;--secondary:#4d5350;--on-primary:#fff;--on-accent:#1e2a06;--on-accent-soft:#2d3b0b;
+  --success:#3f7a12;--warn:#8a4b08;--danger:#b42318;--chevron:#9aa09c;--on-hero:#fff;--on-dark-muted:#b8bdb9;
+  --hairline:#eeeeea;--field:#878c88;--quiet:#dadad4;--tabbar:#e8e8e3;--focus:#111412;--warn-dot:#d9822b;
+  --r-card:20px;--r-group:18px;--r-button:16px;--r-control:12px;--shadow-float:0 8px 24px rgba(17,20,18,.1);
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Space Grotesk",Inter,ui-sans-serif,system-ui,sans-serif;
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --page:#0f1110;--surface:#191c1a;--subtle:#202421;--info:#1c1f1d;--primary:#eceeea;--accent-soft:#252f17;--success-bg:#252f17;
+  --warn-bg:#33270f;--chip:#262a27;--live:#7cc23e;--danger-soft:#3a1d1a;--hero:#202421;--segment:#363b37;--switch-off:#363b37;--scrim:rgb(0 0 0/.6);
+  --ink:#eceeea;--muted:#8e958f;--secondary:#b6bcb7;--on-primary:#111412;--on-accent-soft:#d5ee9e;--success:#a6d16e;--warn:#edb15f;
+  --danger:#f39a90;--chevron:#6e756f;--hairline:#262a27;--field:#727a74;--quiet:#363b37;--tabbar:#2a2f2b;--focus:#c9f26b;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.4 var(--font)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button{font:inherit;color:inherit}
+/* Page around the phones */
+.intro{max-width:1240px;margin:0 auto;padding:28px 24px 8px}
+.intro h1{font:600 28px/1.15 var(--display);letter-spacing:-.4px;margin:0 0 6px}
+.intro p{margin:0 0 6px;color:var(--secondary);max-width:820px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.phones{max-width:1760px;margin:0 auto;padding:16px 24px 48px;display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.phone-wrap{display:flex;flex-direction:column;gap:10px;width:390px}
+.phone-wrap h2{font:600 17px/1.35 var(--font);margin:0}
+.phone-wrap p.cap{margin:0;font-size:13px;color:var(--muted);min-height:54px}
+.phone{position:relative;width:390px;height:844px;border-radius:44px;background:var(--page);box-shadow:0 0 0 10px #1b1e1c,0 18px 48px rgba(0,0,0,.25);overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-padding-top:64px}
+.status-bar{height:44px} /* stands in for env(safe-area-inset-top) */
+/* Type scale */
+.t-xs{font-size:12px;line-height:16px}.t-sm{font-size:13px;line-height:1.15rem}.t-lg{font-size:17px;line-height:1.35}.t-xl{font-size:20px;line-height:1.3}
+.title-large{font:600 28px/1.15 var(--display);letter-spacing:-.4px;margin:0;overflow-wrap:anywhere}
+.section-label{font-size:13px;font-weight:600;color:var(--muted);margin:0 4px 8px}
+.muted{color:var(--muted)}.secondary{color:var(--secondary)}
+/* Pattern B: sticky top bar */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--page) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .15s}
+.topbar.scrolled{border-bottom-color:var(--hairline)}
+.topbar-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px;padding:0 12px}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 8px 0 2px;border-radius:var(--r-control);color:var(--ink);text-decoration:none;justify-self:start;background:none;border:0;cursor:pointer;font-size:15px}
+.back svg{width:20px;height:20px}
+.small-title{font-weight:600;font-size:15px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
+.topbar.titled .small-title{opacity:1}
+.top-actions{justify-self:end;display:flex;gap:6px;align-items:center}
+@media (prefers-reduced-motion:reduce){.small-title,.topbar{transition:none}}
+.head{padding:4px 20px 0}
+.content{padding:16px 16px 120px}
+/* Components */
+.card{background:var(--surface);border-radius:var(--r-card);padding:16px}
+.group{background:var(--surface);border-radius:var(--r-group);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-top:1px solid var(--hairline);text-decoration:none;color:inherit;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .value{color:var(--muted);font-size:13px;text-align:right}
+.chev{width:16px;height:16px;color:var(--chevron);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;text-align:center;line-height:1.2;transition:transform .15s,background-color .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-lg{min-height:52px;border-radius:var(--r-button);padding:0 24px;font-size:17px;font-weight:600;width:100%}
+.btn-md{min-height:44px;border-radius:14px;padding:0 16px;font-weight:500}
+.btn-sm{min-height:36px;border-radius:999px;padding:0 16px;font-size:13px;font-weight:600;position:relative}
+.btn-sm::after{content:"";position:absolute;inset:-4px}
+.primary{background:var(--primary);color:var(--on-primary)}
+.lime{background:var(--accent);color:var(--on-accent)}
+.outline{background:var(--surface);border:1px solid var(--quiet);color:var(--ink)}
+.ghost{background:transparent;color:var(--ink)}
+.danger-text{background:transparent;color:var(--danger)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-live{background:var(--accent);color:var(--on-accent)}
+.c-playing{background:var(--accent-soft);color:var(--on-accent-soft)}
+.c-neutral{background:var(--chip);color:var(--secondary)}
+.c-warn{background:var(--warn-bg);color:var(--warn)}
+.c-ok{background:var(--success-bg);color:var(--on-accent-soft)}
+.c-danger{background:var(--danger-soft);color:var(--danger)}
+.notice{border-radius:var(--r-control);padding:10px 12px;font-size:13px}
+/* Stage stepper */
+.stepper{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:16px 0 0;padding:0;list-style:none}
+.stepper li{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px;color:var(--muted)}
+.stepper .bar{height:4px;border-radius:2px;background:var(--quiet)}
+.stepper .done .bar{background:var(--ink)}
+.stepper .done{color:var(--secondary)}
+.stepper .now{color:var(--ink);font-weight:600}
+.stepper .now .bar{background:var(--accent);box-shadow:inset 0 0 0 1px var(--ink)}
+/* Hero next card */
+.next{background:var(--hero);color:var(--on-hero);border-radius:22px;padding:18px}
+.next .eyebrow{color:var(--on-dark-muted);font-size:13px}
+.next .big{font:600 20px/1.3 var(--display);margin:6px 0 4px}
+.next .meter{height:6px;border-radius:3px;background:rgb(255 255 255/.16);margin:12px 0 14px;overflow:hidden}
+.next .meter i{display:block;height:100%;background:var(--accent)}
+.next .btn-lg{background:var(--accent);color:var(--on-accent)}
+/* Floating pill tab bar */
+.tabbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--surface) 95%,transparent);border:1px solid var(--tabbar);box-shadow:var(--shadow-float);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:30}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:78px;height:52px;border-radius:999px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer}
+.tab svg{width:20px;height:20px}
+.tab[aria-current=page]{background:var(--primary);color:var(--on-primary)}
+/* Court cards */
+.court{background:var(--surface);border-radius:var(--r-card);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.court-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.court-head h3{font:600 20px/1.3 var(--display);margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:2px;column-gap:12px;align-items:center}
+.vs .name{font-weight:500;overflow-wrap:anywhere}
+.vs .pts{font:600 28px/1.15 var(--display);font-variant-numeric:tabular-nums;text-align:right}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.reason{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--secondary)}
+.list-row{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--hairline)}
+.list-row:first-child{border-top:0}
+/* Toggle */
+.switch{position:relative;width:51px;height:31px;border-radius:999px;background:var(--switch-off);border:0;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:left .15s}
+.switch[aria-checked=true]{background:var(--live)}
+.switch[aria-checked=true]::after{left:22px}
+.switch:disabled{opacity:.5}
+/* Toast (FloatingToast) */
+.toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:40;background:var(--primary);color:var(--on-primary);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--shadow-float);opacity:0;transform:translateY(8px);transition:opacity .15s,transform .15s;pointer-events:none}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast.low{bottom:100px}
+.toast button{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;min-height:44px}
+[data-theme=dark] .toast button{color:var(--on-primary);text-decoration:underline}
+/* Scorer */
+.score-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.score-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:200px;border-radius:24px;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer;padding:16px;text-align:center}
+.score-btn.b{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.score-btn .team{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.score-btn .num{font:600 88px/1 var(--display);font-variant-numeric:tabular-nums}
+.score-btn .hint{font-size:13px;opacity:.75}
+.score-btn:disabled{opacity:.45;cursor:not-allowed}
+.pending-mark{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--warn-bg);color:var(--warn)}
+.banner{background:var(--hero);color:var(--on-hero);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.banner .btn-lg{background:var(--accent);color:var(--on-accent)}
+/* Form */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:500;color:var(--secondary)}
+.field input,.field select{height:46px;width:100%;border-radius:var(--r-control);border:1px solid var(--field);background:var(--surface);color:var(--ink);padding:0 14px;font:15px var(--font)}
+.field input[aria-invalid=true]{border-color:var(--danger)}
+.field .hint{font-size:12px;color:var(--muted)}
+.field .err{display:flex;gap:6px;font-size:13px;font-weight:500;color:var(--danger)}
+.seg{display:flex;background:var(--subtle);border-radius:12px;padding:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--secondary);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--segment);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.footer{position:sticky;bottom:0;z-index:10;background:color-mix(in srgb,var(--page) 95%,transparent);backdrop-filter:blur(6px);padding:10px 16px 26px}
+.form-error{display:flex;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:var(--r-control);background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:500}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.legend{font-size:12px;color:var(--muted)}
+label.demo{display:inline-flex;align-items:center;gap:8px;font-size:13px;min-height:44px;color:var(--secondary)}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>T7 prototype</h1>
+  <p>Static, clickable mock of the proposed screens with Pilaball's real tokens (light and dark). Dummy data. Not app code: the real build reuses <code>PageShell</code>, <code>Button</code>, <code>StatusChip</code>, <code>Toggle</code> and <code>FloatingToast</code>. Fonts fall back to the system font if Inter and Space Grotesk aren't installed.</p>
+  <p>Try: scroll each phone (the top bar stays and gets a small title and a hairline), <b>Call to Court 4</b>, the <b>Arrivals</b> tab, tap the score buttons up to 11, take the scorer <b>offline</b>, and Save the form with a <b>+63</b> number, an empty name, or a simulated network error.</p>
+  <div class="controls">
+    <button class="btn btn-sm outline" id="themeBtn" type="button" aria-pressed="false">Dark theme</button>
+  </div>
+</div>
+
+<div class="phones">
+
+<!-- 1. Tournament home -->
+<section class="phone-wrap" aria-labelledby="p1">
+  <h2 id="p1">1 · Tournament home</h2>
+  <p class="cap">Stage at a glance and one Next card with the one main button. Everything else is a row with its status. The roster moved to Teams.</p>
+  <div class="phone"><div class="screen" data-scroll>
+    <div class="status-bar"></div>
+    <header class="topbar"><div class="topbar-row">
+      <a class="back" href="#p1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>Tournaments</a>
+      <span class="small-title" aria-hidden="true">Kapatid Cup 2026</span>
+      <span class="top-actions"></span>
+    </div></header>
+    <div class="head" data-title>
+      <h1 class="title-large">Kapatid Cup 2026</h1>
+      <div class="t-sm muted" style="margin-top:4px">Sat, Dec 12 · 4 courts · 32 teams</div>
+      <ol class="stepper" aria-label="Tournament stage">
+        <li class="done"><span class="bar"></span>✓ Teams</li>
+        <li class="done"><span class="bar"></span>✓ Draw</li>
+        <li class="now" aria-current="step"><span class="bar"></span>Pool play</li>
+        <li><span class="bar"></span>Knockout</li>
+        <li><span class="bar"></span>Results</li>
+      </ol>
+    </div>
+    <div class="content" style="display:flex;flex-direction:column;gap:22px">
+      <div class="next">
+        <div class="eyebrow">Next · Pool play</div>
+        <div class="big">20 of 48 pool matches done</div>
+        <div class="t-sm" style="color:var(--on-dark-muted)">2 on court · 1 called · Court 4 is free</div>
+        <div class="meter" aria-hidden="true"><i style="width:42%"></i></div>
+        <a class="btn btn-lg" href="#p2" style="text-decoration:none">Open desk</a>
+      </div>
+      <div>
+        <h2 class="section-label">Live desk</h2>
+        <div class="group">
+          <a class="row" href="#p2"><span class="grow">Courts</span><span class="value">2 playing · 1 free</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+          <a class="row" href="#p2"><span class="grow">Arrivals</span><span class="value">28 of 32 here</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+          <a class="row" href="#p2"><span class="grow">Standings</span><span class="value">Pools A–H</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+          <a class="row" href="#p4"><span class="grow">Setup</span><span class="value">Best of 3 to 11 · rest 10 min</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h2 class="section-label">Event</h2>
+        <div class="group">
+          <a class="row" href="#p1"><span class="grow">Teams</span><span class="value">32 teams · Locked</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+          <a class="row" href="#p1"><span class="grow">Draw</span><span class="value">8 pools of 4</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+          <a class="row" href="#p1"><span class="grow">Public board</span><span class="chip c-ok">Published</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+          <a class="row" href="#p1"><span class="grow">Event details</span><span class="value">Name, date</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
+        </div>
+      </div>
+      <p class="legend">Other stages swap only the Next card: "32 teams ready · Preview the draw", "Set the scoring rules", "Pool play is done · Confirm knockout", "Champion: Brgy. Burgos · Open public board".</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- 2. Live desk -->
+<section class="phone-wrap" aria-labelledby="p2">
+  <h2 id="p2">2 · Live desk: Courts and Arrivals</h2>
+  <p class="cap">Opens on Courts. A free court suggests its next match and calls it in one tap. Waiting matches say who and how long. Arrivals: search, filter, toggles, Undo.</p>
+  <div class="phone"><div class="screen" data-scroll id="deskScreen">
+    <div class="status-bar"></div>
+    <header class="topbar"><div class="topbar-row">
+      <a class="back" href="#p1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>Kapatid Cup</a>
+      <span class="small-title" aria-hidden="true" id="deskSmall">Courts</span>
+      <span class="top-actions"><span class="chip c-ok" role="status" aria-live="polite"><span class="dot"></span>Saved</span></span>
+    </div></header>
+
+    <div id="tab-courts">
+      <div class="head" data-title><h1 class="title-large">Courts</h1><div class="t-sm muted" style="margin-top:4px">Pool play · 20 of 48 done</div></div>
+      <div class="content" style="display:flex;flex-direction:column;gap:12px">
+        <article class="court" aria-label="Court 1">
+          <div class="court-head"><h3>Court 1</h3><span class="chip c-playing">Playing</span></div>
+          <div class="vs"><span class="name">Brgy. Santo Niño</span><span class="pts">6</span><span class="name">Brgy. Masagana</span><span class="pts">3</span></div>
+          <div class="t-sm muted">Pool C · Round 2 · Game 2 of 3 · games 1–0 · Scorer: ana@example.com</div>
+          <div class="actions"><button class="btn btn-sm outline" type="button">Score</button><button class="btn btn-sm ghost" type="button" aria-label="More for Court 1">⋯ More</button></div>
+        </article>
+        <article class="court" aria-label="Court 2">
+          <div class="court-head"><h3>Court 2</h3><span class="chip c-playing">Playing</span></div>
+          <div class="vs"><span class="name">Brgy. Malinis</span><span class="pts">7</span><span class="name">Brgy. San Isidro</span><span class="pts">5</span></div>
+          <div class="t-sm muted">Pool C · Round 2 · Game 2 of 3 · games 0–1 · Scorer: ben@example.com</div>
+          <div class="actions"><button class="btn btn-sm outline" type="button">Score</button><button class="btn btn-sm ghost" type="button" aria-label="More for Court 2">⋯ More</button></div>
+        </article>
+        <article class="court" aria-label="Court 3">
+          <div class="court-head"><h3>Court 3</h3><span class="chip c-warn">Called</span></div>
+          <div class="vs"><span class="name">Brgy. Poblacion</span><span></span><span class="name">Brgy. San Jose</span><span></span></div>
+          <div class="t-sm muted">Pool D · Round 2 · called 2 min ago · Scorer: none</div>
+          <div class="actions"><button class="btn btn-sm outline" type="button">🔊 Read aloud</button><button class="btn btn-sm outline" type="button">Start</button><button class="btn btn-sm ghost" type="button">Assign scorer</button></div>
+        </article>
+        <article class="court" aria-label="Court 4" id="court4">
+          <div class="court-head"><h3>Court 4</h3><span class="chip c-neutral" id="c4chip">Free</span></div>
+          <div id="c4body">
+            <div class="t-sm muted">Up next</div>
+            <div class="vs" style="margin-top:2px"><span class="name">Brgy. Luna</span><span></span><span class="name">Brgy. Bagong Silang</span><span></span></div>
+            <div class="t-sm muted" style="margin-top:4px">Pool E · Round 2</div>
+          </div>
+          <div class="actions" id="c4actions"><button class="btn btn-md lime" type="button" id="callBtn">Call to Court 4</button><button class="btn btn-sm ghost" type="button">Choose another match</button></div>
+        </article>
+        <div style="margin-top:12px">
+          <h2 class="section-label">Waiting to play</h2>
+          <div class="group">
+            <div class="list-row"><div><div>Brgy. Bagumbayan vs Brgy. Santa Cruz</div><div class="reason"><span class="chip c-warn">Not here</span>Brgy. Santa Cruz hasn't arrived</div></div></div>
+            <div class="list-row"><div><div>Brgy. Maharlika vs Brgy. Liwayway</div><div class="reason"><span class="chip c-neutral">Resting</span>Brgy. Liwayway rests 4 more min</div></div></div>
+            <div class="list-row"><div><div>Brgy. Kalayaan vs Brgy. Mangga</div><div class="reason"><span class="chip c-neutral">Resting</span>Brgy. Mangga rests 7 more min</div></div></div>
+            <button class="row" type="button"><span class="grow">See all 28 matches</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+          </div>
+        </div>
+        <div>
+          <h2 class="section-label">Latest results</h2>
+          <div class="group">
+            <div class="list-row"><span>Brgy. Burgos <b>2</b> – 0 Brgy. Magsaysay</span><span class="t-sm muted">Pool A</span></div>
+            <div class="list-row"><span>Brgy. Narra 0 – <b>2</b> Brgy. Bonifacio</span><span class="t-sm muted">Pool A</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-arrivals" hidden>
+      <div class="head" data-title><h1 class="title-large">Arrivals</h1><div class="t-sm muted" style="margin-top:4px" id="arrCount" role="status">28 of 32 here</div></div>
+      <div class="content" style="display:flex;flex-direction:column;gap:12px">
+        <div class="field"><label for="arrSearch" class="sr">Search teams</label><input id="arrSearch" type="search" placeholder="Search teams" autocomplete="off"></div>
+        <div class="seg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-f="all">All</button><button type="button" aria-pressed="true" data-f="out">Not here</button><button type="button" aria-pressed="false" data-f="in">Here</button></div>
+        <div id="arrList"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="deskToast" role="status" aria-live="polite"><span id="deskToastText"></span><button type="button" id="deskUndo">Undo</button></div>
+    <nav class="tabbar" aria-label="Desk">
+      <button class="tab" aria-current="page" data-tab="courts" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M10 4v12M2.5 10h15"/></svg>Courts</button>
+      <button class="tab" data-tab="arrivals" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Arrivals</button>
+      <button class="tab" type="button" data-tab="none"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 16V9M10 16V4M15 16v-5"/></svg>Standings</button>
+      <button class="tab" type="button" data-tab="none"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>Setup</button>
+    </nav>
+  </div></div>
+</section>
+
+<!-- 3. Scorer -->
+<section class="phone-wrap" aria-labelledby="p3">
+  <h2 id="p3">3 · Scorer screen</h2>
+  <p class="cap">One court. The score is on the buttons; one tap = +1. Undo, a clear sync chip, and a big "Start game 3" after a game. Rotate the phone and the two buttons sit side by side.</p>
+  <div class="phone"><div class="screen" data-scroll>
+    <div class="status-bar"></div>
+    <header class="topbar"><div class="topbar-row">
+      <a class="back" href="#p3"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>My tournaments</a>
+      <span class="small-title" aria-hidden="true">Court 2</span>
+      <span class="top-actions"><span class="chip c-ok" id="syncChip" role="status" aria-live="polite"><span class="dot"></span>Saved</span></span>
+    </div></header>
+    <div class="head" data-title><h1 class="title-large">Court 2</h1><div class="t-sm muted" style="margin-top:4px" id="scoreMeta">Pool C · Round 2 · Game 2 of 3 · games 0–1</div></div>
+    <div class="content" style="display:flex;flex-direction:column;gap:12px;padding-bottom:40px">
+      <div class="banner" id="gameBanner" hidden><div><b id="bannerText"></b></div><button class="btn btn-lg" type="button" id="nextGame">Start game 3</button></div>
+      <div class="score-grid">
+        <button class="score-btn" type="button" id="sa"><span class="team">Brgy. Malinis</span><span class="num" id="na">7</span><span class="hint">Tap to add a point <span class="pending-mark" id="pa" hidden></span></span></button>
+        <button class="score-btn b" type="button" id="sb"><span class="team">Brgy. San Isidro</span><span class="num" id="nb">5</span><span class="hint">Tap to add a point <span class="pending-mark" id="pb" hidden></span></span></button>
+      </div>
+      <div class="actions" style="justify-content:space-between"><button class="btn btn-md outline" type="button" id="undo">↶ Undo last point</button><button class="btn btn-sm ghost" type="button">Fix score</button></div>
+      <label class="demo"><input type="checkbox" id="offline"> Demo: this phone is offline</label>
+      <p class="legend">After the last game, a sheet sums up the games and asks to <b>Send final result</b> (replaces the browser's confirm box).</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- 4. Long form -->
+<section class="phone-wrap" aria-labelledby="p4">
+  <h2 id="p4">4 · Long form: sticky bar and save feedback</h2>
+  <p class="cap">Club details (open play). Back always visible; small title after scrolling; sticky Save; "Saved ✓" + toast; errors by the field (focus moves there) or above Save. Phone number takes +63.</p>
+  <div class="phone"><div class="screen" data-scroll id="formScreen">
+    <div class="status-bar"></div>
+    <header class="topbar"><div class="topbar-row">
+      <a class="back" href="#p4"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>Settings</a>
+      <span class="small-title" aria-hidden="true">Club details</span>
+      <span class="top-actions"></span>
+    </div></header>
+    <div class="head" data-title><h1 class="title-large">Club details</h1></div>
+    <form class="content" id="clubForm" novalidate style="display:flex;flex-direction:column;gap:12px;padding-bottom:16px">
+      <div class="card" style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><label for="cname">Club name</label><input id="cname" value="T7 Audit Dummy Club" aria-describedby="cname-err"><div class="err" id="cname-err" hidden></div></div>
+        <div class="field"><label for="city">City <span class="muted" style="font-weight:400">(optional)</span></label><input id="city" value="Quezon City"></div>
+      </div>
+      <h2 class="section-label" style="margin-top:12px">Defaults for new sessions</h2>
+      <div class="card" style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><span class="t-sm secondary" style="font-weight:500">Points per game</span><div class="seg" role="group" aria-label="Points per game"><button type="button" aria-pressed="true">11</button><button type="button" aria-pressed="false">15</button><button type="button" aria-pressed="false">21</button></div></div>
+        <div class="field"><label for="rot">After a game</label><select id="rot"><option>All four off</option><option>Winners stay</option></select></div>
+        <div class="field"><label for="call">Next game</label><select id="call"><option>Wait for me</option><option>Call next automatically</option></select></div>
+        <div class="field"><label for="mm">Who plays together</label><select id="mm"><option>Mixed</option><option>Balanced teams</option><option>Same level</option><option>Fair line</option></select></div>
+      </div>
+      <h2 class="section-label" style="margin-top:12px">Payment</h2>
+      <div class="card" style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><label for="fee">Default fee per player (₱)</label><input id="fee" inputmode="numeric" value="150"></div>
+        <div class="field"><span class="t-sm secondary" style="font-weight:500">Payment method</span><div class="seg" role="group" aria-label="Payment method"><button type="button" aria-pressed="true">GCash</button><button type="button" aria-pressed="false">Maya</button><button type="button" aria-pressed="false">Bank</button><button type="button" aria-pressed="false">Other</button></div></div>
+        <div class="field"><label for="aname">Account name</label><input id="aname" value="Juan Dela Cruz" autocomplete="off"></div>
+        <div class="field"><label for="anum">GCash number</label><input id="anum" type="tel" inputmode="tel" autocomplete="off" value="+63 917 123 4567" aria-describedby="anum-hint anum-err"><div class="hint" id="anum-hint">0917 123 4567 or +63 917 123 4567</div><div class="err" id="anum-err" hidden></div></div>
+        <div class="field"><span class="t-sm secondary" style="font-weight:500">Cash accepted</span><div class="seg" role="group" aria-label="Cash accepted"><button type="button" aria-pressed="true">On</button><button type="button" aria-pressed="false">Off</button></div></div>
+      </div>
+      <label class="demo"><input type="checkbox" id="netfail"> Demo: next Save fails (network)</label>
+      <p class="legend">Saved as: <code id="stored">09171234567</code></p>
+    </form>
+    <div class="footer">
+      <div class="form-error" id="formErr" role="alert" hidden><span aria-hidden="true">!</span><span>Couldn't save. Check your connection and try again. Your changes are still here.</span></div>
+      <button class="btn btn-lg primary" type="submit" form="clubForm" id="saveBtn">Save</button>
+    </div>
+    <div class="toast low" id="formToast" role="status" aria-live="polite"><span>Club details saved</span></div>
+  </div></div>
+</section>
+</div>
+
+<script>
+/* Theme */
+const themeBtn=document.getElementById('themeBtn');
+themeBtn.onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme!=='dark';d.dataset.theme=dark?'dark':'light';themeBtn.setAttribute('aria-pressed',dark);themeBtn.textContent=dark?'Light theme':'Dark theme';};
+
+/* Pattern B: sticky bar small title + hairline, per phone (the phone screen is the scroll root here; the page itself in the app) */
+document.querySelectorAll('[data-scroll]').forEach(screen=>{
+  const bar=screen.querySelector('.topbar');
+  const watch=()=>{const title=[...screen.querySelectorAll('[data-title]')].find(t=>t.offsetParent!==null);
+    bar.classList.toggle('scrolled',screen.scrollTop>4);
+    if(title){const h=title.querySelector('h1');bar.classList.toggle('titled',h.getBoundingClientRect().bottom<bar.getBoundingClientRect().bottom);}};
+  screen.addEventListener('scroll',watch,{passive:true});watch();
+});
+
+/* Toast helper (FloatingToast) */
+function toast(el,ms=3000){el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms);}
+
+/* 2. Desk */
+const deskToast=document.getElementById('deskToast'),deskToastText=document.getElementById('deskToastText');let undoFn=null;
+document.getElementById('deskUndo').onclick=()=>{undoFn&&undoFn();deskToast.classList.remove('show');};
+const c4=document.getElementById('court4');const c4html=c4.innerHTML;
+function bindCall(){const b=document.getElementById('callBtn');if(!b)return;b.onclick=()=>{
+  document.getElementById('c4chip').className='chip c-warn';document.getElementById('c4chip').textContent='Called';
+  document.getElementById('c4body').innerHTML='<div class="vs"><span class="name">Brgy. Luna</span><span></span><span class="name">Brgy. Bagong Silang</span><span></span></div><div class="t-sm muted" style="margin-top:4px">Pool E · Round 2 · called just now · Scorer: none</div>';
+  document.getElementById('c4actions').innerHTML='<button class="btn btn-sm outline" type="button">🔊 Read aloud</button><button class="btn btn-sm outline" type="button">Start</button><button class="btn btn-sm ghost" type="button">Cancel call</button>';
+  deskToastText.textContent='Called to Court 4';undoFn=()=>{c4.innerHTML=c4html;bindCall();};toast(deskToast,5000);};}
+bindCall();
+const teams=[['A','Brgy. Burgos',1],['A','Brgy. Magsaysay',1],['A','Brgy. Bonifacio',1],['A','Brgy. Narra',1],['D','Brgy. Santa Cruz',0],['E','Brgy. Luna',1],['F','Brgy. Rizal',0],['G','Brgy. Molave',0],['H','Brgy. Kalayaan ng Bagong Pag-asa sa Mataas na Lupa',0],['C','Brgy. Santo Niño',1,'playing']];
+let filter='out';
+function renderArr(){const q=document.getElementById('arrSearch').value.toLowerCase();const list=document.getElementById('arrList');
+  const here=teams.filter(t=>t[2]).length;document.getElementById('arrCount').textContent=`${here+22} of 32 here`;
+  const rows=teams.filter(t=>(filter==='all'||(filter==='in')===!!t[2])&&t[1].toLowerCase().includes(q));
+  const pools=[...new Set(rows.map(r=>r[0]))].sort();
+  list.innerHTML=pools.length?pools.map(p=>`<h2 class="section-label" style="margin-top:8px">Pool ${p}</h2><div class="group">${rows.filter(r=>r[0]===p).map(r=>`<div class="list-row" style="align-items:center"><div style="min-width:0"><div style="overflow-wrap:anywhere">${r[1]}</div><div class="t-sm muted">${r[3]?'<span class="chip c-playing">Playing</span> on Court 1, can\'t change now':(r[2]?'Here':'Not here')}</div></div><button type="button" role="switch" class="switch" aria-checked="${!!r[2]}" aria-label="${r[1]} is here" ${r[3]?'disabled':''} data-team="${r[1]}"></button></div>`).join('')}</div>`).join(''):'<p class="muted">No teams match.</p>';
+  list.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const t=teams.find(x=>x[1]===b.dataset.team);t[2]=t[2]?0:1;const was=t[2];renderArr();
+    deskToastText.textContent=`${t[1]} marked ${was?'here':'not here'}`;undoFn=()=>{t[2]=was?0:1;renderArr();};toast(deskToast,5000);});}
+document.getElementById('arrSearch').oninput=renderArr;
+document.querySelectorAll('#tab-arrivals .seg button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('#tab-arrivals .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderArr();});
+renderArr();
+document.querySelectorAll('.tabbar .tab').forEach(t=>t.onclick=()=>{if(t.dataset.tab==='none')return;
+  document.querySelectorAll('.tabbar .tab').forEach(x=>x.removeAttribute('aria-current'));t.setAttribute('aria-current','page');
+  document.getElementById('tab-courts').hidden=t.dataset.tab!=='courts';document.getElementById('tab-arrivals').hidden=t.dataset.tab!=='arrivals';
+  document.getElementById('deskSmall').textContent=t.dataset.tab==='courts'?'Courts':'Arrivals';const s=document.getElementById('deskScreen');s.scrollTop=0;s.dispatchEvent(new Event('scroll'));});
+
+/* 3. Scorer */
+let A=7,B=5,pend=[],history=[],game=2,wonA=0,wonB=1;
+const syncChip=document.getElementById('syncChip');
+function setSync(kind){const m={saved:['c-ok','Saved'],sending:['c-neutral','Sending…'],offline:['c-warn',`Offline · ${pend.length} waiting`]}[kind];syncChip.className='chip '+m[0];syncChip.innerHTML='<span class="dot"></span>'+m[1];}
+function renderScore(){document.getElementById('na').textContent=A;document.getElementById('nb').textContent=B;
+  const pa=pend.filter(s=>s==='a').length,pb=pend.filter(s=>s==='b').length;
+  const ea=document.getElementById('pa'),eb=document.getElementById('pb');ea.hidden=!pa;eb.hidden=!pb;ea.textContent=`${pa} not sent yet`;eb.textContent=`${pb} not sent yet`;
+  document.getElementById('sa').setAttribute('aria-label',`Add a point for Brgy. Malinis, now ${A}`);document.getElementById('sb').setAttribute('aria-label',`Add a point for Brgy. San Isidro, now ${B}`);
+  const w=(A>=11&&A-B>=2)?'a':(B>=11&&B-A>=2)?'b':null;
+  document.getElementById('sa').disabled=document.getElementById('sb').disabled=!!w;
+  const banner=document.getElementById('gameBanner');banner.hidden=!w;
+  if(w){const name=w==='a'?'Brgy. Malinis':'Brgy. San Isidro';const ga=wonA+(w==='a'),gb=wonB+(w==='b');
+    document.getElementById('bannerText').textContent=`Game ${game} to ${name}, ${Math.max(A,B)}–${Math.min(A,B)}`;
+    document.getElementById('nextGame').textContent=(ga===2||gb===2)?'Review and send final result':`Start game ${game+1}`;}
+  document.getElementById('scoreMeta').textContent=`Pool C · Round 2 · Game ${game} of 3 · games ${wonA}–${wonB}`;}
+function point(side){if(side==='a')A++;else B++;history.push(side);
+  if(document.getElementById('offline').checked){pend.push(side);setSync('offline');}else{setSync('sending');setTimeout(()=>{if(!document.getElementById('offline').checked)setSync('saved');},500);}renderScore();}
+document.getElementById('sa').onclick=()=>point('a');document.getElementById('sb').onclick=()=>point('b');
+document.getElementById('undo').onclick=()=>{const s=history.pop();if(!s)return;if(s==='a')A--;else B--;const i=pend.lastIndexOf(s);if(i>=0)pend.splice(i,1);setSync(document.getElementById('offline').checked&&pend.length?'offline':'saved');renderScore();};
+document.getElementById('offline').onchange=e=>{if(!e.target.checked){setSync('sending');setTimeout(()=>{pend=[];setSync('saved');renderScore();},700);}else setSync('offline');};
+document.getElementById('nextGame').onclick=()=>{const w=A>B?'a':'b';if(w==='a')wonA++;else wonB++;if(wonA===2||wonB===2){document.getElementById('bannerText').textContent=`Match to ${w==='a'?'Brgy. Malinis':'Brgy. San Isidro'}, ${wonA}–${wonB}. Sheet: check the games, then Send final result.`;document.getElementById('nextGame').hidden=true;return;}game++;A=0;B=0;history=[];renderScore();};
+renderScore();
+
+/* 4. Pattern D: Philippine mobile numbers (mirrors the proposed src/lib/phone/ph-mobile.ts) */
+function parsePhMobile(raw){const s=raw.trim();if(!s)return{ok:true,value:null};
+  if(/[^\d\s\-().+]/.test(s))return{ok:false,error:'chars'};
+  let d=s.replace(/[\s\-().]/g,'');if(d.startsWith('+'))d=d.slice(1);
+  if(d.startsWith('63'))d='0'+d.slice(2);else if(d.startsWith('9')&&d.length===10)d='0'+d;
+  if(/^09\d{9}$/.test(d))return{ok:true,value:d};
+  if(/^0[2-8]/.test(d))return{ok:false,error:'landline'};
+  return{ok:false,error:'length'};}
+function formatAsYouType(raw){const plus=raw.trim().startsWith('+');let d=raw.replace(/\D/g,'');
+  if(plus&&!d.startsWith('63'))return '+'+d; /* still typing "+6…" */
+  if(d.startsWith('63')){d=d.slice(0,12);const r=d.slice(2);return ((plus?'+':'')+'63 '+[r.slice(0,3),r.slice(3,6),r.slice(6,10)].filter(Boolean).join(' ')).trim();}
+  d=d.slice(0,d.startsWith('9')?10:11);
+  const p=d.startsWith('0')?[d.slice(0,4),d.slice(4,7),d.slice(7,11)]:[d.slice(0,3),d.slice(3,6),d.slice(6,10)];return p.filter(Boolean).join(' ');}
+const anum=document.getElementById('anum');
+anum.oninput=()=>{const end=anum.selectionStart===anum.value.length;anum.value=formatAsYouType(anum.value);if(end)anum.setSelectionRange(anum.value.length,anum.value.length);const r=parsePhMobile(anum.value);document.getElementById('stored').textContent=r.ok?(r.value??'(empty)'):'—';};
+const MSG={length:'Enter 11 digits, like 0917 123 4567. +63 works too.',landline:'That looks like a landline. Use a mobile number that starts with 09.',chars:'Use digits only, like 0917 123 4567.'};
+
+/* 4. Pattern C: save feedback */
+const form=document.getElementById('clubForm'),save=document.getElementById('saveBtn'),formErr=document.getElementById('formErr');
+function setErr(input,errEl,msg){input.setAttribute('aria-invalid',msg?'true':'false');errEl.hidden=!msg;errEl.innerHTML=msg?'<span aria-hidden="true">!</span><span>'+msg+'</span>':'';}
+form.onsubmit=e=>{e.preventDefault();formErr.hidden=true;
+  const name=document.getElementById('cname');const nameMsg=[...name.value.trim()].length<2?'Enter a club name of at least 2 characters.':'';
+  setErr(name,document.getElementById('cname-err'),nameMsg);
+  const r=parsePhMobile(anum.value);setErr(anum,document.getElementById('anum-err'),r.ok?'':MSG[r.error]);
+  const first=form.querySelector('[aria-invalid=true]');
+  if(first){first.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});first.focus({preventScroll:true});return;}
+  save.disabled=true;save.textContent='Saving…';
+  setTimeout(()=>{save.disabled=false;
+    if(document.getElementById('netfail').checked){document.getElementById('netfail').checked=false;save.textContent='Save';formErr.hidden=false;return;}
+    if(r.value)anum.value=formatAsYouType(r.value);document.getElementById('stored').textContent=r.value??'(empty)';
+    save.textContent='Saved ✓';toast(document.getElementById('formToast'));setTimeout(()=>save.textContent='Save',2000);},700);};
+document.querySelectorAll('.seg').forEach(seg=>{if(seg.closest('#tab-arrivals'))return;seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))));});
+</script>
+</body>
+</html>

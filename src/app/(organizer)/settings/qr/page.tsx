@@ -30,6 +30,7 @@ async function Content() {
       className="print:bg-surface"
       top={<BackLink href="/settings" label={t.settings.title} />}
       title={<span className="print:hidden">{t.settings.clubQr}</span>}
+      smallTitle={t.settings.clubQr}
     >
       {role === "owner" ? (
         <ClubQrCard qr={{ url, svg: await qrSvg(url), clubName: club.name }} />

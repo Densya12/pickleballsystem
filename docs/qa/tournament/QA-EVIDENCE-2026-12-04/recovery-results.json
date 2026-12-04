@@ -1,0 +1,109 @@
+{
+  "head": "a1879e7",
+  "started": "2026-12-04T11:14:32.425Z",
+  "observations": [
+    {
+      "name": "two_phone_desk",
+      "data": {
+        "sharedUser": true,
+        "arrivalRefresh": true
+      }
+    },
+    {
+      "name": "back_reload",
+      "data": {
+        "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d",
+        "restored": true
+      }
+    },
+    {
+      "name": "back_reload",
+      "data": {
+        "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/draw",
+        "restored": true
+      }
+    },
+    {
+      "name": "back_reload",
+      "data": {
+        "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/desk",
+        "restored": true
+      }
+    },
+    {
+      "name": "back_reload",
+      "data": {
+        "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/advancement",
+        "restored": true
+      }
+    },
+    {
+      "name": "back_reload",
+      "data": {
+        "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/board",
+        "restored": true
+      }
+    },
+    {
+      "name": "actual_session_concurrent_duplicate",
+      "data": {
+        "outcomes": [
+          "score_stale",
+          "accepted"
+        ],
+        "afterRetry": [
+          {
+            "a": 1,
+            "b": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "scorer_back_reload",
+      "data": {
+        "savedScore": "1–0"
+      }
+    }
+  ],
+  "roles": [
+    {
+      "role": "other-court scorer",
+      "kind": "start",
+      "error": "tournament_forbidden",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "kind": "point",
+      "error": "tournament_forbidden",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "kind": "next",
+      "error": "tournament_forbidden",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "kind": "finalize",
+      "error": "tournament_forbidden",
+      "denied": true
+    },
+    {
+      "role": "other-court scorer",
+      "kind": "correct",
+      "error": "tournament_forbidden",
+      "denied": true
+    }
+  ],
+  "matrix": [],
+  "counts": [],
+  "screenshots": [
+    "12-second-desk-synchronized-arrival.png",
+    "13-actual-session-race-saved-score.png"
+  ],
+  "states": {},
+  "finished": "2026-12-04T11:14:42.920Z"
+}

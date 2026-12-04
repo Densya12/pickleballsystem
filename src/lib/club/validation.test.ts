@@ -110,9 +110,22 @@ describe("parseClubSettings", () => {
     expect(result.ok && result.data.gcash_name).toBeNull();
   });
 
-  it("explains a bad GCash or Maya number (a mobile number)", () => {
-    const result = parseClubSettings(form({ ...validSettings, gcash_number: "0817 123 4567" }), en);
-    expect(result).toEqual({ ok: false, errors: { gcash_number: en.club.mobileNumberInvalid } });
+  it("GCash and Maya take +63, 63 and 10-digit numbers and store 09XXXXXXXXX (T7 pattern D)", () => {
+    for (const raw of ["+63 917 123 4567", "639171234567", "917 123 4567", "0917-123-4567"]) {
+      const result = parseClubSettings(form({ ...validSettings, gcash_number: raw }), en);
+      expect(result.ok && result.data.gcash_number).toBe("09171234567");
+    }
+    const maya = parseClubSettings(form({ ...validSettings, payment_method: "maya", gcash_number: "+63 999 000 1111" }), en);
+    expect(maya.ok && maya.data.gcash_number).toBe("09990001111");
+  });
+
+  it("explains a bad GCash or Maya number: landlines have their own message (PD-17)", () => {
+    const landline = parseClubSettings(form({ ...validSettings, gcash_number: "0817 123 4567" }), en);
+    expect(landline).toEqual({ ok: false, errors: { gcash_number: en.club.mobileNumberLandline } });
+    const manila = parseClubSettings(form({ ...validSettings, gcash_number: "02 8123 4567" }), en);
+    expect(manila).toEqual({ ok: false, errors: { gcash_number: en.club.mobileNumberLandline } });
+    const short = parseClubSettings(form({ ...validSettings, gcash_number: "0917 123 456" }), en);
+    expect(short).toEqual({ ok: false, errors: { gcash_number: en.club.mobileNumberInvalid } });
     const maya = parseClubSettings(form({ ...validSettings, payment_method: "maya", gcash_number: "001234567890" }), en);
     expect(maya).toEqual({ ok: false, errors: { gcash_number: en.club.mobileNumberInvalid } });
   });

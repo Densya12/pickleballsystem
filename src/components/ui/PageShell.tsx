@@ -1,13 +1,19 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { SkeletonLine } from "./Skeleton";
+import { TopBar } from "./TopBar";
 
 export type PageShellProps = {
-  /** Top row: back link on the left, icon buttons and pills on the right. */
+  /** Top row: back link on the left, icon buttons and pills on the right. It stays at the top while the page scrolls (T7 pattern B). */
   top?: ReactNode;
   /** Small muted line above the title. */
   eyebrow?: ReactNode;
   title?: ReactNode;
+  /**
+   * The small title in the sticky top bar once the large title has scrolled away.
+   * Defaults to the title when it is plain text; pass one when the title isn't.
+   */
+  smallTitle?: string;
   /** While the title is loading: a skeleton line this wide in the title's line box (no empty h1). */
   titleSkeleton?: number | string;
   /** 30px on top-level screens (Home, Settings), 28px elsewhere. */
@@ -42,19 +48,42 @@ export function pageColumn(width: PageWidth = "readable"): string {
   return cn("mx-auto w-full", WIDTHS[width]);
 }
 
-/** Mobile-first frame (D19): top row, large title, content, then a main button or a tab bar. */
-export function PageShell({ top, eyebrow, title, titleSkeleton, titleSize = "lg", subtitle, children, footer, tabBar, width = "readable", className }: PageShellProps) {
+/**
+ * Mobile-first frame (D19): a sticky top row (T7 pattern B), large title, content,
+ * then a main button or a tab bar.
+ */
+export function PageShell({
+  top,
+  eyebrow,
+  title,
+  smallTitle,
+  titleSkeleton,
+  titleSize = "lg",
+  subtitle,
+  children,
+  footer,
+  tabBar,
+  width = "readable",
+  className,
+}: PageShellProps) {
   const column = pageColumn(width);
   const titleClass = cn("title-large [overflow-wrap:anywhere]", titleSize === "xl" && "text-3xl tracking-[-0.5px]", Boolean(eyebrow) && "mt-0.5");
+  const small = smallTitle ?? (typeof title === "string" ? title : undefined);
   return (
-    <div className={cn("flex min-h-dvh flex-col bg-page", className)}>
-      <header className={cn(column, "pt-[max(1rem,env(safe-area-inset-top))]")}>
-        {top && <div className="flex min-h-11 items-center justify-between gap-2 print:hidden">{top}</div>}
+    <div data-page-shell="" className={cn("flex min-h-dvh flex-col bg-page", className)}>
+      {/* Leaves the viewport on the first scroll: the top bar's hairline appears. */}
+      <div aria-hidden="true" data-top-sentinel="" className="-mb-px h-px" />
+      <TopBar column={column} smallTitle={small}>
+        {top}
+      </TopBar>
+      <header className={cn(column, !top && "pt-[max(1rem,env(safe-area-inset-top))]")}>
         {(eyebrow || title || titleSkeleton !== undefined || subtitle) && (
           <div className={cn("px-1", top ? "pt-2" : "pt-8")}>
             {eyebrow && <div className="text-sm text-muted [overflow-wrap:anywhere]">{eyebrow}</div>}
             {title ? (
-              <h1 className={titleClass}>{title}</h1>
+              <h1 data-page-title="" className={titleClass}>
+                {title}
+              </h1>
             ) : titleSkeleton !== undefined ? (
               <div className={titleClass}>
                 <SkeletonLine size="inherit" width={titleSkeleton} />

@@ -1,0 +1,100 @@
+{
+  "head": "a1879e7",
+  "started": "2026-12-04T11:11:05.944Z",
+  "observations": [
+    {
+      "name": "long_name_layout",
+      "data": {
+        "viewport": 390,
+        "documentWidth": 924,
+        "offenders": [
+          {
+            "text": "QA 00 ÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑ",
+            "right": 907.578125,
+            "width": 907.578125
+          },
+          {
+            "text": "Arrived",
+            "right": 907.578125,
+            "width": 907.578125
+          }
+        ]
+      }
+    },
+    {
+      "name": "correction_control",
+      "data": {
+        "text": "Result correction and qualification impact",
+        "client": 286,
+        "scroll": 292,
+        "whiteSpace": "nowrap"
+      }
+    },
+    {
+      "name": "dom_only_short_name_control",
+      "data": {
+        "viewport": 320,
+        "documentWidth": 320
+      }
+    },
+    {
+      "name": "singular_copy",
+      "data": {
+        "text": "Confirmed roster · 1 entries"
+      }
+    },
+    {
+      "name": "anonymous_ui",
+      "data": {
+        "denials": 7
+      }
+    }
+  ],
+  "roles": [
+    {
+      "role": "anonymous player",
+      "path": "/admin/tournaments",
+      "redirect": "login"
+    },
+    {
+      "role": "anonymous player",
+      "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d",
+      "redirect": "login"
+    },
+    {
+      "role": "anonymous player",
+      "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/draw",
+      "redirect": "login"
+    },
+    {
+      "role": "anonymous player",
+      "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/desk",
+      "redirect": "login"
+    },
+    {
+      "role": "anonymous player",
+      "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/advancement",
+      "redirect": "login"
+    },
+    {
+      "role": "anonymous player",
+      "path": "/admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d/board",
+      "redirect": "login"
+    },
+    {
+      "role": "anonymous player",
+      "path": "/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d",
+      "redirect": "login"
+    }
+  ],
+  "matrix": [],
+  "counts": [],
+  "screenshots": [
+    "08-long-name-arrival-390.png",
+    "09-correction-label-320.png",
+    "10-singular-roster-copy.png",
+    "11-anonymous-admin-and-scorer-login.png"
+  ],
+  "states": {},
+  "finished": "2026-12-04T11:11:07.873Z"
+}

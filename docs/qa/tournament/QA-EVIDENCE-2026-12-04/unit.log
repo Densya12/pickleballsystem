@@ -1,0 +1,18 @@
+
+> open-play-queue@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /Users/kenjiro/pilaball-qa
+
+Not implemented: navigation to another Document
+
+ Test Files  81 passed (81)
+      Tests  754 passed (754)
+   Start at  18:55:23
+   Duration  10.12s (environment 69%, setup 14%, tests 9%, transform 5%, import 3%)
+
+Environment  jsdom was created 81 times · 55.71s total, 69% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

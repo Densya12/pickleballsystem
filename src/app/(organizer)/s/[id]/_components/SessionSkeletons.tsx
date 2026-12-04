@@ -18,7 +18,6 @@ import {
   SkeletonRegion,
 } from "@/components/ui";
 import { DownloadIcon } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { GamesStandingsLink } from "./LiveHeader";
 
@@ -113,60 +112,40 @@ export function CourtsSkeleton({ sessionName }: { sessionName?: string }) {
   );
 }
 
-function QueueRows({ count, badge = true, tone }: { count: number; badge?: boolean; tone?: "next" }) {
+/**
+ * A neutral list: a label-sized line, then rows of a name and a short line.
+ * Queue and Payments sections ("Up next", "On hold", "To check", "Unpaid") only
+ * show when they have rows, so the skeleton doesn't name them (D40 (a)).
+ */
+function NeutralRows({ count }: { count: number }) {
   return (
-    <ListGroup className="skeleton-card">
-      {Array.from({ length: count }, (_, i) => (
-        <li key={i} className={cn("flex min-h-12 items-center gap-3 px-4 py-[11px]", tone === "next" && "bg-accent-faint")}>
-          {badge && <SkeletonCircle size={26} />}
-          <span className="min-w-0 flex-1">
-            <SkeletonLine width={`${[62, 48, 70, 55][i % 4]}%`} />
-          </span>
-          {badge ? <SkeletonLine size="sm" width={72} /> : <Skeleton width={64} height={24} rounded="full" />}
-        </li>
-      ))}
-    </ListGroup>
+    <div className="flex flex-col gap-2">
+      <SkeletonLine size="sm" width={90} className="mx-1" />
+      <ListGroup className="skeleton-card">
+        {Array.from({ length: count }, (_, i) => (
+          <li key={i} className="flex min-h-12 items-center gap-3 px-4 py-3">
+            <span className="min-w-0 flex-1">
+              <SkeletonLine width={`${[62, 48, 70, 55, 66, 50][i % 6]}%`} />
+            </span>
+            <SkeletonLine size="sm" width={64} />
+          </li>
+        ))}
+      </ListGroup>
+    </div>
   );
 }
 
-/** Queue: Up next (4), After that (2), On hold (2). */
+/** Queue: one neutral list (the real sections depend on who is waiting). */
 export function QueueSkeleton() {
   const t = useT();
   return (
     <SessionTabSkeleton tab="queue" title={t.live.queueTitle} subtitle={<SkeletonLine size="inherit" width={210} />} actions="queue">
-      <div className="flex flex-col gap-5">
-        <Section id="up-next-loading" label={t.live.upNextSection}>
-          <QueueRows count={4} tone="next" />
-        </Section>
-        <Section id="after-that-loading" label={t.live.afterThat}>
-          <QueueRows count={2} />
-        </Section>
-        <Section id="on-hold-loading" label={t.live.onHold}>
-          <QueueRows count={2} badge={false} />
-        </Section>
-      </div>
+      <NeutralRows count={6} />
     </SessionTabSkeleton>
   );
 }
 
-function PaymentRows({ withIcon }: { withIcon?: boolean }) {
-  return (
-    <ListGroup className="skeleton-card">
-      {[0, 1].map((i) => (
-        <li key={i} className="flex items-center gap-3 px-4 py-3">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <SkeletonLine width={`${i ? 52 : 64}%`} />
-            <SkeletonLine size="sm" width={110} />
-          </span>
-          {withIcon && <SkeletonCircle size={36} />}
-          <Skeleton width={withIcon ? 76 : 100} height={36} rounded="full" />
-        </li>
-      ))}
-    </ListGroup>
-  );
-}
-
-/** Payments: summary card, "to check" and unpaid rows, then the Paid row. */
+/** Payments: the summary card, a neutral list, then the Paid row (always there). */
 export function PaymentsSkeleton() {
   const t = useT();
   return (
@@ -180,12 +159,7 @@ export function PaymentsSkeleton() {
           <Skeleton height={6} rounded="full" className="mt-3 w-full" />
           <SkeletonLine size="sm" width="78%" className="mt-2.5" />
         </SkeletonCard>
-        <Section id="check-loading" label={t.status.toCheck}>
-          <PaymentRows />
-        </Section>
-        <Section id="unpaid-loading" label={t.payments.unpaid}>
-          <PaymentRows withIcon />
-        </Section>
+        <NeutralRows count={4} />
         <div className="skeleton-card flex min-h-12 items-center justify-between rounded-group bg-surface px-4 py-3.5">
           <span className="font-medium">{t.payments.paid}</span>
           <SkeletonLine size="sm" width={28} />

@@ -12,6 +12,10 @@ const en = {
   save: "Save",
   saving: "Saving…",
   saved: "Saved.",
+  /** T7 pattern C: on the Save button for 2 s after a save, next to a check mark. */
+  savedShort: "Saved",
+  /** T7 pattern C: above Save when the request never reached the server. */
+  saveNetworkError: "Couldn't save. Check your connection and try again. Your changes are still here.",
   cancel: "Cancel",
   close: "Close",
   done: "Done",
@@ -40,6 +44,8 @@ const fil: typeof en = {
   save: "I-save",
   saving: "Sine-save…",
   saved: "Na-save na.",
+  savedShort: "Na-save",
+  saveNetworkError: "Hindi na-save. I-check ang internet mo at subukan ulit. Nandito pa rin ang mga binago mo.",
   cancel: "Huwag",
   close: "Isara",
   done: "Tapos na",

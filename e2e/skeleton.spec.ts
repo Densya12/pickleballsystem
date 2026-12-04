@@ -19,7 +19,7 @@ async function setDelay(context: BrowserContext, page: Page, ms: number) {
 
 /**
  * Records, every frame, whether a skeleton block was visible (opacity > 0, so
- * after its 150 ms appear delay), and the Cumulative Layout Shift.
+ * after its 300 ms appear delay, D40 (a)), and the Cumulative Layout Shift.
  */
 async function watch(page: Page) {
   await page.addInitScript(() => {
@@ -154,11 +154,17 @@ test.describe("skeleton loading", () => {
         await expect(home.getByRole("link", { name: "Open Skeleton Night" })).toBeVisible();
       },
       async () => {
-        // The live card, the quick actions, the Upcoming and Past groups.
-        skeletonHome = await boxes(home, "[data-skeleton] .skeleton-dark, [data-skeleton] .flex.gap-2\\.5, [data-skeleton] ul");
+        // D40 (a): only what is always there. No dark live card (it might not exist), but the
+        // quick actions and the Upcoming and Past groups.
+        const skeleton = home.locator("[data-skeleton]");
+        await expect(skeleton.locator(".bg-hero")).toHaveCount(0);
+        await expect(skeleton.getByRole("link", { name: "New session" })).toBeVisible();
+        await expect(skeleton.getByRole("region", { name: "Upcoming" })).toBeVisible();
+        await expect(skeleton.getByRole("region", { name: "Past" })).toBeVisible();
+        skeletonHome = await boxes(home, "header .title-large");
       },
     );
-    const homeOffset = expectSameBoxes(skeletonHome, await boxes(home, 'main a[aria-label^="Open "], main .flex.gap-2\\.5, main ul'), "Home block");
+    const homeOffset = expectSameBoxes(skeletonHome, await boxes(home, "header .title-large"), "Home title");
     await home.waitForTimeout(500);
     const homeCls = await cls(home);
 
