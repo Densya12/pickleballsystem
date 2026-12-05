@@ -1,0 +1,114 @@
+{
+  "head": "93f1b7d",
+  "started": "2026-12-05T10:23:27.816Z",
+  "observations": [
+    {
+      "name": "manual_paste",
+      "data": {
+        "saved": 2,
+        "saveInitiallyEnabled": true,
+        "noPrematureErrors": true
+      }
+    },
+    {
+      "name": "unknown_heading_mapping",
+      "data": {
+        "noHeaderMessage": 1,
+        "selectLabels": 1
+      }
+    },
+    {
+      "name": "odd_headers",
+      "data": {
+        "expectedTeams": 2,
+        "previewSummary": "3 teams · 6 players · 0 problems",
+        "extraTeam": 1,
+        "canMarkHeader": 0
+      }
+    },
+    {
+      "name": "tiebreak_detail",
+      "data": {
+        "showsHeadToHead": 0
+      }
+    },
+    {
+      "name": "reviewed_fix_result",
+      "data": {
+        "saved": true,
+        "champion": "496446fb-dce5-44e6-b923-e053aa06b8b9"
+      }
+    },
+    {
+      "name": "EXTRA_CHECK_STOP",
+      "data": {
+        "name": "score-conflict",
+        "message": "locator.innerText: Error: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"flex items-start gap-2 rounded-control px-3.5 py-2.5 text-sm font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus bg-danger-soft text-danger\">…</div> aka getByRole('alert').filter({ hasText: '2 points from this phone' })\n    2) <div role=\"alert\" aria-live=\"assertive\" id=\"__next-route-announcer__\"></div> aka locator('[id=\"__next-route-announcer__\"]')\n\nCall log:\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n"
+      }
+    },
+    {
+      "name": "public_delayed_reconnect",
+      "data": {
+        "passed": true
+      }
+    },
+    {
+      "name": "tv_initial",
+      "data": {
+        "slide": "courts",
+        "text": "mpion: QA Team 01\n\nCourt 1\nFree\n\nNo match called\n\nCourt 2\nFree\n\nNo match called\n\nScan to follow on your phone\n\nlocalhost:3114/t/897789ec99d94da49e7224d1687b364f"
+      }
+    },
+    {
+      "name": "tv_focus_rotation",
+      "data": {
+        "pausedOnFocus": true,
+        "timing": "Courts 20s; Pools 10s each; Bracket reached",
+        "geometry": {
+          "width": 1920,
+          "height": 1080,
+          "scrollWidth": 1920,
+          "scrollHeight": 1080
+        }
+      }
+    },
+    {
+      "name": "tv_reduced_motion",
+      "data": {
+        "paused": true
+      }
+    },
+    {
+      "name": "two_device_conflict",
+      "data": {
+        "message": "2 points from this phone weren’t saved because the desk changed the score. The score shown is the saved one. Check it and add the points again if they’re missing.\n\nShow the saved score",
+        "saved": [
+          {
+            "a": 0,
+            "b": 1
+          }
+        ]
+      }
+    }
+  ],
+  "roles": [],
+  "matrix": [],
+  "counts": [],
+  "screenshots": [
+    "18-singular-team-fixed.png",
+    "19-odd-header-treated-as-team.png",
+    "20-tiebreak-detail.png",
+    "21-fix-result-reviewed.png",
+    "22-two-device-conflict-message.png",
+    "extra-stopped-score-conflict.png",
+    "23-public-delayed.png",
+    "24-player-name-consent.png",
+    "25-tv-bracket-1080.png",
+    "26-tv-reduced-motion.png",
+    "22-two-device-conflict-message.png"
+  ],
+  "states": {
+    "manual": "0e8e97a8-84da-44ba-957b-81a77ed38541"
+  },
+  "finished": "2026-12-05T10:26:03.886Z"
+}

@@ -3,44 +3,69 @@ import { writeFile } from 'node:fs/promises';
 import { localAdminRpc, sqlLiteral as q } from '../../e2e/support/tournament';
 import { makePlatformAdmin } from '../../e2e/support/db';
 import { signInFrom, uniqueEmail } from '../../e2e/support/organizer';
-import { advancement, assertLocal, confirmImpact, deskState, group, op, play, ref } from './support';
+import { advancement, assertLocal, confirmBracket, confirmRules, deskState, op, play, plus, ref, review, visible } from './support';
 import type { PublicBoard } from '../../src/lib/tournament/public-board/types';
+import type { DeskMatch } from '../../src/lib/tournament/desk';
 
 test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, independent standings and champion', async ({ page, browser, baseURL }, info) => {
   assertLocal(baseURL);
   const began = Date.now(), email = uniqueEmail('t6-desk'); makePlatformAdmin(email);
   await signInFrom(page, '/admin/tournaments', email);
   const name = `T6 COMPRESSED TEST — 32 teams ${Date.now()}`;
-  await page.getByLabel('Tournament name', { exact: true }).fill(name);
-  await page.getByRole('button', { name: 'Create draft', exact: true }).click();
+  // T7: "+ New" opens a short sheet; the draft opens on its home.
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'New tournament draft' });
+  await sheet.getByLabel('Tournament name', { exact: true }).fill(name);
+  await sheet.getByRole('button', { name: 'Create draft', exact: true }).click();
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   const id = new URL(page.url()).pathname.split('/').at(-1)!;
+  const home = `/admin/tournaments/${id}`;
+  // Teams: Paste a list, preview, Save 32 teams (T7 step 13; same import RPC).
   const roster = Array.from({ length: 32 }, (_, i) => `T6 Barangay ${String(i + 1).padStart(2, '0')} | Dummy ${i + 1} A | Dummy ${i + 1} B`).join('\n');
+  await page.getByRole('link', { name: 'Add teams', exact: true }).click();
+  await page.getByRole('button', { name: 'Paste a list', exact: true }).click();
   await page.getByLabel('Roster text', { exact: true }).fill(roster);
   await page.getByRole('button', { name: 'Preview roster', exact: true }).click();
-  await page.getByRole('button', { name: 'Save import', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Confirmed roster · 32 entries', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Pool draw', exact: true }).click();
-  await page.getByLabel('Number of pools', { exact: true }).fill('8');
-  await page.getByLabel('Teams advancing per pool', { exact: true }).fill('2');
+  await expect(page.getByRole('form', { name: 'Check the teams' }).getByText('32 teams · 64 players · 0 problems', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Save 32 teams', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Teams · 32 teams', exact: true })).toBeVisible();
+  // Draw: 8 pools, 2 advancing, manual preview, then lock.
+  await page.goto(`${home}/draw`);
+  await page.getByRole('spinbutton', { name: 'Number of pools', exact: true }).fill('8');
+  await page.getByRole('spinbutton', { name: 'Teams advancing per pool', exact: true }).fill('2');
   await page.getByRole('button', { name: 'Manual preview', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('48 pool fixtures · 16 teams will qualify');
+  await expect(visible(page.getByRole('status')).filter({ hasText: 'pool matches' })).toHaveText('48 pool matches · 16 teams will qualify');
   await page.getByRole('button', { name: 'Review and confirm draw', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Confirm and lock draw', exact: true }).click();
-  await expect(page.getByText('The draw is confirmed. The roster and pool assignments are locked.', { exact: true })).toBeVisible();
-  await page.goto(`/admin/tournaments/${id}/desk`);
-  for (const [label, value] of [['Court count', '2'], ['Minimum rest (seconds)', '0'], ['Points to win a game', '3'], ['Winning margin', '1'], ['Games to win the match', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
-  await page.getByLabel('Organizers have confirmed these scoring settings').check();
-  await page.getByRole('button', { name: 'Save settings', exact: true }).click();
-  await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
-  for (let i = 0; i < 32; i++) {
-    await page.getByRole('button', { name: 'Mark arrived', exact: true }).first().click();
-    await expect(page.getByRole('button', { name: 'Mark arrived', exact: true })).toHaveCount(31 - i);
-  }
-  await page.goto(`/admin/tournaments/${id}/advancement`);
-  await page.getByLabel('Reason / director notes').fill('T6 COMPRESSED TEST ONLY: one game to 3, margin 1, zero rest. Not approved event rules.');
-  await page.getByRole('button', { name: 'Preview rule confirmation', exact: true }).click(); await confirmImpact(page);
+  await page.getByRole('dialog', { name: 'Lock this draw?' }).getByRole('button', { name: 'Confirm and lock draw', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`${home}$`));
+  await expect(visible(page.getByText('Set the scoring rules before the first match.', { exact: true }))).toBeVisible();
+  // Setup (T7 step 8): Custom scoring 3 / win by 1 / 1 game, no rest, 2 courts.
+  await page.goto(`${home}/setup/scoring`);
+  await page.getByRole('radio', { name: /^Custom/ }).check();
+  for (const [label, value] of [['Points to win a game', '3'], ['Win by', '1'], ['Games to win the match', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
+  await page.getByLabel('Organizers confirmed these rules').check();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
+  await page.goto(`${home}/setup/rest`);
+  await page.getByRole('radio', { name: 'No rest', exact: true }).check();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(visible(page.getByRole('status')).filter({ hasText: 'Rest time saved.' })).toBeVisible();
+  await page.goto(`${home}/setup/courts`);
+  const courtCount = async () => Number(/\d+/.exec((await visible(page.locator('main output')).first().textContent()) ?? '')?.[0]);
+  for (let i = 0; i < 64 && (await courtCount()) !== 2; i++)
+    await page.getByRole('button', { name: (await courtCount()) < 2 ? 'More courts' : 'Fewer courts', exact: true }).click();
+  expect(await courtCount()).toBe(2);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(visible(page.getByRole('status')).filter({ hasText: 'Courts saved.' })).toBeVisible();
+  const settings = await deskState(email, id);
+  expect([settings.court_count, settings.rest, settings.points, settings.margin, settings.needed, settings.confirmed]).toEqual([2, 0, 3, 1, 1, true]);
+  // Arrivals (T7 step 10): every team marked here, one switch each.
+  await page.goto(`${home}/desk/arrivals`);
+  for (const team of settings.teams) await page.getByRole('switch', { name: `Here: ${team.name}`, exact: true }).check();
+  await expect.poll(async () => (await deskState(email, id)).teams.filter(t => t.arrived).length).toBe(32);
   const initial = await advancement(email, id), initialDesk = await deskState(email, id);
+  // T7: the knockout rules are confirmed in Standings › Confirm knockout, after pool play.
+  expect(initial.rules_confirmed).toBe(false);
   expect(initial.pools).toHaveLength(8); expect(initial.matches).toHaveLength(48);
   for (const pool of initial.pools) {
     expect(pool.rows).toHaveLength(4);
@@ -55,15 +80,18 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
   try {
     const emails = [uniqueEmail('t6-scorer1'), uniqueEmail('t6-scorer2')];
     await Promise.all([signInFrom(s1, '/tournaments', emails[0]), signInFrom(s2, '/tournaments', emails[1])]);
-    await page.goto(`/admin/tournaments/${id}/desk`);
+    // Setup › Scorers (PD-9): one email per court.
+    await page.goto(`/admin/tournaments/${id}/setup/scorers`);
     for (let i = 0; i < 2; i++) {
-      await page.getByLabel('Court', { exact: true }).selectOption(String(i + 1));
-      await page.getByLabel('Signed-in scorer email').fill(emails[i]);
-      await page.getByRole('button', { name: 'Assign scorer', exact: true }).click();
+      const row = visible(page.getByRole('listitem', { name: `Court ${i + 1}`, exact: true }));
+      await row.getByRole('button', { name: 'Assign', exact: true }).click();
+      await row.getByLabel('Scorer’s email').fill(emails[i]);
+      await row.getByRole('button', { name: 'Save scorer', exact: true }).click();
+      await expect(row).toContainText(emails[i]);
       await expect.poll(async () => (await deskState(email, id)).assignments.length).toBe(i + 1);
     }
-    await page.goto(`/admin/tournaments/${id}/board`); await page.getByLabel('Public board enabled', { exact: true }).check();
-    await page.getByRole('button', { name: 'Save publication settings' }).click();
+    // Board page (T7 step 14): the Publish switch saves at once.
+    await page.goto(`/admin/tournaments/${id}/board`); await page.getByRole('switch', { name: 'Publish the board', exact: true }).click();
     await expect(page.getByRole('img', { name: 'Scan to open the public tournament board', exact: true })).toBeVisible();
     const path = new URL((await page.getByRole('link', { name: 'Open phone board', exact: true }).getAttribute('href'))!).pathname;
     await Promise.all([s1.goto(`/tournaments/${id}`), s2.goto(`/tournaments/${id}`), phone.goto(path), tv.goto(`${path}/tv`)]);
@@ -77,11 +105,15 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
         const second = scheduled.find(m => ![first.team_a, first.team_b].includes(m.team_a) && ![first.team_a, first.team_b].includes(m.team_b));
         if (second) batch.push(second);
         if (firstBatch) {
+          // Courts (T7 step 9): Choose another match › Call to Court N, for the planned match.
           await page.goto(`/admin/tournaments/${id}/desk`);
           for (let i = 0; i < batch.length; i++) {
-            await page.getByLabel('Court', { exact: true }).selectOption(String(i + 1));
-            await page.getByTestId(`fixture-${batch[i].id}`).getByRole('button', { name: `Call match · Court ${i + 1}`, exact: true }).click();
-            await expect(group(page, batch[i]).getByText('Called', { exact: true })).toBeVisible();
+            const court = visible(page.getByRole('region', { name: `Court ${i + 1}`, exact: true }));
+            await court.getByRole('button', { name: 'Choose another match', exact: true }).click();
+            const choose = page.getByRole('dialog', { name: `Choose a match for Court ${i + 1}` });
+            await choose.locator('li').filter({ hasText: `${batch[i].name_a} vs ${batch[i].name_b}` }).getByRole('button', { name: `Call to Court ${i + 1}`, exact: true }).click();
+            await expect(court).toHaveAttribute('data-state', 'called');
+            expect((await deskState(email, id)).fixtures.find(f => f.id === batch[i].id)?.status).toBe('called');
           }
           firstBatch = false;
         } else for (let i = 0; i < batch.length; i++) await op(email, id, 'call', { match: batch[i].id, court: i + 1 });
@@ -93,6 +125,9 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
       }
     }
     await runStage(true);
+    // Standings › Confirm knockout (T7 step 12), step 1: the rules. Qualifiers are computed once they're confirmed.
+    await confirmRules(page, id, 'T6 COMPRESSED TEST ONLY: one game to 3, margin 1, zero rest. Not approved event rules.');
+    expect((await advancement(email, id)).rules_confirmed).toBe(true);
     const pools = await advancement(email, id);
     // Independent arithmetic from our planned ledger. No production ranking/generation helper is imported.
     for (const pool of pools.pools) {
@@ -105,10 +140,8 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
       }
       expect(pools.qualifiers.filter(q => q.pool === pool.number).map(q => q.team)).toEqual(ordered.slice(0, 2).map(r => r.team));
     }
-    await page.goto(`/admin/tournaments/${id}/advancement`);
-    await page.getByLabel('Reason / director notes').fill('T6 test: independently checked 48 results and 16 qualifiers');
-    await page.getByRole('button', { name: 'Suggest cross-pool slots' }).click();
-    await page.getByRole('button', { name: 'Preview knockout bracket' }).click(); await confirmImpact(page);
+    // Steps 2 and 3: the suggested cross-pool seeds, then the review.
+    await confirmBracket(page, 'T6 test: independently checked 48 results and 16 qualifiers');
     await runStage(false);
     const final = await advancement(email, id);
     expect(ledger.filter(g => g.stage === 'pool')).toHaveLength(48); expect(ledger.filter(g => g.stage !== 'pool')).toHaveLength(15);
@@ -127,7 +160,8 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
     const publicData = (await (await phone.request.get(`${path}/data`)).json()).board as PublicBoard;
     expect(publicData.matches).toHaveLength(63); expect(publicData.champion).toBe(ref(final.champion!));
     for (const m of publicData.matches) expect(m.winner).toBe(ref(ledger.find(g => ref(g.id) === m.ref)!.winner));
-    await phone.getByRole('button', { name: 'Results', exact: true }).click(); await expect(phone.getByText('Match winner: T6 Barangay 01', { exact: true }).first()).toBeVisible();
+    // T7 phone board: Latest results sit under Courts.
+    await expect(phone.getByRole('region', { name: 'Latest results', exact: true }).getByText('Match winner: T6 Barangay 01', { exact: true }).first()).toBeVisible();
     const report = { event: id, roster: 32, poolFixtures: 48, knockoutFixtures: 15, qualifiers: 16, champion: 'T6 Barangay 01', elapsedSeconds: (Date.now() - began) / 1000, rules: 'COMPRESSED TEST ONLY: 1 game to 3, margin 1, zero rest', independentLedger: ledger };
     await writeFile(info.outputPath('rehearsal.json'), JSON.stringify(report, null, 2)); await info.attach('rehearsal', { body: JSON.stringify(report), contentType: 'application/json' });
     console.log('T6 REHEARSAL', JSON.stringify({ ...report, independentLedger: undefined }));
@@ -137,7 +171,7 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
 test('T6: queued points survive reload; revoked replay remains blocked after reassignment', async ({ page, browser, baseURL }) => {
   assertLocal(baseURL);
   const email = uniqueEmail('t6-recovery-admin'); makePlatformAdmin(email); await signInFrom(page, '/admin/tournaments', email);
-  const { seed, score, group } = await import('./support');
+  const { seed, score } = await import('./support');
   const id = await seed(email, 4, 1, 1, 3), context = await browser.newContext(), scorer = await context.newPage();
   try {
     const who = uniqueEmail('t6-offline'); await signInFrom(scorer, '/tournaments', who);
@@ -147,27 +181,35 @@ test('T6: queued points survive reload; revoked replay remains blocked after rea
     expect(calls.filter(r => r.status === 'fulfilled')).toHaveLength(1);
     const reserved = (await deskState(email, id)).fixtures.filter(f => f.status === 'called'); expect(reserved).toHaveLength(1);
     await op(email, id, 'cancel', { match: reserved[0].id });
-    await op(email, id, 'call', { match: m.id, court: 1 }); await scorer.goto(`/tournaments/${id}`);
-    await group(scorer, m).getByRole('button', { name: 'Start play', exact: true }).click(); await expect(group(scorer, m).getByText('Playing', { exact: true })).toBeVisible();
-    await context.setOffline(true); await group(scorer, m).getByRole('button', { name: `Add 1 point: ${m.name_a}`, exact: true }).click();
-    await expect(group(scorer, m).getByRole('status')).toContainText('Pending actions: 1');
+    await op(email, id, 'call', { match: m.id, court: 1 }); await scorer.goto(`/tournaments/${id}?court=1`);
+    // T7 scorer screen (step 11): one court, big buttons named by team and score.
+    await expect(scorer.getByRole('heading', { level: 1, name: 'Court 1' })).toBeVisible();
+    await scorer.getByRole('button', { name: 'Start match', exact: true }).click(); await expect(plus(scorer, m.name_a, 0)).toBeVisible();
+    await context.setOffline(true); await plus(scorer, m.name_a, 0).click();
+    await expect(scorer.getByText('1 point not sent yet', { exact: true })).toBeVisible();
     // Re-enable document navigation, but keep score delivery unavailable while reloading.
     // A fully offline hard reload cannot fetch this app's HTML: there is no offline page cache.
     await context.route('**/rest/v1/rpc/tournament_score', route => route.abort('internetdisconnected'));
     await context.setOffline(false); await scorer.reload();
-    await expect(group(scorer, m).getByRole('status')).toContainText('Pending actions: 1');
+    await expect(scorer.getByText('1 point not sent yet', { exact: true })).toBeVisible();
+    await expect(plus(scorer, m.name_a, 1)).toHaveAttribute('data-unsent', 'true');
     expect((await deskState(email, id)).fixtures.find(f => f.id === m.id)?.games).toEqual([{ a: 0, b: 0 }]);
     await context.unrouteAll();
-    await expect(scorer.getByTestId(`score-${m.id}-0`)).toHaveText('Game 1: 1 – 0');
-    await expect(group(scorer, m).getByRole('status')).toHaveCount(0);
-    await context.setOffline(true); await group(scorer, m).getByRole('button', { name: `Add 1 point: ${m.name_a}`, exact: true }).click();
+    await expect(scorer.getByText('1 point not sent yet', { exact: true })).toHaveCount(0);
+    await expect(plus(scorer, m.name_a, 1)).not.toHaveAttribute('data-unsent');
+    await expect.poll(async () => (await deskState(email, id)).fixtures.find(f => f.id === m.id)?.games).toEqual([{ a: 1, b: 0 }]);
+    await context.setOffline(true); await plus(scorer, m.name_a, 1).click();
     await op(email, id, 'assign', { court: 1, email: '' }); await context.setOffline(false);
     await expect(scorer.getByText('Access is unavailable or was revoked. Pending score actions have stopped.')).toBeVisible();
     expect((await deskState(email, id)).fixtures.find(f => f.id === m.id)?.games).toEqual([{ a: 1, b: 0 }]);
     await op(email, id, 'assign', { court: 1, email: who }); await scorer.reload();
-    await expect(group(scorer, m).getByText('Not sent. Review the latest saved score. Replay has stopped for this match.')).toBeVisible();
-    await group(scorer, m).getByRole('button', { name: 'Discard this match’s pending actions and reload' }).click();
-    await expect(group(scorer, m).getByRole('status')).toHaveCount(0);
+    // The revoked point stays stopped after reassignment: said in words, with the saved score shown.
+    await expect(scorer.getByText('1 point from this phone wasn’t saved because the desk changed the score. The score shown is the saved one. Check it and add the points again if they’re missing.')).toBeVisible();
+    await expect(plus(scorer, m.name_a, 1)).toBeDisabled();
+    await scorer.getByRole('button', { name: 'Show the saved score', exact: true }).click();
+    await expect(scorer.getByText(/wasn’t saved because the desk changed the score/)).toHaveCount(0);
+    await expect(plus(scorer, m.name_a, 1)).toBeEnabled();
+    expect((await deskState(email, id)).fixtures.find(f => f.id === m.id)?.games).toEqual([{ a: 1, b: 0 }]);
     // The next intentional action is authorized again, without resurrecting the revoked queued point.
     const saved = await score(who, id, m.id, 'point', { side: 'b', delta: 1 }); expect(saved.games).toEqual([{ a: 1, b: 1 }]);
   } finally { await context.close(); }
@@ -184,10 +226,9 @@ test('T6: actual third-place contest uses semifinal losers, independent of the f
     return score(email, id, mid, 'finalize');
   }
   for (const m of (await deskState(email, id)).fixtures) await finish(m.id, 1);
-  await page.goto(`/admin/tournaments/${id}/advancement`);
-  await page.getByLabel('Include a third-place match').check(); await page.getByLabel('Reason / director notes').fill('T6 separate bronze exercise — provisional test rules');
-  await page.getByRole('button', { name: 'Preview rule confirmation' }).click(); await confirmImpact(page);
-  await page.getByRole('button', { name: 'Suggest cross-pool slots' }).click(); await page.getByRole('button', { name: 'Preview knockout bracket' }).click(); await confirmImpact(page);
+  await confirmRules(page, id, 'T6 separate bronze exercise — provisional test rules', async () => { await visible(page.getByLabel('Include a third-place match')).check(); });
+  expect((await advancement(email, id)).rules.third_place).toBe(true);
+  await confirmBracket(page, 'T6 separate bronze exercise — provisional test rules');
   const semis = (await deskState(email, id)).fixtures.filter(m => m.stage === 'semifinal');
   // Calls use event revisions; accepted results on different courts can finalize concurrently.
   const completed = [];
@@ -200,8 +241,9 @@ test('T6: actual third-place contest uses semifinal losers, independent of the f
   const state = await advancement(email, id); expect(state.champion).toBe(final.team_a); expect(state.matches.find(m => m.id === bronze.id)?.winner).toBe(bronze.team_b);
   const path = await publish(email, id), context = await browser.newContext(), phone = await context.newPage();
   try {
-    await phone.goto(path); await phone.getByRole('button', { name: 'Bracket', exact: true }).click(); await phone.getByLabel('Round', { exact: true }).selectOption('2');
-    await expect(phone.getByRole('heading', { name: 'Third place 2', exact: true })).toBeVisible();
+    // T7 phone board: rounds side by side; the third-place contest is its own card.
+    await phone.goto(path); await phone.getByRole('button', { name: 'Bracket', exact: true }).click();
+    await expect(phone.getByRole('region', { name: 'Bracket', exact: true }).getByText('Third place · 2', { exact: true })).toBeVisible();
     const data = (await (await phone.request.get(`${path}/data`)).json()).board as PublicBoard;
     expect(data.matches.filter(m => m.stage !== 'pool')).toHaveLength(4); expect(data.matches.find(m => m.stage === 'third_place')?.winner).toBe(ref(bronze.team_b));
   } finally { await context.close(); }
@@ -219,25 +261,26 @@ test('T6: exact circular ties remain public until explicit director decisions se
     for (let n = 0; n < 3; n++) await score(email, id, m.id, 'point', { side: winner === m.team_a ? 'a' : 'b', delta: 1 });
     await score(email, id, m.id, 'finalize');
   }
-  await page.goto(`/admin/tournaments/${id}/advancement`);
-  await page.getByLabel('Reason / director notes').fill('T6 exact circular-tie test and explicit director review');
-  await page.getByRole('button', { name: 'Preview rule confirmation' }).click(); await confirmImpact(page);
+  await confirmRules(page, id, 'T6 exact circular-tie test and explicit director review');
   expect((await advancement(email, id)).qualification_issue).toBe('pool_unsettled');
   const path = await publish(email, id), context = await browser.newContext(), phone = await context.newPage();
   try {
-    await phone.goto(path); await phone.getByRole('button', { name: 'Standings', exact: true }).click();
+    await phone.goto(path); await phone.getByRole('button', { name: 'Pools', exact: true }).click();
     await expect(phone.getByText('Unresolved tie — director decision required', { exact: true })).toHaveCount(6);
+    // Standings › Exceptions › Pool A/B · Tie order (T7 step 12), each a reviewed change.
+    await page.goto(`/admin/tournaments/${id}/standings/exceptions`);
     for (let pool = 1; pool <= 2; pool++) {
-      const detail = page.locator('details').filter({ has: page.getByText(`Pool ${pool} · Director tie order`, { exact: true }) });
+      const detail = visible(page.locator('details').filter({ hasText: `Pool ${'AB'[pool - 1]} · Tie order` }));
       await detail.locator('summary').click();
       const ordered = [...initial.pools.find(p => p.number === pool)!.rows].sort((a, b) => a.name.localeCompare(b.name));
-      for (let i = 0; i < ordered.length; i++) await detail.getByLabel(`Director tie order ${i + 1}`, { exact: true }).selectOption(ordered[i].team);
-      await detail.getByRole('button', { name: 'Preview tie decision', exact: true }).click(); await confirmImpact(page);
+      for (let i = 0; i < ordered.length; i++) await detail.getByLabel(`Position ${i + 1}`, { exact: true }).selectOption(ordered[i].team);
+      await review(detail, 'T6 exact circular-tie test and explicit director review', 'Preview tie order', 'Confirm tie order');
+      await expect.poll(async () => (await advancement(email, id)).audit.filter(a => a.payload.kind === 'order').length).toBe(pool);
     }
     const saved = await advancement(email, id);
     expect(saved.qualification_issue).toBeNull(); expect(saved.qualifiers.map(q => q.name)).toEqual(['T6 Barangay 01', 'T6 Barangay 04']);
     await expect(phone.getByText('Unresolved tie — director decision required', { exact: true })).toHaveCount(0);
-    await expect(phone.getByText('Qualified', { exact: true })).toHaveCount(2);
+    await expect(phone.getByText('Qualifies', { exact: true })).toHaveCount(2);
     expect(saved.audit.filter(a => a.payload.kind === 'order')).toHaveLength(2);
   } finally { await context.close(); }
 });
@@ -251,35 +294,40 @@ test('T6: qualifier-changing corrections cancel unstarted calls and require dire
     await op(email, id, 'call', { match: m.id, court: 1 }); await score(email, id, m.id, 'start');
     for (let n = 0; n < 3; n++) await score(email, id, m.id, 'point', { side: 'a', delta: 1 }); await score(email, id, m.id, 'finalize');
   }
-  await page.goto(`/admin/tournaments/${id}/advancement`);
-  await page.getByLabel('Reason / director notes').fill('T6 correction impact test — provisional test settings');
-  await page.getByRole('button', { name: 'Preview rule confirmation' }).click(); await confirmImpact(page);
-  await page.getByRole('button', { name: 'Suggest cross-pool slots' }).click(); await page.getByRole('button', { name: 'Preview knockout bracket' }).click(); await confirmImpact(page);
+  await confirmRules(page, id, 'T6 correction impact test — provisional test settings');
+  await confirmBracket(page, 'T6 correction impact test — provisional test settings');
   let final = (await deskState(email, id)).fixtures.find(m => m.stage === 'final')!;
   await op(email, id, 'call', { match: final.id, court: 1 });
-  await page.reload(); await page.getByLabel('Reason / director notes').fill('T6: correct source before downstream play');
-  const corrections = page.getByRole('region', { name: 'Result correction and qualification impact', exact: true });
-  await corrections.getByLabel('Affected match', { exact: true }).selectOption(poolMatches[0].id);
-  await corrections.getByLabel('Corrected game scores (A, B)').fill('0, 3');
-  await corrections.getByRole('button', { name: 'Preview result correction' }).click(); await confirmImpact(page);
+  // Match details › Fix result (T7 step 9): with a knockout, a fix goes through the reviewed preview.
+  const fix = visible(page.getByRole('region', { name: 'Fix result', exact: true }));
+  async function setScore(m: DeskMatch, a: number, b: number) {
+    await page.goto(`/admin/tournaments/${id}/matches/${m.id}`);
+    await expect(fix).toBeVisible();
+    const now = (await deskState(email, id)).fixtures.find(f => f.id === m.id)!.games[0];
+    for (const [side, name, target] of [['a', m.name_a, a], ['b', m.name_b, b]] as const)
+      for (let n = now[side]; n !== target; n += n < target ? 1 : -1)
+        await fix.getByRole('button', { name: `${n < target ? 'More' : 'Fewer'} points for ${name}, game 1`, exact: true }).click();
+  }
+  await setScore(poolMatches[0], 0, 3);
+  await review(fix, 'T6: correct source before downstream play', 'Preview the change', 'Save fixed result');
+  await expect.poll(async () => (await deskState(email, id)).fixtures.find(m => m.id === poolMatches[0].id)?.winner).toBe(poolMatches[0].team_b);
   final = (await deskState(email, id)).fixtures.find(m => m.stage === 'final')!;
   expect(final.status).toBe('scheduled'); expect(final.needs_review).toBe(true);
   expect([final.team_a, final.team_b]).toContain(poolMatches[0].team_b);
-  await page.getByRole('button', { name: 'Preview acknowledgement of updated calls' }).click(); await confirmImpact(page);
+  // Standings › Exceptions › Matches to review: the changed final is acknowledged before it can be called.
+  await page.goto(`/admin/tournaments/${id}/standings/exceptions`);
+  await review(visible(page.getByRole('region', { name: 'Matches to review', exact: true })), 'T6: updated final participants checked', 'Preview', 'Mark as reviewed');
+  await expect.poll(async () => (await deskState(email, id)).fixtures.find(m => m.id === final.id)?.needs_review).toBe(false);
   await op(email, id, 'call', { match: final.id, court: 1 }); await score(email, id, final.id, 'start');
   const started = (await deskState(email, id)).fixtures.find(m => m.id === final.id)!;
-  await page.reload(); await page.getByLabel('Reason / director notes').fill('T6 director explicitly retains the already-started final');
-  await corrections.getByLabel('Affected match', { exact: true }).selectOption(poolMatches[0].id);
-  await corrections.getByLabel('Corrected game scores (A, B)').fill('3, 0');
-  await corrections.getByRole('button', { name: 'Preview result correction' }).click();
-  // Preview is non-mutating and may show a pending resolution; the guarded confirmation must reject it.
-  const unresolved = page.getByRole('region', { name: 'Impact review', exact: true });
-  await unresolved.getByLabel('I reviewed the consequences and confirm this change').check();
-  await unresolved.getByRole('button', { name: 'Confirm reviewed change', exact: true }).click();
-  await expect(page.getByText('Downstream play has started. Preview and explicitly record a director resolution.', { exact: true })).toBeVisible();
+  await setScore({ ...poolMatches[0] }, 3, 0);
+  // Preview is non-mutating; the guarded confirmation rejects a change to a started contest without a director decision.
+  await review(fix, 'T6 director explicitly retains the already-started final', 'Preview the change', 'Save fixed result');
+  await expect(fix.getByText('Downstream play has started. Preview and explicitly record a director resolution.', { exact: true })).toBeVisible();
   expect((await deskState(email, id)).fixtures.find(m => m.id === poolMatches[0].id)?.winner).toBe(poolMatches[0].team_b);
-  await page.getByLabel('Director resolution: preserve contests that already started', { exact: true }).check();
-  await corrections.getByRole('button', { name: 'Preview result correction' }).click(); await confirmImpact(page);
+  await fix.getByRole('checkbox', { name: /^Record as a director decision/ }).check();
+  await review(fix, 'T6 director explicitly retains the already-started final', 'Preview the change', 'Save fixed result');
+  await expect.poll(async () => (await deskState(email, id)).fixtures.find(m => m.id === poolMatches[0].id)?.winner).toBe(poolMatches[0].team_a);
   const model = await advancement(email, id), retained = (await deskState(email, id)).fixtures.find(m => m.id === final.id)!;
   expect([retained.team_a, retained.team_b, retained.games, retained.scoring_rules]).toEqual([started.team_a, started.team_b, started.games, started.scoring_rules]);
   expect(model.qualification_resolution?.pending).toBe(false);

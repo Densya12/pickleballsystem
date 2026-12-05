@@ -1,0 +1,42 @@
+xlsx_invalid_atomic_then_corrected {"saved":16}
+both_layouts_saved {"teams":32,"players":64}
+draw_return {"fixtures":48}
+preset {"label":"Best of 3 to 11","points":11,"needed":2}
+preset {"label":"1 game to 11","points":11,"needed":1}
+preset {"label":"1 game to 15","points":15,"needed":1}
+preset {"label":"1 game to 21","points":21,"needed":1}
+prior_QA01 {"width":390,"viewport":390}
+matches_finished {"stage":"pool","count":3}
+matches_finished {"stage":"pool","count":5}
+matches_finished {"stage":"pool","count":7}
+matches_finished {"stage":"pool","count":9}
+matches_finished {"stage":"pool","count":11}
+matches_finished {"stage":"pool","count":13}
+matches_finished {"stage":"pool","count":15}
+matches_finished {"stage":"pool","count":17}
+matches_finished {"stage":"pool","count":19}
+matches_finished {"stage":"pool","count":21}
+matches_finished {"stage":"pool","count":23}
+matches_finished {"stage":"pool","count":25}
+matches_finished {"stage":"pool","count":27}
+matches_finished {"stage":"pool","count":29}
+matches_finished {"stage":"pool","count":31}
+matches_finished {"stage":"pool","count":33}
+matches_finished {"stage":"pool","count":35}
+matches_finished {"stage":"pool","count":37}
+matches_finished {"stage":"pool","count":39}
+matches_finished {"stage":"pool","count":41}
+matches_finished {"stage":"pool","count":43}
+matches_finished {"stage":"pool","count":45}
+matches_finished {"stage":"pool","count":47}
+matches_finished {"stage":"pool","count":48}
+independent_pool_oracle {"matches":48,"pools":8,"passed":true}
+matches_finished {"stage":"knockout","count":50}
+matches_finished {"stage":"knockout","count":52}
+matches_finished {"stage":"knockout","count":54}
+matches_finished {"stage":"knockout","count":56}
+matches_finished {"stage":"knockout","count":58}
+matches_finished {"stage":"knockout","count":60}
+matches_finished {"stage":"knockout","count":62}
+matches_finished {"stage":"knockout","count":63}
+full_event {"pool":48,"knockout":15,"champion":"QA Team 01","rules":"Compressed test only; game to 3, margin 1, zero rest; first match best of 3"}

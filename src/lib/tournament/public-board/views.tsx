@@ -217,8 +217,15 @@ export function Qualification({ board, tv = false }: { board: PublicBoard; tv?: 
   );
 }
 
-/** Bracket: rounds side by side (sideways scroll on a phone, fitted on the TV), round names, the champion. */
-export function BracketView({ board, tv = false }: { board: PublicBoard; tv?: boolean }) {
+/** On a TV bracket page, a round column holds up to this many matches; a bigger round is shown as a grid (T7-QA-01). */
+export const BRACKET_PER_COLUMN = 4;
+
+/**
+ * Bracket: rounds side by side (sideways scroll on a phone), round names, the
+ * champion. On the TV, `nodes` is one page from `bracketPages` (T7-QA-01): a
+ * single big round is laid out 4 × 2, smaller rounds side by side.
+ */
+export function BracketView({ board, tv = false, nodes: only }: { board: PublicBoard; tv?: boolean; nodes?: string[] }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const { name, stage } = useNames(board);
   const source = (s: PublicSource) => {
@@ -227,40 +234,49 @@ export function BracketView({ board, tv = false }: { board: PublicBoard; tv?: bo
     const node = board.bracket.find(n => n.ref === s.from);
     return node ? `${s.outcome === 'loser' ? a.loserOf : a.winnerOf} ${stage(node.stage)} ${node.position}` : p.pending;
   };
-  const rounds = [...new Set(board.bracket.map(n => n.round))].sort((x, y) => x - y);
+  const shown = only ? board.bracket.filter(n => only.includes(n.ref)) : board.bracket;
+  const rounds = [...new Set(shown.map(n => n.round))].sort((x, y) => x - y);
   if (!rounds.length) return <div className="flex flex-col gap-3"><Qualification board={board} tv={tv} /><p className={cn(card, 'text-muted')}>{a.noBracket}</p></div>;
-  return (
-    <div className="flex flex-col gap-3">
-      {!tv && <Qualification board={board} />}
-      <div role="region" aria-label={p.bracket} tabIndex={0} className={cn('flex gap-3 focus-visible:outline-3 focus-visible:outline-focus', tv ? 'justify-center' : '-mx-4 overflow-x-auto px-4 pb-2')}>
-        {rounds.map(round => {
-          const nodes = board.bracket.filter(n => n.round === round).sort((x, y) => x.position - y.position);
-          return (
-            <div key={round} className={cn('flex shrink-0 flex-col justify-around gap-3', tv ? 'min-w-0 flex-1' : 'w-56')}>
-              <h3 className={cn('font-semibold text-secondary', tv ? 'text-xl' : 'text-sm')}>{[...new Set(nodes.map(n => stage(n.stage)))].join(' · ')}</h3>
-              {nodes.map(n => {
-                const m = n.match ? board.matches.find(x => x.ref === n.match) : null;
-                return (
-                  <article key={n.ref} className={cn(card, 'flex flex-col gap-1 p-3', tv && 'text-xl')}>
-                    <p className={cn('text-muted', tv ? 'text-lg' : 'text-xs')}>{stage(n.stage)} · {n.position}</p>
-                    {(['a', 'b'] as const).map(side => {
-                      const team = n[side];
-                      const won = !!team && n.winner === team;
-                      return <p key={side} className={cn('flex items-center justify-between gap-2', won && 'font-semibold')}>
-                        <span>{team ? name(team) : source(side === 'a' ? n.source_a : n.source_b)}</span>
-                        {won && <span className={cn(chip, 'bg-accent-soft text-on-accent-soft')}>{p.winner}</span>}
-                      </p>;
-                    })}
-                    {n.bye && <p className="text-sm text-muted">{p.bye}</p>}
-                    {m && m.games.length > 0 && <p className={cn('text-muted', tv ? 'text-lg' : 'text-sm')}>{m.games.map(g => `${g.a}–${g.b}`).join(' · ')}</p>}
-                    {m?.outcome && <p className="text-sm">{a.administrative}: {a[m.outcome.kind as 'forfeit'] ?? m.outcome.kind}</p>}
-                    {n.director_reviewed && <p className="text-sm">{p.resolved}</p>}
-                  </article>
-                );
-              })}
-            </div>
-          );
+  const inRound = (round: number) => shown.filter(n => n.round === round).sort((x, y) => x.position - y.position);
+  const title = (round: number) => [...new Set(inRound(round).map(n => stage(n.stage)))].join(' · ');
+  const node = (n: PublicBoard['bracket'][number]) => {
+    const m = n.match ? board.matches.find(x => x.ref === n.match) : null;
+    return (
+      <article key={n.ref} data-bracket-node={n.ref} className={cn(card, 'flex flex-col gap-1 p-3', tv && 'text-xl')}>
+        <p className={cn('text-muted', tv ? 'text-lg' : 'text-xs')}>{stage(n.stage)} · {n.position}</p>
+        {(['a', 'b'] as const).map(side => {
+          const team = n[side];
+          const won = !!team && n.winner === team;
+          return <p key={side} className={cn('flex items-center justify-between gap-2', won && 'font-semibold')}>
+            <span>{team ? name(team) : source(side === 'a' ? n.source_a : n.source_b)}</span>
+            {won && <span className={cn(chip, 'bg-accent-soft text-on-accent-soft')}>{p.winner}</span>}
+          </p>;
         })}
+        {n.bye && <p className="text-sm text-muted">{p.bye}</p>}
+        {m && m.games.length > 0 && <p className={cn('text-muted', tv ? 'text-lg' : 'text-sm')}>{m.games.map(g => `${g.a}–${g.b}`).join(' · ')}</p>}
+        {m?.outcome && <p className="text-sm">{a.administrative}: {a[m.outcome.kind as 'forfeit'] ?? m.outcome.kind}</p>}
+        {n.director_reviewed && <p className="text-sm">{p.resolved}</p>}
+      </article>
+    );
+  };
+  if (tv && rounds.length === 1 && shown.length > BRACKET_PER_COLUMN) {
+    return (
+      <div role="region" aria-label={p.bracket} className="flex h-full min-h-0 flex-col gap-3">
+        <h3 className="text-xl font-semibold text-secondary">{title(rounds[0])}</h3>
+        <div className="grid min-h-0 flex-1 grid-cols-4 grid-rows-2 content-start gap-3">{inRound(rounds[0]).map(node)}</div>
+      </div>
+    );
+  }
+  return (
+    <div className={cn('flex flex-col gap-3', tv && 'h-full min-h-0')}>
+      {!tv && <Qualification board={board} />}
+      <div role="region" aria-label={p.bracket} tabIndex={tv ? undefined : 0} className={cn('flex gap-3 focus-visible:outline-3 focus-visible:outline-focus', tv ? 'min-h-0 flex-1' : '-mx-4 overflow-x-auto px-4 pb-2')}>
+        {rounds.map(round => (
+          <div key={round} className={cn('flex shrink-0 flex-col gap-3', tv ? 'min-w-0 flex-1' : 'w-56')}>
+            <h3 className={cn('font-semibold text-secondary', tv ? 'text-xl' : 'text-sm')}>{title(round)}</h3>
+            <div className={cn('flex flex-1 flex-col justify-around gap-3', tv && 'min-h-0')}>{inRound(round).map(node)}</div>
+          </div>
+        ))}
       </div>
     </div>
   );

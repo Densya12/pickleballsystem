@@ -196,13 +196,16 @@ describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
 });
 
 describe("Sync chip (T7-15)", () => {
-  const queued = (blocked?: string) => ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: "point", args: { match: "m", ...(blocked ? { blocked } : {}) } }) as OutboxItem;
+  const queued = (blocked?: string, match = "m") => ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: "point", args: { match, ...(blocked ? { blocked } : {}) } }) as OutboxItem;
   it.each([
     [true, [], "saved", "Saved"],
     [true, [queued()], "sending", "Sending…"],
     [false, [], "offline", "Offline"],
     [false, [queued(), queued()], "offline", "Offline · 2 waiting"],
-    [true, [queued("score_stale"), queued()], "blocked", "1 not sent"],
+    // T7-QA-03: the point queued behind the blocked one is stopped too, as the scorer screen says; another match's point is not.
+    [true, [queued("score_stale"), queued()], "blocked", "2 not sent"],
+    [true, [queued("score_stale"), queued(), queued(undefined, "other")], "blocked", "2 not sent"],
+    [false, [queued("score_stale", "x"), queued("score_stale", "y"), queued(undefined, "y")], "blocked", "3 not sent"],
   ] as const)("online %s with %j waiting: %s", (online, items, kind, words) => {
     expect(syncState(online, [...items])).toBe(kind);
     render(<SyncChip online={online} items={[...items]} />);

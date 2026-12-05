@@ -1,0 +1,5 @@
+QA05_fee_hint {"lang":"en","has300":false,"hint":["Arrival only. Registration and payment are handled outside the app."]}
+QA05_fee_hint {"lang":"fil","has300":false,"hint":["Pagdating lang ito. Sa labas ng app ang registration at bayad."]}
+QA03_correction_button {"width":320,"documentWidth":320,"label":"Preview the change","whitespace":"nowrap"}
+score_log {"rows":100,"containsInternalUserId":false}
+QA02_admin_scorer_emails {"assignments":[{"court":1,"email":"qa05-t7-scorer1-1796466002853@example.com"},{"court":2,"email":"qa05-t7-scorer2-1796466002853@example.com"}]}

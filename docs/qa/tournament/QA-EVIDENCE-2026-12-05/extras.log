@@ -1,0 +1,10 @@
+manual_paste {"saved":2,"saveInitiallyEnabled":true,"noPrematureErrors":true}
+unknown_heading_mapping {"noHeaderMessage":1,"selectLabels":1}
+odd_headers {"expectedTeams":2,"previewSummary":"3 teams · 6 players · 0 problems","extraTeam":1,"canMarkHeader":0}
+tiebreak_detail {"showsHeadToHead":0}
+reviewed_fix_result {"saved":true,"champion":"496446fb-dce5-44e6-b923-e053aa06b8b9"}
+EXTRA_CHECK_STOP {"name":"score-conflict","message":"locator.innerText: Error: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"flex items-start gap-2 rounded-control px-3.5 py-2.5 text-sm font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus bg-danger-soft text-danger\">…</div> aka getByRole('alert').filter({ hasText: '2 points from this phone' })\n    2) <div role=\"alert\" aria-live=\"assertive\" id=\"__next-route-announcer__\"></div> aka locator('[id=\"__next-route-announcer__\"]')\n\nCall log:\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n"}
+public_delayed_reconnect {"passed":true}
+tv_initial {"slide":"courts","text":"mpion: QA Team 01\n\nCourt 1\nFree\n\nNo match called\n\nCourt 2\nFree\n\nNo match called\n\nScan to follow on your phone\n\nlocalhost:3114/t/897789ec99d94da49e7224d1687b364f"}
+tv_focus_rotation {"pausedOnFocus":true,"timing":"Courts 20s; Pools 10s each; Bracket reached","geometry":{"width":1920,"height":1080,"scrollWidth":1920,"scrollHeight":1080}}
+tv_reduced_motion {"paused":true}

@@ -25,7 +25,8 @@ export function TeamsScreen({ tournamentId, revision, teams }: { tournamentId: s
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   return <>
     <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(text) => setToast({ text, key: Date.now() })} />
-    <SavedToast message={toast?.text ?? ""} showKey={toast?.key ?? null} />
+    {/* A new preview can open while the toast is still up: keep it clear of the sticky "Save N teams" footer. */}
+    <SavedToast message={toast?.text ?? ""} showKey={toast?.key ?? null} aboveFooter />
   </>;
 }
 

@@ -19,12 +19,12 @@ async function score(e: string, id: string, mid: string, kind: string, args: unk
   const m = (await state(e, id)).fixtures.find(m => m.id === mid)!;
   return localAdminRpc<DeskMatch>(e, `select public.tournament_score(${q(mid)},${m.score_revision},gen_random_uuid(),${q(kind)},${q(JSON.stringify(args))}::jsonb)`);
 }
-async function setup(page: Page, n = 4, pools = 2, needed = 2) {
+async function setup(page: Page, n = 4, pools = 2, needed = 2, qualifiers = 1) {
   const email = uniqueEmail('t5-admin'); makePlatformAdmin(email); await signInFrom(page, '/admin/tournaments', email);
   const id = await localAdminRpc<string>(email, `select to_jsonb(public.admin_create_tournament('T5 dummy public cup',null,2))`);
   const teams = Array.from({ length: n }, (_, i) => ({ name: `Barangay ${String(i + 1).padStart(2, '0')} Ñ`, players: [`Private Player ${i + 1}`] }));
   await localAdminRpc(email, `select to_jsonb(public.admin_import_tournament_teams(${q(id)},0,${q(JSON.stringify(teams))}::jsonb))`);
-  await localAdminRpc(email, `select to_jsonb(public.admin_confirm_tournament_draw(${q(id)},1,gen_random_uuid(),1,(select jsonb_agg(ids order by bucket) from(select bucket,jsonb_agg(x->>'id')ids from(select x,ntile(${pools}) over(order by x->>'name')bucket from public.admin_get_tournament(${q(id)}),jsonb_array_elements(teams)x)a group by bucket)b)))`);
+  await localAdminRpc(email, `select to_jsonb(public.admin_confirm_tournament_draw(${q(id)},1,gen_random_uuid(),${qualifiers},(select jsonb_agg(ids order by bucket) from(select bucket,jsonb_agg(x->>'id')ids from(select x,ntile(${pools}) over(order by x->>'name')bucket from public.admin_get_tournament(${q(id)}),jsonb_array_elements(teams)x)a group by bucket)b)))`);
   await desk(email, id, 'settings', { courts: 2, rest: 0, points: 2, margin: 1, needed, format: 'rally', confirmed: true });
   for (const team of (await state(email, id)).teams) await desk(email, id, 'arrival', { team: team.id, arrived: true });
   return { email, id };
@@ -41,6 +41,34 @@ async function publish(page: Page, id: string) {
   const url = await page.getByRole('link', { name: 'Open phone board', exact: true }).getAttribute('href');
   expect(await page.getByRole('img').locator('svg').count()).toBe(1);
   return new URL(url!).pathname;
+}
+/**
+ * Call, start, two points and finalize one match, in one local transaction (fast setup for big events).
+ * The winner follows a fixed order (the lower team name), so pools never end in a circular tie.
+ */
+async function finish(e: string, id: string, m: DeskMatch) {
+  const mid = m.id, side = m.name_a.localeCompare(m.name_b) < 0 ? 'a' : 'b';
+  const revision = `(public.tournament_desk_state(${q(id)})->>'revision')::int`;
+  const scoreRevision = `(select (f->>'score_revision')::int from jsonb_array_elements(public.tournament_desk_state(${q(id)})->'fixtures') f where f->>'id'=${q(mid)})`;
+  const score = (kind: string, args: unknown = {}) => `select public.tournament_score(${q(mid)},${scoreRevision},gen_random_uuid(),${q(kind)},${q(JSON.stringify(args))}::jsonb)`;
+  await localAdminRpc(e, [
+    `select to_jsonb(public.admin_tournament_desk(${q(id)},${revision},'call',${q(JSON.stringify({ match: mid, court: 1 }))}::jsonb))`,
+    score('start'), score('point', { side, delta: 1 }), score('point', { side, delta: 1 }), score('finalize'),
+  ].join(';\n'));
+}
+/** T7-QA-01: every card of the slide on screen sits fully inside the 1920×1080 TV and clear of the QR column. */
+async function expectSlideFits(tv: Page) {
+  const qr = await tv.getByRole('complementary', { name: /./ }).boundingBox();
+  const cards = tv.locator('main').locator('[data-court], [data-bracket-node], section[aria-label]');
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const box = (await cards.nth(i).boundingBox())!;
+    const where = `${await tv.locator('main').getAttribute('data-slide')} card ${i}: ${JSON.stringify(box)}`;
+    expect(box.x, where).toBeGreaterThanOrEqual(0); expect(box.y, where).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, where).toBeLessThanOrEqual(1920); expect(box.y + box.height, where).toBeLessThanOrEqual(1080);
+    if (qr) expect(box.x + box.width <= qr.x || box.y + box.height <= qr.y || box.x >= qr.x + qr.width || box.y >= qr.y + qr.height, `${where} overlaps the QR`).toBe(true);
+  }
 }
 async function advance(email: string, id: string, kind: string, args: unknown) {
   const a = { ...(args as object), reason: 'Dummy T5 director review' };
@@ -200,4 +228,44 @@ test('T5/T7: eight-pool TV rotation and Pause, isolation, name opt-in and public
     expect((await tv.request.get(`/t/${'b'.repeat(32)}/data`)).status()).toBe(404);
     const privateResult = await localAdminRpc<{ code: string }>(email, `select public.admin_get_tournament_publication(${q(id)})`); expect(path.endsWith(privateResult.code)).toBe(true);
   } finally { await context.close(); }
+});
+
+test('T7-QA-01: a 32-team, 16-qualifier TV bracket is paged so every match fits 1080p, clear of the QR', async ({ page, browser }) => {
+  test.setTimeout(300000);
+  const { email, id } = await setup(page, 32, 8, 1, 2);
+  for (const m of (await state(email, id)).fixtures) await finish(email, id, m);
+  await advance(email, id, 'rules', { rules: { ...PRESET, third_place: true } });
+  const model = () => localAdminRpc<AdvancementState>(email, `select public.admin_tournament_advancement(${q(id)})`);
+  await advance(email, id, 'bracket', { slots: suggestSlots((await model()).qualifiers) });
+  for (let round = 0; round < 6; round++) {
+    const open = (await state(email, id)).fixtures.filter(m => m.stage !== 'pool' && m.status === 'scheduled');
+    if (!open.length) break;
+    for (const m of open) await finish(email, id, m);
+  }
+  expect((await model()).champion).not.toBeNull();
+  const path = await publish(page, id);
+  for (const locale of ['en', 'fil']) {
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+    await context.addCookies([{ name: 'opq-lang', value: locale, url: new URL(page.url()).origin }]);
+    const tv = await context.newPage();
+    try {
+      await tv.clock.install(); await tv.goto(`${path}/tv`);
+      const indicator = tv.locator('header p').filter({ hasText: / · 1 \/ \d+$/ });
+      const total = Number((await indicator.textContent())!.split('/ ')[1]);
+      const bracket: number[] = [];
+      for (let slide = 1; slide <= total; slide++) {
+        await expect(tv.locator('header p').filter({ hasText: new RegExp(` · ${slide} / ${total}$`) })).toBeVisible();
+        const view = (await tv.locator('main').getAttribute('data-slide'))!;
+        await expectSlideFits(tv);
+        if (view === 'bracket') {
+          bracket.push(await tv.locator('[data-bracket-node]').count());
+          await tv.screenshot({ path: `test-results/t7-qa01-tv-bracket-${locale}-${bracket.length}.png`, animations: 'disabled' });
+        }
+        // Bracket pages keep the 10 s rotation (PD-12).
+        await tv.clock.runFor({ courts: 20, pools: 10, bracket: 10 }[view as 'courts']! * 1000);
+      }
+      // Round of 16 on its own page, then Quarterfinal to Final with the third-place match: all 16 matches shown.
+      expect(bracket).toEqual([8, 8]);
+    } finally { await context.close(); }
+  }
 });

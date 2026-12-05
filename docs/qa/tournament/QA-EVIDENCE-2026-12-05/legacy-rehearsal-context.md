@@ -1,0 +1,3274 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: rehearsal.spec.ts >> T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, independent standings and champion
+- Location: qa/tournament/rehearsal.spec.ts:9:1
+
+# Error details
+
+```
+TimeoutError: locator.fill: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByLabel('Tournament name', { exact: true })
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e3]:
+    - generic [ref=f1e7]:
+      - link "Admin" [ref=f1e8] [cursor=pointer]:
+        - /url: /admin
+      - button "New" [ref=f1e12]
+    - banner [ref=f1e15]:
+      - generic [ref=f1e16]:
+        - heading "Tournaments" [level=1] [ref=f1e17]
+        - generic [ref=f1e18]: Only platform admins can open these tournaments. Event rules can be decided later.
+    - main [ref=f1e19]:
+      - list [ref=f1e21]:
+        - listitem [ref=f1e22]:
+          - link "QA05 two-device score conflict Pool play" [ref=f1e23] [cursor=pointer]:
+            - /url: /admin/tournaments/20e507cf-ad37-433c-a6dc-7178c67e317a
+            - generic [ref=f1e24]: QA05 two-device score conflict
+            - generic [ref=f1e26]: Pool play
+        - listitem [ref=f1e29]:
+          - link "QA05 two-device score conflict Pool play" [ref=f1e30] [cursor=pointer]:
+            - /url: /admin/tournaments/c416abe5-d5f5-4d2c-bdb1-b86df4ec85b1
+            - generic [ref=f1e31]: QA05 two-device score conflict
+            - generic [ref=f1e33]: Pool play
+        - listitem [ref=f1e36]:
+          - link "QA05 manual paste and header dummy Draft" [ref=f1e37] [cursor=pointer]:
+            - /url: /admin/tournaments/0e8e97a8-84da-44ba-957b-81a77ed38541
+            - generic [ref=f1e38]: QA05 manual paste and header dummy
+            - generic [ref=f1e40]: Draft
+        - listitem [ref=f1e43]:
+          - link "QA05 active layout test Pool play" [ref=f1e44] [cursor=pointer]:
+            - /url: /admin/tournaments/287181c2-1282-45a5-99e1-edf087f1b599
+            - generic [ref=f1e45]: QA05 active layout test
+            - generic [ref=f1e47]: Pool play
+        - listitem [ref=f1e50]:
+          - link "QA05 active layout test Pool play" [ref=f1e51] [cursor=pointer]:
+            - /url: /admin/tournaments/ec4adf92-296b-40e9-bc58-53325ddc6b25
+            - generic [ref=f1e52]: QA05 active layout test
+            - generic [ref=f1e54]: Pool play
+        - listitem [ref=f1e57]:
+          - link "QA05 COMPRESSED TEST ONLY — 32 teams Knockout" [ref=f1e58] [cursor=pointer]:
+            - /url: /admin/tournaments/677911e1-4517-4ea6-97f3-83ae67e24cec
+            - generic [ref=f1e59]: QA05 COMPRESSED TEST ONLY — 32 teams
+            - generic [ref=f1e61]: Knockout
+        - listitem [ref=f1e64]:
+          - link "QA05 COMPRESSED TEST ONLY — 32 teams Pool play" [ref=f1e65] [cursor=pointer]:
+            - /url: /admin/tournaments/3bba7f13-4fa9-42b4-b9cf-648c687c92ea
+            - generic [ref=f1e66]: QA05 COMPRESSED TEST ONLY — 32 teams
+            - generic [ref=f1e68]: Pool play
+        - listitem [ref=f1e71]:
+          - link "T4 dummy review Knockout" [ref=f1e72] [cursor=pointer]:
+            - /url: /admin/tournaments/a9eaa1bd-0583-49aa-be1e-1ba82b0c0c33
+            - generic [ref=f1e73]: T4 dummy review
+            - generic [ref=f1e75]: Knockout
+        - listitem [ref=f1e78]:
+          - link "T4 dummy review Knockout" [ref=f1e79] [cursor=pointer]:
+            - /url: /admin/tournaments/f8925578-38c2-41c2-9e84-5a930b79ad38
+            - generic [ref=f1e80]: T4 dummy review
+            - generic [ref=f1e82]: Knockout
+        - listitem [ref=f1e85]:
+          - link "T4 dummy review Knockout" [ref=f1e86] [cursor=pointer]:
+            - /url: /admin/tournaments/b3acd278-d02d-4fc2-9d9c-1e63dba6edff
+            - generic [ref=f1e87]: T4 dummy review
+            - generic [ref=f1e89]: Knockout
+        - listitem [ref=f1e92]:
+          - link "T5 dummy public cup Pool play" [ref=f1e93] [cursor=pointer]:
+            - /url: /admin/tournaments/8a8a5554-ee79-4c40-8bb5-33d9ccf80b24
+            - generic [ref=f1e94]: T5 dummy public cup
+            - generic [ref=f1e96]: Pool play
+        - listitem [ref=f1e99]:
+          - link "T5 dummy public cup Knockout" [ref=f1e100] [cursor=pointer]:
+            - /url: /admin/tournaments/968ea043-8691-4b08-af1f-95016a32f9d4
+            - generic [ref=f1e101]: T5 dummy public cup
+            - generic [ref=f1e103]: Knockout
+        - listitem [ref=f1e106]:
+          - link "T5 dummy public cup Pool play" [ref=f1e107] [cursor=pointer]:
+            - /url: /admin/tournaments/263880f1-55b5-453b-b7f1-331693af2f2a
+            - generic [ref=f1e108]: T5 dummy public cup
+            - generic [ref=f1e110]: Pool play
+        - listitem [ref=f1e113]:
+          - link "Dummy competing draw Pool play" [ref=f1e114] [cursor=pointer]:
+            - /url: /admin/tournaments/86d07c18-0441-46bc-974d-a40433c41cb5
+            - generic [ref=f1e115]: Dummy competing draw
+            - generic [ref=f1e117]: Pool play
+        - listitem [ref=f1e120]:
+          - link "Dummy draw 1796465779801 Pool play" [ref=f1e121] [cursor=pointer]:
+            - /url: /admin/tournaments/7450f223-f4c6-4545-a74a-f545f669d226
+            - generic [ref=f1e122]: Dummy draw 1796465779801
+            - generic [ref=f1e124]: Pool play
+        - listitem [ref=f1e127]:
+          - link "Dummy draw 1796465778985 Pool play" [ref=f1e128] [cursor=pointer]:
+            - /url: /admin/tournaments/b09e3d35-cc9a-4795-943a-a2a8169aaf76
+            - generic [ref=f1e129]: Dummy draw 1796465778985
+            - generic [ref=f1e131]: Pool play
+        - listitem [ref=f1e134]:
+          - link "Dummy draw 1796465776054 Pool play" [ref=f1e135] [cursor=pointer]:
+            - /url: /admin/tournaments/58c264f0-5b7c-4eca-abea-d44c5162ab8e
+            - generic [ref=f1e136]: Dummy draw 1796465776054
+            - generic [ref=f1e138]: Pool play
+        - listitem [ref=f1e141]:
+          - link "Dummy draw 1796465774582 Pool play" [ref=f1e142] [cursor=pointer]:
+            - /url: /admin/tournaments/20c30017-b014-4fd2-9e65-90b911fb5932
+            - generic [ref=f1e143]: Dummy draw 1796465774582
+            - generic [ref=f1e145]: Pool play
+        - listitem [ref=f1e148]:
+          - link "Dummy Stale 1796465774527 Draft" [ref=f1e149] [cursor=pointer]:
+            - /url: /admin/tournaments/b2b888d0-20a7-4d3d-b829-45fec61bfbac
+            - generic [ref=f1e150]: Dummy Stale 1796465774527
+            - generic [ref=f1e152]: Draft
+        - listitem [ref=f1e155]:
+          - link "Dummy Cup 1796465771670 2027-01-15 Draft" [ref=f1e156] [cursor=pointer]:
+            - /url: /admin/tournaments/24bcb1bd-06e3-4f3c-9204-8b182fed9b9a
+            - generic [ref=f1e157]:
+              - generic [ref=f1e158]: Dummy Cup 1796465771670
+              - generic [ref=f1e159]: 2027-01-15
+            - generic [ref=f1e160]: Draft
+        - listitem [ref=f1e163]:
+          - link "T3 dummy desk Pool play" [ref=f1e164] [cursor=pointer]:
+            - /url: /admin/tournaments/52bd884b-cdbf-4699-a203-14f55ee1b9b3
+            - generic [ref=f1e165]: T3 dummy desk
+            - generic [ref=f1e167]: Pool play
+        - listitem [ref=f1e170]:
+          - link "T3 dummy desk Pool play" [ref=f1e171] [cursor=pointer]:
+            - /url: /admin/tournaments/da20b610-3767-45ce-aa7a-0b4a57bc858e
+            - generic [ref=f1e172]: T3 dummy desk
+            - generic [ref=f1e174]: Pool play
+        - listitem [ref=f1e177]:
+          - link "T4 dummy review Knockout" [ref=f1e178] [cursor=pointer]:
+            - /url: /admin/tournaments/e1e4326a-d586-40ca-bf42-2c4aefcef622
+            - generic [ref=f1e179]: T4 dummy review
+            - generic [ref=f1e181]: Knockout
+        - listitem [ref=f1e184]:
+          - link "T4 dummy review Pool play" [ref=f1e185] [cursor=pointer]:
+            - /url: /admin/tournaments/d49f1339-9e9b-4fe7-8cae-8e2f8556a6f7
+            - generic [ref=f1e186]: T4 dummy review
+            - generic [ref=f1e188]: Pool play
+        - listitem [ref=f1e191]:
+          - link "T4 dummy review Pool play" [ref=f1e192] [cursor=pointer]:
+            - /url: /admin/tournaments/04a7c476-73d8-4887-882a-7175e6bb4ad6
+            - generic [ref=f1e193]: T4 dummy review
+            - generic [ref=f1e195]: Pool play
+        - listitem [ref=f1e198]:
+          - link "T7 dummy cup Draft" [ref=f1e199] [cursor=pointer]:
+            - /url: /admin/tournaments/af839a64-a76d-425c-b2c7-9b032c606a70
+            - generic [ref=f1e200]: T7 dummy cup
+            - generic [ref=f1e202]: Draft
+        - listitem [ref=f1e205]:
+          - link "T7 dummy cup Pool play" [ref=f1e206] [cursor=pointer]:
+            - /url: /admin/tournaments/52f40027-23ec-4936-a29b-3180a0eeccd2
+            - generic [ref=f1e207]: T7 dummy cup
+            - generic [ref=f1e209]: Pool play
+        - listitem [ref=f1e212]:
+          - link "T7 dummy cup Pool play" [ref=f1e213] [cursor=pointer]:
+            - /url: /admin/tournaments/ead77d73-fc63-40a1-85b3-30de63c81bdb
+            - generic [ref=f1e214]: T7 dummy cup
+            - generic [ref=f1e216]: Pool play
+        - listitem [ref=f1e219]:
+          - link "T7 dummy new cup Draft" [ref=f1e220] [cursor=pointer]:
+            - /url: /admin/tournaments/cde1021b-c145-468d-96f3-7e230945b426
+            - generic [ref=f1e221]: T7 dummy new cup
+            - generic [ref=f1e223]: Draft
+        - listitem [ref=f1e226]:
+          - link "T7 dummy courts Pool play" [ref=f1e227] [cursor=pointer]:
+            - /url: /admin/tournaments/117a851c-134e-4cf9-9474-f7853ab871df
+            - generic [ref=f1e228]: T7 dummy courts
+            - generic [ref=f1e230]: Pool play
+        - listitem [ref=f1e233]:
+          - link "T7 dummy courts Pool play" [ref=f1e234] [cursor=pointer]:
+            - /url: /admin/tournaments/085cbad9-0f9d-4c58-90cc-878af5fd7d33
+            - generic [ref=f1e235]: T7 dummy courts
+            - generic [ref=f1e237]: Pool play
+        - listitem [ref=f1e240]:
+          - link "Changed Pool play" [ref=f1e241] [cursor=pointer]:
+            - /url: /admin/tournaments/1b2a8d50-1398-498a-b452-a2a962ce6fa0
+            - generic [ref=f1e242]: Changed
+            - generic [ref=f1e244]: Pool play
+        - listitem [ref=f1e247]:
+          - link "Upload dummy 1796465706455 Draft" [ref=f1e248] [cursor=pointer]:
+            - /url: /admin/tournaments/7973bd36-b114-4658-9ec2-f22440e3c3eb
+            - generic [ref=f1e249]: Upload dummy 1796465706455
+            - generic [ref=f1e251]: Draft
+        - listitem [ref=f1e254]:
+          - link "Upload dummy 1796465704837 Draft" [ref=f1e255] [cursor=pointer]:
+            - /url: /admin/tournaments/552864cd-7c27-4c87-97f8-be9e6d2c8e2c
+            - generic [ref=f1e256]: Upload dummy 1796465704837
+            - generic [ref=f1e258]: Draft
+        - listitem [ref=f1e261]:
+          - link "Upload dummy 1796465701468 Draft" [ref=f1e262] [cursor=pointer]:
+            - /url: /admin/tournaments/a02b7a30-ef22-4dfd-bcb8-6f423495b341
+            - generic [ref=f1e263]: Upload dummy 1796465701468
+            - generic [ref=f1e265]: Draft
+        - listitem [ref=f1e268]:
+          - link "Upload dummy 1796465700239 Draft" [ref=f1e269] [cursor=pointer]:
+            - /url: /admin/tournaments/edc7a0cc-d2d5-4bef-a47d-bc55f6883487
+            - generic [ref=f1e270]: Upload dummy 1796465700239
+            - generic [ref=f1e272]: Draft
+        - listitem [ref=f1e275]:
+          - link "Upload dummy 1796465698003 Draft" [ref=f1e276] [cursor=pointer]:
+            - /url: /admin/tournaments/592d8739-9ea9-46c8-933d-c02c65f5055b
+            - generic [ref=f1e277]: Upload dummy 1796465698003
+            - generic [ref=f1e279]: Draft
+        - listitem [ref=f1e282]:
+          - link "Upload dummy 1796465695700 Draft" [ref=f1e283] [cursor=pointer]:
+            - /url: /admin/tournaments/4a4d03bf-a800-4ca2-a068-f7f97e53e75e
+            - generic [ref=f1e284]: Upload dummy 1796465695700
+            - generic [ref=f1e286]: Draft
+        - listitem [ref=f1e289]:
+          - link "Upload dummy 1796465692536 Draft" [ref=f1e290] [cursor=pointer]:
+            - /url: /admin/tournaments/80a02e67-c1ea-4211-834d-bcc5a2da43d6
+            - generic [ref=f1e291]: Upload dummy 1796465692536
+            - generic [ref=f1e293]: Draft
+        - listitem [ref=f1e296]:
+          - link "T5 dummy public cup Pool play" [ref=f1e297] [cursor=pointer]:
+            - /url: /admin/tournaments/ea3bbd3e-d3d1-4b61-98f9-806cb263d96a
+            - generic [ref=f1e298]: T5 dummy public cup
+            - generic [ref=f1e300]: Pool play
+        - listitem [ref=f1e303]:
+          - link "T5 dummy public cup Knockout" [ref=f1e304] [cursor=pointer]:
+            - /url: /admin/tournaments/87779aa9-9eb8-456f-9595-4645bf44951b
+            - generic [ref=f1e305]: T5 dummy public cup
+            - generic [ref=f1e307]: Knockout
+        - listitem [ref=f1e310]:
+          - link "T5 dummy public cup Pool play" [ref=f1e311] [cursor=pointer]:
+            - /url: /admin/tournaments/8767d342-bacb-43e5-93a4-147b940f29ea
+            - generic [ref=f1e312]: T5 dummy public cup
+            - generic [ref=f1e314]: Pool play
+        - listitem [ref=f1e317]:
+          - link "Dummy competing draw Pool play" [ref=f1e318] [cursor=pointer]:
+            - /url: /admin/tournaments/bb9805cb-6332-406c-844b-184dbea58712
+            - generic [ref=f1e319]: Dummy competing draw
+            - generic [ref=f1e321]: Pool play
+        - listitem [ref=f1e324]:
+          - link "Dummy draw 1796452186205 Pool play" [ref=f1e325] [cursor=pointer]:
+            - /url: /admin/tournaments/806fa5a1-8c5a-4774-95f8-d91a64e997fd
+            - generic [ref=f1e326]: Dummy draw 1796452186205
+            - generic [ref=f1e328]: Pool play
+        - listitem [ref=f1e331]:
+          - link "Dummy draw 1796452186020 Pool play" [ref=f1e332] [cursor=pointer]:
+            - /url: /admin/tournaments/144aa5a7-47df-494c-b5c4-6067ec1e5b9f
+            - generic [ref=f1e333]: Dummy draw 1796452186020
+            - generic [ref=f1e335]: Pool play
+        - listitem [ref=f1e338]:
+          - link "Dummy draw 1796452182690 Pool play" [ref=f1e339] [cursor=pointer]:
+            - /url: /admin/tournaments/3ac692ad-0e85-4dc9-ae5b-382947f77f70
+            - generic [ref=f1e340]: Dummy draw 1796452182690
+            - generic [ref=f1e342]: Pool play
+        - listitem [ref=f1e345]:
+          - link "Dummy draw 1796452181747 Pool play" [ref=f1e346] [cursor=pointer]:
+            - /url: /admin/tournaments/a710dbdd-0d03-4de2-a42e-9a27a5f4bdc5
+            - generic [ref=f1e347]: Dummy draw 1796452181747
+            - generic [ref=f1e349]: Pool play
+        - listitem [ref=f1e352]:
+          - link "Dummy Stale 1796452179761 Draft" [ref=f1e353] [cursor=pointer]:
+            - /url: /admin/tournaments/c0741992-5ad4-40c3-9df3-af0391a603b7
+            - generic [ref=f1e354]: Dummy Stale 1796452179761
+            - generic [ref=f1e356]: Draft
+        - listitem [ref=f1e359]:
+          - link "Dummy Cup 1796452177443 2027-01-15 Draft" [ref=f1e360] [cursor=pointer]:
+            - /url: /admin/tournaments/096e9985-7f57-4497-8ba4-4e190046ac5b
+            - generic [ref=f1e361]:
+              - generic [ref=f1e362]: Dummy Cup 1796452177443
+              - generic [ref=f1e363]: 2027-01-15
+            - generic [ref=f1e364]: Draft
+        - listitem [ref=f1e367]:
+          - link "T3 dummy desk Pool play" [ref=f1e368] [cursor=pointer]:
+            - /url: /admin/tournaments/afe0f0d3-368f-4255-9e42-137ef6b718c5
+            - generic [ref=f1e369]: T3 dummy desk
+            - generic [ref=f1e371]: Pool play
+        - listitem [ref=f1e374]:
+          - link "T3 dummy desk Pool play" [ref=f1e375] [cursor=pointer]:
+            - /url: /admin/tournaments/63f6187b-890b-4d4b-9497-98766ca44899
+            - generic [ref=f1e376]: T3 dummy desk
+            - generic [ref=f1e378]: Pool play
+        - listitem [ref=f1e381]:
+          - link "T4 dummy review Knockout" [ref=f1e382] [cursor=pointer]:
+            - /url: /admin/tournaments/a2571796-5a08-4e33-936a-e14cacbe61ee
+            - generic [ref=f1e383]: T4 dummy review
+            - generic [ref=f1e385]: Knockout
+        - listitem [ref=f1e388]:
+          - link "T4 dummy review Pool play" [ref=f1e389] [cursor=pointer]:
+            - /url: /admin/tournaments/311e7369-1e47-4352-97ce-35ae39ac32b9
+            - generic [ref=f1e390]: T4 dummy review
+            - generic [ref=f1e392]: Pool play
+        - listitem [ref=f1e395]:
+          - link "T4 dummy review Knockout" [ref=f1e396] [cursor=pointer]:
+            - /url: /admin/tournaments/394efbd6-7f9d-4088-a32c-db3f336d9ae2
+            - generic [ref=f1e397]: T4 dummy review
+            - generic [ref=f1e399]: Knockout
+        - listitem [ref=f1e402]:
+          - link "T7 dummy cup Draft" [ref=f1e403] [cursor=pointer]:
+            - /url: /admin/tournaments/ed23271c-45ac-4220-8c3b-c510a22129b0
+            - generic [ref=f1e404]: T7 dummy cup
+            - generic [ref=f1e406]: Draft
+        - listitem [ref=f1e409]:
+          - link "T7 dummy cup Pool play" [ref=f1e410] [cursor=pointer]:
+            - /url: /admin/tournaments/cf57afa9-9e4f-495e-9272-4b7ae3f7bb69
+            - generic [ref=f1e411]: T7 dummy cup
+            - generic [ref=f1e413]: Pool play
+        - listitem [ref=f1e416]:
+          - link "T7 dummy cup Pool play" [ref=f1e417] [cursor=pointer]:
+            - /url: /admin/tournaments/10d0fae7-c4ce-44bc-93ba-9b113fb3a533
+            - generic [ref=f1e418]: T7 dummy cup
+            - generic [ref=f1e420]: Pool play
+        - listitem [ref=f1e423]:
+          - link "T7 dummy new cup Draft" [ref=f1e424] [cursor=pointer]:
+            - /url: /admin/tournaments/49737807-a47e-41df-a36e-76c65af3a2b8
+            - generic [ref=f1e425]: T7 dummy new cup
+            - generic [ref=f1e427]: Draft
+        - listitem [ref=f1e430]:
+          - link "T7 dummy courts Pool play" [ref=f1e431] [cursor=pointer]:
+            - /url: /admin/tournaments/0d38ea34-684d-477d-a331-f0729417d366
+            - generic [ref=f1e432]: T7 dummy courts
+            - generic [ref=f1e434]: Pool play
+        - listitem [ref=f1e437]:
+          - link "T7 dummy courts Pool play" [ref=f1e438] [cursor=pointer]:
+            - /url: /admin/tournaments/be56418c-bc84-4235-909b-2f7d095654f2
+            - generic [ref=f1e439]: T7 dummy courts
+            - generic [ref=f1e441]: Pool play
+        - listitem [ref=f1e444]:
+          - link "Changed Pool play" [ref=f1e445] [cursor=pointer]:
+            - /url: /admin/tournaments/09365483-33cb-4bde-9628-7b3ae063e0a0
+            - generic [ref=f1e446]: Changed
+            - generic [ref=f1e448]: Pool play
+        - listitem [ref=f1e451]:
+          - link "Upload dummy 1796452108046 Draft" [ref=f1e452] [cursor=pointer]:
+            - /url: /admin/tournaments/a40fdc5d-3d58-48e5-885a-3f1193c65075
+            - generic [ref=f1e453]: Upload dummy 1796452108046
+            - generic [ref=f1e455]: Draft
+        - listitem [ref=f1e458]:
+          - link "Upload dummy 1796452106120 Draft" [ref=f1e459] [cursor=pointer]:
+            - /url: /admin/tournaments/acb711bd-0601-48c7-bf73-f32438454d5b
+            - generic [ref=f1e460]: Upload dummy 1796452106120
+            - generic [ref=f1e462]: Draft
+        - listitem [ref=f1e465]:
+          - link "Upload dummy 1796452103456 Draft" [ref=f1e466] [cursor=pointer]:
+            - /url: /admin/tournaments/621c58bf-3db3-4544-968f-a0517fe9b5b3
+            - generic [ref=f1e467]: Upload dummy 1796452103456
+            - generic [ref=f1e469]: Draft
+        - listitem [ref=f1e472]:
+          - link "Upload dummy 1796452101544 Draft" [ref=f1e473] [cursor=pointer]:
+            - /url: /admin/tournaments/c2e1b96e-85c1-4f73-bf1b-46a063f0c363
+            - generic [ref=f1e474]: Upload dummy 1796452101544
+            - generic [ref=f1e476]: Draft
+        - listitem [ref=f1e479]:
+          - link "Upload dummy 1796452099419 Draft" [ref=f1e480] [cursor=pointer]:
+            - /url: /admin/tournaments/88cf7557-d7d6-4fec-a749-5d5c3aea962b
+            - generic [ref=f1e481]: Upload dummy 1796452099419
+            - generic [ref=f1e483]: Draft
+        - listitem [ref=f1e486]:
+          - link "Upload dummy 1796452097110 Draft" [ref=f1e487] [cursor=pointer]:
+            - /url: /admin/tournaments/eff285e7-f739-408f-8f15-c12e0f0b2bf5
+            - generic [ref=f1e488]: Upload dummy 1796452097110
+            - generic [ref=f1e490]: Draft
+        - listitem [ref=f1e493]:
+          - link "Upload dummy 1796452094012 Draft" [ref=f1e494] [cursor=pointer]:
+            - /url: /admin/tournaments/0af915bd-1b10-499d-a2d1-d1814885d568
+            - generic [ref=f1e495]: Upload dummy 1796452094012
+            - generic [ref=f1e497]: Draft
+        - listitem [ref=f1e500]:
+          - link "T5 dummy public cup Pool play" [ref=f1e501] [cursor=pointer]:
+            - /url: /admin/tournaments/aa4da470-110c-4cc3-ac26-0c9fe483f74e
+            - generic [ref=f1e502]: T5 dummy public cup
+            - generic [ref=f1e504]: Pool play
+        - listitem [ref=f1e507]:
+          - link "T5 dummy public cup Knockout" [ref=f1e508] [cursor=pointer]:
+            - /url: /admin/tournaments/922e67ff-294f-4a5d-8ab5-7fd294be6cde
+            - generic [ref=f1e509]: T5 dummy public cup
+            - generic [ref=f1e511]: Knockout
+        - listitem [ref=f1e514]:
+          - link "Dummy competing draw Pool play" [ref=f1e515] [cursor=pointer]:
+            - /url: /admin/tournaments/b861d170-903d-41e3-9be0-021914941df2
+            - generic [ref=f1e516]: Dummy competing draw
+            - generic [ref=f1e518]: Pool play
+        - listitem [ref=f1e521]:
+          - link "T5 dummy public cup Pool play" [ref=f1e522] [cursor=pointer]:
+            - /url: /admin/tournaments/0280be47-e8f8-4b1a-ae0e-902b67a548a6
+            - generic [ref=f1e523]: T5 dummy public cup
+            - generic [ref=f1e525]: Pool play
+        - listitem [ref=f1e528]:
+          - link "Dummy draw 1796451836724 Pool play" [ref=f1e529] [cursor=pointer]:
+            - /url: /admin/tournaments/8d993933-3126-4806-8f9e-c35a1d7db884
+            - generic [ref=f1e530]: Dummy draw 1796451836724
+            - generic [ref=f1e532]: Pool play
+        - listitem [ref=f1e535]:
+          - link "Dummy draw 1796451835646 Pool play" [ref=f1e536] [cursor=pointer]:
+            - /url: /admin/tournaments/b43bd526-80f8-47d9-90c0-37a1d343a4a9
+            - generic [ref=f1e537]: Dummy draw 1796451835646
+            - generic [ref=f1e539]: Pool play
+        - listitem [ref=f1e542]:
+          - link "Dummy draw 1796451831847 Pool play" [ref=f1e543] [cursor=pointer]:
+            - /url: /admin/tournaments/382147e9-39f9-445b-9f8b-5b834c556c7b
+            - generic [ref=f1e544]: Dummy draw 1796451831847
+            - generic [ref=f1e546]: Pool play
+        - listitem [ref=f1e549]:
+          - link "Dummy draw 1796451830739 Pool play" [ref=f1e550] [cursor=pointer]:
+            - /url: /admin/tournaments/ee67e0f4-3c74-42c5-9683-691470e561db
+            - generic [ref=f1e551]: Dummy draw 1796451830739
+            - generic [ref=f1e553]: Pool play
+        - listitem [ref=f1e556]:
+          - link "Dummy Stale 1796451829187 Draft" [ref=f1e557] [cursor=pointer]:
+            - /url: /admin/tournaments/7ccb1e8b-92dc-45ad-ab67-f0c547cdd004
+            - generic [ref=f1e558]: Dummy Stale 1796451829187
+            - generic [ref=f1e560]: Draft
+        - listitem [ref=f1e563]:
+          - link "Dummy Cup 1796451827116 2027-01-15 Draft" [ref=f1e564] [cursor=pointer]:
+            - /url: /admin/tournaments/3cc75b1f-13b4-453f-b37a-8e4c13363369
+            - generic [ref=f1e565]:
+              - generic [ref=f1e566]: Dummy Cup 1796451827116
+              - generic [ref=f1e567]: 2027-01-15
+            - generic [ref=f1e568]: Draft
+        - listitem [ref=f1e571]:
+          - link "Changed Pool play" [ref=f1e572] [cursor=pointer]:
+            - /url: /admin/tournaments/a638f3f5-270b-42a1-a265-7e1efe91dc92
+            - generic [ref=f1e573]: Changed
+            - generic [ref=f1e575]: Pool play
+        - listitem [ref=f1e578]:
+          - link "Upload dummy 1796451824488 Draft" [ref=f1e579] [cursor=pointer]:
+            - /url: /admin/tournaments/18814bdd-b8e3-4e06-a201-f17c0a29337e
+            - generic [ref=f1e580]: Upload dummy 1796451824488
+            - generic [ref=f1e582]: Draft
+        - listitem [ref=f1e585]:
+          - link "Upload dummy 1796451822938 Draft" [ref=f1e586] [cursor=pointer]:
+            - /url: /admin/tournaments/3750e746-7a8a-4571-89e5-5632a9af234e
+            - generic [ref=f1e587]: Upload dummy 1796451822938
+            - generic [ref=f1e589]: Draft
+        - listitem [ref=f1e592]:
+          - link "Upload dummy 1796451822896 Draft" [ref=f1e593] [cursor=pointer]:
+            - /url: /admin/tournaments/50cb5287-dca6-45e1-b7b0-e74fea0e9cdc
+            - generic [ref=f1e594]: Upload dummy 1796451822896
+            - generic [ref=f1e596]: Draft
+        - listitem [ref=f1e599]:
+          - link "Upload dummy 1796451821601 Draft" [ref=f1e600] [cursor=pointer]:
+            - /url: /admin/tournaments/ad0b29c7-7d0e-40a4-908a-2cf70ab68b66
+            - generic [ref=f1e601]: Upload dummy 1796451821601
+            - generic [ref=f1e603]: Draft
+        - listitem [ref=f1e606]:
+          - link "Upload dummy 1796451819985 Draft" [ref=f1e607] [cursor=pointer]:
+            - /url: /admin/tournaments/a10ee21e-8f71-485f-bcfd-8ad77453d25b
+            - generic [ref=f1e608]: Upload dummy 1796451819985
+            - generic [ref=f1e610]: Draft
+        - listitem [ref=f1e613]:
+          - link "Upload dummy 1796451819984 Draft" [ref=f1e614] [cursor=pointer]:
+            - /url: /admin/tournaments/18f05d69-e732-4b91-8efe-af1eff9da2fa
+            - generic [ref=f1e615]: Upload dummy 1796451819984
+            - generic [ref=f1e617]: Draft
+        - listitem [ref=f1e620]:
+          - link "Upload dummy 1796451819979 Draft" [ref=f1e621] [cursor=pointer]:
+            - /url: /admin/tournaments/24d17f47-fe96-4c24-85be-aca35590d4b3
+            - generic [ref=f1e622]: Upload dummy 1796451819979
+            - generic [ref=f1e624]: Draft
+        - listitem [ref=f1e627]:
+          - link "T5 dummy public cup Pool play" [ref=f1e628] [cursor=pointer]:
+            - /url: /admin/tournaments/96889543-5e7d-47f2-9f3b-0a19a75d0eb6
+            - generic [ref=f1e629]: T5 dummy public cup
+            - generic [ref=f1e631]: Pool play
+        - listitem [ref=f1e634]:
+          - link "T5 dummy public cup Knockout" [ref=f1e635] [cursor=pointer]:
+            - /url: /admin/tournaments/ad869670-8fa0-4e35-8c52-4c3b40c7de13
+            - generic [ref=f1e636]: T5 dummy public cup
+            - generic [ref=f1e638]: Knockout
+        - listitem [ref=f1e641]:
+          - link "T5 dummy public cup Pool play" [ref=f1e642] [cursor=pointer]:
+            - /url: /admin/tournaments/f0ff02a5-e60c-4d73-8e00-a36aa0c1bac1
+            - generic [ref=f1e643]: T5 dummy public cup
+            - generic [ref=f1e645]: Pool play
+        - listitem [ref=f1e648]:
+          - link "Dummy competing draw Pool play" [ref=f1e649] [cursor=pointer]:
+            - /url: /admin/tournaments/f9276812-193d-4ccd-a561-0343774a0cff
+            - generic [ref=f1e650]: Dummy competing draw
+            - generic [ref=f1e652]: Pool play
+        - listitem [ref=f1e655]:
+          - link "Dummy draw 1796451787921 Pool play" [ref=f1e656] [cursor=pointer]:
+            - /url: /admin/tournaments/3274b24b-aff5-4839-ab03-3b17dab4b75d
+            - generic [ref=f1e657]: Dummy draw 1796451787921
+            - generic [ref=f1e659]: Pool play
+        - listitem [ref=f1e662]:
+          - link "Dummy draw 1796451786527 Pool play" [ref=f1e663] [cursor=pointer]:
+            - /url: /admin/tournaments/99ad6756-4caa-41f3-a836-e101ae3fc93d
+            - generic [ref=f1e664]: Dummy draw 1796451786527
+            - generic [ref=f1e666]: Pool play
+        - listitem [ref=f1e669]:
+          - link "Dummy draw 1796451782764 Pool play" [ref=f1e670] [cursor=pointer]:
+            - /url: /admin/tournaments/847839bb-eb36-482c-80e3-d13081ca13a6
+            - generic [ref=f1e671]: Dummy draw 1796451782764
+            - generic [ref=f1e673]: Pool play
+        - listitem [ref=f1e676]:
+          - link "Dummy draw 1796451782740 Pool play" [ref=f1e677] [cursor=pointer]:
+            - /url: /admin/tournaments/72468e46-4f29-4e98-a9ae-8e5eb14f869b
+            - generic [ref=f1e678]: Dummy draw 1796451782740
+            - generic [ref=f1e680]: Pool play
+        - listitem [ref=f1e683]:
+          - link "Dummy Stale 1796451780424 Draft" [ref=f1e684] [cursor=pointer]:
+            - /url: /admin/tournaments/c37a0dd8-7ce6-40a8-9373-e98656aab826
+            - generic [ref=f1e685]: Dummy Stale 1796451780424
+            - generic [ref=f1e687]: Draft
+        - listitem [ref=f1e690]:
+          - link "Dummy Cup 1796451778739 Draft" [ref=f1e691] [cursor=pointer]:
+            - /url: /admin/tournaments/bc35b669-b4e3-4de7-af44-d0f32657af8c
+            - generic [ref=f1e692]: Dummy Cup 1796451778739
+            - generic [ref=f1e694]: Draft
+        - listitem [ref=f1e697]:
+          - link "Changed Pool play" [ref=f1e698] [cursor=pointer]:
+            - /url: /admin/tournaments/435ef2a9-c2e7-4b30-87fd-54cb4c3f0b52
+            - generic [ref=f1e699]: Changed
+            - generic [ref=f1e701]: Pool play
+        - listitem [ref=f1e704]:
+          - link "Upload dummy 1796451774715 Draft" [ref=f1e705] [cursor=pointer]:
+            - /url: /admin/tournaments/42658b0d-eb29-4f46-a188-c04487e08a9c
+            - generic [ref=f1e706]: Upload dummy 1796451774715
+            - generic [ref=f1e708]: Draft
+        - listitem [ref=f1e711]:
+          - link "Upload dummy 1796451774218 Draft" [ref=f1e712] [cursor=pointer]:
+            - /url: /admin/tournaments/3f6ce7f0-0201-4460-b4f8-310f8e9a95bd
+            - generic [ref=f1e713]: Upload dummy 1796451774218
+            - generic [ref=f1e715]: Draft
+        - listitem [ref=f1e718]:
+          - link "Upload dummy 1796451770515 Draft" [ref=f1e719] [cursor=pointer]:
+            - /url: /admin/tournaments/a383560e-0809-4dad-88f9-a7a5eaba4c74
+            - generic [ref=f1e720]: Upload dummy 1796451770515
+            - generic [ref=f1e722]: Draft
+        - listitem [ref=f1e725]:
+          - link "Upload dummy 1796451770514 Draft" [ref=f1e726] [cursor=pointer]:
+            - /url: /admin/tournaments/00b68d39-70e1-4949-a1e0-6c16914ace67
+            - generic [ref=f1e727]: Upload dummy 1796451770514
+            - generic [ref=f1e729]: Draft
+        - listitem [ref=f1e732]:
+          - link "Upload dummy 1796451767325 Draft" [ref=f1e733] [cursor=pointer]:
+            - /url: /admin/tournaments/de56f448-eb3f-456d-b3d1-98039a3cdc43
+            - generic [ref=f1e734]: Upload dummy 1796451767325
+            - generic [ref=f1e736]: Draft
+        - listitem [ref=f1e739]:
+          - link "Upload dummy 1796451767325 Draft" [ref=f1e740] [cursor=pointer]:
+            - /url: /admin/tournaments/3107e2c1-d2fc-4f7b-aa54-7bf43ec3c1a0
+            - generic [ref=f1e741]: Upload dummy 1796451767325
+            - generic [ref=f1e743]: Draft
+        - listitem [ref=f1e746]:
+          - link "Upload dummy 1796451767325 Draft" [ref=f1e747] [cursor=pointer]:
+            - /url: /admin/tournaments/6a31314e-166c-4c90-975d-df585a6a927d
+            - generic [ref=f1e748]: Upload dummy 1796451767325
+            - generic [ref=f1e750]: Draft
+        - listitem [ref=f1e753]:
+          - link "T5 dummy public cup Pool play" [ref=f1e754] [cursor=pointer]:
+            - /url: /admin/tournaments/6f9fb27f-1404-4e21-8eac-f303db565020
+            - generic [ref=f1e755]: T5 dummy public cup
+            - generic [ref=f1e757]: Pool play
+        - listitem [ref=f1e760]:
+          - link "Upload dummy 1796451654481 Draft" [ref=f1e761] [cursor=pointer]:
+            - /url: /admin/tournaments/19b41ecc-801c-426f-8cf4-4309fe254c75
+            - generic [ref=f1e762]: Upload dummy 1796451654481
+            - generic [ref=f1e764]: Draft
+        - listitem [ref=f1e767]:
+          - link "Changed Draft" [ref=f1e768] [cursor=pointer]:
+            - /url: /admin/tournaments/5fdd07e3-a659-4759-aff5-f3fe24e43ca3
+            - generic [ref=f1e769]: Changed
+            - generic [ref=f1e771]: Draft
+        - listitem [ref=f1e774]:
+          - link "Upload dummy 1796451648328 Draft" [ref=f1e775] [cursor=pointer]:
+            - /url: /admin/tournaments/ff2addeb-b97b-4146-b9a8-b3643a16f893
+            - generic [ref=f1e776]: Upload dummy 1796451648328
+            - generic [ref=f1e778]: Draft
+        - listitem [ref=f1e781]:
+          - link "Upload dummy 1796451648327 Draft" [ref=f1e782] [cursor=pointer]:
+            - /url: /admin/tournaments/2c3a5bcf-64a5-4e1d-b09b-4075f8be8372
+            - generic [ref=f1e783]: Upload dummy 1796451648327
+            - generic [ref=f1e785]: Draft
+        - listitem [ref=f1e788]:
+          - link "Upload dummy 1796451648090 Draft" [ref=f1e789] [cursor=pointer]:
+            - /url: /admin/tournaments/48c84f12-77a0-4dd4-b678-fa1a47f1a21a
+            - generic [ref=f1e790]: Upload dummy 1796451648090
+            - generic [ref=f1e792]: Draft
+        - listitem [ref=f1e795]:
+          - link "Upload dummy 1796451644822 Draft" [ref=f1e796] [cursor=pointer]:
+            - /url: /admin/tournaments/3a101485-9f38-4a98-ad8b-817acc83a356
+            - generic [ref=f1e797]: Upload dummy 1796451644822
+            - generic [ref=f1e799]: Draft
+        - listitem [ref=f1e802]:
+          - link "Upload dummy 1796451644821 Draft" [ref=f1e803] [cursor=pointer]:
+            - /url: /admin/tournaments/d9306bf6-ef25-4bc8-b6bc-0c310a39f4d0
+            - generic [ref=f1e804]: Upload dummy 1796451644821
+            - generic [ref=f1e806]: Draft
+        - listitem [ref=f1e809]:
+          - link "Upload dummy 1796451644821 Draft" [ref=f1e810] [cursor=pointer]:
+            - /url: /admin/tournaments/cd06c9fc-aa57-4624-a5a8-9b4ed50c8dfa
+            - generic [ref=f1e811]: Upload dummy 1796451644821
+            - generic [ref=f1e813]: Draft
+        - listitem [ref=f1e816]:
+          - link "T5 dummy public cup Pool play" [ref=f1e817] [cursor=pointer]:
+            - /url: /admin/tournaments/436a47f5-9f96-45e4-aac9-2bbf10301fb0
+            - generic [ref=f1e818]: T5 dummy public cup
+            - generic [ref=f1e820]: Pool play
+        - listitem [ref=f1e823]:
+          - link "T5 dummy public cup Knockout" [ref=f1e824] [cursor=pointer]:
+            - /url: /admin/tournaments/e1fa848d-ce4a-46cf-9f95-908bdcb1764a
+            - generic [ref=f1e825]: T5 dummy public cup
+            - generic [ref=f1e827]: Knockout
+        - listitem [ref=f1e830]:
+          - link "T5 dummy public cup Pool play" [ref=f1e831] [cursor=pointer]:
+            - /url: /admin/tournaments/d42f846f-32a5-4c49-b30e-1e09e936fce1
+            - generic [ref=f1e832]: T5 dummy public cup
+            - generic [ref=f1e834]: Pool play
+        - listitem [ref=f1e837]:
+          - link "Dummy competing draw Pool play" [ref=f1e838] [cursor=pointer]:
+            - /url: /admin/tournaments/aaa42c5b-261f-4f63-9cf7-287d99b971c3
+            - generic [ref=f1e839]: Dummy competing draw
+            - generic [ref=f1e841]: Pool play
+        - listitem [ref=f1e844]:
+          - link "Dummy draw 1796451616594 Pool play" [ref=f1e845] [cursor=pointer]:
+            - /url: /admin/tournaments/fd79a73f-a46f-4cae-b54e-04b034b0a798
+            - generic [ref=f1e846]: Dummy draw 1796451616594
+            - generic [ref=f1e848]: Pool play
+        - listitem [ref=f1e851]:
+          - link "Dummy draw 1796451614927 Pool play" [ref=f1e852] [cursor=pointer]:
+            - /url: /admin/tournaments/ac855a54-2cf7-4f45-a331-43ab0e6d9346
+            - generic [ref=f1e853]: Dummy draw 1796451614927
+            - generic [ref=f1e855]: Pool play
+        - listitem [ref=f1e858]:
+          - link "Dummy draw 1796451614209 Pool play" [ref=f1e859] [cursor=pointer]:
+            - /url: /admin/tournaments/77ec25e9-67ac-4c24-b937-fe738bcd4318
+            - generic [ref=f1e860]: Dummy draw 1796451614209
+            - generic [ref=f1e862]: Pool play
+        - listitem [ref=f1e865]:
+          - link "Dummy draw 1796451609983 Pool play" [ref=f1e866] [cursor=pointer]:
+            - /url: /admin/tournaments/e3bad7e8-5f56-4fa6-be6f-2a74d77fe9cb
+            - generic [ref=f1e867]: Dummy draw 1796451609983
+            - generic [ref=f1e869]: Pool play
+        - listitem [ref=f1e872]:
+          - link "Dummy Stale 1796451607599 Draft" [ref=f1e873] [cursor=pointer]:
+            - /url: /admin/tournaments/5b58eee0-c099-4192-91b6-2c236f1722ac
+            - generic [ref=f1e874]: Dummy Stale 1796451607599
+            - generic [ref=f1e876]: Draft
+        - listitem [ref=f1e879]:
+          - link "Dummy Cup 1796451603823 Draft" [ref=f1e880] [cursor=pointer]:
+            - /url: /admin/tournaments/2397e553-c329-45ed-93e1-9f4846c1683f
+            - generic [ref=f1e881]: Dummy Cup 1796451603823
+            - generic [ref=f1e883]: Draft
+        - listitem [ref=f1e886]:
+          - link "Changed Draft" [ref=f1e887] [cursor=pointer]:
+            - /url: /admin/tournaments/60b5f33b-9b77-47d5-9e72-f7a4c9e5a6e8
+            - generic [ref=f1e888]: Changed
+            - generic [ref=f1e890]: Draft
+        - listitem [ref=f1e893]:
+          - link "Upload dummy 1796451601540 Draft" [ref=f1e894] [cursor=pointer]:
+            - /url: /admin/tournaments/04ebf6cb-42ef-46b0-b3d9-96c5f63e2783
+            - generic [ref=f1e895]: Upload dummy 1796451601540
+            - generic [ref=f1e897]: Draft
+        - listitem [ref=f1e900]:
+          - link "Upload dummy 1796451597258 Draft" [ref=f1e901] [cursor=pointer]:
+            - /url: /admin/tournaments/23f98f9f-ec71-40c4-a201-fffab499e7df
+            - generic [ref=f1e902]: Upload dummy 1796451597258
+            - generic [ref=f1e904]: Draft
+        - listitem [ref=f1e907]:
+          - link "Upload dummy 1796451597261 Draft" [ref=f1e908] [cursor=pointer]:
+            - /url: /admin/tournaments/7a9792ea-daff-4af8-aa86-e8d2d7d91029
+            - generic [ref=f1e909]: Upload dummy 1796451597261
+            - generic [ref=f1e911]: Draft
+        - listitem [ref=f1e914]:
+          - link "Upload dummy 1796451597257 Draft" [ref=f1e915] [cursor=pointer]:
+            - /url: /admin/tournaments/a002d75d-b631-4ec4-b8ed-f9dbffce6257
+            - generic [ref=f1e916]: Upload dummy 1796451597257
+            - generic [ref=f1e918]: Draft
+        - listitem [ref=f1e921]:
+          - link "Upload dummy 1796451593585 Draft" [ref=f1e922] [cursor=pointer]:
+            - /url: /admin/tournaments/081024d9-cc6f-4de6-b96e-6ae25afcc2a5
+            - generic [ref=f1e923]: Upload dummy 1796451593585
+            - generic [ref=f1e925]: Draft
+        - listitem [ref=f1e928]:
+          - link "Upload dummy 1796451593585 Draft" [ref=f1e929] [cursor=pointer]:
+            - /url: /admin/tournaments/7925f1f1-4b42-424e-9de3-6e12cba6bbb5
+            - generic [ref=f1e930]: Upload dummy 1796451593585
+            - generic [ref=f1e932]: Draft
+        - listitem [ref=f1e935]:
+          - link "Upload dummy 1796451593584 Draft" [ref=f1e936] [cursor=pointer]:
+            - /url: /admin/tournaments/e884093e-65c0-4178-be58-d7fb9c221b28
+            - generic [ref=f1e937]: Upload dummy 1796451593584
+            - generic [ref=f1e939]: Draft
+        - listitem [ref=f1e942]:
+          - link "T5 dummy public cup Pool play" [ref=f1e943] [cursor=pointer]:
+            - /url: /admin/tournaments/b27752ea-cc54-4a9f-ae8a-781dda222e07
+            - generic [ref=f1e944]: T5 dummy public cup
+            - generic [ref=f1e946]: Pool play
+        - listitem [ref=f1e949]:
+          - link "T5 dummy public cup Knockout" [ref=f1e950] [cursor=pointer]:
+            - /url: /admin/tournaments/3cd674a0-ba10-48d5-95db-6ecbd43b9856
+            - generic [ref=f1e951]: T5 dummy public cup
+            - generic [ref=f1e953]: Knockout
+        - listitem [ref=f1e956]:
+          - link "T5 dummy public cup Pool play" [ref=f1e957] [cursor=pointer]:
+            - /url: /admin/tournaments/a0ea8698-7a53-4f40-863a-1900134db737
+            - generic [ref=f1e958]: T5 dummy public cup
+            - generic [ref=f1e960]: Pool play
+        - listitem [ref=f1e963]:
+          - link "Dummy competing draw Pool play" [ref=f1e964] [cursor=pointer]:
+            - /url: /admin/tournaments/1bb5551b-0364-400c-88a3-440c0f3263ce
+            - generic [ref=f1e965]: Dummy competing draw
+            - generic [ref=f1e967]: Pool play
+        - listitem [ref=f1e970]:
+          - link "Dummy draw 1796449511342 Pool play" [ref=f1e971] [cursor=pointer]:
+            - /url: /admin/tournaments/1562b0e3-7fd6-4d72-b570-6d026ee47a04
+            - generic [ref=f1e972]: Dummy draw 1796449511342
+            - generic [ref=f1e974]: Pool play
+        - listitem [ref=f1e977]:
+          - link "Dummy draw 1796449509698 Pool play" [ref=f1e978] [cursor=pointer]:
+            - /url: /admin/tournaments/95cfd806-850c-4dd8-a3a2-0c058fdb68ae
+            - generic [ref=f1e979]: Dummy draw 1796449509698
+            - generic [ref=f1e981]: Pool play
+        - listitem [ref=f1e984]:
+          - link "Dummy draw 1796449505810 Pool play" [ref=f1e985] [cursor=pointer]:
+            - /url: /admin/tournaments/c2ab679f-48a0-4fb8-ac43-9814671b8ba1
+            - generic [ref=f1e986]: Dummy draw 1796449505810
+            - generic [ref=f1e988]: Pool play
+        - listitem [ref=f1e991]:
+          - link "Dummy draw 1796449505747 Pool play" [ref=f1e992] [cursor=pointer]:
+            - /url: /admin/tournaments/19f3c009-57dd-4750-818b-78b3010e77e8
+            - generic [ref=f1e993]: Dummy draw 1796449505747
+            - generic [ref=f1e995]: Pool play
+        - listitem [ref=f1e998]:
+          - link "Dummy Stale 1796449503375 Draft" [ref=f1e999] [cursor=pointer]:
+            - /url: /admin/tournaments/3a3be081-f95d-41e5-a50a-45443c2858f9
+            - generic [ref=f1e1000]: Dummy Stale 1796449503375
+            - generic [ref=f1e1002]: Draft
+        - listitem [ref=f1e1005]:
+          - link "Dummy Cup 1796449501027 2027-01-15 Draft" [ref=f1e1006] [cursor=pointer]:
+            - /url: /admin/tournaments/f769e0d8-f9ef-42bc-991e-1868b8231644
+            - generic [ref=f1e1007]:
+              - generic [ref=f1e1008]: Dummy Cup 1796449501027
+              - generic [ref=f1e1009]: 2027-01-15
+            - generic [ref=f1e1010]: Draft
+        - listitem [ref=f1e1013]:
+          - link "T3 dummy desk Pool play" [ref=f1e1014] [cursor=pointer]:
+            - /url: /admin/tournaments/2594c613-1951-416b-b877-75db520a3498
+            - generic [ref=f1e1015]: T3 dummy desk
+            - generic [ref=f1e1017]: Pool play
+        - listitem [ref=f1e1020]:
+          - link "T3 dummy desk Pool play" [ref=f1e1021] [cursor=pointer]:
+            - /url: /admin/tournaments/5fc0e292-9960-417e-ba5f-3d5c20241fb7
+            - generic [ref=f1e1022]: T3 dummy desk
+            - generic [ref=f1e1024]: Pool play
+        - listitem [ref=f1e1027]:
+          - link "T4 dummy review Knockout" [ref=f1e1028] [cursor=pointer]:
+            - /url: /admin/tournaments/5a9fa4a3-bcde-4ec2-ad9b-32e3f370b741
+            - generic [ref=f1e1029]: T4 dummy review
+            - generic [ref=f1e1031]: Knockout
+        - listitem [ref=f1e1034]:
+          - link "T4 dummy review Pool play" [ref=f1e1035] [cursor=pointer]:
+            - /url: /admin/tournaments/5082c54a-7b5f-4ace-875d-223b40075be7
+            - generic [ref=f1e1036]: T4 dummy review
+            - generic [ref=f1e1038]: Pool play
+        - listitem [ref=f1e1041]:
+          - link "T4 dummy review Knockout" [ref=f1e1042] [cursor=pointer]:
+            - /url: /admin/tournaments/d69e5b6e-238c-4c5d-a32f-e06f6dab0ddf
+            - generic [ref=f1e1043]: T4 dummy review
+            - generic [ref=f1e1045]: Knockout
+        - listitem [ref=f1e1048]:
+          - link "T7 dummy cup Draft" [ref=f1e1049] [cursor=pointer]:
+            - /url: /admin/tournaments/ed7c502a-5256-4fee-bc09-3e3a0dcf5cd0
+            - generic [ref=f1e1050]: T7 dummy cup
+            - generic [ref=f1e1052]: Draft
+        - listitem [ref=f1e1055]:
+          - link "T7 dummy cup Pool play" [ref=f1e1056] [cursor=pointer]:
+            - /url: /admin/tournaments/7b07bb5a-62c8-442e-a3f3-30b746a1cb52
+            - generic [ref=f1e1057]: T7 dummy cup
+            - generic [ref=f1e1059]: Pool play
+        - listitem [ref=f1e1062]:
+          - link "T7 dummy cup Pool play" [ref=f1e1063] [cursor=pointer]:
+            - /url: /admin/tournaments/0c5901e5-41c1-4424-acbf-5b73c9c35a06
+            - generic [ref=f1e1064]: T7 dummy cup
+            - generic [ref=f1e1066]: Pool play
+        - listitem [ref=f1e1069]:
+          - link "T7 dummy new cup Draft" [ref=f1e1070] [cursor=pointer]:
+            - /url: /admin/tournaments/890275b8-dff2-4f48-88d4-c57df5075f23
+            - generic [ref=f1e1071]: T7 dummy new cup
+            - generic [ref=f1e1073]: Draft
+        - listitem [ref=f1e1076]:
+          - link "T7 dummy courts Pool play" [ref=f1e1077] [cursor=pointer]:
+            - /url: /admin/tournaments/79f23e69-34ab-4886-bd7a-30f54c68babb
+            - generic [ref=f1e1078]: T7 dummy courts
+            - generic [ref=f1e1080]: Pool play
+        - listitem [ref=f1e1083]:
+          - link "T7 dummy courts Pool play" [ref=f1e1084] [cursor=pointer]:
+            - /url: /admin/tournaments/e73e2274-70a6-4d32-84de-41befe2780d1
+            - generic [ref=f1e1085]: T7 dummy courts
+            - generic [ref=f1e1087]: Pool play
+        - listitem [ref=f1e1090]:
+          - link "Changed Pool play" [ref=f1e1091] [cursor=pointer]:
+            - /url: /admin/tournaments/5e059f44-956f-4f32-939f-9921cf090601
+            - generic [ref=f1e1092]: Changed
+            - generic [ref=f1e1094]: Pool play
+        - listitem [ref=f1e1097]:
+          - link "Upload dummy 1796449428395 Draft" [ref=f1e1098] [cursor=pointer]:
+            - /url: /admin/tournaments/a5d3cbc6-c409-4801-9261-829b57df0981
+            - generic [ref=f1e1099]: Upload dummy 1796449428395
+            - generic [ref=f1e1101]: Draft
+        - listitem [ref=f1e1104]:
+          - link "Upload dummy 1796449425968 Draft" [ref=f1e1105] [cursor=pointer]:
+            - /url: /admin/tournaments/48789e62-3d3f-40fc-8816-3522359960cb
+            - generic [ref=f1e1106]: Upload dummy 1796449425968
+            - generic [ref=f1e1108]: Draft
+        - listitem [ref=f1e1111]:
+          - link "Upload dummy 1796449423812 Draft" [ref=f1e1112] [cursor=pointer]:
+            - /url: /admin/tournaments/a79937cb-3da5-4da7-bacb-b5790ee4fadb
+            - generic [ref=f1e1113]: Upload dummy 1796449423812
+            - generic [ref=f1e1115]: Draft
+        - listitem [ref=f1e1118]:
+          - link "Upload dummy 1796449421849 Draft" [ref=f1e1119] [cursor=pointer]:
+            - /url: /admin/tournaments/6631235f-7e87-4bfb-b3b4-20f49314cefc
+            - generic [ref=f1e1120]: Upload dummy 1796449421849
+            - generic [ref=f1e1122]: Draft
+        - listitem [ref=f1e1125]:
+          - link "Upload dummy 1796449419157 Draft" [ref=f1e1126] [cursor=pointer]:
+            - /url: /admin/tournaments/c8944861-b719-4e4a-b4bb-81584d7382b4
+            - generic [ref=f1e1127]: Upload dummy 1796449419157
+            - generic [ref=f1e1129]: Draft
+        - listitem [ref=f1e1132]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1133] [cursor=pointer]:
+            - /url: /admin/tournaments/3023e314-9fff-4651-ac65-739e6a890060
+            - generic [ref=f1e1134]: T5 dummy public cup
+            - generic [ref=f1e1136]: Pool play
+        - listitem [ref=f1e1139]:
+          - link "T5 dummy public cup Knockout" [ref=f1e1140] [cursor=pointer]:
+            - /url: /admin/tournaments/e2945367-1b5e-45ed-89a1-6c99511b9897
+            - generic [ref=f1e1141]: T5 dummy public cup
+            - generic [ref=f1e1143]: Knockout
+        - listitem [ref=f1e1146]:
+          - link "Dummy competing draw Pool play" [ref=f1e1147] [cursor=pointer]:
+            - /url: /admin/tournaments/2266dd1e-d657-4125-9c77-e537ad4424a6
+            - generic [ref=f1e1148]: Dummy competing draw
+            - generic [ref=f1e1150]: Pool play
+        - listitem [ref=f1e1153]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1154] [cursor=pointer]:
+            - /url: /admin/tournaments/5affa31f-78b5-49e9-9658-eacb87c6f5ec
+            - generic [ref=f1e1155]: T5 dummy public cup
+            - generic [ref=f1e1157]: Pool play
+        - listitem [ref=f1e1160]:
+          - link "Dummy draw 1796449148541 Pool play" [ref=f1e1161] [cursor=pointer]:
+            - /url: /admin/tournaments/6f27d7a2-fc4b-40de-a22e-2eed0edddae3
+            - generic [ref=f1e1162]: Dummy draw 1796449148541
+            - generic [ref=f1e1164]: Pool play
+        - listitem [ref=f1e1167]:
+          - link "Dummy draw 1796449146736 Pool play" [ref=f1e1168] [cursor=pointer]:
+            - /url: /admin/tournaments/57442cfb-95b9-4afb-ba9d-e29d6481aaf5
+            - generic [ref=f1e1169]: Dummy draw 1796449146736
+            - generic [ref=f1e1171]: Pool play
+        - listitem [ref=f1e1174]:
+          - link "Dummy draw 1796449144096 Pool play" [ref=f1e1175] [cursor=pointer]:
+            - /url: /admin/tournaments/357c8d62-56c4-44b6-bc1a-8135a748f930
+            - generic [ref=f1e1176]: Dummy draw 1796449144096
+            - generic [ref=f1e1178]: Pool play
+        - listitem [ref=f1e1181]:
+          - link "Dummy draw 1796449143114 Pool play" [ref=f1e1182] [cursor=pointer]:
+            - /url: /admin/tournaments/21809c39-16a6-43cd-95b4-e30e0b38e336
+            - generic [ref=f1e1183]: Dummy draw 1796449143114
+            - generic [ref=f1e1185]: Pool play
+        - listitem [ref=f1e1188]:
+          - link "Dummy Stale 1796449141699 Draft" [ref=f1e1189] [cursor=pointer]:
+            - /url: /admin/tournaments/a82f5e1e-93c4-4025-a4a7-9ebf48557d73
+            - generic [ref=f1e1190]: Dummy Stale 1796449141699
+            - generic [ref=f1e1192]: Draft
+        - listitem [ref=f1e1195]:
+          - link "Dummy Cup 1796449138648 2027-01-15 Draft" [ref=f1e1196] [cursor=pointer]:
+            - /url: /admin/tournaments/05c8cd1d-9637-4b53-8596-1b22b0911ba0
+            - generic [ref=f1e1197]:
+              - generic [ref=f1e1198]: Dummy Cup 1796449138648
+              - generic [ref=f1e1199]: 2027-01-15
+            - generic [ref=f1e1200]: Draft
+        - listitem [ref=f1e1203]:
+          - link "T3 dummy desk Pool play" [ref=f1e1204] [cursor=pointer]:
+            - /url: /admin/tournaments/abe24b4d-e1f4-4467-817f-4bfc0e969eaa
+            - generic [ref=f1e1205]: T3 dummy desk
+            - generic [ref=f1e1207]: Pool play
+        - listitem [ref=f1e1210]:
+          - link "T3 dummy desk Pool play" [ref=f1e1211] [cursor=pointer]:
+            - /url: /admin/tournaments/2104db61-c8b9-4e1c-bdeb-0ea5bb16e27e
+            - generic [ref=f1e1212]: T3 dummy desk
+            - generic [ref=f1e1214]: Pool play
+        - listitem [ref=f1e1217]:
+          - link "T4 dummy review Knockout" [ref=f1e1218] [cursor=pointer]:
+            - /url: /admin/tournaments/4eab2bc0-d13a-405a-9477-2ec6d9c19ff4
+            - generic [ref=f1e1219]: T4 dummy review
+            - generic [ref=f1e1221]: Knockout
+        - listitem [ref=f1e1224]:
+          - link "T4 dummy review Pool play" [ref=f1e1225] [cursor=pointer]:
+            - /url: /admin/tournaments/a53bec25-310c-4a59-883a-2e29e5793852
+            - generic [ref=f1e1226]: T4 dummy review
+            - generic [ref=f1e1228]: Pool play
+        - listitem [ref=f1e1231]:
+          - link "T4 dummy review Knockout" [ref=f1e1232] [cursor=pointer]:
+            - /url: /admin/tournaments/6997a819-e5b2-4491-b24f-b28a192a8ec1
+            - generic [ref=f1e1233]: T4 dummy review
+            - generic [ref=f1e1235]: Knockout
+        - listitem [ref=f1e1238]:
+          - link "T7 dummy cup Draft" [ref=f1e1239] [cursor=pointer]:
+            - /url: /admin/tournaments/cb3743a4-f64e-4257-9287-ef5d73a0231c
+            - generic [ref=f1e1240]: T7 dummy cup
+            - generic [ref=f1e1242]: Draft
+        - listitem [ref=f1e1245]:
+          - link "T7 dummy new cup Draft" [ref=f1e1246] [cursor=pointer]:
+            - /url: /admin/tournaments/f335262b-4acc-4d16-a6da-b803411c2d16
+            - generic [ref=f1e1247]: T7 dummy new cup
+            - generic [ref=f1e1249]: Draft
+        - listitem [ref=f1e1252]:
+          - link "T7 dummy cup Pool play" [ref=f1e1253] [cursor=pointer]:
+            - /url: /admin/tournaments/19af5cad-2301-4c58-9695-fa93e0c3ab70
+            - generic [ref=f1e1254]: T7 dummy cup
+            - generic [ref=f1e1256]: Pool play
+        - listitem [ref=f1e1259]:
+          - link "T7 dummy cup Pool play" [ref=f1e1260] [cursor=pointer]:
+            - /url: /admin/tournaments/540e3010-f7a2-4b26-8279-62dc058d789a
+            - generic [ref=f1e1261]: T7 dummy cup
+            - generic [ref=f1e1263]: Pool play
+        - listitem [ref=f1e1266]:
+          - link "T7 dummy courts Pool play" [ref=f1e1267] [cursor=pointer]:
+            - /url: /admin/tournaments/e13d9df1-86c3-48c9-812a-3a27fbd59a0c
+            - generic [ref=f1e1268]: T7 dummy courts
+            - generic [ref=f1e1270]: Pool play
+        - listitem [ref=f1e1273]:
+          - link "T7 dummy courts Pool play" [ref=f1e1274] [cursor=pointer]:
+            - /url: /admin/tournaments/b2fc92fc-6922-41cb-b2ad-b24b4619161f
+            - generic [ref=f1e1275]: T7 dummy courts
+            - generic [ref=f1e1277]: Pool play
+        - listitem [ref=f1e1280]:
+          - link "Changed Pool play" [ref=f1e1281] [cursor=pointer]:
+            - /url: /admin/tournaments/d6a539df-6a54-49c4-94f6-d78eff402f05
+            - generic [ref=f1e1282]: Changed
+            - generic [ref=f1e1284]: Pool play
+        - listitem [ref=f1e1287]:
+          - link "Upload dummy 1796449116740 Draft" [ref=f1e1288] [cursor=pointer]:
+            - /url: /admin/tournaments/9849b579-786f-4c4a-b500-e1b578c45a47
+            - generic [ref=f1e1289]: Upload dummy 1796449116740
+            - generic [ref=f1e1291]: Draft
+        - listitem [ref=f1e1294]:
+          - link "Upload dummy 1796449116544 Draft" [ref=f1e1295] [cursor=pointer]:
+            - /url: /admin/tournaments/4cf73c5f-95b6-4b96-810c-8312f1dd6a39
+            - generic [ref=f1e1296]: Upload dummy 1796449116544
+            - generic [ref=f1e1298]: Draft
+        - listitem [ref=f1e1301]:
+          - link "Upload dummy 1796449113261 Draft" [ref=f1e1302] [cursor=pointer]:
+            - /url: /admin/tournaments/6fe8e7ee-ceee-450a-91a5-8bb0db706891
+            - generic [ref=f1e1303]: Upload dummy 1796449113261
+            - generic [ref=f1e1305]: Draft
+        - listitem [ref=f1e1308]:
+          - link "Upload dummy 1796449113261 Draft" [ref=f1e1309] [cursor=pointer]:
+            - /url: /admin/tournaments/c5cd6e19-8f94-4c84-8480-f892136388ea
+            - generic [ref=f1e1310]: Upload dummy 1796449113261
+            - generic [ref=f1e1312]: Draft
+        - listitem [ref=f1e1315]:
+          - link "Upload dummy 1796449113260 Draft" [ref=f1e1316] [cursor=pointer]:
+            - /url: /admin/tournaments/a23c30de-4243-4f47-8ee7-70801b2d5107
+            - generic [ref=f1e1317]: Upload dummy 1796449113260
+            - generic [ref=f1e1319]: Draft
+        - listitem [ref=f1e1322]:
+          - link "T3 dummy desk Pool play" [ref=f1e1323] [cursor=pointer]:
+            - /url: /admin/tournaments/24f2c237-d609-4c40-b39e-b3c0ed2a0fcd
+            - generic [ref=f1e1324]: T3 dummy desk
+            - generic [ref=f1e1326]: Pool play
+        - listitem [ref=f1e1329]:
+          - link "T3 dummy desk Pool play" [ref=f1e1330] [cursor=pointer]:
+            - /url: /admin/tournaments/5ad991b1-7824-4830-8664-c222d14b7d73
+            - generic [ref=f1e1331]: T3 dummy desk
+            - generic [ref=f1e1333]: Pool play
+        - listitem [ref=f1e1336]:
+          - link "T4 dummy review Knockout" [ref=f1e1337] [cursor=pointer]:
+            - /url: /admin/tournaments/c207446d-389b-4b7a-9685-c210a05eebda
+            - generic [ref=f1e1338]: T4 dummy review
+            - generic [ref=f1e1340]: Knockout
+        - listitem [ref=f1e1343]:
+          - link "T4 dummy review Pool play" [ref=f1e1344] [cursor=pointer]:
+            - /url: /admin/tournaments/a7edac40-63fb-4164-8294-bf7ae14882fc
+            - generic [ref=f1e1345]: T4 dummy review
+            - generic [ref=f1e1347]: Pool play
+        - listitem [ref=f1e1350]:
+          - link "T4 dummy review Knockout" [ref=f1e1351] [cursor=pointer]:
+            - /url: /admin/tournaments/8a07ae11-324e-44dd-92e8-b55bfc03a083
+            - generic [ref=f1e1352]: T4 dummy review
+            - generic [ref=f1e1354]: Knockout
+        - listitem [ref=f1e1357]:
+          - link "T7 dummy cup Draft" [ref=f1e1358] [cursor=pointer]:
+            - /url: /admin/tournaments/674632c4-a27b-49fa-bcb7-ca7c12799a12
+            - generic [ref=f1e1359]: T7 dummy cup
+            - generic [ref=f1e1361]: Draft
+        - listitem [ref=f1e1364]:
+          - link "T7 dummy cup Pool play" [ref=f1e1365] [cursor=pointer]:
+            - /url: /admin/tournaments/16bd0d90-2267-4a45-86f5-7268adc6dca5
+            - generic [ref=f1e1366]: T7 dummy cup
+            - generic [ref=f1e1368]: Pool play
+        - listitem [ref=f1e1371]:
+          - link "T7 dummy cup Pool play" [ref=f1e1372] [cursor=pointer]:
+            - /url: /admin/tournaments/239ac1c8-aec1-4ed6-aedb-ef98374a999c
+            - generic [ref=f1e1373]: T7 dummy cup
+            - generic [ref=f1e1375]: Pool play
+        - listitem [ref=f1e1378]:
+          - link "T7 dummy new cup Draft" [ref=f1e1379] [cursor=pointer]:
+            - /url: /admin/tournaments/03471424-b96c-4e97-874c-0e456fbbb968
+            - generic [ref=f1e1380]: T7 dummy new cup
+            - generic [ref=f1e1382]: Draft
+        - listitem [ref=f1e1385]:
+          - link "T7 dummy courts Pool play" [ref=f1e1386] [cursor=pointer]:
+            - /url: /admin/tournaments/b394b8b4-85cb-40f0-bd5e-d9de4d4092d8
+            - generic [ref=f1e1387]: T7 dummy courts
+            - generic [ref=f1e1389]: Pool play
+        - listitem [ref=f1e1392]:
+          - link "T7 dummy courts Pool play" [ref=f1e1393] [cursor=pointer]:
+            - /url: /admin/tournaments/672f54a7-c89e-4e54-9afe-917cc10210c2
+            - generic [ref=f1e1394]: T7 dummy courts
+            - generic [ref=f1e1396]: Pool play
+        - listitem [ref=f1e1399]:
+          - link "T3 dummy desk Pool play" [ref=f1e1400] [cursor=pointer]:
+            - /url: /admin/tournaments/aad91228-5793-4e4b-b337-894172c68179
+            - generic [ref=f1e1401]: T3 dummy desk
+            - generic [ref=f1e1403]: Pool play
+        - listitem [ref=f1e1406]:
+          - link "T3 dummy desk Pool play" [ref=f1e1407] [cursor=pointer]:
+            - /url: /admin/tournaments/b7104b4f-a78a-4e8e-be84-4dc1f3f9dbbc
+            - generic [ref=f1e1408]: T3 dummy desk
+            - generic [ref=f1e1410]: Pool play
+        - listitem [ref=f1e1413]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1414] [cursor=pointer]:
+            - /url: /admin/tournaments/f32c0cd0-fc93-4a8e-972a-bd8db40af181
+            - generic [ref=f1e1415]: T5 dummy public cup
+            - generic [ref=f1e1417]: Pool play
+        - listitem [ref=f1e1420]:
+          - link "T5 dummy public cup Knockout" [ref=f1e1421] [cursor=pointer]:
+            - /url: /admin/tournaments/898833cc-b9db-4de0-97b3-49e54eab4a34
+            - generic [ref=f1e1422]: T5 dummy public cup
+            - generic [ref=f1e1424]: Knockout
+        - listitem [ref=f1e1427]:
+          - link "Dummy competing draw Pool play" [ref=f1e1428] [cursor=pointer]:
+            - /url: /admin/tournaments/b0207639-06c5-4d29-b317-928a766d79ae
+            - generic [ref=f1e1429]: Dummy competing draw
+            - generic [ref=f1e1431]: Pool play
+        - listitem [ref=f1e1434]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1435] [cursor=pointer]:
+            - /url: /admin/tournaments/6cb824e9-4692-4d00-9583-27d090a76339
+            - generic [ref=f1e1436]: T5 dummy public cup
+            - generic [ref=f1e1438]: Pool play
+        - listitem [ref=f1e1441]:
+          - link "Dummy draw 1796402991511 Pool play" [ref=f1e1442] [cursor=pointer]:
+            - /url: /admin/tournaments/872b619c-8955-46ce-a3a0-e6fc7098e49a
+            - generic [ref=f1e1443]: Dummy draw 1796402991511
+            - generic [ref=f1e1445]: Pool play
+        - listitem [ref=f1e1448]:
+          - link "Dummy draw 1796402988679 Pool play" [ref=f1e1449] [cursor=pointer]:
+            - /url: /admin/tournaments/1256b9bd-b307-40b9-b66d-8e3c3d0a0330
+            - generic [ref=f1e1450]: Dummy draw 1796402988679
+            - generic [ref=f1e1452]: Pool play
+        - listitem [ref=f1e1455]:
+          - link "Dummy draw 1796402988545 Pool play" [ref=f1e1456] [cursor=pointer]:
+            - /url: /admin/tournaments/96dc4c89-9709-4208-9b35-b6e578b96876
+            - generic [ref=f1e1457]: Dummy draw 1796402988545
+            - generic [ref=f1e1459]: Pool play
+        - listitem [ref=f1e1462]:
+          - link "Dummy draw 1796402987061 Pool play" [ref=f1e1463] [cursor=pointer]:
+            - /url: /admin/tournaments/0f059796-3981-4e41-b36f-c3db37efec4c
+            - generic [ref=f1e1464]: Dummy draw 1796402987061
+            - generic [ref=f1e1466]: Pool play
+        - listitem [ref=f1e1469]:
+          - link "Dummy Stale 1796402985543 Draft" [ref=f1e1470] [cursor=pointer]:
+            - /url: /admin/tournaments/0a312e11-4500-4e98-a66f-e366d592a098
+            - generic [ref=f1e1471]: Dummy Stale 1796402985543
+            - generic [ref=f1e1473]: Draft
+        - listitem [ref=f1e1476]:
+          - link "Dummy Cup 1796402980255 2027-01-15 Draft" [ref=f1e1477] [cursor=pointer]:
+            - /url: /admin/tournaments/e1e8dbf0-d5a9-4a1e-a2eb-a070c641b54e
+            - generic [ref=f1e1478]:
+              - generic [ref=f1e1479]: Dummy Cup 1796402980255
+              - generic [ref=f1e1480]: 2027-01-15
+            - generic [ref=f1e1481]: Draft
+        - listitem [ref=f1e1484]:
+          - link "T3 dummy desk Pool play" [ref=f1e1485] [cursor=pointer]:
+            - /url: /admin/tournaments/2062ee58-761a-488a-aa22-3c80cb5b6690
+            - generic [ref=f1e1486]: T3 dummy desk
+            - generic [ref=f1e1488]: Pool play
+        - listitem [ref=f1e1491]:
+          - link "T3 dummy desk Pool play" [ref=f1e1492] [cursor=pointer]:
+            - /url: /admin/tournaments/a005de13-152e-4134-8824-e429b85ea36d
+            - generic [ref=f1e1493]: T3 dummy desk
+            - generic [ref=f1e1495]: Pool play
+        - listitem [ref=f1e1498]:
+          - link "T4 dummy review Knockout" [ref=f1e1499] [cursor=pointer]:
+            - /url: /admin/tournaments/0948d390-0e68-4f79-9d3d-9069e5647e06
+            - generic [ref=f1e1500]: T4 dummy review
+            - generic [ref=f1e1502]: Knockout
+        - listitem [ref=f1e1505]:
+          - link "T4 dummy review Pool play" [ref=f1e1506] [cursor=pointer]:
+            - /url: /admin/tournaments/57d6b520-54b9-4f4a-873b-655035b29f3c
+            - generic [ref=f1e1507]: T4 dummy review
+            - generic [ref=f1e1509]: Pool play
+        - listitem [ref=f1e1512]:
+          - link "T4 dummy review Knockout" [ref=f1e1513] [cursor=pointer]:
+            - /url: /admin/tournaments/d6a1c651-7fcc-45cc-8c65-b890a678e41a
+            - generic [ref=f1e1514]: T4 dummy review
+            - generic [ref=f1e1516]: Knockout
+        - listitem [ref=f1e1519]:
+          - link "T7 dummy cup Draft" [ref=f1e1520] [cursor=pointer]:
+            - /url: /admin/tournaments/e89ce54b-bc37-47e0-9b83-d8987cce74de
+            - generic [ref=f1e1521]: T7 dummy cup
+            - generic [ref=f1e1523]: Draft
+        - listitem [ref=f1e1526]:
+          - link "T7 dummy cup Pool play" [ref=f1e1527] [cursor=pointer]:
+            - /url: /admin/tournaments/2895a9d2-fc4e-4c34-947f-60be2fd8b0d1
+            - generic [ref=f1e1528]: T7 dummy cup
+            - generic [ref=f1e1530]: Pool play
+        - listitem [ref=f1e1533]:
+          - link "T7 dummy cup Pool play" [ref=f1e1534] [cursor=pointer]:
+            - /url: /admin/tournaments/e8083c3b-398f-42dd-8f04-9bca63dce524
+            - generic [ref=f1e1535]: T7 dummy cup
+            - generic [ref=f1e1537]: Pool play
+        - listitem [ref=f1e1540]:
+          - link "Changed Pool play" [ref=f1e1541] [cursor=pointer]:
+            - /url: /admin/tournaments/a444fbf1-99e5-4d3a-b3c1-c6d4535004c9
+            - generic [ref=f1e1542]: Changed
+            - generic [ref=f1e1544]: Pool play
+        - listitem [ref=f1e1547]:
+          - link "Upload dummy 1796402916009 Draft" [ref=f1e1548] [cursor=pointer]:
+            - /url: /admin/tournaments/962cbd2d-7f2c-41ba-bb9c-621eebec8573
+            - generic [ref=f1e1549]: Upload dummy 1796402916009
+            - generic [ref=f1e1551]: Draft
+        - listitem [ref=f1e1554]:
+          - link "Upload dummy 1796402912930 Draft" [ref=f1e1555] [cursor=pointer]:
+            - /url: /admin/tournaments/197b83bf-0a58-4076-9b31-f6b5f71d8e4e
+            - generic [ref=f1e1556]: Upload dummy 1796402912930
+            - generic [ref=f1e1558]: Draft
+        - listitem [ref=f1e1561]:
+          - link "Upload dummy 1796402910139 Draft" [ref=f1e1562] [cursor=pointer]:
+            - /url: /admin/tournaments/850e63e6-b92b-477a-a4f8-c1e81ea5e9c3
+            - generic [ref=f1e1563]: Upload dummy 1796402910139
+            - generic [ref=f1e1565]: Draft
+        - listitem [ref=f1e1568]:
+          - link "Upload dummy 1796402908146 Draft" [ref=f1e1569] [cursor=pointer]:
+            - /url: /admin/tournaments/d53954f5-5242-4cbb-8879-471a7a0aef45
+            - generic [ref=f1e1570]: Upload dummy 1796402908146
+            - generic [ref=f1e1572]: Draft
+        - listitem [ref=f1e1575]:
+          - link "Upload dummy 1796402905641 Draft" [ref=f1e1576] [cursor=pointer]:
+            - /url: /admin/tournaments/046308a0-4806-4f08-9618-71c820131f3b
+            - generic [ref=f1e1577]: Upload dummy 1796402905641
+            - generic [ref=f1e1579]: Draft
+        - listitem [ref=f1e1582]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1583] [cursor=pointer]:
+            - /url: /admin/tournaments/17f1c6d0-186b-4e4d-b8ec-f4d5a769bbe4
+            - generic [ref=f1e1584]: T5 dummy public cup
+            - generic [ref=f1e1586]: Pool play
+        - listitem [ref=f1e1589]:
+          - link "T5 dummy public cup Knockout" [ref=f1e1590] [cursor=pointer]:
+            - /url: /admin/tournaments/ed5e7201-a0d1-4122-abac-ea4e68d0f2d7
+            - generic [ref=f1e1591]: T5 dummy public cup
+            - generic [ref=f1e1593]: Knockout
+        - listitem [ref=f1e1596]:
+          - link "Dummy competing draw Pool play" [ref=f1e1597] [cursor=pointer]:
+            - /url: /admin/tournaments/aa09caea-6892-49a8-a50f-4ed261d4dc24
+            - generic [ref=f1e1598]: Dummy competing draw
+            - generic [ref=f1e1600]: Pool play
+        - listitem [ref=f1e1603]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1604] [cursor=pointer]:
+            - /url: /admin/tournaments/15041445-af91-40da-a0bc-ef361759bbef
+            - generic [ref=f1e1605]: T5 dummy public cup
+            - generic [ref=f1e1607]: Pool play
+        - listitem [ref=f1e1610]:
+          - link "Dummy draw 1796402606439 Pool play" [ref=f1e1611] [cursor=pointer]:
+            - /url: /admin/tournaments/1c22cbb1-6ce4-4261-86e9-4fa042fac8dc
+            - generic [ref=f1e1612]: Dummy draw 1796402606439
+            - generic [ref=f1e1614]: Pool play
+        - listitem [ref=f1e1617]:
+          - link "Dummy draw 1796402604279 Pool play" [ref=f1e1618] [cursor=pointer]:
+            - /url: /admin/tournaments/5ac244dc-660d-4f52-b7de-ee5265121947
+            - generic [ref=f1e1619]: Dummy draw 1796402604279
+            - generic [ref=f1e1621]: Pool play
+        - listitem [ref=f1e1624]:
+          - link "Dummy draw 1796402601859 Pool play" [ref=f1e1625] [cursor=pointer]:
+            - /url: /admin/tournaments/8e74f124-652a-4e58-89ac-8ba34b934670
+            - generic [ref=f1e1626]: Dummy draw 1796402601859
+            - generic [ref=f1e1628]: Pool play
+        - listitem [ref=f1e1631]:
+          - link "Dummy Stale 1796402600796 Draft" [ref=f1e1632] [cursor=pointer]:
+            - /url: /admin/tournaments/bca687e2-b375-4c5b-8432-312eb82b74a4
+            - generic [ref=f1e1633]: Dummy Stale 1796402600796
+            - generic [ref=f1e1635]: Draft
+        - listitem [ref=f1e1638]:
+          - link "Dummy draw 1796402601023 Pool play" [ref=f1e1639] [cursor=pointer]:
+            - /url: /admin/tournaments/7b09c792-5d39-4120-b56d-3afc5dd77cfb
+            - generic [ref=f1e1640]: Dummy draw 1796402601023
+            - generic [ref=f1e1642]: Pool play
+        - listitem [ref=f1e1645]:
+          - link "Dummy Cup 1796402592610 Draft" [ref=f1e1646] [cursor=pointer]:
+            - /url: /admin/tournaments/5dc4a633-b66d-4692-bff9-deff84436a27
+            - generic [ref=f1e1647]: Dummy Cup 1796402592610
+            - generic [ref=f1e1649]: Draft
+        - listitem [ref=f1e1652]:
+          - link "T3 dummy desk Pool play" [ref=f1e1653] [cursor=pointer]:
+            - /url: /admin/tournaments/035ef4e2-61a3-4ad8-85f1-37d2a1dd33be
+            - generic [ref=f1e1654]: T3 dummy desk
+            - generic [ref=f1e1656]: Pool play
+        - listitem [ref=f1e1659]:
+          - link "T3 dummy desk Pool play" [ref=f1e1660] [cursor=pointer]:
+            - /url: /admin/tournaments/e9f1aaea-4b65-4b4b-9014-5633365dd755
+            - generic [ref=f1e1661]: T3 dummy desk
+            - generic [ref=f1e1663]: Pool play
+        - listitem [ref=f1e1666]:
+          - link "T4 dummy review Knockout" [ref=f1e1667] [cursor=pointer]:
+            - /url: /admin/tournaments/82711a1f-3559-48c6-89bb-a382f555b3d2
+            - generic [ref=f1e1668]: T4 dummy review
+            - generic [ref=f1e1670]: Knockout
+        - listitem [ref=f1e1673]:
+          - link "T4 dummy review Pool play" [ref=f1e1674] [cursor=pointer]:
+            - /url: /admin/tournaments/fead5fdc-f161-4845-ae7b-ccb2975d3323
+            - generic [ref=f1e1675]: T4 dummy review
+            - generic [ref=f1e1677]: Pool play
+        - listitem [ref=f1e1680]:
+          - link "T4 dummy review Knockout" [ref=f1e1681] [cursor=pointer]:
+            - /url: /admin/tournaments/5c43cde6-e81b-4a06-b9bc-0445e0e78c02
+            - generic [ref=f1e1682]: T4 dummy review
+            - generic [ref=f1e1684]: Knockout
+        - listitem [ref=f1e1687]:
+          - link "T7 dummy cup Draft" [ref=f1e1688] [cursor=pointer]:
+            - /url: /admin/tournaments/1ef7556e-c8b3-4b08-8e10-0e641b7d2c76
+            - generic [ref=f1e1689]: T7 dummy cup
+            - generic [ref=f1e1691]: Draft
+        - listitem [ref=f1e1694]:
+          - link "T7 dummy cup Pool play" [ref=f1e1695] [cursor=pointer]:
+            - /url: /admin/tournaments/0d114a6a-14ad-4c6d-aa57-715c17959bcd
+            - generic [ref=f1e1696]: T7 dummy cup
+            - generic [ref=f1e1698]: Pool play
+        - listitem [ref=f1e1701]:
+          - link "T7 dummy cup Pool play" [ref=f1e1702] [cursor=pointer]:
+            - /url: /admin/tournaments/e96e3a80-fdc4-419c-a035-ba5926a9f898
+            - generic [ref=f1e1703]: T7 dummy cup
+            - generic [ref=f1e1705]: Pool play
+        - listitem [ref=f1e1708]:
+          - link "Changed Pool play" [ref=f1e1709] [cursor=pointer]:
+            - /url: /admin/tournaments/5f3919fd-a9be-4d9c-b30f-177780abb942
+            - generic [ref=f1e1710]: Changed
+            - generic [ref=f1e1712]: Pool play
+        - listitem [ref=f1e1715]:
+          - link "Upload dummy 1796402523625 Draft" [ref=f1e1716] [cursor=pointer]:
+            - /url: /admin/tournaments/5384d0fd-bfaf-4272-810d-4eafa25c1153
+            - generic [ref=f1e1717]: Upload dummy 1796402523625
+            - generic [ref=f1e1719]: Draft
+        - listitem [ref=f1e1722]:
+          - link "Upload dummy 1796402521236 Draft" [ref=f1e1723] [cursor=pointer]:
+            - /url: /admin/tournaments/a9ba8b6a-bfe9-42c6-8ad8-a6138e1eac52
+            - generic [ref=f1e1724]: Upload dummy 1796402521236
+            - generic [ref=f1e1726]: Draft
+        - listitem [ref=f1e1729]:
+          - link "Upload dummy 1796402518573 Draft" [ref=f1e1730] [cursor=pointer]:
+            - /url: /admin/tournaments/2dc07aeb-53e3-4d3a-bf91-3c0cff52ad50
+            - generic [ref=f1e1731]: Upload dummy 1796402518573
+            - generic [ref=f1e1733]: Draft
+        - listitem [ref=f1e1736]:
+          - link "Upload dummy 1796402516593 Draft" [ref=f1e1737] [cursor=pointer]:
+            - /url: /admin/tournaments/60047b04-bfdb-471a-9a51-4f538b6b5698
+            - generic [ref=f1e1738]: Upload dummy 1796402516593
+            - generic [ref=f1e1740]: Draft
+        - listitem [ref=f1e1743]:
+          - link "Upload dummy 1796402514002 Draft" [ref=f1e1744] [cursor=pointer]:
+            - /url: /admin/tournaments/4254ae0d-054f-4621-8891-986064905aa8
+            - generic [ref=f1e1745]: Upload dummy 1796402514002
+            - generic [ref=f1e1747]: Draft
+        - listitem [ref=f1e1750]:
+          - link "T7 dummy cup Draft" [ref=f1e1751] [cursor=pointer]:
+            - /url: /admin/tournaments/2873b3b0-c82b-429d-ba2f-5e92c4445122
+            - generic [ref=f1e1752]: T7 dummy cup
+            - generic [ref=f1e1754]: Draft
+        - listitem [ref=f1e1757]:
+          - link "T7 dummy cup Pool play" [ref=f1e1758] [cursor=pointer]:
+            - /url: /admin/tournaments/be2f179e-5931-41e3-9fb1-a92d1de86b22
+            - generic [ref=f1e1759]: T7 dummy cup
+            - generic [ref=f1e1761]: Pool play
+        - listitem [ref=f1e1764]:
+          - link "T7 dummy cup Pool play" [ref=f1e1765] [cursor=pointer]:
+            - /url: /admin/tournaments/534e8fc3-0984-4562-bad6-7c7d1165322f
+            - generic [ref=f1e1766]: T7 dummy cup
+            - generic [ref=f1e1768]: Pool play
+        - listitem [ref=f1e1771]:
+          - link "T7 dummy cup Pool play" [ref=f1e1772] [cursor=pointer]:
+            - /url: /admin/tournaments/9ee5dce2-72ef-48a2-80f8-7623fe990743
+            - generic [ref=f1e1773]: T7 dummy cup
+            - generic [ref=f1e1775]: Pool play
+        - listitem [ref=f1e1778]:
+          - link "T7 dummy cup Draft" [ref=f1e1779] [cursor=pointer]:
+            - /url: /admin/tournaments/e2f132f1-1723-49da-bcb3-3772d1a49674
+            - generic [ref=f1e1780]: T7 dummy cup
+            - generic [ref=f1e1782]: Draft
+        - listitem [ref=f1e1785]:
+          - link "T7 dummy cup Pool play" [ref=f1e1786] [cursor=pointer]:
+            - /url: /admin/tournaments/e728e4f1-e64e-4284-b1c5-b9676d5f76a4
+            - generic [ref=f1e1787]: T7 dummy cup
+            - generic [ref=f1e1789]: Pool play
+        - listitem [ref=f1e1792]:
+          - link "T7 dummy cup Draft" [ref=f1e1793] [cursor=pointer]:
+            - /url: /admin/tournaments/5ee1ae09-34a1-43af-8870-2a23cdc9ae3f
+            - generic [ref=f1e1794]: T7 dummy cup
+            - generic [ref=f1e1796]: Draft
+        - listitem [ref=f1e1799]:
+          - link "T7 dummy cup Pool play" [ref=f1e1800] [cursor=pointer]:
+            - /url: /admin/tournaments/5ae9cf2f-c0ab-4ad8-a6ad-c877ee3a7558
+            - generic [ref=f1e1801]: T7 dummy cup
+            - generic [ref=f1e1803]: Pool play
+        - listitem [ref=f1e1806]:
+          - link "T7 dummy cup Pool play" [ref=f1e1807] [cursor=pointer]:
+            - /url: /admin/tournaments/b5d81b68-6436-4e63-af66-21d915d59af1
+            - generic [ref=f1e1808]: T7 dummy cup
+            - generic [ref=f1e1810]: Pool play
+        - listitem [ref=f1e1813]:
+          - link "Dummy draw 1796401846253 Pool play" [ref=f1e1814] [cursor=pointer]:
+            - /url: /admin/tournaments/49777f54-eff6-49f2-891d-4aa431feca57
+            - generic [ref=f1e1815]: Dummy draw 1796401846253
+            - generic [ref=f1e1817]: Pool play
+        - listitem [ref=f1e1820]:
+          - link "Dummy draw 1796401846255 Pool play" [ref=f1e1821] [cursor=pointer]:
+            - /url: /admin/tournaments/9985feee-1069-4d48-b1b9-47a2bd728680
+            - generic [ref=f1e1822]: Dummy draw 1796401846255
+            - generic [ref=f1e1824]: Pool play
+        - listitem [ref=f1e1827]:
+          - link "Dummy draw 1796401846253 Pool play" [ref=f1e1828] [cursor=pointer]:
+            - /url: /admin/tournaments/4f28829d-2aee-485b-aba5-f5a972ae538a
+            - generic [ref=f1e1829]: Dummy draw 1796401846253
+            - generic [ref=f1e1831]: Pool play
+        - listitem [ref=f1e1834]:
+          - link "Dummy competing draw Pool play" [ref=f1e1835] [cursor=pointer]:
+            - /url: /admin/tournaments/834acbb1-dec3-46b7-8c63-5a152599e9f4
+            - generic [ref=f1e1836]: Dummy competing draw
+            - generic [ref=f1e1838]: Pool play
+        - listitem [ref=f1e1841]:
+          - link "Dummy draw 1796401820721 Pool play" [ref=f1e1842] [cursor=pointer]:
+            - /url: /admin/tournaments/720cf458-adcd-4176-a5ed-1ba02c2ed851
+            - generic [ref=f1e1843]: Dummy draw 1796401820721
+            - generic [ref=f1e1845]: Pool play
+        - listitem [ref=f1e1848]:
+          - link "Dummy draw 1796401816656 Draft" [ref=f1e1849] [cursor=pointer]:
+            - /url: /admin/tournaments/ba2e6207-168c-480d-9082-ce99b5b6d1db
+            - generic [ref=f1e1850]: Dummy draw 1796401816656
+            - generic [ref=f1e1852]: Draft
+        - listitem [ref=f1e1855]:
+          - link "Dummy draw 1796401815311 Pool play" [ref=f1e1856] [cursor=pointer]:
+            - /url: /admin/tournaments/e3d9535c-f32e-4db5-848b-e4e2325f0dcf
+            - generic [ref=f1e1857]: Dummy draw 1796401815311
+            - generic [ref=f1e1859]: Pool play
+        - listitem [ref=f1e1862]:
+          - link "Dummy draw 1796401807165 Pool play" [ref=f1e1863] [cursor=pointer]:
+            - /url: /admin/tournaments/5ca5602e-0255-4440-8175-2d7b6e4ff877
+            - generic [ref=f1e1864]: Dummy draw 1796401807165
+            - generic [ref=f1e1866]: Pool play
+        - listitem [ref=f1e1869]:
+          - link "T3 dummy desk Pool play" [ref=f1e1870] [cursor=pointer]:
+            - /url: /admin/tournaments/1efcc68f-1ed3-453e-9406-045e3dae31ba
+            - generic [ref=f1e1871]: T3 dummy desk
+            - generic [ref=f1e1873]: Pool play
+        - listitem [ref=f1e1876]:
+          - link "T3 dummy desk Pool play" [ref=f1e1877] [cursor=pointer]:
+            - /url: /admin/tournaments/ab0b30f6-206b-4f1f-b8c1-f4691b50d149
+            - generic [ref=f1e1878]: T3 dummy desk
+            - generic [ref=f1e1880]: Pool play
+        - listitem [ref=f1e1883]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1884] [cursor=pointer]:
+            - /url: /admin/tournaments/f05a865f-fb45-47f6-a392-fa267a8ae08b
+            - generic [ref=f1e1885]: T5 dummy public cup
+            - generic [ref=f1e1887]: Pool play
+        - listitem [ref=f1e1890]:
+          - link "T5 dummy public cup Knockout" [ref=f1e1891] [cursor=pointer]:
+            - /url: /admin/tournaments/ff07381a-e748-4a35-92bb-8b6edfdac7c2
+            - generic [ref=f1e1892]: T5 dummy public cup
+            - generic [ref=f1e1894]: Knockout
+        - listitem [ref=f1e1897]:
+          - link "T5 dummy public cup Pool play" [ref=f1e1898] [cursor=pointer]:
+            - /url: /admin/tournaments/822e720c-aff7-4ea5-922b-4b4e66a3bd96
+            - generic [ref=f1e1899]: T5 dummy public cup
+            - generic [ref=f1e1901]: Pool play
+        - listitem [ref=f1e1904]:
+          - link "Dummy competing draw Pool play" [ref=f1e1905] [cursor=pointer]:
+            - /url: /admin/tournaments/1ccc4e0b-d788-48d7-b430-17cf93574cb7
+            - generic [ref=f1e1906]: Dummy competing draw
+            - generic [ref=f1e1908]: Pool play
+        - listitem [ref=f1e1911]:
+          - link "Dummy draw 1796401711063 Pool play" [ref=f1e1912] [cursor=pointer]:
+            - /url: /admin/tournaments/9a25869c-8311-4809-a686-07f80a9f036c
+            - generic [ref=f1e1913]: Dummy draw 1796401711063
+            - generic [ref=f1e1915]: Pool play
+        - listitem [ref=f1e1918]:
+          - link "Dummy draw 1796401703061 Draft" [ref=f1e1919] [cursor=pointer]:
+            - /url: /admin/tournaments/38730730-5dc4-4e00-9d08-9fa71bf67400
+            - generic [ref=f1e1920]: Dummy draw 1796401703061
+            - generic [ref=f1e1922]: Draft
+        - listitem [ref=f1e1925]:
+          - link "Dummy draw 1796401700046 Draft" [ref=f1e1926] [cursor=pointer]:
+            - /url: /admin/tournaments/2e574afc-9012-4a33-b234-a2941631e436
+            - generic [ref=f1e1927]: Dummy draw 1796401700046
+            - generic [ref=f1e1929]: Draft
+        - listitem [ref=f1e1932]:
+          - link "Dummy draw 1796401695552 Pool play" [ref=f1e1933] [cursor=pointer]:
+            - /url: /admin/tournaments/84f9f8ac-ae1c-41e0-894d-af735e4d5046
+            - generic [ref=f1e1934]: Dummy draw 1796401695552
+            - generic [ref=f1e1936]: Pool play
+        - listitem [ref=f1e1939]:
+          - link "Dummy Stale 1796401690711 Draft" [ref=f1e1940] [cursor=pointer]:
+            - /url: /admin/tournaments/08473a66-3de9-465c-8c02-ae5afd827a27
+            - generic [ref=f1e1941]: Dummy Stale 1796401690711
+            - generic [ref=f1e1943]: Draft
+        - listitem [ref=f1e1946]:
+          - link "Dummy Cup 1796401677513 2027-01-15 Draft" [ref=f1e1947] [cursor=pointer]:
+            - /url: /admin/tournaments/f2269f4b-dd3c-4eb6-8bd6-de610956f31f
+            - generic [ref=f1e1948]:
+              - generic [ref=f1e1949]: Dummy Cup 1796401677513
+              - generic [ref=f1e1950]: 2027-01-15
+            - generic [ref=f1e1951]: Draft
+        - listitem [ref=f1e1954]:
+          - link "T3 dummy desk Pool play" [ref=f1e1955] [cursor=pointer]:
+            - /url: /admin/tournaments/0c344270-bc67-40e1-a8f7-751485304b41
+            - generic [ref=f1e1956]: T3 dummy desk
+            - generic [ref=f1e1958]: Pool play
+        - listitem [ref=f1e1961]:
+          - link "T3 dummy desk Pool play" [ref=f1e1962] [cursor=pointer]:
+            - /url: /admin/tournaments/705a0958-4485-4742-98c8-38feb6431c9e
+            - generic [ref=f1e1963]: T3 dummy desk
+            - generic [ref=f1e1965]: Pool play
+        - listitem [ref=f1e1968]:
+          - link "T4 dummy review Knockout" [ref=f1e1969] [cursor=pointer]:
+            - /url: /admin/tournaments/94eb64c1-b4bf-4def-899e-b28a3d0264e9
+            - generic [ref=f1e1970]: T4 dummy review
+            - generic [ref=f1e1972]: Knockout
+        - listitem [ref=f1e1975]:
+          - link "T4 dummy review Pool play" [ref=f1e1976] [cursor=pointer]:
+            - /url: /admin/tournaments/219d1f41-d629-4122-b776-9aa91baa283b
+            - generic [ref=f1e1977]: T4 dummy review
+            - generic [ref=f1e1979]: Pool play
+        - listitem [ref=f1e1982]:
+          - link "T4 dummy review Knockout" [ref=f1e1983] [cursor=pointer]:
+            - /url: /admin/tournaments/5957df3c-a37d-48bf-8beb-acab0ad906c0
+            - generic [ref=f1e1984]: T4 dummy review
+            - generic [ref=f1e1986]: Knockout
+        - listitem [ref=f1e1989]:
+          - link "Changed Pool play" [ref=f1e1990] [cursor=pointer]:
+            - /url: /admin/tournaments/2fa827c7-7641-4191-a2a5-78f73b264e52
+            - generic [ref=f1e1991]: Changed
+            - generic [ref=f1e1993]: Pool play
+        - listitem [ref=f1e1996]:
+          - link "Upload dummy 1796401657608 Draft" [ref=f1e1997] [cursor=pointer]:
+            - /url: /admin/tournaments/639a851a-514a-43a1-8117-a79ed655ac8a
+            - generic [ref=f1e1998]: Upload dummy 1796401657608
+            - generic [ref=f1e2000]: Draft
+        - listitem [ref=f1e2003]:
+          - link "Upload dummy 1796401656766 Draft" [ref=f1e2004] [cursor=pointer]:
+            - /url: /admin/tournaments/2986eb5a-efb5-4128-a19b-3a94344c1f27
+            - generic [ref=f1e2005]: Upload dummy 1796401656766
+            - generic [ref=f1e2007]: Draft
+        - listitem [ref=f1e2010]:
+          - link "Upload dummy 1796401650168 Draft" [ref=f1e2011] [cursor=pointer]:
+            - /url: /admin/tournaments/68f924c2-78cd-42d6-ac03-b7e784fcbd88
+            - generic [ref=f1e2012]: Upload dummy 1796401650168
+            - generic [ref=f1e2014]: Draft
+        - listitem [ref=f1e2017]:
+          - link "Upload dummy 1796401650200 Draft" [ref=f1e2018] [cursor=pointer]:
+            - /url: /admin/tournaments/337b5442-2bdd-4f14-a32b-5b09bebbe69e
+            - generic [ref=f1e2019]: Upload dummy 1796401650200
+            - generic [ref=f1e2021]: Draft
+        - listitem [ref=f1e2024]:
+          - link "Upload dummy 1796401648772 Draft" [ref=f1e2025] [cursor=pointer]:
+            - /url: /admin/tournaments/1b75850b-7586-4542-b675-9aebf32e1553
+            - generic [ref=f1e2026]: Upload dummy 1796401648772
+            - generic [ref=f1e2028]: Draft
+        - listitem [ref=f1e2031]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2032] [cursor=pointer]:
+            - /url: /admin/tournaments/3f58bbc3-9752-4972-915f-f841381d74f3
+            - generic [ref=f1e2033]: T5 dummy public cup
+            - generic [ref=f1e2035]: Pool play
+        - listitem [ref=f1e2038]:
+          - link "T5 dummy public cup Knockout" [ref=f1e2039] [cursor=pointer]:
+            - /url: /admin/tournaments/3ef4e081-58ce-448e-b767-48004872cbc0
+            - generic [ref=f1e2040]: T5 dummy public cup
+            - generic [ref=f1e2042]: Knockout
+        - listitem [ref=f1e2045]:
+          - link "Dummy competing draw Pool play" [ref=f1e2046] [cursor=pointer]:
+            - /url: /admin/tournaments/96fb2c31-b1cf-4006-a8cf-acf03443f045
+            - generic [ref=f1e2047]: Dummy competing draw
+            - generic [ref=f1e2049]: Pool play
+        - listitem [ref=f1e2052]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2053] [cursor=pointer]:
+            - /url: /admin/tournaments/cd63e6f1-6714-4405-8e68-6c8a71cd238b
+            - generic [ref=f1e2054]: T5 dummy public cup
+            - generic [ref=f1e2056]: Pool play
+        - listitem [ref=f1e2059]:
+          - link "Dummy draw 1796388714787 Pool play" [ref=f1e2060] [cursor=pointer]:
+            - /url: /admin/tournaments/3da3225a-c427-4d52-a27a-99493479cb81
+            - generic [ref=f1e2061]: Dummy draw 1796388714787
+            - generic [ref=f1e2063]: Pool play
+        - listitem [ref=f1e2066]:
+          - link "Dummy draw 1796388712749 Pool play" [ref=f1e2067] [cursor=pointer]:
+            - /url: /admin/tournaments/1fa0cdb9-dafa-4293-b96d-fa8c4624c6dc
+            - generic [ref=f1e2068]: Dummy draw 1796388712749
+            - generic [ref=f1e2070]: Pool play
+        - listitem [ref=f1e2073]:
+          - link "Dummy draw 1796388712697 Pool play" [ref=f1e2074] [cursor=pointer]:
+            - /url: /admin/tournaments/94db3b8b-66fe-4a19-882a-74a4d4be0baa
+            - generic [ref=f1e2075]: Dummy draw 1796388712697
+            - generic [ref=f1e2077]: Pool play
+        - listitem [ref=f1e2080]:
+          - link "Dummy draw 1796388712312 Pool play" [ref=f1e2081] [cursor=pointer]:
+            - /url: /admin/tournaments/417b2b6c-0403-46dc-bb3b-13d211266c1c
+            - generic [ref=f1e2082]: Dummy draw 1796388712312
+            - generic [ref=f1e2084]: Pool play
+        - listitem [ref=f1e2087]:
+          - link "Dummy Stale 1796388710725 Draft" [ref=f1e2088] [cursor=pointer]:
+            - /url: /admin/tournaments/2eb2dc6b-6c33-438b-8fcb-9be34b15ec01
+            - generic [ref=f1e2089]: Dummy Stale 1796388710725
+            - generic [ref=f1e2091]: Draft
+        - listitem [ref=f1e2094]:
+          - link "Dummy Cup 1796388705239 2027-01-15 Draft" [ref=f1e2095] [cursor=pointer]:
+            - /url: /admin/tournaments/fdf3d3f5-a8ae-4b98-a524-a43fcf1ff855
+            - generic [ref=f1e2096]:
+              - generic [ref=f1e2097]: Dummy Cup 1796388705239
+              - generic [ref=f1e2098]: 2027-01-15
+            - generic [ref=f1e2099]: Draft
+        - listitem [ref=f1e2102]:
+          - link "T3 dummy desk Pool play" [ref=f1e2103] [cursor=pointer]:
+            - /url: /admin/tournaments/41ee4910-69e4-426e-ae5d-955c8fcacee3
+            - generic [ref=f1e2104]: T3 dummy desk
+            - generic [ref=f1e2106]: Pool play
+        - listitem [ref=f1e2109]:
+          - link "T3 dummy desk Pool play" [ref=f1e2110] [cursor=pointer]:
+            - /url: /admin/tournaments/ee36d2c3-f4ac-47b1-90b0-aa4ca93ed8fb
+            - generic [ref=f1e2111]: T3 dummy desk
+            - generic [ref=f1e2113]: Pool play
+        - listitem [ref=f1e2116]:
+          - link "T4 dummy review Knockout" [ref=f1e2117] [cursor=pointer]:
+            - /url: /admin/tournaments/af179b0b-3650-4d3f-962c-d1fe77d3cd89
+            - generic [ref=f1e2118]: T4 dummy review
+            - generic [ref=f1e2120]: Knockout
+        - listitem [ref=f1e2123]:
+          - link "T4 dummy review Pool play" [ref=f1e2124] [cursor=pointer]:
+            - /url: /admin/tournaments/98f7f663-f31c-4fb2-a495-2ce07aa21523
+            - generic [ref=f1e2125]: T4 dummy review
+            - generic [ref=f1e2127]: Pool play
+        - listitem [ref=f1e2130]:
+          - link "T4 dummy review Knockout" [ref=f1e2131] [cursor=pointer]:
+            - /url: /admin/tournaments/fd60aaeb-1265-4e15-a810-7aa38719dc84
+            - generic [ref=f1e2132]: T4 dummy review
+            - generic [ref=f1e2134]: Knockout
+        - listitem [ref=f1e2137]:
+          - link "Changed Pool play" [ref=f1e2138] [cursor=pointer]:
+            - /url: /admin/tournaments/af2707ee-ebd1-47af-96db-951c9c7763f5
+            - generic [ref=f1e2139]: Changed
+            - generic [ref=f1e2141]: Pool play
+        - listitem [ref=f1e2144]:
+          - link "Upload dummy 1796388638151 Draft" [ref=f1e2145] [cursor=pointer]:
+            - /url: /admin/tournaments/0b8b0e9f-b62a-41d9-9af6-92ca6a7589cf
+            - generic [ref=f1e2146]: Upload dummy 1796388638151
+            - generic [ref=f1e2148]: Draft
+        - listitem [ref=f1e2151]:
+          - link "Upload dummy 1796388635717 Draft" [ref=f1e2152] [cursor=pointer]:
+            - /url: /admin/tournaments/b5220a56-8027-4067-bbf0-7af70bcc7777
+            - generic [ref=f1e2153]: Upload dummy 1796388635717
+            - generic [ref=f1e2155]: Draft
+        - listitem [ref=f1e2158]:
+          - link "Upload dummy 1796388633051 Draft" [ref=f1e2159] [cursor=pointer]:
+            - /url: /admin/tournaments/f6394eb1-6045-4c9d-9eff-7827cfa4d9c4
+            - generic [ref=f1e2160]: Upload dummy 1796388633051
+            - generic [ref=f1e2162]: Draft
+        - listitem [ref=f1e2165]:
+          - link "Upload dummy 1796388631225 Draft" [ref=f1e2166] [cursor=pointer]:
+            - /url: /admin/tournaments/47a4046c-8a23-40fb-8a9d-490cc80a2213
+            - generic [ref=f1e2167]: Upload dummy 1796388631225
+            - generic [ref=f1e2169]: Draft
+        - listitem [ref=f1e2172]:
+          - link "Upload dummy 1796388629445 Draft" [ref=f1e2173] [cursor=pointer]:
+            - /url: /admin/tournaments/d92b2c5e-73de-422e-8d90-94ed9ec7ac32
+            - generic [ref=f1e2174]: Upload dummy 1796388629445
+            - generic [ref=f1e2176]: Draft
+        - listitem [ref=f1e2179]:
+          - link "Kapatid Cup 2026 (T7 audit dummy) Knockout" [ref=f1e2180] [cursor=pointer]:
+            - /url: /admin/tournaments/80211cea-3a6b-4df5-94e9-3eb97378125d
+            - generic [ref=f1e2181]: Kapatid Cup 2026 (T7 audit dummy)
+            - generic [ref=f1e2183]: Knockout
+        - listitem [ref=f1e2186]:
+          - link "QA04 actual-session conflict dummy Pool play" [ref=f1e2187] [cursor=pointer]:
+            - /url: /admin/tournaments/ea0011b5-c038-49fc-b759-ba9680c81aee
+            - generic [ref=f1e2188]: QA04 actual-session conflict dummy
+            - generic [ref=f1e2190]: Pool play
+        - listitem [ref=f1e2193]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Knockout" [ref=f1e2194] [cursor=pointer]:
+            - /url: /admin/tournaments/d9456c29-72af-4bb5-9d9f-373c30d2c775
+            - generic [ref=f1e2195]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2197]: Knockout
+        - listitem [ref=f1e2200]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2201] [cursor=pointer]:
+            - /url: /admin/tournaments/b58148b4-aaf7-418a-b35a-76681f96dbee
+            - generic [ref=f1e2202]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2204]: Pool play
+        - listitem [ref=f1e2207]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Knockout" [ref=f1e2208] [cursor=pointer]:
+            - /url: /admin/tournaments/f68639f5-2d0f-4b26-9ca7-414a7724f13f
+            - generic [ref=f1e2209]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2211]: Knockout
+        - listitem [ref=f1e2214]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2215] [cursor=pointer]:
+            - /url: /admin/tournaments/ce5f5f07-3af6-4c08-86ff-7f4221f13d60
+            - generic [ref=f1e2216]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2218]: Pool play
+        - listitem [ref=f1e2221]:
+          - link "T6 COMPRESSED TEST — 32 teams 1796382749914 Knockout" [ref=f1e2222] [cursor=pointer]:
+            - /url: /admin/tournaments/b515464a-4a77-4c47-8764-0823eaacba54
+            - generic [ref=f1e2223]: T6 COMPRESSED TEST — 32 teams 1796382749914
+            - generic [ref=f1e2225]: Knockout
+        - listitem [ref=f1e2228]:
+          - link "QA04 edge 6 1796382721049 Pool play" [ref=f1e2229] [cursor=pointer]:
+            - /url: /admin/tournaments/39b9ebdc-1edb-479b-ac4e-5a4eeed12dcb
+            - generic [ref=f1e2230]: QA04 edge 6 1796382721049
+            - generic [ref=f1e2232]: Pool play
+        - listitem [ref=f1e2235]:
+          - link "QA04 edge 64 1796382721006 Pool play" [ref=f1e2236] [cursor=pointer]:
+            - /url: /admin/tournaments/2e47133d-3c73-422b-ac63-c218a257c48a
+            - generic [ref=f1e2237]: QA04 edge 64 1796382721006
+            - generic [ref=f1e2239]: Pool play
+        - listitem [ref=f1e2242]:
+          - link "QA04 edge 32 1796382720971 Pool play" [ref=f1e2243] [cursor=pointer]:
+            - /url: /admin/tournaments/126ab647-3a0a-408d-8808-bded93e6ef93
+            - generic [ref=f1e2244]: QA04 edge 32 1796382720971
+            - generic [ref=f1e2246]: Pool play
+        - listitem [ref=f1e2249]:
+          - link "QA04 edge 30 1796382720923 Pool play" [ref=f1e2250] [cursor=pointer]:
+            - /url: /admin/tournaments/31b95006-b4c7-4847-92b2-fe3fe0bd0cee
+            - generic [ref=f1e2251]: QA04 edge 30 1796382720923
+            - generic [ref=f1e2253]: Pool play
+        - listitem [ref=f1e2256]:
+          - link "QA04 edge 4 1796382720865 Pool play" [ref=f1e2257] [cursor=pointer]:
+            - /url: /admin/tournaments/4f85bed2-3d7b-4a1f-b5c3-66b46011f482
+            - generic [ref=f1e2258]: QA04 edge 4 1796382720865
+            - generic [ref=f1e2260]: Pool play
+        - listitem [ref=f1e2263]:
+          - link "QA04 singular dummy draft Draft" [ref=f1e2264] [cursor=pointer]:
+            - /url: /admin/tournaments/620a5816-2a0a-4101-87aa-760e20345759
+            - generic [ref=f1e2265]: QA04 singular dummy draft
+            - generic [ref=f1e2267]: Draft
+        - listitem [ref=f1e2270]:
+          - link "QA04 dummy tournament 1796382562216 Knockout" [ref=f1e2271] [cursor=pointer]:
+            - /url: /admin/tournaments/cbb6f491-92be-4881-a633-d40821fa7b9d
+            - generic [ref=f1e2272]: QA04 dummy tournament 1796382562216
+            - generic [ref=f1e2274]: Knockout
+        - listitem [ref=f1e2277]:
+          - link "QA04 dummy tournament 1796382524832 Knockout" [ref=f1e2278] [cursor=pointer]:
+            - /url: /admin/tournaments/a98ba5e0-2f73-433f-8975-e94958035bdf
+            - generic [ref=f1e2279]: QA04 dummy tournament 1796382524832
+            - generic [ref=f1e2281]: Knockout
+        - listitem [ref=f1e2284]:
+          - link "QA04 dummy tournament 1796382485459 Pool play" [ref=f1e2285] [cursor=pointer]:
+            - /url: /admin/tournaments/f4e18f36-118c-4a37-8a7d-70cab203d289
+            - generic [ref=f1e2286]: QA04 dummy tournament 1796382485459
+            - generic [ref=f1e2288]: Pool play
+        - listitem [ref=f1e2291]:
+          - link "QA04 dummy tournament 1796382329887 Draft" [ref=f1e2292] [cursor=pointer]:
+            - /url: /admin/tournaments/75c2ce4b-1cd5-4656-bd9e-6f6eaa61c069
+            - generic [ref=f1e2293]: QA04 dummy tournament 1796382329887
+            - generic [ref=f1e2295]: Draft
+        - listitem [ref=f1e2298]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2299] [cursor=pointer]:
+            - /url: /admin/tournaments/64af8711-bfe7-4521-b53a-60d196af21bd
+            - generic [ref=f1e2300]: T5 dummy public cup
+            - generic [ref=f1e2302]: Pool play
+        - listitem [ref=f1e2305]:
+          - link "T5 dummy public cup Knockout" [ref=f1e2306] [cursor=pointer]:
+            - /url: /admin/tournaments/5bf86c9b-490c-43aa-ae34-a7ffb4e72a0a
+            - generic [ref=f1e2307]: T5 dummy public cup
+            - generic [ref=f1e2309]: Knockout
+        - listitem [ref=f1e2312]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2313] [cursor=pointer]:
+            - /url: /admin/tournaments/a2069bfd-dcb7-4ab6-b9cc-83725a7d0256
+            - generic [ref=f1e2314]: T5 dummy public cup
+            - generic [ref=f1e2316]: Pool play
+        - listitem [ref=f1e2319]:
+          - link "Dummy competing draw Pool play" [ref=f1e2320] [cursor=pointer]:
+            - /url: /admin/tournaments/1f6753fd-45d3-46b3-b2c5-63d36b79b909
+            - generic [ref=f1e2321]: Dummy competing draw
+            - generic [ref=f1e2323]: Pool play
+        - listitem [ref=f1e2326]:
+          - link "Dummy draw 1796382158006 Pool play" [ref=f1e2327] [cursor=pointer]:
+            - /url: /admin/tournaments/cfd8e72e-5aba-4b76-86bb-c0ae4b288fd8
+            - generic [ref=f1e2328]: Dummy draw 1796382158006
+            - generic [ref=f1e2330]: Pool play
+        - listitem [ref=f1e2333]:
+          - link "Dummy draw 1796382157692 Pool play" [ref=f1e2334] [cursor=pointer]:
+            - /url: /admin/tournaments/354b078f-6eb2-4d71-9024-1886b49c2416
+            - generic [ref=f1e2335]: Dummy draw 1796382157692
+            - generic [ref=f1e2337]: Pool play
+        - listitem [ref=f1e2340]:
+          - link "Dummy draw 1796382156339 Pool play" [ref=f1e2341] [cursor=pointer]:
+            - /url: /admin/tournaments/3c77d577-f596-425a-80b9-d00067428dc1
+            - generic [ref=f1e2342]: Dummy draw 1796382156339
+            - generic [ref=f1e2344]: Pool play
+        - listitem [ref=f1e2347]:
+          - link "Dummy draw 1796382155050 Pool play" [ref=f1e2348] [cursor=pointer]:
+            - /url: /admin/tournaments/b0c5220b-3cf0-4147-b7f9-d6a32124d5cf
+            - generic [ref=f1e2349]: Dummy draw 1796382155050
+            - generic [ref=f1e2351]: Pool play
+        - listitem [ref=f1e2354]:
+          - link "Dummy Stale 1796382153695 Draft" [ref=f1e2355] [cursor=pointer]:
+            - /url: /admin/tournaments/e5a424c1-2902-4d98-8929-115cbd0eee45
+            - generic [ref=f1e2356]: Dummy Stale 1796382153695
+            - generic [ref=f1e2358]: Draft
+        - listitem [ref=f1e2361]:
+          - link "Dummy Cup 1796382150450 2027-01-15 Draft" [ref=f1e2362] [cursor=pointer]:
+            - /url: /admin/tournaments/85cd066e-76e6-4409-bbaf-aefd44946506
+            - generic [ref=f1e2363]:
+              - generic [ref=f1e2364]: Dummy Cup 1796382150450
+              - generic [ref=f1e2365]: 2027-01-15
+            - generic [ref=f1e2366]: Draft
+        - listitem [ref=f1e2369]:
+          - link "T3 dummy desk Pool play" [ref=f1e2370] [cursor=pointer]:
+            - /url: /admin/tournaments/ba7dd9d7-9521-404e-9099-8a1c042fa5ea
+            - generic [ref=f1e2371]: T3 dummy desk
+            - generic [ref=f1e2373]: Pool play
+        - listitem [ref=f1e2376]:
+          - link "T3 dummy desk Pool play" [ref=f1e2377] [cursor=pointer]:
+            - /url: /admin/tournaments/bac223d2-a4c8-4c8f-9f27-231236b1d4f3
+            - generic [ref=f1e2378]: T3 dummy desk
+            - generic [ref=f1e2380]: Pool play
+        - listitem [ref=f1e2383]:
+          - link "T4 dummy review Knockout" [ref=f1e2384] [cursor=pointer]:
+            - /url: /admin/tournaments/d22b0670-4be9-4f31-bc66-aeab140d45bf
+            - generic [ref=f1e2385]: T4 dummy review
+            - generic [ref=f1e2387]: Knockout
+        - listitem [ref=f1e2390]:
+          - link "T4 dummy review Pool play" [ref=f1e2391] [cursor=pointer]:
+            - /url: /admin/tournaments/64fabc0c-ede9-486e-8137-0a852f874551
+            - generic [ref=f1e2392]: T4 dummy review
+            - generic [ref=f1e2394]: Pool play
+        - listitem [ref=f1e2397]:
+          - link "T4 dummy review Knockout" [ref=f1e2398] [cursor=pointer]:
+            - /url: /admin/tournaments/656b0cba-9f10-4399-99c5-36a7e7e769a1
+            - generic [ref=f1e2399]: T4 dummy review
+            - generic [ref=f1e2401]: Knockout
+        - listitem [ref=f1e2404]:
+          - link "Changed Pool play" [ref=f1e2405] [cursor=pointer]:
+            - /url: /admin/tournaments/04959c04-a8a7-49ad-abb5-3c68c05b38b2
+            - generic [ref=f1e2406]: Changed
+            - generic [ref=f1e2408]: Pool play
+        - listitem [ref=f1e2411]:
+          - link "Upload dummy 1796382092310 Draft" [ref=f1e2412] [cursor=pointer]:
+            - /url: /admin/tournaments/3bb15487-b997-4c97-8fb5-a1cb9cf19318
+            - generic [ref=f1e2413]: Upload dummy 1796382092310
+            - generic [ref=f1e2415]: Draft
+        - listitem [ref=f1e2418]:
+          - link "Upload dummy 1796382090795 Draft" [ref=f1e2419] [cursor=pointer]:
+            - /url: /admin/tournaments/42022315-c936-44a9-8be1-417032d6a482
+            - generic [ref=f1e2420]: Upload dummy 1796382090795
+            - generic [ref=f1e2422]: Draft
+        - listitem [ref=f1e2425]:
+          - link "Upload dummy 1796382088189 Draft" [ref=f1e2426] [cursor=pointer]:
+            - /url: /admin/tournaments/9aef520e-2285-4a51-876b-8e16a9aa99dc
+            - generic [ref=f1e2427]: Upload dummy 1796382088189
+            - generic [ref=f1e2429]: Draft
+        - listitem [ref=f1e2432]:
+          - link "Upload dummy 1796382086236 Draft" [ref=f1e2433] [cursor=pointer]:
+            - /url: /admin/tournaments/0b25ab0e-4e3b-43a8-b5e9-5712839c3eda
+            - generic [ref=f1e2434]: Upload dummy 1796382086236
+            - generic [ref=f1e2436]: Draft
+        - listitem [ref=f1e2439]:
+          - link "Upload dummy 1796382083613 Draft" [ref=f1e2440] [cursor=pointer]:
+            - /url: /admin/tournaments/c035397b-4186-47bb-a510-65e406aca524
+            - generic [ref=f1e2441]: Upload dummy 1796382083613
+            - generic [ref=f1e2443]: Draft
+        - listitem [ref=f1e2446]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2447] [cursor=pointer]:
+            - /url: /admin/tournaments/c213ef9c-7734-40de-bb91-3c80f6dc8b3d
+            - generic [ref=f1e2448]: T5 dummy public cup
+            - generic [ref=f1e2450]: Pool play
+        - listitem [ref=f1e2453]:
+          - link "T5 dummy public cup Knockout" [ref=f1e2454] [cursor=pointer]:
+            - /url: /admin/tournaments/a90dfd0b-ce14-41a2-a1b5-ba79940b243b
+            - generic [ref=f1e2455]: T5 dummy public cup
+            - generic [ref=f1e2457]: Knockout
+        - listitem [ref=f1e2460]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2461] [cursor=pointer]:
+            - /url: /admin/tournaments/5b04948c-df2e-439f-a3ae-8bd36fb129cb
+            - generic [ref=f1e2462]: T5 dummy public cup
+            - generic [ref=f1e2464]: Pool play
+        - listitem [ref=f1e2467]:
+          - link "Dummy competing draw Pool play" [ref=f1e2468] [cursor=pointer]:
+            - /url: /admin/tournaments/f6be4f72-0c3e-4477-aeff-761ecbe764ec
+            - generic [ref=f1e2469]: Dummy competing draw
+            - generic [ref=f1e2471]: Pool play
+        - listitem [ref=f1e2474]:
+          - link "Dummy draw 1796227444830 Pool play" [ref=f1e2475] [cursor=pointer]:
+            - /url: /admin/tournaments/c14bf16d-79b4-47ac-84c9-e4fc354486e8
+            - generic [ref=f1e2476]: Dummy draw 1796227444830
+            - generic [ref=f1e2478]: Pool play
+        - listitem [ref=f1e2481]:
+          - link "Dummy draw 1796227441210 Pool play" [ref=f1e2482] [cursor=pointer]:
+            - /url: /admin/tournaments/acc6f200-2b0f-48e6-a09c-f8a359b1d13e
+            - generic [ref=f1e2483]: Dummy draw 1796227441210
+            - generic [ref=f1e2485]: Pool play
+        - listitem [ref=f1e2488]:
+          - link "Dummy draw 1796227439121 Pool play" [ref=f1e2489] [cursor=pointer]:
+            - /url: /admin/tournaments/f38cf0c2-68db-4952-853f-454eb943b68b
+            - generic [ref=f1e2490]: Dummy draw 1796227439121
+            - generic [ref=f1e2492]: Pool play
+        - listitem [ref=f1e2495]:
+          - link "Dummy draw 1796227435085 Pool play" [ref=f1e2496] [cursor=pointer]:
+            - /url: /admin/tournaments/8d3db4fe-d3ae-4f76-9068-f7c9e811066f
+            - generic [ref=f1e2497]: Dummy draw 1796227435085
+            - generic [ref=f1e2499]: Pool play
+        - listitem [ref=f1e2502]:
+          - link "Dummy Stale 1796227432323 Draft" [ref=f1e2503] [cursor=pointer]:
+            - /url: /admin/tournaments/4f0b7aba-394a-483f-a71b-169547e4ba4a
+            - generic [ref=f1e2504]: Dummy Stale 1796227432323
+            - generic [ref=f1e2506]: Draft
+        - listitem [ref=f1e2509]:
+          - link "Dummy Cup 1796227420965 2027-01-15 Draft" [ref=f1e2510] [cursor=pointer]:
+            - /url: /admin/tournaments/f44513e2-041f-4dd5-b252-8b11b04d36ab
+            - generic [ref=f1e2511]:
+              - generic [ref=f1e2512]: Dummy Cup 1796227420965
+              - generic [ref=f1e2513]: 2027-01-15
+            - generic [ref=f1e2514]: Draft
+        - listitem [ref=f1e2517]:
+          - link "T3 dummy desk Pool play" [ref=f1e2518] [cursor=pointer]:
+            - /url: /admin/tournaments/dfbff090-4308-4c9f-8ddb-fc32137efe57
+            - generic [ref=f1e2519]: T3 dummy desk
+            - generic [ref=f1e2521]: Pool play
+        - listitem [ref=f1e2524]:
+          - link "T3 dummy desk Pool play" [ref=f1e2525] [cursor=pointer]:
+            - /url: /admin/tournaments/2a32757f-13ac-4eb0-b0de-f051875e8d4a
+            - generic [ref=f1e2526]: T3 dummy desk
+            - generic [ref=f1e2528]: Pool play
+        - listitem [ref=f1e2531]:
+          - link "T4 dummy review Knockout" [ref=f1e2532] [cursor=pointer]:
+            - /url: /admin/tournaments/153127a6-95ca-4e43-bc74-e1b73942f117
+            - generic [ref=f1e2533]: T4 dummy review
+            - generic [ref=f1e2535]: Knockout
+        - listitem [ref=f1e2538]:
+          - link "T4 dummy review Pool play" [ref=f1e2539] [cursor=pointer]:
+            - /url: /admin/tournaments/60ff0b5e-d8c0-41c4-a4e8-f68ae33f7bd5
+            - generic [ref=f1e2540]: T4 dummy review
+            - generic [ref=f1e2542]: Pool play
+        - listitem [ref=f1e2545]:
+          - link "T4 dummy review Knockout" [ref=f1e2546] [cursor=pointer]:
+            - /url: /admin/tournaments/cd1703c0-7418-4021-ab75-f5f9441c5644
+            - generic [ref=f1e2547]: T4 dummy review
+            - generic [ref=f1e2549]: Knockout
+        - listitem [ref=f1e2552]:
+          - link "Changed Pool play" [ref=f1e2553] [cursor=pointer]:
+            - /url: /admin/tournaments/002d0401-b78d-4d2a-9f2c-e79a91aa033e
+            - generic [ref=f1e2554]: Changed
+            - generic [ref=f1e2556]: Pool play
+        - listitem [ref=f1e2559]:
+          - link "Upload dummy 1796227239558 Draft" [ref=f1e2560] [cursor=pointer]:
+            - /url: /admin/tournaments/575c3340-15a0-4f2c-8665-413c5496ccd6
+            - generic [ref=f1e2561]: Upload dummy 1796227239558
+            - generic [ref=f1e2563]: Draft
+        - listitem [ref=f1e2566]:
+          - link "Upload dummy 1796227236874 Draft" [ref=f1e2567] [cursor=pointer]:
+            - /url: /admin/tournaments/06964b8c-3da9-40ff-8987-3172f2029adc
+            - generic [ref=f1e2568]: Upload dummy 1796227236874
+            - generic [ref=f1e2570]: Draft
+        - listitem [ref=f1e2573]:
+          - link "Upload dummy 1796227234169 Draft" [ref=f1e2574] [cursor=pointer]:
+            - /url: /admin/tournaments/58e8116c-dba3-4f59-8707-c1793a0b386d
+            - generic [ref=f1e2575]: Upload dummy 1796227234169
+            - generic [ref=f1e2577]: Draft
+        - listitem [ref=f1e2580]:
+          - link "Upload dummy 1796227232245 Draft" [ref=f1e2581] [cursor=pointer]:
+            - /url: /admin/tournaments/f62d7bec-c7fe-4897-b713-e169d1967582
+            - generic [ref=f1e2582]: Upload dummy 1796227232245
+            - generic [ref=f1e2584]: Draft
+        - listitem [ref=f1e2587]:
+          - link "Upload dummy 1796227229645 Draft" [ref=f1e2588] [cursor=pointer]:
+            - /url: /admin/tournaments/429e32b7-29c3-4f53-adee-1431c14be663
+            - generic [ref=f1e2589]: Upload dummy 1796227229645
+            - generic [ref=f1e2591]: Draft
+        - listitem [ref=f1e2594]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2595] [cursor=pointer]:
+            - /url: /admin/tournaments/fcff8f38-c807-4e4d-8abb-a4fa107b306b
+            - generic [ref=f1e2596]: T5 dummy public cup
+            - generic [ref=f1e2598]: Pool play
+        - listitem [ref=f1e2601]:
+          - link "T5 dummy public cup Knockout" [ref=f1e2602] [cursor=pointer]:
+            - /url: /admin/tournaments/f1331a01-2a73-4592-9d92-8abed9350370
+            - generic [ref=f1e2603]: T5 dummy public cup
+            - generic [ref=f1e2605]: Knockout
+        - listitem [ref=f1e2608]:
+          - link "Dummy competing draw Pool play" [ref=f1e2609] [cursor=pointer]:
+            - /url: /admin/tournaments/0f88ff70-8137-4bb7-a9db-5008f44c988e
+            - generic [ref=f1e2610]: Dummy competing draw
+            - generic [ref=f1e2612]: Pool play
+        - listitem [ref=f1e2615]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2616] [cursor=pointer]:
+            - /url: /admin/tournaments/ff6bcd7d-29ec-4b9d-ae13-eda584181ab1
+            - generic [ref=f1e2617]: T5 dummy public cup
+            - generic [ref=f1e2619]: Pool play
+        - listitem [ref=f1e2622]:
+          - link "Dummy draw 1796226479551 Pool play" [ref=f1e2623] [cursor=pointer]:
+            - /url: /admin/tournaments/24d6fa67-addd-4afd-93db-0bbced632234
+            - generic [ref=f1e2624]: Dummy draw 1796226479551
+            - generic [ref=f1e2626]: Pool play
+        - listitem [ref=f1e2629]:
+          - link "Dummy draw 1796226476065 Pool play" [ref=f1e2630] [cursor=pointer]:
+            - /url: /admin/tournaments/c02c5705-9932-4d4e-af1b-bf11ab198bd7
+            - generic [ref=f1e2631]: Dummy draw 1796226476065
+            - generic [ref=f1e2633]: Pool play
+        - listitem [ref=f1e2636]:
+          - link "Dummy draw 1796226476065 Pool play" [ref=f1e2637] [cursor=pointer]:
+            - /url: /admin/tournaments/ffcc060d-83ce-407f-afb8-cb4a59fb9890
+            - generic [ref=f1e2638]: Dummy draw 1796226476065
+            - generic [ref=f1e2640]: Pool play
+        - listitem [ref=f1e2643]:
+          - link "Dummy draw 1796226474698 Pool play" [ref=f1e2644] [cursor=pointer]:
+            - /url: /admin/tournaments/5d25a2a1-e4bc-4be6-b0f0-3bf557c57047
+            - generic [ref=f1e2645]: Dummy draw 1796226474698
+            - generic [ref=f1e2647]: Pool play
+        - listitem [ref=f1e2650]:
+          - link "Dummy Stale 1796226472947 Draft" [ref=f1e2651] [cursor=pointer]:
+            - /url: /admin/tournaments/b9475b33-0abe-4fca-b5ec-0c0d68ce7498
+            - generic [ref=f1e2652]: Dummy Stale 1796226472947
+            - generic [ref=f1e2654]: Draft
+        - listitem [ref=f1e2657]:
+          - link "Dummy Cup 1796226468881 2027-01-15 Draft" [ref=f1e2658] [cursor=pointer]:
+            - /url: /admin/tournaments/387aad86-739a-487f-a320-285c27c8e55d
+            - generic [ref=f1e2659]:
+              - generic [ref=f1e2660]: Dummy Cup 1796226468881
+              - generic [ref=f1e2661]: 2027-01-15
+            - generic [ref=f1e2662]: Draft
+        - listitem [ref=f1e2665]:
+          - link "T3 dummy desk Pool play" [ref=f1e2666] [cursor=pointer]:
+            - /url: /admin/tournaments/e5986dbe-ac64-4117-b34a-a2e0ded88d02
+            - generic [ref=f1e2667]: T3 dummy desk
+            - generic [ref=f1e2669]: Pool play
+        - listitem [ref=f1e2672]:
+          - link "T3 dummy desk Pool play" [ref=f1e2673] [cursor=pointer]:
+            - /url: /admin/tournaments/d3ce5971-322a-4e00-8ec0-0232b3e297f1
+            - generic [ref=f1e2674]: T3 dummy desk
+            - generic [ref=f1e2676]: Pool play
+        - listitem [ref=f1e2679]:
+          - link "T4 dummy review Knockout" [ref=f1e2680] [cursor=pointer]:
+            - /url: /admin/tournaments/6cbcf187-8cea-424b-a8c3-079213231904
+            - generic [ref=f1e2681]: T4 dummy review
+            - generic [ref=f1e2683]: Knockout
+        - listitem [ref=f1e2686]:
+          - link "T4 dummy review Pool play" [ref=f1e2687] [cursor=pointer]:
+            - /url: /admin/tournaments/c8f6fd34-8652-4b76-9a2c-64292fa1c9e1
+            - generic [ref=f1e2688]: T4 dummy review
+            - generic [ref=f1e2690]: Pool play
+        - listitem [ref=f1e2693]:
+          - link "T4 dummy review Knockout" [ref=f1e2694] [cursor=pointer]:
+            - /url: /admin/tournaments/db5b25b6-506f-47db-97b1-1f39ca1bb329
+            - generic [ref=f1e2695]: T4 dummy review
+            - generic [ref=f1e2697]: Knockout
+        - listitem [ref=f1e2700]:
+          - link "Changed Pool play" [ref=f1e2701] [cursor=pointer]:
+            - /url: /admin/tournaments/2e3ab871-64cf-4ff2-a88c-e3bf27b49d55
+            - generic [ref=f1e2702]: Changed
+            - generic [ref=f1e2704]: Pool play
+        - listitem [ref=f1e2707]:
+          - link "Upload dummy 1796226396027 Draft" [ref=f1e2708] [cursor=pointer]:
+            - /url: /admin/tournaments/479def59-85ba-40ff-92a1-3fe15b94be2d
+            - generic [ref=f1e2709]: Upload dummy 1796226396027
+            - generic [ref=f1e2711]: Draft
+        - listitem [ref=f1e2714]:
+          - link "Upload dummy 1796226392506 Draft" [ref=f1e2715] [cursor=pointer]:
+            - /url: /admin/tournaments/e41d34c4-0772-48db-a583-e271f7c9987e
+            - generic [ref=f1e2716]: Upload dummy 1796226392506
+            - generic [ref=f1e2718]: Draft
+        - listitem [ref=f1e2721]:
+          - link "Upload dummy 1796226389563 Draft" [ref=f1e2722] [cursor=pointer]:
+            - /url: /admin/tournaments/459c5e1e-e204-49ce-b8fc-225680fdc3b4
+            - generic [ref=f1e2723]: Upload dummy 1796226389563
+            - generic [ref=f1e2725]: Draft
+        - listitem [ref=f1e2728]:
+          - link "Upload dummy 1796226388216 Draft" [ref=f1e2729] [cursor=pointer]:
+            - /url: /admin/tournaments/7e9fc96c-da78-435f-84c1-5e5050ac0e13
+            - generic [ref=f1e2730]: Upload dummy 1796226388216
+            - generic [ref=f1e2732]: Draft
+        - listitem [ref=f1e2735]:
+          - link "Upload dummy 1796226384274 Draft" [ref=f1e2736] [cursor=pointer]:
+            - /url: /admin/tournaments/a243f2f0-604a-455f-9c5e-d0f897fed4e3
+            - generic [ref=f1e2737]: Upload dummy 1796226384274
+            - generic [ref=f1e2739]: Draft
+        - listitem [ref=f1e2742]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Knockout" [ref=f1e2743] [cursor=pointer]:
+            - /url: /admin/tournaments/159f83b1-93da-4db4-b518-08a420b2f9a3
+            - generic [ref=f1e2744]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2746]: Knockout
+        - listitem [ref=f1e2749]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2750] [cursor=pointer]:
+            - /url: /admin/tournaments/e593eac0-1e66-4343-893a-8e9e635ac3c2
+            - generic [ref=f1e2751]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2753]: Pool play
+        - listitem [ref=f1e2756]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Knockout" [ref=f1e2757] [cursor=pointer]:
+            - /url: /admin/tournaments/d7baedd8-4390-411e-8406-72d32bded87b
+            - generic [ref=f1e2758]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2760]: Knockout
+        - listitem [ref=f1e2763]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2764] [cursor=pointer]:
+            - /url: /admin/tournaments/89d6a297-8620-4d7f-ad1b-df9c4af558ea
+            - generic [ref=f1e2765]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2767]: Pool play
+        - listitem [ref=f1e2770]:
+          - link "T6 COMPRESSED TEST — 32 teams 1796225767447 Knockout" [ref=f1e2771] [cursor=pointer]:
+            - /url: /admin/tournaments/8f17e422-5d2f-479e-96b9-3b7aade471b9
+            - generic [ref=f1e2772]: T6 COMPRESSED TEST — 32 teams 1796225767447
+            - generic [ref=f1e2774]: Knockout
+        - listitem [ref=f1e2777]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Knockout" [ref=f1e2778] [cursor=pointer]:
+            - /url: /admin/tournaments/0d86b85c-4c5f-497e-8ecd-68e59fafdaef
+            - generic [ref=f1e2779]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2781]: Knockout
+        - listitem [ref=f1e2784]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2785] [cursor=pointer]:
+            - /url: /admin/tournaments/26e1a4e4-61c7-4f03-bd00-8a1204f6d3ab
+            - generic [ref=f1e2786]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2788]: Pool play
+        - listitem [ref=f1e2791]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Knockout" [ref=f1e2792] [cursor=pointer]:
+            - /url: /admin/tournaments/a3686f42-d48e-4652-bff2-b233f6f2db7c
+            - generic [ref=f1e2793]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2795]: Knockout
+        - listitem [ref=f1e2798]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2799] [cursor=pointer]:
+            - /url: /admin/tournaments/6b8181b6-2489-4991-87e8-4e1f2b7716a2
+            - generic [ref=f1e2800]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2802]: Pool play
+        - listitem [ref=f1e2805]:
+          - link "T6 COMPRESSED TEST — 32 teams 1796225249426 Knockout" [ref=f1e2806] [cursor=pointer]:
+            - /url: /admin/tournaments/ca76846b-d1c6-4339-902c-5d46b4bb8088
+            - generic [ref=f1e2807]: T6 COMPRESSED TEST — 32 teams 1796225249426
+            - generic [ref=f1e2809]: Knockout
+        - listitem [ref=f1e2812]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2813] [cursor=pointer]:
+            - /url: /admin/tournaments/20b210f6-8bc5-42de-a91a-0641d4101629
+            - generic [ref=f1e2814]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2816]: Pool play
+        - listitem [ref=f1e2819]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2820] [cursor=pointer]:
+            - /url: /admin/tournaments/4a62ec90-232c-440a-b272-cd223200b5db
+            - generic [ref=f1e2821]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2823]: Pool play
+        - listitem [ref=f1e2826]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2827] [cursor=pointer]:
+            - /url: /admin/tournaments/f0b6ec4f-a14c-41e6-b17b-3f1044941439
+            - generic [ref=f1e2828]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2830]: Pool play
+        - listitem [ref=f1e2833]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2834] [cursor=pointer]:
+            - /url: /admin/tournaments/166fec72-dc02-40e6-8f82-7febf5af45c1
+            - generic [ref=f1e2835]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2837]: Pool play
+        - listitem [ref=f1e2840]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Knockout" [ref=f1e2841] [cursor=pointer]:
+            - /url: /admin/tournaments/3dd4574b-6860-463f-a074-5be35b405966
+            - generic [ref=f1e2842]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2844]: Knockout
+        - listitem [ref=f1e2847]:
+          - link "T6 LOCAL LOAD TEST — provisional rules Pool play" [ref=f1e2848] [cursor=pointer]:
+            - /url: /admin/tournaments/59a83669-ee17-4137-9d92-cc1012f49b07
+            - generic [ref=f1e2849]: T6 LOCAL LOAD TEST — provisional rules
+            - generic [ref=f1e2851]: Pool play
+        - listitem [ref=f1e2854]:
+          - link "T6 COMPRESSED TEST — 32 teams 1796219989813 Knockout" [ref=f1e2855] [cursor=pointer]:
+            - /url: /admin/tournaments/3db08c88-c8aa-4ebe-b34b-918ab75ea98e
+            - generic [ref=f1e2856]: T6 COMPRESSED TEST — 32 teams 1796219989813
+            - generic [ref=f1e2858]: Knockout
+        - listitem [ref=f1e2861]:
+          - link "T6 COMPRESSED TEST — 32 teams 1796219875044 Pool play" [ref=f1e2862] [cursor=pointer]:
+            - /url: /admin/tournaments/79ba64d9-7862-4cea-960b-681aa1743435
+            - generic [ref=f1e2863]: T6 COMPRESSED TEST — 32 teams 1796219875044
+            - generic [ref=f1e2865]: Pool play
+        - listitem [ref=f1e2868]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2869] [cursor=pointer]:
+            - /url: /admin/tournaments/dde26ea6-fa19-4121-b9d2-dd5cb5be4930
+            - generic [ref=f1e2870]: T5 dummy public cup
+            - generic [ref=f1e2872]: Pool play
+        - listitem [ref=f1e2875]:
+          - link "T5 dummy public cup Knockout" [ref=f1e2876] [cursor=pointer]:
+            - /url: /admin/tournaments/4e18ce90-4b7b-4312-876b-8c1fa70b5041
+            - generic [ref=f1e2877]: T5 dummy public cup
+            - generic [ref=f1e2879]: Knockout
+        - listitem [ref=f1e2882]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2883] [cursor=pointer]:
+            - /url: /admin/tournaments/e0d4a308-c509-4f18-8592-76b88dc40e4b
+            - generic [ref=f1e2884]: T5 dummy public cup
+            - generic [ref=f1e2886]: Pool play
+        - listitem [ref=f1e2889]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2890] [cursor=pointer]:
+            - /url: /admin/tournaments/4f85c1b1-ae14-4b22-857a-f4f73446270e
+            - generic [ref=f1e2891]: T5 dummy public cup
+            - generic [ref=f1e2893]: Pool play
+        - listitem [ref=f1e2896]:
+          - link "T5 dummy public cup Knockout" [ref=f1e2897] [cursor=pointer]:
+            - /url: /admin/tournaments/6c46733f-c3c4-4ac3-a58c-e8c97d7808ee
+            - generic [ref=f1e2898]: T5 dummy public cup
+            - generic [ref=f1e2900]: Knockout
+        - listitem [ref=f1e2903]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2904] [cursor=pointer]:
+            - /url: /admin/tournaments/6042918d-e3b8-49e7-b813-38277bd6671a
+            - generic [ref=f1e2905]: T5 dummy public cup
+            - generic [ref=f1e2907]: Pool play
+        - listitem [ref=f1e2910]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2911] [cursor=pointer]:
+            - /url: /admin/tournaments/588e414c-3852-47f1-95a7-d49a2f8b2083
+            - generic [ref=f1e2912]: T5 dummy public cup
+            - generic [ref=f1e2914]: Pool play
+        - listitem [ref=f1e2917]:
+          - link "T5 dummy public cup Knockout" [ref=f1e2918] [cursor=pointer]:
+            - /url: /admin/tournaments/4e79d06c-9194-47f9-8e31-3f44331c0b1b
+            - generic [ref=f1e2919]: T5 dummy public cup
+            - generic [ref=f1e2921]: Knockout
+        - listitem [ref=f1e2924]:
+          - link "T5 dummy public cup Pool play" [ref=f1e2925] [cursor=pointer]:
+            - /url: /admin/tournaments/f40f5ae1-0fd3-4256-9e14-dc8d1c0463a3
+            - generic [ref=f1e2926]: T5 dummy public cup
+            - generic [ref=f1e2928]: Pool play
+        - listitem [ref=f1e2931]:
+          - link "Dummy competing draw Pool play" [ref=f1e2932] [cursor=pointer]:
+            - /url: /admin/tournaments/8548482f-a32d-449d-8c0a-8f877e5c4774
+            - generic [ref=f1e2933]: Dummy competing draw
+            - generic [ref=f1e2935]: Pool play
+        - listitem [ref=f1e2938]:
+          - link "Dummy draw 1796214961179 Pool play" [ref=f1e2939] [cursor=pointer]:
+            - /url: /admin/tournaments/55224235-4bf5-4bd0-9666-5cc3c00cdd57
+            - generic [ref=f1e2940]: Dummy draw 1796214961179
+            - generic [ref=f1e2942]: Pool play
+        - listitem [ref=f1e2945]:
+          - link "Dummy draw 1796214960926 Pool play" [ref=f1e2946] [cursor=pointer]:
+            - /url: /admin/tournaments/8f78f97e-a12f-4422-b81b-01d238adb1a2
+            - generic [ref=f1e2947]: Dummy draw 1796214960926
+            - generic [ref=f1e2949]: Pool play
+        - listitem [ref=f1e2952]:
+          - link "Dummy draw 1796214958981 Pool play" [ref=f1e2953] [cursor=pointer]:
+            - /url: /admin/tournaments/57b6f2e9-1e87-4553-8a07-22e639decb54
+            - generic [ref=f1e2954]: Dummy draw 1796214958981
+            - generic [ref=f1e2956]: Pool play
+        - listitem [ref=f1e2959]:
+          - link "Dummy Stale 1796214958490 Draft" [ref=f1e2960] [cursor=pointer]:
+            - /url: /admin/tournaments/cce1f4fd-4be5-4601-9bad-98ab9b3ec940
+            - generic [ref=f1e2961]: Dummy Stale 1796214958490
+            - generic [ref=f1e2963]: Draft
+        - listitem [ref=f1e2966]:
+          - link "Dummy draw 1796214958853 Pool play" [ref=f1e2967] [cursor=pointer]:
+            - /url: /admin/tournaments/40c0a053-4a8e-447a-84be-4a3d7a9e5efb
+            - generic [ref=f1e2968]: Dummy draw 1796214958853
+            - generic [ref=f1e2970]: Pool play
+        - listitem [ref=f1e2973]:
+          - link "Dummy Cup 1796214952340 2027-01-15 Draft" [ref=f1e2974] [cursor=pointer]:
+            - /url: /admin/tournaments/e3f657bb-fc85-47ad-a6f7-4e1b9f2db88d
+            - generic [ref=f1e2975]:
+              - generic [ref=f1e2976]: Dummy Cup 1796214952340
+              - generic [ref=f1e2977]: 2027-01-15
+            - generic [ref=f1e2978]: Draft
+        - listitem [ref=f1e2981]:
+          - link "T3 dummy desk Pool play" [ref=f1e2982] [cursor=pointer]:
+            - /url: /admin/tournaments/3ff3e818-2318-46cf-b9ba-e18af130835c
+            - generic [ref=f1e2983]: T3 dummy desk
+            - generic [ref=f1e2985]: Pool play
+        - listitem [ref=f1e2988]:
+          - link "T3 dummy desk Pool play" [ref=f1e2989] [cursor=pointer]:
+            - /url: /admin/tournaments/78ab811e-79e9-400d-86eb-3a7701952304
+            - generic [ref=f1e2990]: T3 dummy desk
+            - generic [ref=f1e2992]: Pool play
+        - listitem [ref=f1e2995]:
+          - link "T4 dummy review Knockout" [ref=f1e2996] [cursor=pointer]:
+            - /url: /admin/tournaments/56adb0f3-23f0-425d-ab87-5e249e660020
+            - generic [ref=f1e2997]: T4 dummy review
+            - generic [ref=f1e2999]: Knockout
+        - listitem [ref=f1e3002]:
+          - link "T4 dummy review Pool play" [ref=f1e3003] [cursor=pointer]:
+            - /url: /admin/tournaments/b3eb7085-bd1e-4db7-9e8a-025819a6dc1a
+            - generic [ref=f1e3004]: T4 dummy review
+            - generic [ref=f1e3006]: Pool play
+        - listitem [ref=f1e3009]:
+          - link "T4 dummy review Knockout" [ref=f1e3010] [cursor=pointer]:
+            - /url: /admin/tournaments/11ed4e2a-2f0f-483c-a3fa-402af5c40e0f
+            - generic [ref=f1e3011]: T4 dummy review
+            - generic [ref=f1e3013]: Knockout
+        - listitem [ref=f1e3016]:
+          - link "Changed Pool play" [ref=f1e3017] [cursor=pointer]:
+            - /url: /admin/tournaments/6811fdac-eb26-43e3-ba82-93a8d5be57c5
+            - generic [ref=f1e3018]: Changed
+            - generic [ref=f1e3020]: Pool play
+        - listitem [ref=f1e3023]:
+          - link "Upload dummy 1796214897504 Draft" [ref=f1e3024] [cursor=pointer]:
+            - /url: /admin/tournaments/fbefa53c-68c2-46f5-bb49-da45cd0120af
+            - generic [ref=f1e3025]: Upload dummy 1796214897504
+            - generic [ref=f1e3027]: Draft
+        - listitem [ref=f1e3030]:
+          - link "Upload dummy 1796214894612 Draft" [ref=f1e3031] [cursor=pointer]:
+            - /url: /admin/tournaments/d50b608f-d346-4a05-9859-25a8b04afa69
+            - generic [ref=f1e3032]: Upload dummy 1796214894612
+            - generic [ref=f1e3034]: Draft
+        - listitem [ref=f1e3037]:
+          - link "Upload dummy 1796214891898 Draft" [ref=f1e3038] [cursor=pointer]:
+            - /url: /admin/tournaments/ee1ee156-1769-4d0d-bfc4-e28cd52059d4
+            - generic [ref=f1e3039]: Upload dummy 1796214891898
+            - generic [ref=f1e3041]: Draft
+        - listitem [ref=f1e3044]:
+          - link "Upload dummy 1796214889962 Draft" [ref=f1e3045] [cursor=pointer]:
+            - /url: /admin/tournaments/617ce975-e44a-48ad-bc99-34a7007447d9
+            - generic [ref=f1e3046]: Upload dummy 1796214889962
+            - generic [ref=f1e3048]: Draft
+        - listitem [ref=f1e3051]:
+          - link "Upload dummy 1796214887360 Draft" [ref=f1e3052] [cursor=pointer]:
+            - /url: /admin/tournaments/f898ed73-d0c4-4ff4-bf38-6bc5438e0a23
+            - generic [ref=f1e3053]: Upload dummy 1796214887360
+            - generic [ref=f1e3055]: Draft
+        - listitem [ref=f1e3058]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3059] [cursor=pointer]:
+            - /url: /admin/tournaments/fd961311-ec9f-4027-8ebf-5ab5771f04d5
+            - generic [ref=f1e3060]: T5 dummy public cup
+            - generic [ref=f1e3062]: Pool play
+        - listitem [ref=f1e3065]:
+          - link "T5 dummy public cup Knockout" [ref=f1e3066] [cursor=pointer]:
+            - /url: /admin/tournaments/2e03468d-3baa-4440-b3f6-c383fa906776
+            - generic [ref=f1e3067]: T5 dummy public cup
+            - generic [ref=f1e3069]: Knockout
+        - listitem [ref=f1e3072]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3073] [cursor=pointer]:
+            - /url: /admin/tournaments/cb51f3ef-d1ec-4b39-a30b-481eacd32087
+            - generic [ref=f1e3074]: T5 dummy public cup
+            - generic [ref=f1e3076]: Pool play
+        - listitem [ref=f1e3079]:
+          - link "Dummy competing draw Pool play" [ref=f1e3080] [cursor=pointer]:
+            - /url: /admin/tournaments/28a42d2f-ff4b-4f22-a664-5c2335c3a053
+            - generic [ref=f1e3081]: Dummy competing draw
+            - generic [ref=f1e3083]: Pool play
+        - listitem [ref=f1e3086]:
+          - link "Dummy draw 1796214604719 Pool play" [ref=f1e3087] [cursor=pointer]:
+            - /url: /admin/tournaments/3065d062-f8be-42db-8b98-b9a526bd7b53
+            - generic [ref=f1e3088]: Dummy draw 1796214604719
+            - generic [ref=f1e3090]: Pool play
+        - listitem [ref=f1e3093]:
+          - link "Dummy draw 1796214603970 Pool play" [ref=f1e3094] [cursor=pointer]:
+            - /url: /admin/tournaments/c21d0bcf-8384-4b9d-88dc-7f071b969088
+            - generic [ref=f1e3095]: Dummy draw 1796214603970
+            - generic [ref=f1e3097]: Pool play
+        - listitem [ref=f1e3100]:
+          - link "Dummy draw 1796214602747 Pool play" [ref=f1e3101] [cursor=pointer]:
+            - /url: /admin/tournaments/014e9b46-8315-4a4e-bb21-17df3c1b0575
+            - generic [ref=f1e3102]: Dummy draw 1796214602747
+            - generic [ref=f1e3104]: Pool play
+        - listitem [ref=f1e3107]:
+          - link "Dummy draw 1796214602747 Pool play" [ref=f1e3108] [cursor=pointer]:
+            - /url: /admin/tournaments/0389e0ef-1b5a-492c-a05b-49733808b256
+            - generic [ref=f1e3109]: Dummy draw 1796214602747
+            - generic [ref=f1e3111]: Pool play
+        - listitem [ref=f1e3114]:
+          - link "Dummy Stale 1796214599924 Draft" [ref=f1e3115] [cursor=pointer]:
+            - /url: /admin/tournaments/270ce950-1ea6-46c7-babe-c40aed81dffa
+            - generic [ref=f1e3116]: Dummy Stale 1796214599924
+            - generic [ref=f1e3118]: Draft
+        - listitem [ref=f1e3121]:
+          - link "Dummy Cup 1796214597250 2027-01-15 Draft" [ref=f1e3122] [cursor=pointer]:
+            - /url: /admin/tournaments/54fa21a6-1f4f-42d6-93b1-9042aee53485
+            - generic [ref=f1e3123]:
+              - generic [ref=f1e3124]: Dummy Cup 1796214597250
+              - generic [ref=f1e3125]: 2027-01-15
+            - generic [ref=f1e3126]: Draft
+        - listitem [ref=f1e3129]:
+          - link "T3 dummy desk Pool play" [ref=f1e3130] [cursor=pointer]:
+            - /url: /admin/tournaments/b5fd1ff0-97fc-43c8-965e-54cd22650c2b
+            - generic [ref=f1e3131]: T3 dummy desk
+            - generic [ref=f1e3133]: Pool play
+        - listitem [ref=f1e3136]:
+          - link "T3 dummy desk Pool play" [ref=f1e3137] [cursor=pointer]:
+            - /url: /admin/tournaments/9992b88f-f0e4-47d5-9310-3fb0f0c3f1be
+            - generic [ref=f1e3138]: T3 dummy desk
+            - generic [ref=f1e3140]: Pool play
+        - listitem [ref=f1e3143]:
+          - link "T4 dummy review Knockout" [ref=f1e3144] [cursor=pointer]:
+            - /url: /admin/tournaments/8dc547cc-099c-4db3-bec2-4ffdc2de766b
+            - generic [ref=f1e3145]: T4 dummy review
+            - generic [ref=f1e3147]: Knockout
+        - listitem [ref=f1e3150]:
+          - link "T4 dummy review Pool play" [ref=f1e3151] [cursor=pointer]:
+            - /url: /admin/tournaments/8a84d6a8-1e4b-4ce4-9b87-c4d3b89cc208
+            - generic [ref=f1e3152]: T4 dummy review
+            - generic [ref=f1e3154]: Pool play
+        - listitem [ref=f1e3157]:
+          - link "T4 dummy review Knockout" [ref=f1e3158] [cursor=pointer]:
+            - /url: /admin/tournaments/94351a6b-4a8b-472b-a57f-e925989bc5cb
+            - generic [ref=f1e3159]: T4 dummy review
+            - generic [ref=f1e3161]: Knockout
+        - listitem [ref=f1e3164]:
+          - link "Changed Pool play" [ref=f1e3165] [cursor=pointer]:
+            - /url: /admin/tournaments/73557a7c-c925-46b2-bba8-d2ba255a9cd3
+            - generic [ref=f1e3166]: Changed
+            - generic [ref=f1e3168]: Pool play
+        - listitem [ref=f1e3171]:
+          - link "Upload dummy 1796214536966 Draft" [ref=f1e3172] [cursor=pointer]:
+            - /url: /admin/tournaments/7e15df2c-74bc-4a06-82a4-eef0d94c1596
+            - generic [ref=f1e3173]: Upload dummy 1796214536966
+            - generic [ref=f1e3175]: Draft
+        - listitem [ref=f1e3178]:
+          - link "Upload dummy 1796214536388 Draft" [ref=f1e3179] [cursor=pointer]:
+            - /url: /admin/tournaments/dd5136cf-830c-45c3-9834-7af54b8f1606
+            - generic [ref=f1e3180]: Upload dummy 1796214536388
+            - generic [ref=f1e3182]: Draft
+        - listitem [ref=f1e3185]:
+          - link "Upload dummy 1796214534408 Draft" [ref=f1e3186] [cursor=pointer]:
+            - /url: /admin/tournaments/709fb55e-9f4c-493e-812b-b5e81e350fbe
+            - generic [ref=f1e3187]: Upload dummy 1796214534408
+            - generic [ref=f1e3189]: Draft
+        - listitem [ref=f1e3192]:
+          - link "Upload dummy 1796214532518 Draft" [ref=f1e3193] [cursor=pointer]:
+            - /url: /admin/tournaments/04165a99-22c5-4bbc-b225-65d3f1c4d658
+            - generic [ref=f1e3194]: Upload dummy 1796214532518
+            - generic [ref=f1e3196]: Draft
+        - listitem [ref=f1e3199]:
+          - link "Upload dummy 1796214530001 Draft" [ref=f1e3200] [cursor=pointer]:
+            - /url: /admin/tournaments/26034a3d-b512-4556-99ed-4a46b3b4d2d2
+            - generic [ref=f1e3201]: Upload dummy 1796214530001
+            - generic [ref=f1e3203]: Draft
+        - listitem [ref=f1e3206]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3207] [cursor=pointer]:
+            - /url: /admin/tournaments/d8bd3953-77bd-4b38-a993-6daca5398f8e
+            - generic [ref=f1e3208]: T5 dummy public cup
+            - generic [ref=f1e3210]: Pool play
+        - listitem [ref=f1e3213]:
+          - link "T5 dummy public cup Knockout" [ref=f1e3214] [cursor=pointer]:
+            - /url: /admin/tournaments/a8e81bac-58ae-449c-ba0d-0e03c05e05ec
+            - generic [ref=f1e3215]: T5 dummy public cup
+            - generic [ref=f1e3217]: Knockout
+        - listitem [ref=f1e3220]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3221] [cursor=pointer]:
+            - /url: /admin/tournaments/96998955-ddc7-4b55-a08b-9410a36d854b
+            - generic [ref=f1e3222]: T5 dummy public cup
+            - generic [ref=f1e3224]: Pool play
+        - listitem [ref=f1e3227]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3228] [cursor=pointer]:
+            - /url: /admin/tournaments/55248c88-bc52-424c-9a6a-5ac2560bdcaf
+            - generic [ref=f1e3229]: T5 dummy public cup
+            - generic [ref=f1e3231]: Pool play
+        - listitem [ref=f1e3234]:
+          - link "T5 dummy public cup Knockout" [ref=f1e3235] [cursor=pointer]:
+            - /url: /admin/tournaments/c53ed908-2885-4fdb-9efb-af35387dd900
+            - generic [ref=f1e3236]: T5 dummy public cup
+            - generic [ref=f1e3238]: Knockout
+        - listitem [ref=f1e3241]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3242] [cursor=pointer]:
+            - /url: /admin/tournaments/99cf1d04-bc71-4877-848b-9ab80dfb6960
+            - generic [ref=f1e3243]: T5 dummy public cup
+            - generic [ref=f1e3245]: Pool play
+        - listitem [ref=f1e3248]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3249] [cursor=pointer]:
+            - /url: /admin/tournaments/7c3306d1-da7a-4e06-a3a0-17cd13780368
+            - generic [ref=f1e3250]: T5 dummy public cup
+            - generic [ref=f1e3252]: Pool play
+        - listitem [ref=f1e3255]:
+          - link "T5 dummy public cup Knockout" [ref=f1e3256] [cursor=pointer]:
+            - /url: /admin/tournaments/643cdf95-3aec-472e-9560-abc038f6a1db
+            - generic [ref=f1e3257]: T5 dummy public cup
+            - generic [ref=f1e3259]: Knockout
+        - listitem [ref=f1e3262]:
+          - link "T5 dummy public cup Pool play" [ref=f1e3263] [cursor=pointer]:
+            - /url: /admin/tournaments/6d83e844-aa50-4bef-a2b4-9878d95cc380
+            - generic [ref=f1e3264]: T5 dummy public cup
+            - generic [ref=f1e3266]: Pool play
+        - listitem [ref=f1e3269]:
+          - link "T4 dummy review Knockout" [ref=f1e3270] [cursor=pointer]:
+            - /url: /admin/tournaments/f13ab695-2574-4f8f-97f1-99df4d2ed73f
+            - generic [ref=f1e3271]: T4 dummy review
+            - generic [ref=f1e3273]: Knockout
+        - listitem [ref=f1e3276]:
+          - link "T4 dummy review Knockout" [ref=f1e3277] [cursor=pointer]:
+            - /url: /admin/tournaments/b763ae26-3e1d-4113-a9b5-f073d70d1b48
+            - generic [ref=f1e3278]: T4 dummy review
+            - generic [ref=f1e3280]: Knockout
+        - listitem [ref=f1e3283]:
+          - link "T4 dummy review Pool play" [ref=f1e3284] [cursor=pointer]:
+            - /url: /admin/tournaments/19ddccdf-7918-4ba1-9412-279206e997f6
+            - generic [ref=f1e3285]: T4 dummy review
+            - generic [ref=f1e3287]: Pool play
+        - listitem [ref=f1e3290]:
+          - link "T4 dummy review Pool play" [ref=f1e3291] [cursor=pointer]:
+            - /url: /admin/tournaments/a5a3ee45-e45a-4c6d-9eea-83d37fe52967
+            - generic [ref=f1e3292]: T4 dummy review
+            - generic [ref=f1e3294]: Pool play
+        - listitem [ref=f1e3297]:
+          - link "T4 dummy review Knockout" [ref=f1e3298] [cursor=pointer]:
+            - /url: /admin/tournaments/aafcd3a4-aced-484c-94df-9b4daa8aff98
+            - generic [ref=f1e3299]: T4 dummy review
+            - generic [ref=f1e3301]: Knockout
+        - listitem [ref=f1e3304]:
+          - link "T4 dummy review Knockout" [ref=f1e3305] [cursor=pointer]:
+            - /url: /admin/tournaments/a3403821-2879-4138-948d-56b92a8c996d
+            - generic [ref=f1e3306]: T4 dummy review
+            - generic [ref=f1e3308]: Knockout
+        - listitem [ref=f1e3311]:
+          - link "Dummy competing draw Pool play" [ref=f1e3312] [cursor=pointer]:
+            - /url: /admin/tournaments/b6a1e00f-868c-4e22-87f8-6f0c24836699
+            - generic [ref=f1e3313]: Dummy competing draw
+            - generic [ref=f1e3315]: Pool play
+        - listitem [ref=f1e3318]:
+          - link "Dummy draw 1796210140142 Pool play" [ref=f1e3319] [cursor=pointer]:
+            - /url: /admin/tournaments/f42934b6-04aa-4f37-96b3-e931ce2e6079
+            - generic [ref=f1e3320]: Dummy draw 1796210140142
+            - generic [ref=f1e3322]: Pool play
+        - listitem [ref=f1e3325]:
+          - link "Dummy draw 1796210139615 Pool play" [ref=f1e3326] [cursor=pointer]:
+            - /url: /admin/tournaments/f46d5641-ff0f-4fcb-a881-19b821d7d477
+            - generic [ref=f1e3327]: Dummy draw 1796210139615
+            - generic [ref=f1e3329]: Pool play
+        - listitem [ref=f1e3332]:
+          - link "Dummy draw 1796210138188 Pool play" [ref=f1e3333] [cursor=pointer]:
+            - /url: /admin/tournaments/3563ba7b-6ab7-43ce-a466-deaabb5b3202
+            - generic [ref=f1e3334]: Dummy draw 1796210138188
+            - generic [ref=f1e3336]: Pool play
+        - listitem [ref=f1e3339]:
+          - link "Dummy draw 1796210137484 Pool play" [ref=f1e3340] [cursor=pointer]:
+            - /url: /admin/tournaments/aeab4636-95af-417b-b963-4933ae6553f4
+            - generic [ref=f1e3341]: Dummy draw 1796210137484
+            - generic [ref=f1e3343]: Pool play
+        - listitem [ref=f1e3346]:
+          - link "Dummy Stale 1796210135515 Draft" [ref=f1e3347] [cursor=pointer]:
+            - /url: /admin/tournaments/8651e158-21c9-46ae-8457-dc075896eb81
+            - generic [ref=f1e3348]: Dummy Stale 1796210135515
+            - generic [ref=f1e3350]: Draft
+        - listitem [ref=f1e3353]:
+          - link "Dummy Cup 1796210132470 2027-01-15 Draft" [ref=f1e3354] [cursor=pointer]:
+            - /url: /admin/tournaments/0c268e75-44da-45e0-a5d3-e0ea755059ce
+            - generic [ref=f1e3355]:
+              - generic [ref=f1e3356]: Dummy Cup 1796210132470
+              - generic [ref=f1e3357]: 2027-01-15
+            - generic [ref=f1e3358]: Draft
+        - listitem [ref=f1e3361]:
+          - link "T3 dummy desk Pool play" [ref=f1e3362] [cursor=pointer]:
+            - /url: /admin/tournaments/40fbd823-835b-44b5-9e8a-5cd4a3cf2da6
+            - generic [ref=f1e3363]: T3 dummy desk
+            - generic [ref=f1e3365]: Pool play
+        - listitem [ref=f1e3368]:
+          - link "T3 dummy desk Pool play" [ref=f1e3369] [cursor=pointer]:
+            - /url: /admin/tournaments/0a44c365-c674-42cf-bef8-809181e14747
+            - generic [ref=f1e3370]: T3 dummy desk
+            - generic [ref=f1e3372]: Pool play
+        - listitem [ref=f1e3375]:
+          - link "T4 dummy review Knockout" [ref=f1e3376] [cursor=pointer]:
+            - /url: /admin/tournaments/e57a2790-36a1-4553-a0de-cccb9e5badd1
+            - generic [ref=f1e3377]: T4 dummy review
+            - generic [ref=f1e3379]: Knockout
+        - listitem [ref=f1e3382]:
+          - link "T4 dummy review Pool play" [ref=f1e3383] [cursor=pointer]:
+            - /url: /admin/tournaments/f48bf91b-2743-4966-a0ba-31d7baa3dd06
+            - generic [ref=f1e3384]: T4 dummy review
+            - generic [ref=f1e3386]: Pool play
+        - listitem [ref=f1e3389]:
+          - link "T4 dummy review Knockout" [ref=f1e3390] [cursor=pointer]:
+            - /url: /admin/tournaments/08bf9f43-9995-4d0b-9449-846a865571d7
+            - generic [ref=f1e3391]: T4 dummy review
+            - generic [ref=f1e3393]: Knockout
+        - listitem [ref=f1e3396]:
+          - link "Changed Pool play" [ref=f1e3397] [cursor=pointer]:
+            - /url: /admin/tournaments/9cc328c0-b33f-4b7c-8428-012523c0d760
+            - generic [ref=f1e3398]: Changed
+            - generic [ref=f1e3400]: Pool play
+        - listitem [ref=f1e3403]:
+          - link "Upload dummy 1796210071347 Draft" [ref=f1e3404] [cursor=pointer]:
+            - /url: /admin/tournaments/918142e5-4bf9-4a1c-aa15-c3ef35fc3754
+            - generic [ref=f1e3405]: Upload dummy 1796210071347
+            - generic [ref=f1e3407]: Draft
+        - listitem [ref=f1e3410]:
+          - link "Upload dummy 1796210068909 Draft" [ref=f1e3411] [cursor=pointer]:
+            - /url: /admin/tournaments/6fcc8147-f415-4b19-8516-16563571772f
+            - generic [ref=f1e3412]: Upload dummy 1796210068909
+            - generic [ref=f1e3414]: Draft
+        - listitem [ref=f1e3417]:
+          - link "Upload dummy 1796210066000 Draft" [ref=f1e3418] [cursor=pointer]:
+            - /url: /admin/tournaments/3f011486-fb42-4a60-a45f-da9b39c55990
+            - generic [ref=f1e3419]: Upload dummy 1796210066000
+            - generic [ref=f1e3421]: Draft
+        - listitem [ref=f1e3424]:
+          - link "Upload dummy 1796210063563 Draft" [ref=f1e3425] [cursor=pointer]:
+            - /url: /admin/tournaments/2ab25291-4c66-44b7-89a3-74f7e54ca615
+            - generic [ref=f1e3426]: Upload dummy 1796210063563
+            - generic [ref=f1e3428]: Draft
+        - listitem [ref=f1e3431]:
+          - link "Upload dummy 1796210060997 Draft" [ref=f1e3432] [cursor=pointer]:
+            - /url: /admin/tournaments/daac0e3f-ec97-40ce-989c-069c91e7f798
+            - generic [ref=f1e3433]: Upload dummy 1796210060997
+            - generic [ref=f1e3435]: Draft
+        - listitem [ref=f1e3438]:
+          - link "Dummy competing draw Pool play" [ref=f1e3439] [cursor=pointer]:
+            - /url: /admin/tournaments/0df8c4ea-b356-423e-9669-1c433de468dc
+            - generic [ref=f1e3440]: Dummy competing draw
+            - generic [ref=f1e3442]: Pool play
+        - listitem [ref=f1e3445]:
+          - link "Dummy draw 1796209024951 Pool play" [ref=f1e3446] [cursor=pointer]:
+            - /url: /admin/tournaments/66a82616-0e59-489d-be39-83db0aee7440
+            - generic [ref=f1e3447]: Dummy draw 1796209024951
+            - generic [ref=f1e3449]: Pool play
+        - listitem [ref=f1e3452]:
+          - link "Dummy draw 1796209024315 Pool play" [ref=f1e3453] [cursor=pointer]:
+            - /url: /admin/tournaments/922c296f-90bc-4676-b202-a3f8ff8cad35
+            - generic [ref=f1e3454]: Dummy draw 1796209024315
+            - generic [ref=f1e3456]: Pool play
+        - listitem [ref=f1e3459]:
+          - link "Dummy draw 1796209023552 Pool play" [ref=f1e3460] [cursor=pointer]:
+            - /url: /admin/tournaments/537532f9-d4c1-4f7b-84b8-78476b1403b6
+            - generic [ref=f1e3461]: Dummy draw 1796209023552
+            - generic [ref=f1e3463]: Pool play
+        - listitem [ref=f1e3466]:
+          - link "Dummy draw 1796209021620 Pool play" [ref=f1e3467] [cursor=pointer]:
+            - /url: /admin/tournaments/814f2f98-4d53-401f-8863-d8e90386070b
+            - generic [ref=f1e3468]: Dummy draw 1796209021620
+            - generic [ref=f1e3470]: Pool play
+        - listitem [ref=f1e3473]:
+          - link "Dummy Stale 1796209020981 Draft" [ref=f1e3474] [cursor=pointer]:
+            - /url: /admin/tournaments/d84f78d6-158a-4809-a704-395f32f913c5
+            - generic [ref=f1e3475]: Dummy Stale 1796209020981
+            - generic [ref=f1e3477]: Draft
+        - listitem [ref=f1e3480]:
+          - link "Dummy Cup 1796209017511 2027-01-15 Draft" [ref=f1e3481] [cursor=pointer]:
+            - /url: /admin/tournaments/b741d7df-9e4e-4e09-aa4f-48a12ea6d236
+            - generic [ref=f1e3482]:
+              - generic [ref=f1e3483]: Dummy Cup 1796209017511
+              - generic [ref=f1e3484]: 2027-01-15
+            - generic [ref=f1e3485]: Draft
+        - listitem [ref=f1e3488]:
+          - link "T3 dummy desk Pool play" [ref=f1e3489] [cursor=pointer]:
+            - /url: /admin/tournaments/1791cf86-914b-4911-b634-b289a5fe0672
+            - generic [ref=f1e3490]: T3 dummy desk
+            - generic [ref=f1e3492]: Pool play
+        - listitem [ref=f1e3495]:
+          - link "T3 dummy desk Pool play" [ref=f1e3496] [cursor=pointer]:
+            - /url: /admin/tournaments/d499784e-9edc-48f1-aec0-4a6f3bb5dad5
+            - generic [ref=f1e3497]: T3 dummy desk
+            - generic [ref=f1e3499]: Pool play
+        - listitem [ref=f1e3502]:
+          - link "T4 dummy review Knockout" [ref=f1e3503] [cursor=pointer]:
+            - /url: /admin/tournaments/5aed6e6f-543a-4328-be2a-e69934884338
+            - generic [ref=f1e3504]: T4 dummy review
+            - generic [ref=f1e3506]: Knockout
+        - listitem [ref=f1e3509]:
+          - link "T4 dummy review Pool play" [ref=f1e3510] [cursor=pointer]:
+            - /url: /admin/tournaments/2dd4dbd3-a8d0-4575-9fe1-c53e618d56e5
+            - generic [ref=f1e3511]: T4 dummy review
+            - generic [ref=f1e3513]: Pool play
+        - listitem [ref=f1e3516]:
+          - link "T4 dummy review Knockout" [ref=f1e3517] [cursor=pointer]:
+            - /url: /admin/tournaments/2a67fb84-d018-4fac-919e-9ae25e9fa837
+            - generic [ref=f1e3518]: T4 dummy review
+            - generic [ref=f1e3520]: Knockout
+        - listitem [ref=f1e3523]:
+          - link "Changed Pool play" [ref=f1e3524] [cursor=pointer]:
+            - /url: /admin/tournaments/9c92e755-a8bf-4d5e-84f5-3828c7f4e361
+            - generic [ref=f1e3525]: Changed
+            - generic [ref=f1e3527]: Pool play
+        - listitem [ref=f1e3530]:
+          - link "Upload dummy 1796208962426 Draft" [ref=f1e3531] [cursor=pointer]:
+            - /url: /admin/tournaments/c26e0b17-b769-4ef7-a0ac-7f8c6dd55244
+            - generic [ref=f1e3532]: Upload dummy 1796208962426
+            - generic [ref=f1e3534]: Draft
+        - listitem [ref=f1e3537]:
+          - link "Upload dummy 1796208960261 Draft" [ref=f1e3538] [cursor=pointer]:
+            - /url: /admin/tournaments/85c52445-644f-42a8-b453-7cdc821bb05a
+            - generic [ref=f1e3539]: Upload dummy 1796208960261
+            - generic [ref=f1e3541]: Draft
+        - listitem [ref=f1e3544]:
+          - link "Upload dummy 1796208958118 Draft" [ref=f1e3545] [cursor=pointer]:
+            - /url: /admin/tournaments/bca80bfa-9c31-4c43-886c-818d44b92ae0
+            - generic [ref=f1e3546]: Upload dummy 1796208958118
+            - generic [ref=f1e3548]: Draft
+        - listitem [ref=f1e3551]:
+          - link "Upload dummy 1796208955714 Draft" [ref=f1e3552] [cursor=pointer]:
+            - /url: /admin/tournaments/c6874bc0-f37b-4cb4-a5da-35e50e1bc637
+            - generic [ref=f1e3553]: Upload dummy 1796208955714
+            - generic [ref=f1e3555]: Draft
+        - listitem [ref=f1e3558]:
+          - link "Upload dummy 1796208952743 Draft" [ref=f1e3559] [cursor=pointer]:
+            - /url: /admin/tournaments/a90fe5c4-a134-44b5-b2bd-a935dbb75a71
+            - generic [ref=f1e3560]: Upload dummy 1796208952743
+            - generic [ref=f1e3562]: Draft
+        - listitem [ref=f1e3565]:
+          - link "T4 dummy review Knockout" [ref=f1e3566] [cursor=pointer]:
+            - /url: /admin/tournaments/4e90c621-5ed8-46ea-b55d-f7e87c269db6
+            - generic [ref=f1e3567]: T4 dummy review
+            - generic [ref=f1e3569]: Knockout
+        - listitem [ref=f1e3572]:
+          - link "T4 dummy review Knockout" [ref=f1e3573] [cursor=pointer]:
+            - /url: /admin/tournaments/e8799147-ab69-4319-beaa-c768653bd3d2
+            - generic [ref=f1e3574]: T4 dummy review
+            - generic [ref=f1e3576]: Knockout
+        - listitem [ref=f1e3579]:
+          - link "T4 dummy review Pool play" [ref=f1e3580] [cursor=pointer]:
+            - /url: /admin/tournaments/246efe58-7243-4232-a596-684e2aef7832
+            - generic [ref=f1e3581]: T4 dummy review
+            - generic [ref=f1e3583]: Pool play
+        - listitem [ref=f1e3586]:
+          - link "T4 dummy review Pool play" [ref=f1e3587] [cursor=pointer]:
+            - /url: /admin/tournaments/c81fe69a-7f7e-41d9-9206-73a2b5864530
+            - generic [ref=f1e3588]: T4 dummy review
+            - generic [ref=f1e3590]: Pool play
+        - listitem [ref=f1e3593]:
+          - link "T4 dummy review Pool play" [ref=f1e3594] [cursor=pointer]:
+            - /url: /admin/tournaments/a0fcc0b8-2c62-4f59-816d-4253f26a0ce1
+            - generic [ref=f1e3595]: T4 dummy review
+            - generic [ref=f1e3597]: Pool play
+        - listitem [ref=f1e3600]:
+          - link "T3 dummy desk Pool play" [ref=f1e3601] [cursor=pointer]:
+            - /url: /admin/tournaments/ad4aeef7-0fe5-4f29-abd4-6fb7a08417cc
+            - generic [ref=f1e3602]: T3 dummy desk
+            - generic [ref=f1e3604]: Pool play
+        - listitem [ref=f1e3607]:
+          - link "T3 dummy desk Pool play" [ref=f1e3608] [cursor=pointer]:
+            - /url: /admin/tournaments/5e5f72fa-3a36-41a5-af04-e58d7e858ab9
+            - generic [ref=f1e3609]: T3 dummy desk
+            - generic [ref=f1e3611]: Pool play
+        - listitem [ref=f1e3614]:
+          - link "T3 dummy desk Pool play" [ref=f1e3615] [cursor=pointer]:
+            - /url: /admin/tournaments/f1a71ef1-4765-4779-9475-e0ab2a1b33b9
+            - generic [ref=f1e3616]: T3 dummy desk
+            - generic [ref=f1e3618]: Pool play
+        - listitem [ref=f1e3621]:
+          - link "T3 dummy desk Pool play" [ref=f1e3622] [cursor=pointer]:
+            - /url: /admin/tournaments/73d2a30a-5223-489b-a605-12cf9ebfede5
+            - generic [ref=f1e3623]: T3 dummy desk
+            - generic [ref=f1e3625]: Pool play
+        - listitem [ref=f1e3628]:
+          - link "Dummy competing draw Pool play" [ref=f1e3629] [cursor=pointer]:
+            - /url: /admin/tournaments/21b71d43-17a3-4317-adcc-45c91331d401
+            - generic [ref=f1e3630]: Dummy competing draw
+            - generic [ref=f1e3632]: Pool play
+        - listitem [ref=f1e3635]:
+          - link "Dummy draw 1796188670579 Pool play" [ref=f1e3636] [cursor=pointer]:
+            - /url: /admin/tournaments/3660a7de-6c31-4d89-801b-069b4b3f9af0
+            - generic [ref=f1e3637]: Dummy draw 1796188670579
+            - generic [ref=f1e3639]: Pool play
+        - listitem [ref=f1e3642]:
+          - link "Dummy draw 1796188670380 Pool play" [ref=f1e3643] [cursor=pointer]:
+            - /url: /admin/tournaments/d72d3372-0fdf-4870-8ff9-944eea742789
+            - generic [ref=f1e3644]: Dummy draw 1796188670380
+            - generic [ref=f1e3646]: Pool play
+        - listitem [ref=f1e3649]:
+          - link "Dummy draw 1796188668732 Pool play" [ref=f1e3650] [cursor=pointer]:
+            - /url: /admin/tournaments/7dbc6f4e-668c-4402-b486-1bc6dc5a7efc
+            - generic [ref=f1e3651]: Dummy draw 1796188668732
+            - generic [ref=f1e3653]: Pool play
+        - listitem [ref=f1e3656]:
+          - link "Dummy draw 1796188667885 Pool play" [ref=f1e3657] [cursor=pointer]:
+            - /url: /admin/tournaments/1c5814b5-5ccd-4c40-898a-7d1e15930155
+            - generic [ref=f1e3658]: Dummy draw 1796188667885
+            - generic [ref=f1e3660]: Pool play
+        - listitem [ref=f1e3663]:
+          - link "Dummy Stale 1796188666148 Draft" [ref=f1e3664] [cursor=pointer]:
+            - /url: /admin/tournaments/d6051e80-6424-465f-ba03-fa64a26369a6
+            - generic [ref=f1e3665]: Dummy Stale 1796188666148
+            - generic [ref=f1e3667]: Draft
+        - listitem [ref=f1e3670]:
+          - link "Dummy Cup 1796188662678 2027-01-15 Draft" [ref=f1e3671] [cursor=pointer]:
+            - /url: /admin/tournaments/1c3fd5e6-c545-42d9-89e3-3162494739ec
+            - generic [ref=f1e3672]:
+              - generic [ref=f1e3673]: Dummy Cup 1796188662678
+              - generic [ref=f1e3674]: 2027-01-15
+            - generic [ref=f1e3675]: Draft
+        - listitem [ref=f1e3678]:
+          - link "T3 dummy desk Pool play" [ref=f1e3679] [cursor=pointer]:
+            - /url: /admin/tournaments/83b61d32-3ef7-4ff6-b5a3-d8d4f5141a28
+            - generic [ref=f1e3680]: T3 dummy desk
+            - generic [ref=f1e3682]: Pool play
+        - listitem [ref=f1e3685]:
+          - link "T3 dummy desk Pool play" [ref=f1e3686] [cursor=pointer]:
+            - /url: /admin/tournaments/f259e0a2-9a2d-454d-932d-4b2d542a90c2
+            - generic [ref=f1e3687]: T3 dummy desk
+            - generic [ref=f1e3689]: Pool play
+        - listitem [ref=f1e3692]:
+          - link "Changed Pool play" [ref=f1e3693] [cursor=pointer]:
+            - /url: /admin/tournaments/1ac7ac5f-58d7-447e-811a-34c441ffc04c
+            - generic [ref=f1e3694]: Changed
+            - generic [ref=f1e3696]: Pool play
+        - listitem [ref=f1e3699]:
+          - link "Upload dummy 1796188612200 Draft" [ref=f1e3700] [cursor=pointer]:
+            - /url: /admin/tournaments/71c93a6c-0c51-4dae-98e2-bf8713f3d347
+            - generic [ref=f1e3701]: Upload dummy 1796188612200
+            - generic [ref=f1e3703]: Draft
+        - listitem [ref=f1e3706]:
+          - link "Upload dummy 1796188609413 Draft" [ref=f1e3707] [cursor=pointer]:
+            - /url: /admin/tournaments/d9b4eb1f-68b3-4ff5-8c92-13ab231638bd
+            - generic [ref=f1e3708]: Upload dummy 1796188609413
+            - generic [ref=f1e3710]: Draft
+        - listitem [ref=f1e3713]:
+          - link "Upload dummy 1796188606921 Draft" [ref=f1e3714] [cursor=pointer]:
+            - /url: /admin/tournaments/04423570-29cc-41dc-bcf0-f1d0d245438a
+            - generic [ref=f1e3715]: Upload dummy 1796188606921
+            - generic [ref=f1e3717]: Draft
+        - listitem [ref=f1e3720]:
+          - link "Upload dummy 1796188605068 Draft" [ref=f1e3721] [cursor=pointer]:
+            - /url: /admin/tournaments/4fcc9dd4-30f3-478e-847a-afb290ac72a4
+            - generic [ref=f1e3722]: Upload dummy 1796188605068
+            - generic [ref=f1e3724]: Draft
+        - listitem [ref=f1e3727]:
+          - link "Upload dummy 1796188602663 Draft" [ref=f1e3728] [cursor=pointer]:
+            - /url: /admin/tournaments/fdd70fdf-8592-4795-bbd4-072b567afa39
+            - generic [ref=f1e3729]: Upload dummy 1796188602663
+            - generic [ref=f1e3731]: Draft
+        - listitem [ref=f1e3734]:
+          - link "Dummy competing draw Pool play" [ref=f1e3735] [cursor=pointer]:
+            - /url: /admin/tournaments/7cbf3d58-f30d-49f4-9b2e-ace496b69f88
+            - generic [ref=f1e3736]: Dummy competing draw
+            - generic [ref=f1e3738]: Pool play
+        - listitem [ref=f1e3741]:
+          - link "Dummy draw 1796188324085 Pool play" [ref=f1e3742] [cursor=pointer]:
+            - /url: /admin/tournaments/6a7c874a-efd3-4323-9aa4-d0edbf74b44f
+            - generic [ref=f1e3743]: Dummy draw 1796188324085
+            - generic [ref=f1e3745]: Pool play
+        - listitem [ref=f1e3748]:
+          - link "Dummy draw 1796188323826 Pool play" [ref=f1e3749] [cursor=pointer]:
+            - /url: /admin/tournaments/b09565c7-0e14-400c-89a8-49dab0b4a0ee
+            - generic [ref=f1e3750]: Dummy draw 1796188323826
+            - generic [ref=f1e3752]: Pool play
+        - listitem [ref=f1e3755]:
+          - link "Dummy draw 1796188322992 Pool play" [ref=f1e3756] [cursor=pointer]:
+            - /url: /admin/tournaments/0449ec0e-a306-4995-ba98-71d2c53b68de
+            - generic [ref=f1e3757]: Dummy draw 1796188322992
+            - generic [ref=f1e3759]: Pool play
+        - listitem [ref=f1e3762]:
+          - link "Dummy draw 1796188321127 Pool play" [ref=f1e3763] [cursor=pointer]:
+            - /url: /admin/tournaments/133a1c5e-151f-4284-a17c-64b2e9349918
+            - generic [ref=f1e3764]: Dummy draw 1796188321127
+            - generic [ref=f1e3766]: Pool play
+        - listitem [ref=f1e3769]:
+          - link "Dummy Stale 1796188320482 Draft" [ref=f1e3770] [cursor=pointer]:
+            - /url: /admin/tournaments/89c39844-a694-40a7-9ba8-9732ac34a2d0
+            - generic [ref=f1e3771]: Dummy Stale 1796188320482
+            - generic [ref=f1e3773]: Draft
+        - listitem [ref=f1e3776]:
+          - link "Dummy Cup 1796188317868 2027-01-15 Draft" [ref=f1e3777] [cursor=pointer]:
+            - /url: /admin/tournaments/aa9865ea-d008-4030-aa15-c6da76b44d38
+            - generic [ref=f1e3778]:
+              - generic [ref=f1e3779]: Dummy Cup 1796188317868
+              - generic [ref=f1e3780]: 2027-01-15
+            - generic [ref=f1e3781]: Draft
+        - listitem [ref=f1e3784]:
+          - link "T3 dummy desk Pool play" [ref=f1e3785] [cursor=pointer]:
+            - /url: /admin/tournaments/a52870bc-079e-471d-a6a2-827621ac5cbc
+            - generic [ref=f1e3786]: T3 dummy desk
+            - generic [ref=f1e3788]: Pool play
+        - listitem [ref=f1e3791]:
+          - link "T3 dummy desk Pool play" [ref=f1e3792] [cursor=pointer]:
+            - /url: /admin/tournaments/243d90d2-a480-4ad6-8dba-72a66c422c0b
+            - generic [ref=f1e3793]: T3 dummy desk
+            - generic [ref=f1e3795]: Pool play
+        - listitem [ref=f1e3798]:
+          - link "Changed Pool play" [ref=f1e3799] [cursor=pointer]:
+            - /url: /admin/tournaments/41218ed5-e6a5-474e-b84d-683d6fad8822
+            - generic [ref=f1e3800]: Changed
+            - generic [ref=f1e3802]: Pool play
+        - listitem [ref=f1e3805]:
+          - link "Upload dummy 1796188266116 Draft" [ref=f1e3806] [cursor=pointer]:
+            - /url: /admin/tournaments/18dc0d08-c9fe-4b1d-a4d3-e7f1803331da
+            - generic [ref=f1e3807]: Upload dummy 1796188266116
+            - generic [ref=f1e3809]: Draft
+        - listitem [ref=f1e3812]:
+          - link "Upload dummy 1796188262883 Draft" [ref=f1e3813] [cursor=pointer]:
+            - /url: /admin/tournaments/f278a1dd-7186-4d34-be60-f3156a36f029
+            - generic [ref=f1e3814]: Upload dummy 1796188262883
+            - generic [ref=f1e3816]: Draft
+        - listitem [ref=f1e3819]:
+          - link "Upload dummy 1796188259663 Draft" [ref=f1e3820] [cursor=pointer]:
+            - /url: /admin/tournaments/990f7bb0-d3ed-43c0-ba84-ea380cc13952
+            - generic [ref=f1e3821]: Upload dummy 1796188259663
+            - generic [ref=f1e3823]: Draft
+        - listitem [ref=f1e3826]:
+          - link "Upload dummy 1796188257923 Draft" [ref=f1e3827] [cursor=pointer]:
+            - /url: /admin/tournaments/0a5155a8-f203-45f2-87f2-0f2eeeb3d2df
+            - generic [ref=f1e3828]: Upload dummy 1796188257923
+            - generic [ref=f1e3830]: Draft
+        - listitem [ref=f1e3833]:
+          - link "Upload dummy 1796188254716 Draft" [ref=f1e3834] [cursor=pointer]:
+            - /url: /admin/tournaments/845e8d4e-07b8-43af-90af-d5366fdde2c4
+            - generic [ref=f1e3835]: Upload dummy 1796188254716
+            - generic [ref=f1e3837]: Draft
+        - listitem [ref=f1e3840]:
+          - link "T3 dummy desk Pool play" [ref=f1e3841] [cursor=pointer]:
+            - /url: /admin/tournaments/d3d8f3a1-b2c6-4e5f-b509-ed46786bd6f4
+            - generic [ref=f1e3842]: T3 dummy desk
+            - generic [ref=f1e3844]: Pool play
+        - listitem [ref=f1e3847]:
+          - link "T3 dummy desk Pool play" [ref=f1e3848] [cursor=pointer]:
+            - /url: /admin/tournaments/e4be5e77-ddb8-4bbc-8c7d-3c3e6307f539
+            - generic [ref=f1e3849]: T3 dummy desk
+            - generic [ref=f1e3851]: Pool play
+        - listitem [ref=f1e3854]:
+          - link "Dummy competing draw Pool play" [ref=f1e3855] [cursor=pointer]:
+            - /url: /admin/tournaments/416d148d-3a52-40c8-b7d1-2c21af0c0eb7
+            - generic [ref=f1e3856]: Dummy competing draw
+            - generic [ref=f1e3858]: Pool play
+        - listitem [ref=f1e3861]:
+          - link "Dummy draw 1796182209732 Pool play" [ref=f1e3862] [cursor=pointer]:
+            - /url: /admin/tournaments/68b37260-8a16-4371-badc-d396e3963a71
+            - generic [ref=f1e3863]: Dummy draw 1796182209732
+            - generic [ref=f1e3865]: Pool play
+        - listitem [ref=f1e3868]:
+          - link "Dummy draw 1796182208128 Pool play" [ref=f1e3869] [cursor=pointer]:
+            - /url: /admin/tournaments/75eedcc3-0189-467c-b29c-333a2fa9a572
+            - generic [ref=f1e3870]: Dummy draw 1796182208128
+            - generic [ref=f1e3872]: Pool play
+        - listitem [ref=f1e3875]:
+          - link "Dummy draw 1796182207330 Pool play" [ref=f1e3876] [cursor=pointer]:
+            - /url: /admin/tournaments/2604455c-35e3-4997-8fc8-4ec52163d81d
+            - generic [ref=f1e3877]: Dummy draw 1796182207330
+            - generic [ref=f1e3879]: Pool play
+        - listitem [ref=f1e3882]:
+          - link "Dummy draw 1796182207294 Pool play" [ref=f1e3883] [cursor=pointer]:
+            - /url: /admin/tournaments/aeeae876-4c94-45a0-afdf-b549987f6628
+            - generic [ref=f1e3884]: Dummy draw 1796182207294
+            - generic [ref=f1e3886]: Pool play
+        - listitem [ref=f1e3889]:
+          - link "Dummy Stale 1796182205595 Draft" [ref=f1e3890] [cursor=pointer]:
+            - /url: /admin/tournaments/ec60ecd0-43cd-4f2d-b82a-65561ac8530c
+            - generic [ref=f1e3891]: Dummy Stale 1796182205595
+            - generic [ref=f1e3893]: Draft
+        - listitem [ref=f1e3896]:
+          - link "Dummy Cup 1796182193934 2027-01-15 Draft" [ref=f1e3897] [cursor=pointer]:
+            - /url: /admin/tournaments/a2f1738e-c211-4993-a7f8-47292647e47a
+            - generic [ref=f1e3898]:
+              - generic [ref=f1e3899]: Dummy Cup 1796182193934
+              - generic [ref=f1e3900]: 2027-01-15
+            - generic [ref=f1e3901]: Draft
+        - listitem [ref=f1e3904]:
+          - link "Changed Pool play" [ref=f1e3905] [cursor=pointer]:
+            - /url: /admin/tournaments/c2384883-abff-4dd9-a22d-b86c7d348dd9
+            - generic [ref=f1e3906]: Changed
+            - generic [ref=f1e3908]: Pool play
+        - listitem [ref=f1e3911]:
+          - link "Upload dummy 1796182155207 Draft" [ref=f1e3912] [cursor=pointer]:
+            - /url: /admin/tournaments/9f12b30e-2a09-4d77-a8d5-13f614951c5b
+            - generic [ref=f1e3913]: Upload dummy 1796182155207
+            - generic [ref=f1e3915]: Draft
+        - listitem [ref=f1e3918]:
+          - link "Upload dummy 1796182152594 Draft" [ref=f1e3919] [cursor=pointer]:
+            - /url: /admin/tournaments/ed265676-253e-4688-9bcf-589fbb8a1876
+            - generic [ref=f1e3920]: Upload dummy 1796182152594
+            - generic [ref=f1e3922]: Draft
+        - listitem [ref=f1e3925]:
+          - link "Upload dummy 1796182150582 Draft" [ref=f1e3926] [cursor=pointer]:
+            - /url: /admin/tournaments/24c8ea92-e0d3-49f4-96ec-65ed7c31e310
+            - generic [ref=f1e3927]: Upload dummy 1796182150582
+            - generic [ref=f1e3929]: Draft
+        - listitem [ref=f1e3932]:
+          - link "Upload dummy 1796182148158 Draft" [ref=f1e3933] [cursor=pointer]:
+            - /url: /admin/tournaments/9fcf663e-81b3-4a3f-8e38-0b99304f28a5
+            - generic [ref=f1e3934]: Upload dummy 1796182148158
+            - generic [ref=f1e3936]: Draft
+        - listitem [ref=f1e3939]:
+          - link "Upload dummy 1796182145764 Draft" [ref=f1e3940] [cursor=pointer]:
+            - /url: /admin/tournaments/21d99922-15bc-4a0e-a5cb-280d0eaf4d37
+            - generic [ref=f1e3941]: Upload dummy 1796182145764
+            - generic [ref=f1e3943]: Draft
+        - listitem [ref=f1e3946]:
+          - link "Upload dummy 1796181931993 Draft" [ref=f1e3947] [cursor=pointer]:
+            - /url: /admin/tournaments/704c89cf-a3eb-41a8-91a1-a107d5f016f3
+            - generic [ref=f1e3948]: Upload dummy 1796181931993
+            - generic [ref=f1e3950]: Draft
+        - listitem [ref=f1e3953]:
+          - link "Changed Pool play" [ref=f1e3954] [cursor=pointer]:
+            - /url: /admin/tournaments/66289ddc-df27-4869-97cb-3041a6fb8875
+            - generic [ref=f1e3955]: Changed
+            - generic [ref=f1e3957]: Pool play
+        - listitem [ref=f1e3960]:
+          - link "Upload dummy 1796181931958 Draft" [ref=f1e3961] [cursor=pointer]:
+            - /url: /admin/tournaments/add19020-1ec3-4d5a-ab85-d89cf22fc89f
+            - generic [ref=f1e3962]: Upload dummy 1796181931958
+            - generic [ref=f1e3964]: Draft
+        - listitem [ref=f1e3967]:
+          - link "Upload dummy 1796181928813 Draft" [ref=f1e3968] [cursor=pointer]:
+            - /url: /admin/tournaments/86f90d67-a683-4347-9fa8-3fb1252dec87
+            - generic [ref=f1e3969]: Upload dummy 1796181928813
+            - generic [ref=f1e3971]: Draft
+        - listitem [ref=f1e3974]:
+          - link "Upload dummy 1796181928813 Draft" [ref=f1e3975] [cursor=pointer]:
+            - /url: /admin/tournaments/2e879900-313e-455e-8f7e-0690bc6345fc
+            - generic [ref=f1e3976]: Upload dummy 1796181928813
+            - generic [ref=f1e3978]: Draft
+        - listitem [ref=f1e3981]:
+          - link "Upload dummy 1796181928813 Draft" [ref=f1e3982] [cursor=pointer]:
+            - /url: /admin/tournaments/a58d8a11-a712-4303-ab94-26eea382680b
+            - generic [ref=f1e3983]: Upload dummy 1796181928813
+            - generic [ref=f1e3985]: Draft
+        - listitem [ref=f1e3988]:
+          - link "Upload dummy 1796141218808 Draft" [ref=f1e3989] [cursor=pointer]:
+            - /url: /admin/tournaments/9e8416d9-74bb-4a47-8d7f-46b27982e990
+            - generic [ref=f1e3990]: Upload dummy 1796141218808
+            - generic [ref=f1e3992]: Draft
+        - listitem [ref=f1e3995]:
+          - link "Changed Draft" [ref=f1e3996] [cursor=pointer]:
+            - /url: /admin/tournaments/e42e2462-c8bf-4cd4-85b5-f8f43232afa3
+            - generic [ref=f1e3997]: Changed
+            - generic [ref=f1e3999]: Draft
+        - listitem [ref=f1e4002]:
+          - link "Upload dummy 1796141218631 Draft" [ref=f1e4003] [cursor=pointer]:
+            - /url: /admin/tournaments/8c8a349c-7970-46df-9461-210ac398c7ae
+            - generic [ref=f1e4004]: Upload dummy 1796141218631
+            - generic [ref=f1e4006]: Draft
+        - listitem [ref=f1e4009]:
+          - link "Upload dummy 1796141216045 Draft" [ref=f1e4010] [cursor=pointer]:
+            - /url: /admin/tournaments/bedd6c99-2ba4-4a00-8758-d46f20d8e0e8
+            - generic [ref=f1e4011]: Upload dummy 1796141216045
+            - generic [ref=f1e4013]: Draft
+        - listitem [ref=f1e4016]:
+          - link "Upload dummy 1796141216045 Draft" [ref=f1e4017] [cursor=pointer]:
+            - /url: /admin/tournaments/80419a61-b3c2-4e70-a1a8-780fafd04c6a
+            - generic [ref=f1e4018]: Upload dummy 1796141216045
+            - generic [ref=f1e4020]: Draft
+        - listitem [ref=f1e4023]:
+          - link "Upload dummy 1796141216045 Draft" [ref=f1e4024] [cursor=pointer]:
+            - /url: /admin/tournaments/5d10239b-90ee-4ed5-84b8-8f1485b38e1c
+            - generic [ref=f1e4025]: Upload dummy 1796141216045
+            - generic [ref=f1e4027]: Draft
+        - listitem [ref=f1e4030]:
+          - link "Changed Draft" [ref=f1e4031] [cursor=pointer]:
+            - /url: /admin/tournaments/b341c119-002c-4d23-a02c-2ccbf90f4340
+            - generic [ref=f1e4032]: Changed
+            - generic [ref=f1e4034]: Draft
+        - listitem [ref=f1e4037]:
+          - link "Upload dummy 1796141120320 Draft" [ref=f1e4038] [cursor=pointer]:
+            - /url: /admin/tournaments/31a8b06f-bfad-44e4-a574-a08c8839acc8
+            - generic [ref=f1e4039]: Upload dummy 1796141120320
+            - generic [ref=f1e4041]: Draft
+        - listitem [ref=f1e4044]:
+          - link "Upload dummy 1796141119739 Draft" [ref=f1e4045] [cursor=pointer]:
+            - /url: /admin/tournaments/7af798aa-75cc-417d-b363-09bebfc1ecbe
+            - generic [ref=f1e4046]: Upload dummy 1796141119739
+            - generic [ref=f1e4048]: Draft
+        - listitem [ref=f1e4051]:
+          - link "Upload dummy 1796141117748 Draft" [ref=f1e4052] [cursor=pointer]:
+            - /url: /admin/tournaments/87d6b8da-e7c2-4e25-9857-ff0aac6f903d
+            - generic [ref=f1e4053]: Upload dummy 1796141117748
+            - generic [ref=f1e4055]: Draft
+        - listitem [ref=f1e4058]:
+          - link "Upload dummy 1796141117748 Draft" [ref=f1e4059] [cursor=pointer]:
+            - /url: /admin/tournaments/72d6e9e9-d78d-4bf7-bb5a-b310006043ca
+            - generic [ref=f1e4060]: Upload dummy 1796141117748
+            - generic [ref=f1e4062]: Draft
+        - listitem [ref=f1e4065]:
+          - link "Upload dummy 1796141117748 Draft" [ref=f1e4066] [cursor=pointer]:
+            - /url: /admin/tournaments/18dbb8d0-6424-4162-a1de-aaf5b3b10386
+            - generic [ref=f1e4067]: Upload dummy 1796141117748
+            - generic [ref=f1e4069]: Draft
+        - listitem [ref=f1e4072]:
+          - link "Changed Draft" [ref=f1e4073] [cursor=pointer]:
+            - /url: /admin/tournaments/3acc7299-d826-4da6-bcde-8cb3d18cd35f
+            - generic [ref=f1e4074]: Changed
+            - generic [ref=f1e4076]: Draft
+        - listitem [ref=f1e4079]:
+          - link "Upload dummy 1796140964363 Draft" [ref=f1e4080] [cursor=pointer]:
+            - /url: /admin/tournaments/9a3efff6-6f3d-4b04-b56a-aaf640d318a1
+            - generic [ref=f1e4081]: Upload dummy 1796140964363
+            - generic [ref=f1e4083]: Draft
+        - listitem [ref=f1e4086]:
+          - link "Upload dummy 1796140963961 Draft" [ref=f1e4087] [cursor=pointer]:
+            - /url: /admin/tournaments/201e3895-4ee1-4e18-b52c-970d04fc1ad8
+            - generic [ref=f1e4088]: Upload dummy 1796140963961
+            - generic [ref=f1e4090]: Draft
+        - listitem [ref=f1e4093]:
+          - link "Upload dummy 1796140961630 Draft" [ref=f1e4094] [cursor=pointer]:
+            - /url: /admin/tournaments/d3173130-a02f-44e5-ac81-5b9068da3e52
+            - generic [ref=f1e4095]: Upload dummy 1796140961630
+            - generic [ref=f1e4097]: Draft
+        - listitem [ref=f1e4100]:
+          - link "Upload dummy 1796140961634 Draft" [ref=f1e4101] [cursor=pointer]:
+            - /url: /admin/tournaments/156e8aaf-9fa6-4849-8eca-49a8c62f5e54
+            - generic [ref=f1e4102]: Upload dummy 1796140961634
+            - generic [ref=f1e4104]: Draft
+        - listitem [ref=f1e4107]:
+          - link "Upload dummy 1796140961634 Draft" [ref=f1e4108] [cursor=pointer]:
+            - /url: /admin/tournaments/6b7b36dc-6cee-444a-99ab-a4e4e26a8a2b
+            - generic [ref=f1e4109]: Upload dummy 1796140961634
+            - generic [ref=f1e4111]: Draft
+        - listitem [ref=f1e4114]:
+          - link "Dummy competing draw Pool play" [ref=f1e4115] [cursor=pointer]:
+            - /url: /admin/tournaments/e134c2ba-0420-4e24-898d-84c501d4a977
+            - generic [ref=f1e4116]: Dummy competing draw
+            - generic [ref=f1e4118]: Pool play
+        - listitem [ref=f1e4121]:
+          - link "Dummy draw 1796138039323 Pool play" [ref=f1e4122] [cursor=pointer]:
+            - /url: /admin/tournaments/9ab29f5f-6b75-4058-8816-5a5fe8c23296
+            - generic [ref=f1e4123]: Dummy draw 1796138039323
+            - generic [ref=f1e4125]: Pool play
+        - listitem [ref=f1e4128]:
+          - link "Dummy draw 1796138038948 Pool play" [ref=f1e4129] [cursor=pointer]:
+            - /url: /admin/tournaments/38b14648-0a22-4273-8914-7e1d2e94d6e1
+            - generic [ref=f1e4130]: Dummy draw 1796138038948
+            - generic [ref=f1e4132]: Pool play
+        - listitem [ref=f1e4135]:
+          - link "Dummy draw 1796138036236 Pool play" [ref=f1e4136] [cursor=pointer]:
+            - /url: /admin/tournaments/32d4c6a6-b901-4e3c-bd3d-8e886c8ae973
+            - generic [ref=f1e4137]: Dummy draw 1796138036236
+            - generic [ref=f1e4139]: Pool play
+        - listitem [ref=f1e4142]:
+          - link "Dummy draw 1796138034932 Pool play" [ref=f1e4143] [cursor=pointer]:
+            - /url: /admin/tournaments/3baccce8-f110-4868-94a8-a369e9ff0f25
+            - generic [ref=f1e4144]: Dummy draw 1796138034932
+            - generic [ref=f1e4146]: Pool play
+        - listitem [ref=f1e4149]:
+          - link "Dummy Cup 1796138033132 2027-01-15 Draft" [ref=f1e4150] [cursor=pointer]:
+            - /url: /admin/tournaments/7a703503-799b-4029-b69d-5b3a8c6b35c4
+            - generic [ref=f1e4151]:
+              - generic [ref=f1e4152]: Dummy Cup 1796138033132
+              - generic [ref=f1e4153]: 2027-01-15
+            - generic [ref=f1e4154]: Draft
+        - listitem [ref=f1e4157]:
+          - link "Dummy Stale 1796138032860 Draft" [ref=f1e4158] [cursor=pointer]:
+            - /url: /admin/tournaments/ca229eec-b5b8-4a2f-b0b8-6042776ff4aa
+            - generic [ref=f1e4159]: Dummy Stale 1796138032860
+            - generic [ref=f1e4161]: Draft
+        - listitem [ref=f1e4164]:
+          - link "Dummy competing draw Pool play" [ref=f1e4165] [cursor=pointer]:
+            - /url: /admin/tournaments/ba74f95e-3cfb-4cea-b517-b27663277709
+            - generic [ref=f1e4166]: Dummy competing draw
+            - generic [ref=f1e4168]: Pool play
+        - listitem [ref=f1e4171]:
+          - link "Dummy draw 1796137929494 Pool play" [ref=f1e4172] [cursor=pointer]:
+            - /url: /admin/tournaments/5ef8fa53-344c-45d4-932c-e17a1650a0de
+            - generic [ref=f1e4173]: Dummy draw 1796137929494
+            - generic [ref=f1e4175]: Pool play
+        - listitem [ref=f1e4178]:
+          - link "Dummy draw 1796137927854 Pool play" [ref=f1e4179] [cursor=pointer]:
+            - /url: /admin/tournaments/c6c0f9bc-337a-43b3-b634-a49baf6f9a05
+            - generic [ref=f1e4180]: Dummy draw 1796137927854
+            - generic [ref=f1e4182]: Pool play
+        - listitem [ref=f1e4185]:
+          - link "Dummy draw 1796137927179 Pool play" [ref=f1e4186] [cursor=pointer]:
+            - /url: /admin/tournaments/76f7b2d8-af9a-4744-b57a-d42e0b925671
+            - generic [ref=f1e4187]: Dummy draw 1796137927179
+            - generic [ref=f1e4189]: Pool play
+        - listitem [ref=f1e4192]:
+          - link "Dummy draw 1796137924054 Pool play" [ref=f1e4193] [cursor=pointer]:
+            - /url: /admin/tournaments/b4819dee-fa6e-412b-ad42-190e1a123f5b
+            - generic [ref=f1e4194]: Dummy draw 1796137924054
+            - generic [ref=f1e4196]: Pool play
+        - listitem [ref=f1e4199]:
+          - link "Dummy Stale 1796137921377 Draft" [ref=f1e4200] [cursor=pointer]:
+            - /url: /admin/tournaments/09f026bb-ee06-4b63-aa15-d1b52d7a5fbe
+            - generic [ref=f1e4201]: Dummy Stale 1796137921377
+            - generic [ref=f1e4203]: Draft
+        - listitem [ref=f1e4206]:
+          - link "Dummy Cup 1796137912231 2027-01-15 Draft" [ref=f1e4207] [cursor=pointer]:
+            - /url: /admin/tournaments/b063e36a-04b8-4f63-a03d-ef8a54c5bb3d
+            - generic [ref=f1e4208]:
+              - generic [ref=f1e4209]: Dummy Cup 1796137912231
+              - generic [ref=f1e4210]: 2027-01-15
+            - generic [ref=f1e4211]: Draft
+        - listitem [ref=f1e4214]:
+          - link "Dummy draw 1796137526238 Pool play" [ref=f1e4215] [cursor=pointer]:
+            - /url: /admin/tournaments/2be59fad-1ed6-4a3f-b14f-1fb39ac26256
+            - generic [ref=f1e4216]: Dummy draw 1796137526238
+            - generic [ref=f1e4218]: Pool play
+        - listitem [ref=f1e4221]:
+          - link "Dummy draw 1796137526227 Pool play" [ref=f1e4222] [cursor=pointer]:
+            - /url: /admin/tournaments/ec5e2e69-4d15-4bd4-b9c8-21796253866d
+            - generic [ref=f1e4223]: Dummy draw 1796137526227
+            - generic [ref=f1e4225]: Pool play
+        - listitem [ref=f1e4228]:
+          - link "Dummy draw 1796137523683 Pool play" [ref=f1e4229] [cursor=pointer]:
+            - /url: /admin/tournaments/740b96db-7516-4652-8f57-452f88e34fe3
+            - generic [ref=f1e4230]: Dummy draw 1796137523683
+            - generic [ref=f1e4232]: Pool play
+        - listitem [ref=f1e4235]:
+          - link "Dummy draw 1796137522210 Pool play" [ref=f1e4236] [cursor=pointer]:
+            - /url: /admin/tournaments/5fa6b54b-3ccc-427b-a097-6b734aa940ad
+            - generic [ref=f1e4237]: Dummy draw 1796137522210
+            - generic [ref=f1e4239]: Pool play
+        - listitem [ref=f1e4242]:
+          - link "Dummy Cup 1796137520229 2027-01-15 Draft" [ref=f1e4243] [cursor=pointer]:
+            - /url: /admin/tournaments/22faa982-df5a-447a-8cc6-791c8cd74607
+            - generic [ref=f1e4244]:
+              - generic [ref=f1e4245]: Dummy Cup 1796137520229
+              - generic [ref=f1e4246]: 2027-01-15
+            - generic [ref=f1e4247]: Draft
+        - listitem [ref=f1e4250]:
+          - link "Dummy Stale 1796137519998 Draft" [ref=f1e4251] [cursor=pointer]:
+            - /url: /admin/tournaments/ac691c8d-1863-4b15-b512-fbc76de443bd
+            - generic [ref=f1e4252]: Dummy Stale 1796137519998
+            - generic [ref=f1e4254]: Draft
+        - listitem [ref=f1e4257]:
+          - link "Dummy Cup 1796135921118 2027-01-15 Draft" [ref=f1e4258] [cursor=pointer]:
+            - /url: /admin/tournaments/ff6ffcf3-c50c-48be-adb2-fdda7eda3b16
+            - generic [ref=f1e4259]:
+              - generic [ref=f1e4260]: Dummy Cup 1796135921118
+              - generic [ref=f1e4261]: 2027-01-15
+            - generic [ref=f1e4262]: Draft
+        - listitem [ref=f1e4265]:
+          - link "Dummy Stale 1796135920851 Draft" [ref=f1e4266] [cursor=pointer]:
+            - /url: /admin/tournaments/e76b1f66-e42b-4c69-a69e-0546225196ba
+            - generic [ref=f1e4267]: Dummy Stale 1796135920851
+            - generic [ref=f1e4269]: Draft
+        - listitem [ref=f1e4272]:
+          - link "Dummy Stale 1796135163470 Draft" [ref=f1e4273] [cursor=pointer]:
+            - /url: /admin/tournaments/62bcc623-16c1-4056-ab5c-51e27a67879e
+            - generic [ref=f1e4274]: Dummy Stale 1796135163470
+            - generic [ref=f1e4276]: Draft
+        - listitem [ref=f1e4279]:
+          - link "Dummy Cup 1796135154800 2027-01-15 Draft" [ref=f1e4280] [cursor=pointer]:
+            - /url: /admin/tournaments/f2bdb5e4-5fbb-4bc0-b250-75b118c9b5d3
+            - generic [ref=f1e4281]:
+              - generic [ref=f1e4282]: Dummy Cup 1796135154800
+              - generic [ref=f1e4283]: 2027-01-15
+            - generic [ref=f1e4284]: Draft
+        - listitem [ref=f1e4287]:
+          - link "Dummy Stale 1796134888166 Draft" [ref=f1e4288] [cursor=pointer]:
+            - /url: /admin/tournaments/9d1abda2-38e5-48cc-8fa4-16192df44e67
+            - generic [ref=f1e4289]: Dummy Stale 1796134888166
+            - generic [ref=f1e4291]: Draft
+        - listitem [ref=f1e4294]:
+          - link "Dummy Cup 1796134880478 2027-01-15 Draft" [ref=f1e4295] [cursor=pointer]:
+            - /url: /admin/tournaments/9bfc5f54-b1de-46ec-a5c7-cf3002e95abf
+            - generic [ref=f1e4296]:
+              - generic [ref=f1e4297]: Dummy Cup 1796134880478
+              - generic [ref=f1e4298]: 2027-01-15
+            - generic [ref=f1e4299]: Draft
+        - listitem [ref=f1e4302]:
+          - link "Dummy Stale 1796134806912 Draft" [ref=f1e4303] [cursor=pointer]:
+            - /url: /admin/tournaments/f0dbc936-07c0-4720-acb7-ab0a2a646b59
+            - generic [ref=f1e4304]: Dummy Stale 1796134806912
+            - generic [ref=f1e4306]: Draft
+        - listitem [ref=f1e4309]:
+          - link "Dummy Cup 1796134798196 2027-01-15 Draft" [ref=f1e4310] [cursor=pointer]:
+            - /url: /admin/tournaments/79bda7c9-eeae-476a-a0ea-2a30025dc238
+            - generic [ref=f1e4311]:
+              - generic [ref=f1e4312]: Dummy Cup 1796134798196
+              - generic [ref=f1e4313]: 2027-01-15
+            - generic [ref=f1e4314]: Draft
+        - listitem [ref=f1e4317]:
+          - link "Dummy Stale 1796134664836 Draft" [ref=f1e4318] [cursor=pointer]:
+            - /url: /admin/tournaments/366a0247-802d-46ee-90e1-f24a13ebfc4e
+            - generic [ref=f1e4319]: Dummy Stale 1796134664836
+            - generic [ref=f1e4321]: Draft
+        - listitem [ref=f1e4324]:
+          - link "Dummy Cup 1796134657155 2027-01-15 Draft" [ref=f1e4325] [cursor=pointer]:
+            - /url: /admin/tournaments/e25fc64e-abef-4466-9b8c-ee6db9915efb
+            - generic [ref=f1e4326]:
+              - generic [ref=f1e4327]: Dummy Cup 1796134657155
+              - generic [ref=f1e4328]: 2027-01-15
+            - generic [ref=f1e4329]: Draft
+        - listitem [ref=f1e4332]:
+          - link "Dummy Cup 1796134590278 Draft" [ref=f1e4333] [cursor=pointer]:
+            - /url: /admin/tournaments/fed12ae8-b260-420c-a2a9-1f8b057db08e
+            - generic [ref=f1e4334]: Dummy Cup 1796134590278
+            - generic [ref=f1e4336]: Draft
+  - alert [ref=f1e4339]
+```
+
+# Test source
+
+```ts
+  1   | import { expect, test } from '@playwright/test';
+  2   | import { writeFile } from 'node:fs/promises';
+  3   | import { localAdminRpc, sqlLiteral as q } from '../../e2e/support/tournament';
+  4   | import { makePlatformAdmin } from '../../e2e/support/db';
+  5   | import { signInFrom, uniqueEmail } from '../../e2e/support/organizer';
+  6   | import { advancement, assertLocal, confirmImpact, deskState, group, op, play, ref } from './support';
+  7   | import type { PublicBoard } from '../../src/lib/tournament/public-board/types';
+  8   | 
+  9   | test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, independent standings and champion', async ({ page, browser, baseURL }, info) => {
+  10  |   assertLocal(baseURL);
+  11  |   const began = Date.now(), email = uniqueEmail('t6-desk'); makePlatformAdmin(email);
+  12  |   await signInFrom(page, '/admin/tournaments', email);
+  13  |   const name = `T6 COMPRESSED TEST — 32 teams ${Date.now()}`;
+> 14  |   await page.getByLabel('Tournament name', { exact: true }).fill(name);
+      |                                                             ^ TimeoutError: locator.fill: Timeout 10000ms exceeded.
+  15  |   await page.getByRole('button', { name: 'Create draft', exact: true }).click();
+  16  |   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  17  |   const id = new URL(page.url()).pathname.split('/').at(-1)!;
+  18  |   const roster = Array.from({ length: 32 }, (_, i) => `T6 Barangay ${String(i + 1).padStart(2, '0')} | Dummy ${i + 1} A | Dummy ${i + 1} B`).join('\n');
+  19  |   await page.getByLabel('Roster text', { exact: true }).fill(roster);
+  20  |   await page.getByRole('button', { name: 'Preview roster', exact: true }).click();
+  21  |   await page.getByRole('button', { name: 'Save import', exact: true }).click();
+  22  |   await expect(page.getByRole('region', { name: 'Confirmed roster · 32 entries', exact: true })).toBeVisible();
+  23  |   await page.getByRole('link', { name: 'Pool draw', exact: true }).click();
+  24  |   await page.getByLabel('Number of pools', { exact: true }).fill('8');
+  25  |   await page.getByLabel('Teams advancing per pool', { exact: true }).fill('2');
+  26  |   await page.getByRole('button', { name: 'Manual preview', exact: true }).click();
+  27  |   await expect(page.getByRole('status')).toHaveText('48 pool fixtures · 16 teams will qualify');
+  28  |   await page.getByRole('button', { name: 'Review and confirm draw', exact: true }).click();
+  29  |   await page.getByRole('dialog').getByRole('button', { name: 'Confirm and lock draw', exact: true }).click();
+  30  |   await expect(page.getByText('The draw is confirmed. The roster and pool assignments are locked.', { exact: true })).toBeVisible();
+  31  |   await page.goto(`/admin/tournaments/${id}/desk`);
+  32  |   for (const [label, value] of [['Court count', '2'], ['Minimum rest (seconds)', '0'], ['Points to win a game', '3'], ['Winning margin', '1'], ['Games to win the match', '1']]) await page.getByLabel(label, { exact: true }).fill(value);
+  33  |   await page.getByLabel('Organizers have confirmed these scoring settings').check();
+  34  |   await page.getByRole('button', { name: 'Save settings', exact: true }).click();
+  35  |   await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
+  36  |   for (let i = 0; i < 32; i++) {
+  37  |     await page.getByRole('button', { name: 'Mark arrived', exact: true }).first().click();
+  38  |     await expect(page.getByRole('button', { name: 'Mark arrived', exact: true })).toHaveCount(31 - i);
+  39  |   }
+  40  |   await page.goto(`/admin/tournaments/${id}/advancement`);
+  41  |   await page.getByLabel('Reason / director notes').fill('T6 COMPRESSED TEST ONLY: one game to 3, margin 1, zero rest. Not approved event rules.');
+  42  |   await page.getByRole('button', { name: 'Preview rule confirmation', exact: true }).click(); await confirmImpact(page);
+  43  |   const initial = await advancement(email, id), initialDesk = await deskState(email, id);
+  44  |   expect(initial.pools).toHaveLength(8); expect(initial.matches).toHaveLength(48);
+  45  |   for (const pool of initial.pools) {
+  46  |     expect(pool.rows).toHaveLength(4);
+  47  |     const members = pool.rows.map(r => r.team), matches = initialDesk.fixtures.filter(m => m.pool_number === pool.number);
+  48  |     const expectedPairs = members.flatMap((a, i) => members.slice(i + 1).map(b => [a, b].sort().join('/'))).sort();
+  49  |     expect(matches.map(m => [m.team_a, m.team_b].sort().join('/')).sort()).toEqual(expectedPairs);
+  50  |     for (let round = 1; round <= 3; round++) expect(new Set(matches.filter(m => m.round_number === round).flatMap(m => [m.team_a, m.team_b])).size).toBe(4);
+  51  |   }
+  52  |   const contexts = await Promise.all([0, 1, 2, 3].map(i => browser.newContext(i === 3 ? { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false } : { viewport: { width: 390, height: 844 } })));
+  53  |   const [s1, s2, phone, tv] = await Promise.all(contexts.map(c => c.newPage()));
+  54  |   const ledger: { id: string; a: string; b: string; winner: string; side: 'a' | 'b'; stage: string }[] = [];
+  55  |   try {
+  56  |     const emails = [uniqueEmail('t6-scorer1'), uniqueEmail('t6-scorer2')];
+  57  |     await Promise.all([signInFrom(s1, '/tournaments', emails[0]), signInFrom(s2, '/tournaments', emails[1])]);
+  58  |     await page.goto(`/admin/tournaments/${id}/desk`);
+  59  |     for (let i = 0; i < 2; i++) {
+  60  |       await page.getByLabel('Court', { exact: true }).selectOption(String(i + 1));
+  61  |       await page.getByLabel('Signed-in scorer email').fill(emails[i]);
+  62  |       await page.getByRole('button', { name: 'Assign scorer', exact: true }).click();
+  63  |       await expect.poll(async () => (await deskState(email, id)).assignments.length).toBe(i + 1);
+  64  |     }
+  65  |     await page.goto(`/admin/tournaments/${id}/board`); await page.getByLabel('Public board enabled', { exact: true }).check();
+  66  |     await page.getByRole('button', { name: 'Save publication settings' }).click();
+  67  |     await expect(page.getByRole('img', { name: 'Scan to open the public tournament board', exact: true })).toBeVisible();
+  68  |     const path = new URL((await page.getByRole('link', { name: 'Open phone board', exact: true }).getAttribute('href'))!).pathname;
+  69  |     await Promise.all([s1.goto(`/tournaments/${id}`), s2.goto(`/tournaments/${id}`), phone.goto(path), tv.goto(`${path}/tv`)]);
+  70  |     async function runStage(pool: boolean) {
+  71  |       let firstBatch = true;
+  72  |       for (;;) {
+  73  |         const state = await deskState(email, id);
+  74  |         const scheduled = state.fixtures.filter(m => (m.stage === 'pool') === pool && m.status === 'scheduled' && !m.ineligible);
+  75  |         if (!scheduled.length) { expect(state.fixtures.filter(m => (m.stage === 'pool') === pool && m.status !== 'finished')).toHaveLength(0); break; }
+  76  |         const first = scheduled[0], batch = [first];
+  77  |         const second = scheduled.find(m => ![first.team_a, first.team_b].includes(m.team_a) && ![first.team_a, first.team_b].includes(m.team_b));
+  78  |         if (second) batch.push(second);
+  79  |         if (firstBatch) {
+  80  |           await page.goto(`/admin/tournaments/${id}/desk`);
+  81  |           for (let i = 0; i < batch.length; i++) {
+  82  |             await page.getByLabel('Court', { exact: true }).selectOption(String(i + 1));
+  83  |             await page.getByTestId(`fixture-${batch[i].id}`).getByRole('button', { name: `Call match · Court ${i + 1}`, exact: true }).click();
+  84  |             await expect(group(page, batch[i]).getByText('Called', { exact: true })).toBeVisible();
+  85  |           }
+  86  |           firstBatch = false;
+  87  |         } else for (let i = 0; i < batch.length; i++) await op(email, id, 'call', { match: batch[i].id, court: i + 1 });
+  88  |         await Promise.all(batch.map(async (m, i) => {
+  89  |           const side = m.name_a.localeCompare(m.name_b) < 0 ? 'a' : 'b';
+  90  |           await play([s1, s2][i], m, side);
+  91  |           ledger.push({ id: m.id, a: m.team_a, b: m.team_b, winner: side === 'a' ? m.team_a : m.team_b, side, stage: m.stage ?? 'pool' });
+  92  |         }));
+  93  |       }
+  94  |     }
+  95  |     await runStage(true);
+  96  |     const pools = await advancement(email, id);
+  97  |     // Independent arithmetic from our planned ledger. No production ranking/generation helper is imported.
+  98  |     for (const pool of pools.pools) {
+  99  |       const ordered = [...pool.rows].sort((a, b) => a.name.localeCompare(b.name));
+  100 |       for (const [i, row] of ordered.entries()) {
+  101 |         const games = ledger.filter(g => g.stage === 'pool' && [g.a, g.b].includes(row.team));
+  102 |         const wins = games.filter(g => g.winner === row.team).length;
+  103 |         expect({ played: row.played, wins: row.wins, losses: row.losses, scored: row.scored, conceded: row.conceded, rank: row.rank, unresolved: row.unresolved })
+  104 |           .toEqual({ played: 3, wins, losses: 3 - wins, scored: wins * 3, conceded: (3 - wins) * 3, rank: i + 1, unresolved: false });
+  105 |       }
+  106 |       expect(pools.qualifiers.filter(q => q.pool === pool.number).map(q => q.team)).toEqual(ordered.slice(0, 2).map(r => r.team));
+  107 |     }
+  108 |     await page.goto(`/admin/tournaments/${id}/advancement`);
+  109 |     await page.getByLabel('Reason / director notes').fill('T6 test: independently checked 48 results and 16 qualifiers');
+  110 |     await page.getByRole('button', { name: 'Suggest cross-pool slots' }).click();
+  111 |     await page.getByRole('button', { name: 'Preview knockout bracket' }).click(); await confirmImpact(page);
+  112 |     await runStage(false);
+  113 |     const final = await advancement(email, id);
+  114 |     expect(ledger.filter(g => g.stage === 'pool')).toHaveLength(48); expect(ledger.filter(g => g.stage !== 'pool')).toHaveLength(15);
+```

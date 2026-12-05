@@ -1,0 +1,14 @@
+
+Running 3 tests using 1 worker
+
+(node:57874) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [mobile-chromium] › e2e/tournament-advancement.spec.ts:41:1 › T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry (12.5s)
+(node:58428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [mobile-chromium] › e2e/tournament-advancement.spec.ts:41:1 › T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry (12.4s)
+(node:58994) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [mobile-chromium] › e2e/tournament-advancement.spec.ts:41:1 › T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry (11.1s)
+
+  3 passed (37.0s)

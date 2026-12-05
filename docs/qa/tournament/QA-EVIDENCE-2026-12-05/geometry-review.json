@@ -1,0 +1,10 @@
+{
+  "samples": 384,
+  "documentOverflows": 0,
+  "rawControlFlags": 33,
+  "review": "33 samples flagged 3px scroll-width from accessible-only text in plus/minus stepper buttons. Inspected screenshot and source; not visible clipped labels. TV bracket clipping is a separate descendant-boundary defect despite document scrollHeight=1080.",
+  "flaggedRoutes": [
+    "court-settings",
+    "match"
+  ]
+}

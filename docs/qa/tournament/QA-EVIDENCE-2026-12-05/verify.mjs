@@ -1,0 +1,11 @@
+import {browser,base,out,results,note,save,login,call,shot,expect} from './verify-helpers.mjs';
+import {readFileSync} from 'node:fs';
+const main=JSON.parse(readFileSync(`${out}/t7-results.json`));let p;
+try{
+ const admin=await login('verify-admin',true);p=admin.page;const id=main.states.event,root=`/admin/tournaments/${id}`;
+ for(const lang of['en','fil']){await admin.context.addCookies([{name:'opq-lang',value:lang,domain:'localhost',path:'/'}]);await p.goto(base+root+'/desk/arrivals');await p.locator('main:visible input[type=search]').waitFor();let text=await p.locator('main:visible').innerText();note('QA05_fee_hint',{lang,has300:text.includes('₱300'),hint:text.split('\n').filter(s=>/registration|Registration|bayad/.test(s))});await shot(p,`29-arrivals-fee-${lang}`);}
+ await admin.context.addCookies([{name:'opq-lang',value:'en',domain:'localhost',path:'/'}]);await p.setViewportSize({width:320,height:568});await p.goto(base+root+'/matches/'+main.ledger[0].id);await p.getByRole('region',{name:'Fix result',exact:true}).waitFor();const preview=p.getByRole('button',{name:'Preview the change',exact:true});await preview.scrollIntoViewIfNeeded();await shot(p,'30-fix-result-320');note('QA03_correction_button',{width:320,documentWidth:await p.evaluate(()=>document.documentElement.scrollWidth),label:await preview.innerText(),whitespace:await preview.evaluate(e=>getComputedStyle(e).whiteSpace)});
+ await p.setViewportSize({width:390,height:844});await p.goto(base+root+'/setup/log');await p.getByRole('heading',{level:1,name:'Score log',exact:true}).waitFor();await p.waitForTimeout(200);await shot(p,'31-score-log');note('score_log',{rows:await p.locator('main:visible li').count(),containsInternalUserId:(await p.locator('main:visible').innerText()).includes(admin.user)});
+ const state=await call(admin.db,'tournament_desk_state',{p_id:id});expect(state.admin).toBe(true);expect(state.assignments.every(a=>a.email?.endsWith('@example.com'))).toBe(true);note('QA02_admin_scorer_emails',{assignments:state.assignments.map(a=>({court:a.court,email:a.email}))});
+ results.finished=new Date().toISOString();save();
+}catch(e){note('VERIFY_STOP',{message:e.message});if(p)await shot(p,'verify-stopped');process.exitCode=1;}finally{await browser.close();save();}

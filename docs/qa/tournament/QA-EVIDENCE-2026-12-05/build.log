@@ -1,0 +1,131 @@
+
+> open-play-queue@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 13ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.2s
+  Running TypeScript ...
+  Finished TypeScript in 4.9s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/62) ...
+  Generating static pages using 9 workers (15/62) 
+  Generating static pages using 9 workers (30/62) 
+  Generating static pages using 9 workers (46/62) 
+✓ Generating static pages using 9 workers (62/62) in 502ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ◐ /
+├ ◐ /_not-found
+├ ◐ /admin
+├ ◐ /admin/tournaments
+├   /admin/tournaments/[id]
+│ └ ◐ /admin/tournaments/[id]
+├   /admin/tournaments/[id]/board
+│ └ ◐ /admin/tournaments/[id]/board
+├   /admin/tournaments/[id]/desk
+│ └ ◐ /admin/tournaments/[id]/desk
+├   /admin/tournaments/[id]/desk/arrivals
+│ └ ◐ /admin/tournaments/[id]/desk/arrivals
+├   /admin/tournaments/[id]/details
+│ └ ◐ /admin/tournaments/[id]/details
+├   /admin/tournaments/[id]/draw
+│ └ ◐ /admin/tournaments/[id]/draw
+├   /admin/tournaments/[id]/matches/[match]
+│ └ ◐ /admin/tournaments/[id]/matches/[match]
+├ ƒ /admin/tournaments/[id]/roster-file
+├   /admin/tournaments/[id]/setup
+│ └ ◐ /admin/tournaments/[id]/setup
+├   /admin/tournaments/[id]/setup/courts
+│ └ ◐ /admin/tournaments/[id]/setup/courts
+├   /admin/tournaments/[id]/setup/log
+│ └ ◐ /admin/tournaments/[id]/setup/log
+├   /admin/tournaments/[id]/setup/rest
+│ └ ◐ /admin/tournaments/[id]/setup/rest
+├   /admin/tournaments/[id]/setup/scorers
+│ └ ◐ /admin/tournaments/[id]/setup/scorers
+├   /admin/tournaments/[id]/setup/scoring
+│ └ ◐ /admin/tournaments/[id]/setup/scoring
+├   /admin/tournaments/[id]/standings
+│ └ ◐ /admin/tournaments/[id]/standings
+├   /admin/tournaments/[id]/standings/exceptions
+│ └ ◐ /admin/tournaments/[id]/standings/exceptions
+├   /admin/tournaments/[id]/standings/knockout
+│ └ ◐ /admin/tournaments/[id]/standings/knockout
+├   /admin/tournaments/[id]/teams
+│ └ ◐ /admin/tournaments/[id]/teams
+├ ○ /apple-icon.png
+├ ƒ /auth/callback
+├ ƒ /auth/confirm
+├   /c/[code]
+│ └ ◐ /c/[code]
+├ ◐ /club/new
+├ ◐ /design-system
+├ ◐ /guide
+├ ○ /icon.svg
+├   /invite/[token]
+│ └ ◐ /invite/[token]
+├   /j/[code]
+│ └ ◐ /j/[code]
+├   /j/[code]/bye
+│ └ ◐ /j/[code]/bye
+├   /j/[code]/courts
+│ └ ◐ /j/[code]/courts
+├   /j/[code]/me
+│ └ ◐ /j/[code]/me
+├   /j/[code]/standings
+│ └ ◐ /j/[code]/standings
+├ ◐ /login
+├ ○ /manifest.webmanifest
+├ ◐ /members
+├   /members/[id]
+│ └ ◐ /members/[id]
+├ ◐ /members/new
+├ ◐ /privacy
+├   /s/[id]
+│ └ ◐ /s/[id]
+├ ƒ /s/[id]/export
+├   /s/[id]/games
+│ └ ◐ /s/[id]/games
+├   /s/[id]/live
+│ └ ◐ /s/[id]/live
+├   /s/[id]/payments
+│ └ ◐ /s/[id]/payments
+├   /s/[id]/qr
+│ └ ◐ /s/[id]/qr
+├   /s/[id]/queue
+│ └ ◐ /s/[id]/queue
+├   /s/[id]/walk-in
+│ └ ◐ /s/[id]/walk-in
+├ ◐ /sessions/new
+├ ◐ /settings
+├ ◐ /settings/archived
+├ ◐ /settings/club
+├ ◐ /settings/organizers
+├ ◐ /settings/payments
+├ ◐ /settings/qr
+├   /start/[token]
+│ └ ◐ /start/[token]
+├   /t/[code]
+│ └ ◐ /t/[code]
+├ ƒ /t/[code]/data
+├   /t/[code]/tv
+│ └ ◐ /t/[code]/tv
+├ ◐ /terms
+├ ◐ /tournaments
+└   /tournaments/[id]
+  └ ◐ /tournaments/[id]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

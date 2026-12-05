@@ -70,6 +70,24 @@ function findHeader(rows: SourceRow[]): number | null {
   return null;
 }
 
+/** The first row with any text: the row the "First row is column headings" switch is about (T7-QA-02). */
+export const firstRow = (grid: Grid): number | null => {
+  const i = grid.rows.findIndex(nonEmpty);
+  return i < 0 ? null : i;
+};
+
+/**
+ * T7-QA-02: the organizer says whether the list has a heading row. On: the
+ * detected heading row, or else the first row, is read as headings (never a
+ * team). Off: every row is data. The chosen columns and layout stay as they are.
+ */
+export function withHeader(grid: Grid, mapping: Mapping, on: boolean, detected: number | null): Mapping {
+  const header = on ? detected ?? firstRow(grid) : null;
+  const width = columns(grid, header).length;
+  const team = mapping.team !== null && mapping.team < width ? mapping.team : null;
+  return { ...mapping, header, team, players: mapping.players.filter((p) => p < width && p !== team) };
+}
+
 /** Detects the header, the team and player columns, and whether rows are teams or players. */
 export function detectMapping(grid: Grid): Mapping {
   const header = findHeader(grid.rows);

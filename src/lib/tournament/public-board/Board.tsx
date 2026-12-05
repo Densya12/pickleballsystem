@@ -7,7 +7,7 @@ import { useLocale, useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import type { PublicBoard } from './types';
 import { useBoard } from './useBoard';
-import { BracketView, CourtCard, CourtsView, courtList, PoolTable, PoolsView, Qualification, useNames } from './views';
+import { BRACKET_PER_COLUMN, BracketView, CourtCard, CourtsView, courtList, PoolTable, PoolsView, Qualification, useNames } from './views';
 
 type View = 'courts' | 'pools' | 'bracket';
 const VIEWS: View[] = ['courts', 'pools', 'bracket'];
@@ -15,15 +15,39 @@ const VIEWS: View[] = ['courts', 'pools', 'bracket'];
 export const SLIDE_SECONDS: Record<View, number> = { courts: 20, pools: 10, bracket: 10 };
 const COURTS_PER_PAGE = 4;
 const POOLS_PER_PAGE = 4;
-type Slide = { view: View; items: number[] };
+/** A TV bracket page: rounds side by side, up to 4 rounds of up to 4 matches each; a bigger round gets its own pages of 8 (4 × 2). */
+const BRACKET_ROUNDS_PER_PAGE = 4;
+const BRACKET_PER_GRID = 8;
+type Slide = { view: View; items: number[]; nodes?: string[] };
+const chunk = <T,>(list: T[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
 
-/** The TV's pages in order: 4 courts a page, then up to 4 pools a page, then the bracket. */
+/**
+ * T7-QA-01: the bracket's TV pages, each one fitting 1080p. For 16 qualifiers:
+ * "Round of 16" (8 matches), then Quarterfinal to Final. 4–64 teams work the
+ * same way: a round with more than 4 matches is paged 8 at a time.
+ */
+export function bracketPages(bracket: PublicBoard['bracket']): string[][] {
+  const rounds = [...new Set(bracket.map(n => n.round))].sort((x, y) => x - y);
+  const refs = (round: number) => bracket.filter(n => n.round === round).sort((x, y) => x.position - y.position).map(n => n.ref);
+  const pages: string[][] = [];
+  let group: number[] = [];
+  const flush = () => { if (group.length) pages.push(group.flatMap(refs)); group = []; };
+  for (const round of rounds) {
+    const list = refs(round);
+    if (list.length > BRACKET_PER_COLUMN) { flush(); pages.push(...chunk(list, BRACKET_PER_GRID)); continue; }
+    if (group.length === BRACKET_ROUNDS_PER_PAGE) flush();
+    group.push(round);
+  }
+  flush();
+  return pages;
+}
+
+/** The TV's pages in order: 4 courts a page, then up to 4 pools a page, then the bracket's pages. */
 export function tvSlides(board: PublicBoard): Slide[] {
-  const chunk = (list: number[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
   return [
     ...chunk(courtList(board), COURTS_PER_PAGE).map(items => ({ view: 'courts' as const, items })),
     ...chunk(board.standings.map(s => s.number), POOLS_PER_PAGE).map(items => ({ view: 'pools' as const, items })),
-    ...(board.bracket.length ? [{ view: 'bracket' as const, items: [] }] : []),
+    ...bracketPages(board.bracket).map(nodes => ({ view: 'bracket' as const, items: [], nodes })),
   ];
 }
 
@@ -191,27 +215,29 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr }: { code:
         {fullError && <p className="w-full text-sm text-danger">{p.fullscreenError}</p>}
       </div>
 
-      {!board ? <Unavailable /> : <>
-        <Champion board={board} tv />
-        {/* A retained champion never hides a pending qualification review (T5). */}
-        {board.qualification_pending && <p className="text-2xl font-semibold text-danger">{p.review}</p>}
-        <div className="min-h-0 flex-1">
-          {slide?.view === 'courts' && <div className="grid h-full grid-cols-2 grid-rows-2 gap-4">{slide.items.map(n => <CourtCard key={n} board={board} court={n} tv />)}</div>}
-          {slide?.view === 'pools' && <div className="flex h-full flex-col gap-3"><Qualification board={board} tv /><div className="grid min-h-0 flex-1 grid-cols-2 gap-4">{slide.items.map(n => <PoolTable key={n} board={board} number={n} tv />)}</div></div>}
-          {slide?.view === 'bracket' && <BracketView board={board} tv />}
-          {!slide && <p className="rounded-card bg-surface p-4 text-muted">{p.empty}</p>}
+      {board && <Champion board={board} tv />}
+      {/* A retained champion never hides a pending qualification review (T5). */}
+      {board?.qualification_pending && <p className="text-2xl font-semibold text-danger">{p.review}</p>}
+      {/* T7-QA-01: the QR has its own column, so it never covers a court, a pool or a match. */}
+      <div className="flex min-h-0 flex-1 gap-6">
+        <div className="min-h-0 min-w-0 flex-1">
+          {!board ? <Unavailable /> : <>
+            {slide?.view === 'courts' && <div className="grid h-full grid-cols-2 grid-rows-2 gap-4">{slide.items.map(n => <CourtCard key={n} board={board} court={n} tv />)}</div>}
+            {slide?.view === 'pools' && <div className="flex h-full flex-col gap-3"><Qualification board={board} tv /><div className="grid min-h-0 flex-1 grid-cols-2 gap-4">{slide.items.map(n => <PoolTable key={n} board={board} number={n} tv />)}</div></div>}
+            {slide?.view === 'bracket' && <BracketView board={board} tv nodes={slide.nodes} />}
+            {!slide && <p className="rounded-card bg-surface p-4 text-muted">{p.empty}</p>}
+          </>}
         </div>
-      </>}
-
-      {link && (
-        <aside aria-label={p.scan} className="absolute right-8 bottom-6 flex items-center gap-3 rounded-card bg-surface p-3 shadow-lg">
-          {qr && <div role="img" aria-label={p.qr} className="size-28 rounded-control bg-qr p-1.5 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />}
-          <div className="flex max-w-56 flex-col gap-1">
-            <p className="text-lg font-semibold">{p.scan}</p>
-            <p className="text-sm break-all text-muted">{link.replace(/^https?:\/\//, '')}</p>
-          </div>
-        </aside>
-      )}
+        {link && (
+          <aside aria-label={p.scan} className="flex w-60 shrink-0 flex-col justify-end">
+            <div className="flex flex-col gap-3 rounded-card bg-surface p-4">
+              {qr && <div role="img" aria-label={p.qr} className="aspect-square w-full rounded-control bg-qr p-2 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />}
+              <p className="text-lg font-semibold">{p.scan}</p>
+              <p className="text-sm break-all text-muted">{link.replace(/^https?:\/\//, '')}</p>
+            </div>
+          </aside>
+        )}
+      </div>
     </main>
   );
 }

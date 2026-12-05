@@ -50,6 +50,12 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await preview.getByRole("button", { name: "Save 2 teams", exact: true }).click();
   const roster = page.getByRole("region", { name: "Teams · 2 teams", exact: true });
   await expect(roster).toBeVisible();
+  // The saved toast stays clear of the next preview's sticky Save footer (QA report, item 4).
+  const toast = page.getByRole("status").filter({ hasText: "2 teams saved." });
+  await pasteList("Dummy Toast | Gia");
+  await expect(toast).toBeVisible();
+  const [toastBox, saveBox] = [await toast.boundingBox(), await preview.getByRole("button", { name: "Save 1 team", exact: true }).boundingBox()];
+  expect(toastBox!.y + toastBox!.height <= saveBox!.y || toastBox!.y >= saveBox!.y + saveBox!.height).toBe(true);
   await page.reload();
   await expect(roster.getByRole("listitem", { name: "Dummy North", exact: true })).toContainText("Ana · Bea · Cai");
   await expect(roster.getByRole("listitem", { name: "Dummy East", exact: true })).toContainText("Dan");

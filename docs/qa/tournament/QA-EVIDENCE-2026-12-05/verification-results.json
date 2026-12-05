@@ -1,0 +1,68 @@
+{
+  "head": "93f1b7d",
+  "started": "2026-12-05T10:27:47.096Z",
+  "observations": [
+    {
+      "name": "QA05_fee_hint",
+      "data": {
+        "lang": "en",
+        "has300": false,
+        "hint": [
+          "Arrival only. Registration and payment are handled outside the app."
+        ]
+      }
+    },
+    {
+      "name": "QA05_fee_hint",
+      "data": {
+        "lang": "fil",
+        "has300": false,
+        "hint": [
+          "Pagdating lang ito. Sa labas ng app ang registration at bayad."
+        ]
+      }
+    },
+    {
+      "name": "QA03_correction_button",
+      "data": {
+        "width": 320,
+        "documentWidth": 320,
+        "label": "Preview the change",
+        "whitespace": "nowrap"
+      }
+    },
+    {
+      "name": "score_log",
+      "data": {
+        "rows": 100,
+        "containsInternalUserId": false
+      }
+    },
+    {
+      "name": "QA02_admin_scorer_emails",
+      "data": {
+        "assignments": [
+          {
+            "court": 1,
+            "email": "qa05-t7-scorer1-1796466002853@example.com"
+          },
+          {
+            "court": 2,
+            "email": "qa05-t7-scorer2-1796466002853@example.com"
+          }
+        ]
+      }
+    }
+  ],
+  "roles": [],
+  "matrix": [],
+  "counts": [],
+  "screenshots": [
+    "29-arrivals-fee-en.png",
+    "29-arrivals-fee-fil.png",
+    "30-fix-result-320.png",
+    "31-score-log.png"
+  ],
+  "states": {},
+  "finished": "2026-12-05T10:27:49.829Z"
+}

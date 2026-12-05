@@ -14,6 +14,17 @@ export function syncState(online: boolean, items: OutboxItem[]): SyncState {
   return items.length ? "sending" : "saved";
 }
 
+/**
+ * T7-QA-03: every action a conflict stopped. The outbox replays one match's
+ * actions in order and skips the whole match once one is blocked, so the
+ * points queued behind the blocked one are stopped too (as the scorer
+ * screen's explanation says: "2 points from this phone weren't saved").
+ */
+export function stoppedCount(items: OutboxItem[]): number {
+  const matches = new Set(items.filter((i) => i.args.blocked).map((i) => String(i.args.match ?? "")));
+  return items.filter((i) => matches.has(String(i.args.match ?? ""))).length;
+}
+
 const STYLE: Record<SyncState, string> = {
   saved: "bg-chip text-secondary",
   sending: "bg-accent-soft text-on-accent-soft",
@@ -29,9 +40,8 @@ const STYLE: Record<SyncState, string> = {
 export function SyncChip({ online, items, className }: { online: boolean; items: OutboxItem[]; className?: string }) {
   const s = useT().tournamentFlow.sync;
   const state = syncState(online, items);
-  const blocked = items.filter((i) => i.args.blocked).length;
   const text =
-    state === "blocked" ? s.notSent(blocked) : state === "offline" ? (items.length ? s.waiting(items.length) : s.offline) : state === "sending" ? s.sending : s.saved;
+    state === "blocked" ? s.notSent(stoppedCount(items)) : state === "offline" ? (items.length ? s.waiting(items.length) : s.offline) : state === "sending" ? s.sending : s.saved;
   return (
     <span role="status" aria-live="polite" data-sync={state} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium", STYLE[state], className)}>
       {state === "saved" ? (

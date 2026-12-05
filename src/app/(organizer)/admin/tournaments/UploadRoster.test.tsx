@@ -59,6 +59,32 @@ describe("Upload any list (T7 step 13)", () => {
     expect(within(preview).getAllByLabelText("Team or barangay name")).toHaveLength(2);
   });
 
+  it("T7-QA-02: unfamiliar headings: the switch is off, row 1 is shown as a team; turning it on drops that row", async () => {
+    // The CSV from Codex's QA report: none of these headings is a known word.
+    response = { grids: [grid([["Delegation", "Starter One", "Starter Two"], ["QA Odd A", "Dummy A1", "Dummy A2"], ["QA Odd B", "Dummy B1", "Dummy B2"]])], loose: [] };
+    const columns = await upload();
+    const headings = within(columns).getByRole("switch", { name: "First row is column headings" });
+    expect(headings).not.toBeChecked();
+    expect(within(columns).getByText("Row 1 will be a team: Delegation · Starter One · Starter Two")).toBeInTheDocument();
+    fireEvent.click(within(columns).getByRole("button", { name: "Preview teams" }));
+    expect(within(await screen.findByRole("form", { name: "Check the teams" })).getAllByRole("status")[0]).toHaveTextContent("3 teams · 6 players · 0 problems");
+    fireEvent.click(headings);
+    expect(headings).toBeChecked();
+    expect(screen.queryByRole("form", { name: "Check the teams" })).not.toBeInTheDocument();
+    expect(within(columns).getByText("Row 1 is read as headings: Delegation · Starter One · Starter Two")).toBeInTheDocument();
+    expect(within(columns).getByLabelText("Team column")).toHaveDisplayValue("Delegation (e.g. QA Odd A)");
+    fireEvent.click(within(columns).getByRole("button", { name: "Preview teams" }));
+    const preview = await screen.findByRole("form", { name: "Check the teams" });
+    expect(within(preview).getAllByRole("status")[0]).toHaveTextContent("2 teams · 4 players · 0 problems");
+    expect(within(preview).queryByRole("listitem", { name: "Delegation" })).not.toBeInTheDocument();
+  });
+
+  it("detected headings preset the switch on; no row-1 line is needed", async () => {
+    const columns = await upload();
+    expect(within(columns).getByRole("switch", { name: "First row is column headings" })).toBeChecked();
+    expect(within(columns).queryByText(/^Row 1 /)).not.toBeInTheDocument();
+  });
+
   it("needs a player column before the preview", async () => {
     const columns = await upload();
     fireEvent.click(within(columns).getByRole("checkbox", { name: "Player (e.g. Ana)" }));
