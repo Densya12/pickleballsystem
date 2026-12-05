@@ -7,7 +7,7 @@ import { getT } from "@/lib/i18n/server";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import { poolLabel, type SavedDraw } from "@/lib/tournament/draw";
 import type { RosterTeam } from "@/lib/tournament/roster";
-import { RosterEditor } from "../../RosterEditor";
+import { TeamsScreen } from "../../RosterEditor";
 import { ListSkeleton } from "../../Skeleton";
 
 /** T7 (D46): the team list, split from the home. A draft adds, pastes and uploads; after the draw it is read-only, by pool (A–H). */
@@ -30,7 +30,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   return (
     <PageShell title={f.rows.teams} subtitle={f.teamsCount(teams.length)} top={<BackLink href={`/admin/tournaments/${id}`} label={event.name} />}>
       {event.status === "draft" ? (
-        <RosterEditor key={event.revision} tournamentId={id} revision={event.revision} teams={teams} />
+        <TeamsScreen tournamentId={id} revision={event.revision} teams={teams} />
       ) : (
         <div className="flex flex-col gap-6">
           <Notice kind="info">{f.teamsLocked}</Notice>

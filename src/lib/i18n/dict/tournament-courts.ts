@@ -98,6 +98,7 @@ const en = {
 
   // Scorer screen
   myTournaments: "My tournaments",
+  courtsLine: (courts: number[]) => (courts.length === 1 ? `Court ${courts[0]}` : `Courts ${courts.slice(0, -1).join(", ")} and ${courts.at(-1)}`),
   courtPicker: "Court",
   addPoint: (name: string, now: number) => `Add a point for ${name}, now ${now}`,
   tapToAdd: "Tap to add a point",
@@ -211,6 +212,7 @@ const fil: typeof en = {
   noPool: "Walang pool",
 
   myTournaments: "Mga tournament ko",
+  courtsLine: (courts) => (courts.length === 1 ? `Court ${courts[0]}` : `Mga court ${courts.slice(0, -1).join(", ")} at ${courts.at(-1)}`),
   courtPicker: "Court",
   addPoint: (name, now) => `Dagdag puntos sa ${name}, ngayon ${now}`,
   tapToAdd: "I-tap para magdagdag ng puntos",

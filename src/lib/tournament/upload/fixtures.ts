@@ -2,11 +2,10 @@
 import ExcelJS from "exceljs";
 import { zipSync, strToU8 } from "fflate";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { TEMPLATE_HEADERS } from "./templates";
 const escape = (s:string) => s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 export async function excelFixture(count=32):Promise<Uint8Array> {
   const workbook = new ExcelJS.Workbook(); const sheet=workbook.addWorksheet("Confirmed names");
-  sheet.addRow(TEMPLATE_HEADERS);
+  sheet.addRow(["Team / Barangay","Player 1","Player 2","Player 3","Player 4"]);
   for(let i=1;i<=count;i++) sheet.addRow([`Barangay ${i}`,`José ${i}`,`Ma. Niño ${i}`,"",""]);
   return new Uint8Array(await workbook.xlsx.writeBuffer());
 }
@@ -24,4 +23,35 @@ export async function pdfFixture(scanned=false,pages=1):Promise<Uint8Array> {
     lines.forEach((row,r) => row.forEach((cell,c) => page.drawText(cell,{x:40+c*180,y:740-r*30,size:12,font})));
   }
   return document.save();
+}
+
+/*
+ * T7 step 13: made-up lists shaped like real organizers' master lists (fake names only).
+ * Real lists Kenji collects become fixtures here later, with their names replaced.
+ */
+/** One player per row: "No. | Team | Player | Contact", the team merged down over its players. */
+export async function excelByPlayerFixture(teams=16):Promise<Uint8Array> {
+  const workbook = new ExcelJS.Workbook(); const sheet=workbook.addWorksheet("Master list");
+  sheet.addRow(["DUMMY OPEN 2026 · MASTER LIST"]);
+  sheet.addRow([]);
+  sheet.addRow(["No.","Team","Player","Contact No."]);
+  for(let i=1;i<=teams;i++) {
+    const row=sheet.rowCount+1;
+    sheet.addRow([i*2-1,`Brgy. Dummy ${i}`,`Ana Dummy ${i}`,"09170000000"]);
+    sheet.addRow([i*2,"",`Ben Dummy ${i}`,"09170000000"]);
+    sheet.mergeCells(`B${row}:B${row+1}`);
+  }
+  return new Uint8Array(await workbook.xlsx.writeBuffer());
+}
+/** One team per row with the organizer's own headings, a numbering column and columns that aren't names. */
+export function csvByTeamFixture(teams=8):Uint8Array {
+  const lines=["#,Barangay,Captain,Partner,Category,Paid"];
+  for(let i=1;i<=teams;i++) lines.push(`${i},Dummy Team ${i},Carla Dummy ${i},Dan Dummy ${i},Open,Yes`);
+  return strToU8(lines.join("\r\n"));
+}
+/** One player per row, First and Last name in separate columns, team written on every row. */
+export function csvByPlayerFixture(teams=4):Uint8Array {
+  const lines=["Team Name,First Name,Last Name,Email"];
+  for(let i=1;i<=teams;i++) for(const p of ["Ella","Fred"]) lines.push(`Dummy Club ${i},${p},Dummy${i},${p.toLowerCase()}${i}@example.com`);
+  return strToU8(lines.join("\n"));
 }

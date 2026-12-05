@@ -30,43 +30,76 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(page.getByText("No teams yet. You can save a draft before the list is complete.")).toBeVisible();
 
+  // T7 step 13: Upload a list is the default way; Paste and Add one team are one tap away.
+  const ways = page.getByRole("group", { name: "Add teams", exact: true });
+  await expect(ways.getByRole("button", { name: "Upload a list", exact: true })).toHaveAttribute("aria-pressed", "true");
   const paste = page.getByLabel("Roster text", { exact: true });
-  await paste.fill("Dummy North | Ana | Bea | Cai\nDummy South | Dan");
-  await page.getByRole("button", { name: "Preview roster", exact: true }).click();
-  await page.getByRole("group", { name: "Row 2", exact: true }).getByLabel("Team or barangay name", { exact: true }).fill("Dummy East");
-  await page.getByRole("button", { name: "Save import", exact: true }).click();
+  const preview = page.getByRole("form", { name: "Check the teams", exact: true });
+  const pasteList = async (text: string) => {
+    await ways.getByRole("button", { name: "Paste a list", exact: true }).click();
+    await paste.fill(text);
+    await page.getByRole("button", { name: "Preview roster", exact: true }).click();
+    await expect(preview).toBeVisible();
+  };
+  await pasteList("Dummy North | Ana | Bea | Cai\nDummy South | Dan");
+  await expect(preview.getByRole("status").first()).toHaveText("2 teams · 4 players · 0 problems");
+  // Rows without a problem stay one line; Edit opens one.
+  await expect(preview.getByLabel("Team or barangay name", { exact: true })).toHaveCount(0);
+  await preview.getByRole("button", { name: "Edit Dummy South", exact: true }).click();
+  await preview.getByLabel("Team or barangay name", { exact: true }).fill("Dummy East");
+  await preview.getByRole("button", { name: "Save 2 teams", exact: true }).click();
   const roster = page.getByRole("region", { name: "Teams · 2 teams", exact: true });
   await expect(roster).toBeVisible();
   await page.reload();
   await expect(roster.getByRole("listitem", { name: "Dummy North", exact: true })).toContainText("Ana · Bea · Cai");
   await expect(roster.getByRole("listitem", { name: "Dummy East", exact: true })).toContainText("Dan");
 
-  await roster.getByRole("listitem", { name: "Dummy North", exact: true }).getByRole("button", { name: "Edit", exact: true }).click();
-  await roster.getByLabel("Team or barangay name", { exact: true }).fill("Dummy West");
-  await roster.getByLabel("Player names", { exact: true }).fill("Ana\nBea\nCai\nEli");
-  await roster.getByRole("button", { name: "Save team", exact: true }).click();
+  await roster.getByRole("button", { name: "Edit Dummy North", exact: true }).click();
+  const edit = roster.getByRole("form", { name: "Edit Dummy North", exact: true });
+  await edit.getByLabel("Team or barangay name", { exact: true }).fill("");
+  // Pattern C (PD-15): no field error while typing; Save stays enabled and says what is wrong.
+  await expect(edit.getByText("Enter a name of 1–120 characters.")).toHaveCount(0);
+  await expect(edit.getByRole("button", { name: "Save team", exact: true })).toBeEnabled();
+  await edit.getByRole("button", { name: "Save team", exact: true }).click();
+  await expect(edit.getByText("Enter a name of 1–120 characters.")).toBeVisible();
+  await edit.getByLabel("Team or barangay name", { exact: true }).fill("Dummy West");
+  await edit.getByLabel("Player names", { exact: true }).fill("Ana\nBea\nCai\nEli");
+  await edit.getByRole("button", { name: "Save team", exact: true }).click();
   await expect(roster.getByRole("listitem", { name: "Dummy West", exact: true })).toContainText("Eli");
 
-  await paste.fill("Would be valid | Faye\nBroken |");
-  await page.getByRole("button", { name: "Preview roster", exact: true }).click();
-  await expect(page.getByRole("group", { name: "Row 2", exact: true }).getByText("Enter 1–64 player names, each 1–100 characters. No empty names.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save import", exact: true })).toBeDisabled();
+  await pasteList("Would be valid | Faye\nBroken |");
+  await expect(preview.getByRole("status").first()).toHaveText("2 teams · 1 player · 1 problem");
+  const broken = preview.getByRole("listitem", { name: "Broken", exact: true });
+  await expect(broken.getByLabel("Player names", { exact: true })).toBeVisible();
+  // A problem found in the list is shown on its open row; Save stays enabled (PD-15) and says what to fix.
+  await expect(broken.getByText("Enter 1–64 player names, each 1–100 characters. No empty names.")).toBeVisible();
+  await expect(preview.getByRole("button", { name: "Save 2 teams", exact: true })).toBeEnabled();
+  await preview.getByRole("button", { name: "Save 2 teams", exact: true }).click();
+  await expect(preview.getByText("Fix the open rows before saving. Nothing has been saved yet.")).toBeVisible();
   await page.reload();
   await expect(roster.getByRole("listitem")).toHaveCount(2);
   await expect(roster.getByRole("listitem", { name: "Dummy West", exact: true })).toContainText("Eli");
   await expect(roster.getByText("Would be valid", { exact: true })).toHaveCount(0);
 
-  await paste.fill("dummy west | New Player");
-  await page.getByRole("button", { name: "Preview roster", exact: true }).click();
-  await expect(page.getByText("Possible duplicate team or player name. Check this team.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save import", exact: true })).toBeDisabled();
-  await page.getByRole("group", { name: "Row 1", exact: true }).getByLabel("Team or barangay name", { exact: true }).fill("Dummy Extra");
-  await page.getByRole("button", { name: "Save import", exact: true }).click();
+  await pasteList("dummy west | New Player");
+  await expect(preview.getByText("Possible duplicate team or player name. Check this team.")).toBeVisible();
+  await preview.getByRole("button", { name: "Save 1 team", exact: true }).click();
+  await expect(preview.getByText("Review the possible duplicates before saving.")).toBeVisible();
+  await preview.getByLabel("Team or barangay name", { exact: true }).fill("Dummy Extra");
+  await preview.getByRole("button", { name: "Save 1 team", exact: true }).click();
   const expanded = page.getByRole("region", { name: "Teams · 3 teams", exact: true });
   await expect(expanded).toBeVisible();
   await expanded.getByRole("listitem", { name: "Dummy Extra", exact: true }).getByRole("button", { name: "Remove", exact: true }).click();
   await expanded.getByRole("button", { name: "Yes, remove", exact: true }).click();
   await expect(roster).toBeVisible();
+
+  // Add one team (pattern C): nothing is said before Save.
+  await ways.getByRole("button", { name: "Add one team", exact: true }).click();
+  const one = page.getByRole("form", { name: "Add one team", exact: true });
+  await expect(one.getByText("Enter a name of 1–120 characters.")).toHaveCount(0);
+  await one.getByRole("button", { name: "Save team", exact: true }).click();
+  await expect(one.getByText("Enter a name of 1–120 characters.")).toBeVisible();
+  await expect(roster.getByRole("listitem")).toHaveCount(2);
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "test-results/t1-draft-phone.png", fullPage: true, animations: "disabled" });

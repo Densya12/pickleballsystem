@@ -67,10 +67,14 @@ a successful Server Action.
 
 ## T1b roster upload for review (D44)
 
-Draft tournaments offer **Upload roster** alongside the existing **Paste roster**. Admins can
-upload `.xlsx`, UTF-8 `.csv`, `.docx` or text-based `.pdf` files. Excel and CSV templates have one
-row per team, with Team / Barangay and Player 1–4 headers; add more numbered Player columns up
-to Player 64 if needed. Empty trailing player cells are omitted; internal empty player cells
+> **Updated in T7 step 13 (Dec 2026).** The Excel/CSV template downloads and the
+> `roster-template` route are removed: uploads read any organizer's list, and the column mapping
+> is shown before the preview. See [T7 screens and routes](#t7-screens-and-routes-batches-ad).
+> The limits, privacy, extraction safety, review gate and import RPC below are unchanged.
+
+Draft tournaments offer **Upload a list** alongside **Paste a list**. Admins can upload `.xlsx`,
+UTF-8 `.csv`, `.docx` or text-based `.pdf` files laid out either as one team per row or one player
+per row with a team column. Empty trailing player cells are omitted; internal empty player cells
 remain validation errors. Flexible pairs/squads use the existing roster rules.
 
 Extraction runs in memory on the app server, using ExcelJS, csv-parse, fflate, fast-xml-parser
@@ -81,10 +85,15 @@ PDF worker/font/CMap assets are included explicitly in Next.js server traces.
 
 Limits: 3 MB per file, 100 preview rows, 200 physical spreadsheet/source rows, 65 columns,
 10 worksheets, 20 PDF pages, 100,000 extracted text characters, and 12 MB ZIP expansion.
-Complex files exceeding these limits should be split or copied into the templates.
+Complex files exceeding these limits should be split or pasted instead.
 
-Recognized headers map team/player columns; Word tables are prioritized. Unknown headers,
-paragraphs, extra columns, merged/multiline cells, formulas and non-text cells are flagged.
+Headers are detected from common names (Team, Barangay, Club, Player 1, Captain, Partner, First
+name, Last name and their Taglish forms); numbering, contact, payment and notes columns are left
+out by default, and a list without a header is read as team, then players. Since T7 the organizer
+confirms or changes that mapping before the preview, so unmapped columns and missing headers are
+no longer flagged per row. Paragraphs, multiline cells, formulas, non-text cells, and merged cells
+in player columns are still flagged (a team cell merged over its players is the "one player per
+row" layout).
 Formulas are not evaluated. Unstructured text starts with blank team/player fields for manual
 grouping. Text PDF columns are inferred only when a recognizable header is present, and every
 PDF row requires comparison with its source. Names are not spell-corrected, autocompleted, or
@@ -93,7 +102,7 @@ the preview, with extracted text and a temporary local link to the original docu
 
 **OCR is not included.** A PDF page without selectable text blocks extraction of the whole file,
 including mixed text/scanned PDFs, so no page silently disappears. The screen directs admins to
-export a searchable PDF, remove blank pages, or use Excel/CSV templates or Paste Roster.
+export a searchable PDF, remove blank pages, or paste the list.
 
 The preview shows team and player-entry counts and supports editing, adding and removing rows.
 All marked extraction issues require explicit review; duplicates are checked against both the
@@ -397,6 +406,10 @@ and venue-network rehearsal; this cache is a starting point, not a capacity clai
 
 ### Phone and TV behavior
 
+> **Superseded in T7 step 14 (Dec 2026)** for the layout: tabs are now Courts · Pools · Bracket and
+> the TV rotates by default. See [T7 screens and routes](#t7-screens-and-routes-batches-ad). The
+> data rules below (what counts as a game, a result, a suggestion) are unchanged.
+
 The five labeled views are **Courts · Up next · Results · Standings · Bracket**. Courts prioritize
 active matches. Current-game points, games won from played scores, and the saved match winner
 are separate. Results distinguish actual games from administrative reported scores and include
@@ -582,6 +595,50 @@ is signed off.
 
 The agreed sequence is feature completion, rehearsal, then navigation and usability refinement.
 Any blocking usability finding discovered during T5 or T6 is addressed in its current phase.
+
+### T7 screens and routes (batches A–D)
+
+Built Dec 2026 from `docs/design/t7-tournament-ux/PROPOSAL.md` (D46). Product rules, RPCs and the
+public snapshot are unchanged; the only T7 migration is `20261210120000_tournament_scorer_emails`
+(PD-9).
+
+| Screen | Route | What it is for |
+| --- | --- | --- |
+| Tournaments | `/admin/tournaments` | The list, by stage; **+ New** opens a short sheet (name, date, courts) |
+| Event home | `/admin/tournaments/[id]` | Stage (Teams → Draw → Pool play → Knockout → Results), one Next card, rows to Teams, Draw, Desk, Public board |
+| Event details | `/admin/tournaments/[id]/details` | Name, date, court count (draft only) |
+| Teams | `/admin/tournaments/[id]/teams` | Draft: **Upload a list** (default), **Paste a list**, **Add one team**. After the draw: read-only, by pool |
+| Draw | `/admin/tournaments/[id]/draw` | Preview pools, confirm; then back to the home |
+| Desk › Courts | `/admin/tournaments/[id]/desk` | A card per court: Call to Court N, Choose another match, Start, Score, ⋯; Waiting to play; Latest results |
+| Desk › Arrivals | `/admin/tournaments/[id]/desk/arrivals` | Search, All / Not here / Here, by pool, Undo |
+| Match | `/admin/tournaments/[id]/matches/[match]` | Score, history, Cancel call, Fix result (steppers; the T4 review once the knockout exists) |
+| Desk › Standings | `/admin/tournaments/[id]/standings` | Stage card, pool tables, bracket; `?match=` opens the Match screen; the old `/advancement` URL redirects here |
+| Confirm knockout | `/admin/tournaments/[id]/standings/knockout?step=1–3` | Rules → Seeds → Review (PD-11) |
+| Exceptions | `/admin/tournaments/[id]/standings/exceptions` | Withdrawal, retirement, forfeit; tie order; replacements; matches to review; decisions log |
+| Desk › Setup | `/admin/tournaments/[id]/setup` (+ `/scoring`, `/rest`, `/courts`, `/scorers`, `/log`) | One short form each (pattern C) |
+| Board page | `/admin/tournaments/[id]/board` | Publish switch, player names (same consent rule), big QR, Copy link, Open phone board, Open TV display, small preview |
+| My tournaments | `/tournaments` | A scorer's events, each with its court ("Kapatid Cup · Court 2") |
+| Scorer | `/tournaments/[id]` (`?court=N`) | One court: big buttons, Undo, Fix score, Start game N, Send final result (PD-5–PD-8) |
+| Phone board | `/t/[code]` | "● Live · updated 7:45 PM" (details behind a tap); tabs Courts · Pools · Bracket (PD-13) |
+| TV | `/t/[code]/tv` | No controls until the mouse moves; 4 courts a page; auto-rotate on (Courts 20 s, Pools 10 s, Bracket 10 s) with Pause, paused on focus and with reduced motion; QR and short link in a corner (PD-12) |
+
+**Teams import (step 13).** The upload route (`/admin/tournaments/[id]/roster-file`) returns the
+file's tables as found (`extractSource` in `src/lib/tournament/upload/extract.ts`). The page detects
+the header, the team and player columns and the layout (`detectMapping` in
+`src/lib/tournament/upload/layout.ts`): one team per row, or one player per row where a blank team
+cell continues the team above and a team listed again is gathered. The organizer can change the
+layout and columns, then **Preview teams** (`applyMapping`). Paste and upload share one preview
+(`RosterPreview.tsx`): "32 teams · 64 players · 0 problems", one line per team, only rows with a
+problem or a duplicate open as fields, and **Save N teams** in the sticky footer. Save stays
+enabled and says what to fix when pressed (PD-15). The same checks (`checkRoster`, `reviewError`)
+run again on the server, and saving still goes through `admin_import_tournament_teams`. Made-up
+lists in both layouts live in `src/lib/tournament/upload/fixtures.ts`; real master lists will be
+added there later with fake names.
+
+**Public board and TV (step 14).** `src/lib/tournament/public-board/Board.tsx` (phone shell, Live
+status, TV rotation) and `views.tsx` (court cards with the drawn court, Up next, Latest results,
+pool tables, bracket). The TV's QR is made on the server (`qrSvg`, no external service) and passed
+in. The 2-second polling and the snapshot are T5's and unchanged.
 
 ## Open questions (asked to the organizers)
 

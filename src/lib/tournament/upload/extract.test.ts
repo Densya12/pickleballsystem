@@ -4,7 +4,6 @@ import ExcelJS from "exceljs";
 import { strToU8, zipSync } from "fflate";
 import { extractRoster } from "./extract";
 import { excelFixture, pdfFixture, wordFixture } from "./fixtures";
-import { rosterTemplate } from "./templates";
 import { reviewError, UPLOAD_LIMITS, type UploadRow } from "./types";
 const csv = (text:string) => strToU8(text);
 
@@ -21,13 +20,13 @@ describe("T1b file extraction",() => {
     expect(rows[0].entry).toEqual({name:"東京",players:["李, 小龍","Ma. Niño"]});
     expect(rows[0].source.row).toBe(2);
   });
-  it("keeps internal empty player fields invalid, and flags extra data/headerless layouts",async () => {
+  it("keeps internal empty player fields invalid; a Notes column is left out but kept in the source text",async () => {
     const rows=await extractRoster("a.csv",csv('Team,Player 1,Player 2,Player 3,Notes\nNorth,,Bea,,Unknown name'));
     expect(rows[0].entry.players).toEqual(["","Bea"]);
-    expect(rows[0].issues).toContain("extra");
     expect(rows[0].original).toContain("Unknown name");
     expect(reviewError(rows,[],true)).toBe("invalid");
-    expect((await extractRoster("a.csv",csv('North,Ana,Bea')))[0].issues).toContain("headers");
+    // T7 step 13: a list without headers is read as team, then players; the organizer checks the columns before the preview.
+    expect((await extractRoster("a.csv",csv('North,Ana,Bea')))[0]).toMatchObject({entry:{name:"North",players:["Ana","Bea"]},issues:[]});
   });
   it("Word table names and associations survive Unicode and XML entities",async () => {
     const rows=await extractRoster("roster.docx",wordFixture());
@@ -75,11 +74,11 @@ describe("T1b file extraction",() => {
     const bomb=zipSync({"word/document.xml":new Uint8Array(UPLOAD_LIMITS.expanded+1)});
     await expect(extractRoster("a.docx",bomb)).rejects.toMatchObject({code:"limit"});
   });
-  it("templates have usable mapped headers and no invented roster names",async () => {
-    for(const format of ["csv","xlsx"] as const) await expect(extractRoster(`template.${format}`,await rosterTemplate(format))).rejects.toMatchObject({code:"empty"});
+  it("a header row with no names is an empty roster, not invented names",async () => {
+    await expect(extractRoster("a.csv",csv("Team / Barangay,Player 1,Player 2\r\n"))).rejects.toMatchObject({code:"empty"});
   });
   it("review gate covers duplicates, missing names, limits, and review flags",async () => {
-    const rows=await extractRoster("a.csv",csv("North,Ana,Bea"));
+    const rows=(await extractRoster("a.csv",csv("North,Ana,Bea"))).map((r) => ({...r,issues:["layout" as const]}));
     expect(reviewError(rows,[],false)).toBe("issues");
     const reviewed=rows.map((r) => ({...r,reviewed:true}));
     expect(reviewError(reviewed,[{name:"north",players:["Other"]}],false)).toBe("duplicates");

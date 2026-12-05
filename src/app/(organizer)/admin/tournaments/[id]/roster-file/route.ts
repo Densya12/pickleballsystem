@@ -1,5 +1,5 @@
 import { uploadAccess } from "@/lib/tournament/upload/access";
-import { extractRoster } from "@/lib/tournament/upload/extract";
+import { extractSource } from "@/lib/tournament/upload/extract";
 import { RosterFileError, UPLOAD_LIMITS } from "@/lib/tournament/upload/types";
 import { getT } from "@/lib/i18n/server";
 export async function POST(request: Request, {params}: {params:Promise<{id:string}>}) {
@@ -29,9 +29,10 @@ export async function POST(request: Request, {params}: {params:Promise<{id:strin
     } finally { await reader.cancel(); }
     const data = new Uint8Array(length); let offset=0;
     for (const chunk of chunks) {data.set(chunk,offset); offset+=chunk.length;}
-    const rows = await extractRoster(filename,data);
+    // T7 step 13: the tables as found; the Teams page maps their columns, then previews.
+    const {grids,loose} = await extractSource(filename,data);
     const changed = await uploadAccess(id,revision);
     if (changed) return changed;
-    return Response.json({rows},{headers:{"Cache-Control":"no-store"}});
+    return Response.json({grids,loose},{headers:{"Cache-Control":"no-store"}});
   } catch (error) { return fail(error); }
 }

@@ -1,109 +1,185 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Input, Notice, Section } from "@/components/ui";
+import { Button, Input, Notice, SavedToast, Section } from "@/components/ui";
+import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
+import { cn } from "@/lib/cn";
 import { checkRoster, parseRoster, type RosterEntry, type RosterTeam } from "@/lib/tournament/roster";
+import type { UploadRow } from "@/lib/tournament/upload/types";
 import { importRosterAction, removeTeamAction, saveTeamAction, type TournamentResult } from "./actions";
-
+import { RosterPreview } from "./RosterPreview";
 import { UploadRoster } from "./UploadRoster";
 
-const textAreaClass = "min-h-28 w-full rounded-control border border-field bg-surface px-3.5 py-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
-function PlayerField({ value, onChange, label, hint, error, id }: { value: string; onChange: (s: string) => void; label: string; hint: string; error?: string; id: string }) {
-  return <div className="flex flex-col gap-1.5">
-    <label htmlFor={id} className="text-sm font-medium text-secondary">{label}</label>
-    <textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} className={textAreaClass} aria-invalid={!!error} aria-describedby={`${id}-hint${error ? ` ${id}-error` : ""}`} />
-    <p id={`${id}-hint`} className="text-xs text-muted">{hint}</p>
-    {error && <p id={`${id}-error`} className="text-sm text-danger">{error}</p>}
-  </div>;
-}
+const textAreaClass = "min-h-28 w-full rounded-control border border-field bg-surface px-3.5 py-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60 aria-[invalid=true]:border-danger";
 const splitPlayers = (s: string) => s.split(/\r?\n/).map((p) => p.trim());
+type Way = "upload" | "paste" | "one";
 
-export function RosterEditor({ tournamentId, revision, teams }: { tournamentId: string; revision: number; teams: RosterTeam[] }) {
-  const { tournament: t } = useT();
+/**
+ * T7 step 13 (D46): the draft's Teams. The saved list first, then Add teams:
+ * Upload a list (the main way), Paste a list, or Add one team. The editor is
+ * re-mounted on every saved revision, so the "saved" toast lives one level up.
+ */
+export function TeamsScreen({ tournamentId, revision, teams }: { tournamentId: string; revision: number; teams: RosterTeam[] }) {
+  const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
+  return <>
+    <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(text) => setToast({ text, key: Date.now() })} />
+    <SavedToast message={toast?.text ?? ""} showKey={toast?.key ?? null} />
+  </>;
+}
+
+function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId: string; revision: number; teams: RosterTeam[]; onSaved: (text: string) => void }) {
+  const { tournament: t, tournamentTeams: m } = useT();
   const router = useRouter();
-  const [editing, setEditing] = useState<RosterTeam | "new" | null>(null);
-  const [name, setName] = useState("");
-  const [players, setPlayers] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
-  const [paste, setPaste] = useState("");
-  const [preview, setPreview] = useState<RosterEntry[] | null>(null);
-  const [reviewed, setReviewed] = useState(false);
-  const [editReviewed, setEditReviewed] = useState(false);
+  const [way, setWay] = useState<Way>("upload");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const checked = checkRoster(preview ?? [], teams);
-  const tooMany = preview !== null && (!preview.length || preview.length + teams.length > 64);
-  const invalid = tooMany || checked.some((r) => r.errors.length);
-  const duplicates = checked.some((r) => r.duplicate);
-  const editCheck = checkRoster([{ name, players: splitPlayers(players) }], teams.filter((r) => typeof editing !== "object" || !editing || r.id !== editing.id))[0];
   const savedChecks = checkRoster(teams);
+  const full = teams.length >= 64;
 
-  function run(task: () => Promise<TournamentResult>) {
+  function remove(team: RosterTeam) {
     setError("");
     start(async () => {
       try {
-        const result = await task();
-        if (result.error) setError(result.error);
+        const result = await removeTeamAction(tournamentId, revision, team.id);
+        if (result.error) setError(result.error); else onSaved(m.teamRemoved(team.name));
       } catch { setError(t.error); }
     });
   }
-  function begin(entry: RosterTeam | "new") {
-    setEditing(entry); setName(entry === "new" ? "" : entry.name); setPlayers(entry === "new" ? "" : entry.players.join("\n")); setEditReviewed(false); setError("");
-  }
-  function updatePreview(index: number, entry: RosterEntry) {
-    setPreview((rows) => rows!.map((row, i) => i === index ? entry : row)); setReviewed(false);
-  }
-  const warning = (duplicate: boolean): ReactNode => duplicate ? <Notice kind="warning">{t.duplicate}</Notice> : null;
-  const acknowledgement = (editingEntry = false) => <label className="flex items-start gap-3 text-sm"><input className="mt-1 size-5 shrink-0 accent-ink" type="checkbox" checked={editingEntry ? editReviewed : reviewed} onChange={(e) => editingEntry ? setEditReviewed(e.target.checked) : setReviewed(e.target.checked)} />{t.reviewed}</label>;
 
-  return <div className="flex flex-col gap-6">
+  return <div className="flex flex-col gap-8">
     {error && <Notice kind="error">{error}</Notice>}
     {error === t.stale && <Button variant="outline" onClick={() => router.refresh()}>{t.reload}</Button>}
     <Section id="roster" label={`${t.roster} · ${t.count(teams.length)}`}>
       <p className="mb-3 text-sm text-muted">{t.rosterHint}</p>
-      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3">
-        {!teams.length && <p className="text-muted">{t.rosterEmpty}</p>}
-        <ul className="divide-y divide-hairline">
-          {teams.map((team, i) => <li key={team.id} aria-label={team.name} className="flex flex-col gap-2 py-3">
-            <span className="font-medium [overflow-wrap:anywhere]">{team.name}</span>
-            <p className="text-sm text-muted [overflow-wrap:anywhere]">{team.players.join(" · ")}</p>
-            {warning(savedChecks[i].duplicate)}
-            <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => begin(team)}>{t.edit}</Button><Button variant="danger" size="sm" onClick={() => setRemoving(team.id)}>{t.remove}</Button></div>
-            {removing === team.id && <div className="flex flex-col gap-2"><p>{t.removeQuestion(team.name)}</p><div className="flex gap-2"><Button variant="danger-outline" onClick={() => run(() => removeTeamAction(tournamentId, revision, team.id))}>{t.confirmRemove}</Button><Button variant="ghost" onClick={() => setRemoving(null)}>{t.cancel}</Button></div></div>}
+      {!teams.length ? <p className="text-muted">{t.rosterEmpty}</p> : (
+        <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
+          {teams.map((team, i) => <li key={team.id} aria-label={team.name} className="flex flex-col gap-2 px-4 py-3">
+            {editing === team.id ? (
+              <TeamForm tournamentId={tournamentId} revision={revision} teams={teams} team={team} onCancel={() => setEditing(null)} onSaved={() => onSaved(m.teamSaved)} />
+            ) : <>
+              <div className="flex items-start gap-3">
+                <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
+                  <span className="font-medium">{team.name}</span>
+                  <span className="text-sm text-muted">{team.players.join(" · ")}</span>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <Button variant="ghost" size="sm" aria-label={m.editTeam(team.name)} disabled={pending} onClick={() => setEditing(team.id)}>{t.edit}</Button>
+                  <Button variant="ghost" size="sm" className="text-danger" disabled={pending} onClick={() => setRemoving(team.id)}>{t.remove}</Button>
+                </div>
+              </div>
+              {savedChecks[i].duplicate && <Notice kind="warning">{t.duplicate}</Notice>}
+              {removing === team.id && <div className="flex flex-col gap-2">
+                <p>{t.removeQuestion(team.name)}</p>
+                <div className="flex gap-2"><Button variant="danger-outline" size="sm" disabled={pending} onClick={() => remove(team)}>{t.confirmRemove}</Button><Button variant="ghost" size="sm" onClick={() => setRemoving(null)}>{t.cancel}</Button></div>
+              </div>}
+            </>}
           </li>)}
         </ul>
-        {editing === null ? <Button variant="outline" disabled={teams.length >= 64} onClick={() => begin("new")}>{t.add}</Button> : <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); run(() => saveTeamAction(tournamentId, revision, { name, players: splitPlayers(players) }, editing === "new" ? undefined : editing.id)); }}>
-          <Input label={t.teamName} value={name} onChange={(e) => { setName(e.target.value); setEditReviewed(false); }} error={editCheck.errors.includes("name") ? t.invalidName : undefined} />
-          <PlayerField id="entry-players" label={t.players} hint={t.playersHint} value={players} onChange={(s) => { setPlayers(s); setEditReviewed(false); }} error={editCheck.errors.includes("players") ? t.invalidPlayers : undefined} />
-          {warning(editCheck.duplicate)}
-          {editCheck.duplicate && acknowledgement(true)}
-          <div className="flex flex-wrap gap-2"><Button type="submit" variant="outline" disabled={!!editCheck.errors.length || (editCheck.duplicate && !editReviewed)}>{pending ? t.saving : t.saveEntry}</Button><Button variant="ghost" onClick={() => setEditing(null)}>{t.cancel}</Button></div>
-        </form>}
-      </fieldset>
+      )}
     </Section>
-    <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} />
-    <Section id="paste-roster" label={t.pasteTitle}>
-      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-        <label htmlFor="paste-roster-text" className="text-sm font-medium text-secondary">{t.paste}</label>
-        <textarea id="paste-roster-text" className={textAreaClass} value={paste} aria-describedby="paste-hint" onChange={(e) => { setPaste(e.target.value); setPreview(null); setReviewed(false); }} />
-        <p id="paste-hint" className="text-xs text-muted">{t.pasteHint}</p>
-        <Button variant="outline" onClick={() => { setPreview(parseRoster(paste)); setReviewed(false); setError(""); }}>{t.preview}</Button>
-        {preview !== null && <section aria-label={t.previewTitle} className="flex flex-col gap-4">
-          <h3 className="font-semibold">{t.previewTitle}</h3><p className="text-sm text-muted">{t.importHint}</p>
-          {tooMany && <Notice kind="error">{t.limit}</Notice>}
-          {invalid && <Notice kind="error">{t.importInvalid}</Notice>}
-          {checked.map((row, i) => <div key={i} className="flex flex-col gap-3 border-b border-hairline pb-4" role="group" aria-label={t.row(i + 1)}>
-            <h4 className="text-sm font-semibold">{t.row(i + 1)}</h4>
-            <Input label={t.teamName} value={row.entry.name} onChange={(e) => updatePreview(i, { ...row.entry, name: e.target.value })} error={row.errors.includes("name") ? t.invalidName : undefined} />
-            <PlayerField id={`preview-players-${i}`} label={t.players} hint={t.playersHint} value={row.entry.players.join("\n")} onChange={(s) => updatePreview(i, { ...row.entry, players: splitPlayers(s) })} error={row.errors.includes("players") ? t.invalidPlayers : undefined} />
-            {warning(row.duplicate)}
-          </div>)}
-          {duplicates && acknowledgement()}
-          <Button variant="primary" size="lg" disabled={invalid || (duplicates && !reviewed)} onClick={() => run(() => importRosterAction(tournamentId, revision, preview))}>{pending ? t.saving : t.import}</Button>
-        </section>}
-      </fieldset>
-    </Section>
+
+    {full ? <Notice kind="info">{t.limit}</Notice> : (
+      <Section id="add-teams" label={m.addTitle}>
+        <div role="group" aria-label={m.addTitle} className="mb-4 flex flex-wrap gap-1 self-start rounded-full bg-chip p-1">
+          {(["upload", "paste", "one"] as const).map((key) => (
+            <button key={key} type="button" aria-pressed={way === key} onClick={() => setWay(key)}
+              className={cn("touch-target min-h-9 rounded-full px-3.5 text-sm font-medium focus-visible:outline-3 focus-visible:outline-focus", way === key ? "bg-surface text-ink shadow-sm" : "text-secondary")}>
+              {m.ways[key]}
+            </button>
+          ))}
+        </div>
+        {way === "upload" && <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(n) => onSaved(m.savedTeams(n))} />}
+        {way === "paste" && <PastePanel tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(n) => onSaved(m.savedTeams(n))} />}
+        {way === "one" && <div className="rounded-group bg-surface p-4"><TeamForm tournamentId={tournamentId} revision={revision} teams={teams} onSaved={() => onSaved(m.teamSaved)} /></div>}
+      </Section>
+    )}
   </div>;
+}
+
+/** Paste a list: one team per line, "Team | Player | Player". Same preview as an upload. */
+function PastePanel({ tournamentId, revision, teams, onSaved }: { tournamentId: string; revision: number; teams: RosterTeam[]; onSaved: (n: number) => void }) {
+  const { tournament: t } = useT();
+  const [text, setText] = useState("");
+  const [preview, setPreview] = useState<{ rows: UploadRow[]; key: number } | null>(null);
+  const lines = text.trim().split(/\r?\n/);
+  return <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor="paste-roster-text" className="text-sm font-medium text-secondary">{t.paste}</label>
+      <textarea id="paste-roster-text" className={textAreaClass} value={text} aria-describedby="paste-hint" onChange={(e) => { setText(e.target.value); setPreview(null); }} />
+      <p id="paste-hint" className="text-xs text-muted">{t.pasteHint}</p>
+    </div>
+    <Button variant="outline" size="md" className="self-start" onClick={() => setPreview({ key: Date.now(), rows: parseRoster(text).map((entry, i) => ({ entry, source: { row: i + 1 }, original: lines[i] ?? "", issues: [], reviewed: false })) })}>{t.preview}</Button>
+    {preview && (
+      <RosterPreview key={preview.key} initial={preview.rows} existing={teams}
+        onSave={async (rows) => {
+          const result = await importRosterAction(tournamentId, revision, rows.map((r) => r.entry));
+          if (!result.error) onSaved(rows.length);
+          return result;
+        }} />
+    )}
+  </div>;
+}
+
+/**
+ * One team by hand, or editing a saved one (pattern C, PD-15): no errors
+ * before Save; Save stays enabled and, when pressed, says what to fix by
+ * the field. A possible duplicate is a warning, kept with a tick.
+ */
+function TeamForm({ tournamentId, revision, teams, team, onCancel, onSaved }: {
+  tournamentId: string; revision: number; teams: RosterTeam[]; team?: RosterTeam; onCancel?: () => void; onSaved: () => void;
+}) {
+  const { tournament: t, tournamentTeams: m, common } = useT();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [name, setName] = useState(team?.name ?? "");
+  const [players, setPlayers] = useState(team?.players.join("\n") ?? "");
+  const [ack, setAck] = useState(false);
+  const [tried, setTried] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+  const entry: RosterEntry = { name, players: splitPlayers(players) };
+  const check = checkRoster([entry], teams.filter((x) => x.id !== team?.id))[0];
+  const show = tried !== null;
+  const nameError = show && check.errors.includes("name") ? t.invalidName : undefined;
+  const playersError = show && check.errors.includes("players") ? t.invalidPlayers : undefined;
+  const ackError = show && check.duplicate && !ack ? m.ackRequired : undefined;
+  useFocusFirstError(formRef, tried, !!(nameError || playersError || ackError || error));
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    setTried(Date.now());
+    setError("");
+    if (check.errors.length || (check.duplicate && !ack)) return;
+    start(async () => {
+      try {
+        const result: TournamentResult = await saveTeamAction(tournamentId, revision, entry, team?.id);
+        if (result.error) setError(result.error); else onSaved();
+      } catch { setError(t.error); }
+    });
+  }
+
+  return <form ref={formRef} noValidate onSubmit={submit} aria-label={team ? m.editTeam(team.name) : m.oneTitle} className="flex flex-col gap-3">
+    <Input label={t.teamName} value={name} onChange={(e) => { setName(e.target.value); setAck(false); }} error={nameError} maxLength={200} />
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={`team-players-${team?.id ?? "new"}`} className="text-sm font-medium text-secondary">{t.players}</label>
+      <textarea id={`team-players-${team?.id ?? "new"}`} value={players} onChange={(e) => { setPlayers(e.target.value); setAck(false); }} className={textAreaClass}
+        aria-invalid={playersError ? true : undefined} aria-describedby={`team-players-${team?.id ?? "new"}-hint`} />
+      <p id={`team-players-${team?.id ?? "new"}-hint`} className={cn("text-sm", playersError ? "font-medium text-danger" : "text-muted")}>{playersError ?? t.playersHint}</p>
+    </div>
+    {check.duplicate && <>
+      <Notice kind="warning">{t.duplicate}</Notice>
+      <label className="flex min-h-11 items-start gap-3 text-sm">
+        <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={ack} onChange={(e) => setAck(e.target.checked)} aria-invalid={ackError ? true : undefined} />
+        <span className="flex flex-col">{t.reviewed}{ackError && <span className="font-medium text-danger">{ackError}</span>}</span>
+      </label>
+    </>}
+    {error && <Notice kind="error" data-form-error>{error}</Notice>}
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" variant={team ? "outline" : "primary"} size="md" disabled={pending}>{pending ? common.saving : t.saveEntry}</Button>
+      {onCancel && <Button variant="ghost" size="md" onClick={onCancel}>{t.cancel}</Button>}
+    </div>
+  </form>;
 }

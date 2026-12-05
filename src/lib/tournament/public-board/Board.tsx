@@ -1,132 +1,217 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Button } from '@/components/ui';
-import { useT } from '@/lib/i18n/client';
-import { poolLabel } from '@/lib/tournament/draw';
-import { gamesWon, type PublicBoard, type PublicMatch, type PublicSource } from './types';
+import { useLocale, useT } from '@/lib/i18n/client';
+import { cn } from '@/lib/cn';
+import type { PublicBoard } from './types';
 import { useBoard } from './useBoard';
-type View = 'courts' | 'upcoming' | 'results' | 'standings' | 'bracket';
-const views: View[] = ['courts', 'upcoming', 'results', 'standings', 'bracket'];
-const card = 'min-w-0 rounded-card bg-surface p-4 [overflow-wrap:anywhere]';
+import { BracketView, CourtCard, CourtsView, courtList, PoolTable, PoolsView, Qualification, useNames } from './views';
 
-export function TournamentBoard({ code, initial, tv = false }: { code: string; initial: PublicBoard | null; tv?: boolean }) {
-  const t = useT(), p = t.publicBoard, a = t.advancement;
+type View = 'courts' | 'pools' | 'bracket';
+const VIEWS: View[] = ['courts', 'pools', 'bracket'];
+/** PD-12: Courts stays longer than Pools and Bracket. */
+export const SLIDE_SECONDS: Record<View, number> = { courts: 20, pools: 10, bracket: 10 };
+const COURTS_PER_PAGE = 4;
+const POOLS_PER_PAGE = 4;
+type Slide = { view: View; items: number[] };
+
+/** The TV's pages in order: 4 courts a page, then up to 4 pools a page, then the bracket. */
+export function tvSlides(board: PublicBoard): Slide[] {
+  const chunk = (list: number[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
+  return [
+    ...chunk(courtList(board), COURTS_PER_PAGE).map(items => ({ view: 'courts' as const, items })),
+    ...chunk(board.standings.map(s => s.number), POOLS_PER_PAGE).map(items => ({ view: 'pools' as const, items })),
+    ...(board.bracket.length ? [{ view: 'bracket' as const, items: [] }] : []),
+  ];
+}
+
+const reducedQuery = '(prefers-reduced-motion: reduce)';
+function subscribeReduced(change: () => void) {
+  const query = window.matchMedia?.(reducedQuery);
+  query?.addEventListener('change', change);
+  return () => query?.removeEventListener('change', change);
+}
+const readReduced = () => window.matchMedia?.(reducedQuery).matches ?? false;
+
+/**
+ * T7 step 14 (D46, PD-12, PD-13): the public board. Phone: a quiet
+ * "● Live · updated 7:45 PM" (details and Check now behind a tap; "Updates
+ * delayed" stays loud), and tabs Courts · Pools · Bracket. TV: no controls
+ * until the mouse moves, 4 courts a page, auto-rotate on by default with
+ * Pause, pausing while a control has focus or with reduced motion, and a QR
+ * with the short link in a corner. Polling and the snapshot are T5's.
+ */
+export function TournamentBoard({ code, initial, tv = false, link, qr }: { code: string; initial: PublicBoard | null; tv?: boolean; link?: string; qr?: string | null }) {
+  const t = useT(), p = t.publicBoard;
   const { board, delayed, checkedAt, refresh } = useBoard(code, initial);
   const [view, setView] = useState<View>('courts');
-  const [page, setPage] = useState(0), [round, setRound] = useState(0);
-  const [auto, setAuto] = useState(false), [full, setFull] = useState(false), [fullError, setFullError] = useState(false);
-  useEffect(() => { const listener = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', listener); return () => document.removeEventListener('fullscreenchange', listener); }, []);
-  const name = (ref: string | null) => board?.teams.find(x => x.ref === ref)?.name ?? p.pending;
-  const stage = (label: string) => a.labels[label as keyof typeof a.labels] ?? label;
-  const pendingSource = (source: PublicSource) => {
-    if (source.bye) return a.bye;
-    if (source.seed) return `${a.seed} ${source.seed}`;
-    const node = board?.bracket.find(n => n.ref === source.from);
-    return node ? `${source.outcome === 'loser' ? a.loserOf : a.winnerOf} ${stage(node.stage)} ${node.position}` : p.pending;
-  };
-  const team = (ref: string) => {
-    const entry = board?.teams.find(x => x.ref === ref);
-    return <><span className="block font-semibold">{name(ref)}</span>{entry?.players && <span className={`block text-muted ${tv ? 'text-xl line-clamp-2' : 'text-sm'}`}>{entry.players.join(' · ')}</span>}</>;
-  };
-  function matchCard(m: PublicMatch, label?: string) {
-    const wins = gamesWon(m), current = m.games.at(-1);
-    return <article key={m.ref} data-testid={`public-match-${m.ref}`} className={`${card} ${tv ? 'text-2xl' : 'text-body'}`}>
-      <p className={`${tv ? 'text-xl' : 'text-sm'} text-muted`}>{label ?? `${m.pool ? t.tournament.pool(poolLabel(m.pool - 1)) : stage(m.stage)} · ${p.round} ${m.round}`} · {t.tournamentDesk[m.status]}</p>
-      {m.court && <p>{p.court} {m.court}</p>}
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
-        <div>{team(m.a)}</div><strong className={tv ? 'text-display-number tabular-nums' : 'text-3xl tabular-nums'}>{current?.a ?? '–'}</strong>
-        <div>{team(m.b)}</div><strong className={tv ? 'text-display-number tabular-nums' : 'text-3xl tabular-nums'}>{current?.b ?? '–'}</strong>
-      </div>
-      <p data-testid={`public-score-${m.ref}`} className="mt-2 font-medium">{current ? `${p.game} ${m.games.length}: ${current.a} – ${current.b}` : p.notStarted}</p>
-      <p>{p.gamesWon}: {wins[0]} – {wins[1]}</p>
-      {m.games.length > 1 && <p className={tv ? 'text-xl' : 'text-sm'}>{p.actual}: {m.games.map((g, i) => `${p.game} ${i + 1}: ${g.a}–${g.b}`).join(' · ')}</p>}
-      {m.winner && <p className="mt-2 font-semibold">{p.winner}: {name(m.winner)}</p>}
-      {m.outcome && <div className="mt-2 rounded-control bg-subtle p-2">
-        <p>{a.administrative}: {a[m.outcome.kind as 'forfeit' | 'retirement' | 'withdrawal'] ?? m.outcome.kind}</p>
-        <p>{p.actual}: {m.games.length ? m.games.map(g => `${g.a}–${g.b}`).join(' · ') : '–'}</p>
-        <p>{a.awarded}: {m.outcome.reported_games?.map(g => `${g.a}–${g.b}`).join(' · ') || '–'}</p>
-      </div>}
-      {m.needs_review && <p className="mt-2 text-danger">{p.review}</p>}
-    </article>;
+  if (tv) return <TvBoard code={code} board={board} delayed={delayed} checkedAt={checkedAt} refresh={refresh} link={link} qr={qr} />;
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 bg-page p-4 text-body text-ink [overflow-wrap:anywhere]">
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-display text-2xl">{board?.event.name ?? p.title}</h1>
+          {board?.event.date && <p className="text-sm text-muted">{board.event.date}</p>}
+        </div>
+        <div className="flex shrink-0 items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
+      </header>
+      <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} />
+      {!board ? <Unavailable /> : <>
+        <Champion board={board} />
+        <div role="group" aria-label={p.title} className="flex gap-1 self-start rounded-full bg-chip p-1">
+          {VIEWS.map(v => (
+            <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)}
+              className={cn('touch-target min-h-9 rounded-full px-4 text-sm font-medium focus-visible:outline-3 focus-visible:outline-focus', v === view ? 'bg-surface text-ink shadow-sm' : 'text-secondary')}>
+              {p[v]}
+            </button>
+          ))}
+        </div>
+        {board.qualification_pending && <p className="text-danger">{p.review}</p>}
+        {view === 'courts' && <CourtsView board={board} />}
+        {view === 'pools' && <PoolsView board={board} />}
+        {view === 'bracket' && <BracketView board={board} />}
+      </>}
+    </main>
+  );
+}
+
+function Unavailable() {
+  const p = useT().publicBoard;
+  return <section className="rounded-card bg-surface p-4"><h2 className="font-display text-2xl">{p.unavailable}</h2><p>{p.unavailableHint}</p></section>;
+}
+function Champion({ board, tv = false }: { board: PublicBoard; tv?: boolean }) {
+  const p = useT().publicBoard;
+  const { name } = useNames(board);
+  if (!board.champion) return null;
+  return <p className={cn('rounded-card bg-hero px-4 py-3 font-display text-on-hero', tv ? 'text-3xl' : 'text-xl')}>{p.champion(name(board.champion))}</p>;
+}
+
+/** PD-13: "● Live · updated 7:45 PM"; a tap shows how updates work, the last check and Check now. */
+function LiveStatus({ code, delayed, checkedAt, refresh, tv = false }: { code: string; delayed: boolean; checkedAt: number | null; refresh: () => void; tv?: boolean }) {
+  const p = useT().publicBoard;
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const time = checkedAt ? new Date(checkedAt).toLocaleTimeString(locale === 'fil' ? 'fil-PH' : 'en-PH', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }) : null;
+  const text = delayed ? p.delayed : time ? p.live(time) : p.waiting;
+  return (
+    <div className="flex flex-col gap-2">
+      <button type="button" aria-expanded={open} aria-label={`${text}. ${p.statusDetails}`} onClick={() => setOpen(!open)}
+        className={cn('touch-target flex items-center gap-2 self-start rounded-full font-medium focus-visible:outline-3 focus-visible:outline-focus',
+          delayed ? 'bg-danger-soft px-3 py-1.5 text-danger' : 'text-secondary', tv ? 'text-xl' : 'text-sm')}>
+        <span aria-hidden className={cn('size-2 shrink-0 rounded-full', delayed ? 'bg-warn-dot' : time ? 'bg-live' : 'bg-switch-off')} />
+        <span role="status">{text}</span>
+      </button>
+      {open && (
+        <div className="flex flex-col gap-2 rounded-card bg-surface p-3 text-sm">
+          <p>{p.polling}</p>
+          <p>{p.checked}: {checkedAt ? new Date(checkedAt).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila' }) : '–'}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={refresh}>{p.refresh}</Button>
+            {!tv && <Button variant="ghost" size="sm" href={`/t/${code}/tv`}>{p.tv}</Button>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr }: { code: string; board: PublicBoard | null; delayed: boolean; checkedAt: number | null; refresh: () => void; link?: string; qr?: string | null }) {
+  const p = useT().publicBoard;
+  const reduced = useSyncExternalStore(subscribeReduced, readReduced, () => false);
+  // Auto-rotate is on by default; reduced motion starts it paused (Play still works).
+  const [choice, setChoice] = useState<'play' | 'pause' | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [controls, setControls] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [full, setFull] = useState(false);
+  const [fullError, setFullError] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slides = board ? tvSlides(board) : [];
+  const current = slides.length ? Math.min(index, slides.length - 1) : 0;
+  const slide = slides[current];
+  const paused = choice ? choice === 'pause' : reduced;
+  const running = !paused && !focused && slides.length > 1;
+
+  // Keyed by the slide's place and view only: a poll that re-renders the board must not restart the timer.
+  const view = slide?.view;
+  useEffect(() => {
+    if (!running || !view) return;
+    const timer = setTimeout(() => setIndex((current + 1) % slides.length), SLIDE_SECONDS[view] * 1000);
+    return () => clearTimeout(timer);
+  }, [running, current, view, slides.length]);
+  useEffect(() => {
+    const show = () => {
+      setControls(true);
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+      hideTimer.current = setTimeout(() => setControls(false), 4000);
+    };
+    const fullscreen = () => setFull(!!document.fullscreenElement);
+    window.addEventListener('mousemove', show);
+    window.addEventListener('keydown', show);
+    document.addEventListener('fullscreenchange', fullscreen);
+    return () => {
+      window.removeEventListener('mousemove', show);
+      window.removeEventListener('keydown', show);
+      document.removeEventListener('fullscreenchange', fullscreen);
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    };
+  }, []);
+  async function fullscreen() {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); setFullError(false); } catch { setFullError(true); }
   }
-  let items: ReactNode[] = [];
-  const rounds = [...new Set(board?.bracket.map(n => n.round) ?? [])].sort((a, b) => a - b);
-  const selectedRound = rounds[Math.min(round, Math.max(0, rounds.length - 1))];
-  if (board) {
-    if (view === 'courts') items = Array.from({ length: Math.max(board.event.courts, ...board.matches.filter(m => m.status === 'called' || m.status === 'playing').map(m => m.court ?? 0)) }, (_, i) => i + 1).sort((a, b) => {
-      const active = (court: number) => board.matches.some(m => m.court === court && (m.status === 'called' || m.status === 'playing'));
-      return Number(active(b)) - Number(active(a)) || a - b;
-    }).map(i => {
-      const m = board.matches.find(m => m.court === i && (m.status === 'called' || m.status === 'playing'));
-      return m ? matchCard(m) : <article key={`court-${i}`} className={card}><h2 className="text-2xl font-semibold">{p.court} {i}</h2><p>{p.available}</p></article>;
-    });
-    if (view === 'upcoming') items = board.up_next.flatMap(x => { const m = board.matches.find(m => m.ref === x.match); return m ? [matchCard(m, x.kind === 'called' ? p.called : p.suggestion)] : []; });
-    if (view === 'results') items = [...board.matches].filter(m => m.status === 'finished').sort((a, b) => (b.finished_at ?? '').localeCompare(a.finished_at ?? '')).map(m => matchCard(m));
-    if (view === 'standings') items = board.standings.flatMap(pool => {
-      const chunks = tv ? Array.from({ length: Math.ceil(pool.rows.length / 3) }, (_, i) => pool.rows.slice(i * 3, i * 3 + 3)) : [pool.rows];
-      return chunks.map((rows, chunk) => <section key={`${pool.number}-${chunk}`} className={card}>
-        <h2 className="text-2xl font-semibold">{t.tournament.pool(poolLabel(pool.number - 1))}{chunks.length > 1 ? ` · ${chunk + 1}/${chunks.length}` : ''}</h2>
-        {!pool.complete && <p>{p.unsettled}</p>}
-        <ol className="divide-y divide-hairline">{rows.map(row => <li key={row.team} className="py-3">
-          <p className={`${tv ? 'text-2xl' : 'text-lg'} font-semibold`}>{row.rank ?? '–'}. {name(row.team)}</p>
-          <p>{a.played}: {row.played} · {a.wins}: {row.wins} · {a.losses}: {row.losses}</p>
-          <p>{a.scored}: {row.scored} · {a.conceded}: {row.conceded} · {a.difference}: {row.difference}</p>
-          {row.unresolved && <p className="text-danger">{a.unresolved}</p>}{!row.eligible && <p>{a.excluded}</p>}
-          {board.qualifiers.some(q => q.team === row.team) && <p className="font-semibold">{p.qualified}</p>}
-        </li>)}</ol>
-      </section>);
-    });
-    if (view === 'bracket') items = board.bracket.filter(n => n.round === selectedRound).map(n => <article key={n.ref} className={card}>
-      <h2 className="text-2xl font-semibold">{stage(n.stage)} {n.position}</h2>
-      <p className="mt-3 font-semibold">{n.a ? name(n.a) : pendingSource(n.source_a)}</p>
-      <p className="my-2">{p.versus}</p><p className="font-semibold">{n.b ? name(n.b) : pendingSource(n.source_b)}</p>
-      {n.bye && <p className="mt-3">{p.bye}</p>}{n.winner && <p className="mt-3">{p.winner}: {name(n.winner)}</p>}
-      {n.director_reviewed && <p>{p.resolved}</p>}
-      {n.match && (() => { const m = board.matches.find(m => m.ref === n.match); return m ? <p className="mt-3">{t.tournamentDesk[m.status]} · {p.actual}: {m.games.map(g => `${g.a}–${g.b}`).join(' · ') || '–'}</p> : null; })()}
-    </article>);
-  }
-  if (board && view === 'results') items.push(...board.outcomes.filter(o => !o.match).map((o, i) => <article key={`outcome-${i}`} className={card}><h2 className="text-2xl font-semibold">{name(o.team)}</h2><p>{a.administrative}: {a[o.kind]}</p><p>{o.stage === 'pool' ? a.labels.pool : a.bracket}</p></article>));
-  const size = tv ? 2 : 12;
-  const pages = Math.max(1, Math.ceil(items.length / size)), visiblePage = Math.min(page, pages - 1);
-  useEffect(() => { if (!auto || !tv) return; const timer = setInterval(() => setPage(n => (n + 1) % pages), 12000); return () => clearInterval(timer); }, [auto, tv, pages]);
-  async function fullscreen() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); setFullError(false); } catch { setFullError(true); } }
-  return <main className={`min-h-dvh bg-page text-ink ${tv ? 'p-8 text-xl' : 'mx-auto max-w-3xl p-4 text-body'} [overflow-wrap:anywhere]`}>
-    <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0"><h1 className="text-3xl font-semibold">{board?.event.name ?? p.title}</h1>
-        {board?.event.date && <p>{board.event.date}</p>}
-        <p role="status" className={delayed ? 'text-danger' : 'text-muted'}>{delayed ? p.delayed : checkedAt ? p.connected : p.waiting}</p>
-        <p className={tv ? 'text-xl' : 'text-sm'}>{p.checked}: {checkedAt ? new Date(checkedAt).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila' }) : '–'}</p>
-        <p className={tv ? 'text-xl text-muted' : 'text-xs text-muted'}>{p.polling}</p>
+  const jump = (v: View) => { const i = slides.findIndex(s => s.view === v); if (i >= 0) setIndex(i); };
+  const shown = controls || focused;
+
+  return (
+    <main className="relative flex h-dvh flex-col gap-4 overflow-hidden bg-page p-8 text-xl text-ink [overflow-wrap:anywhere]" data-slide={slide?.view ?? 'none'}>
+      <header className="flex items-end justify-between gap-6">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-display text-3xl">{board?.event.name ?? p.title}</h1>
+          <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tv />
+        </div>
+        {slides.length > 1 && <p className="shrink-0 text-lg text-muted">{p[slide.view]} · {current + 1} / {slides.length}</p>}
+      </header>
+
+      {/* No controls until the mouse moves; keyboard focus shows them too, and pauses the rotation. */}
+      <div
+        data-tv-controls={shown ? 'shown' : 'hidden'}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}
+        className={cn('absolute top-6 right-8 z-10 flex flex-wrap items-center justify-end gap-2 rounded-card bg-surface p-2 shadow-lg transition-opacity motion-reduce:transition-none', shown ? 'opacity-100' : 'pointer-events-none opacity-0')}
+      >
+        {slides.length > 0 && VIEWS.filter(v => slides.some(s => s.view === v)).map(v => (
+          <Button key={v} size="md" variant={slide?.view === v ? 'primary' : 'outline'} aria-pressed={slide?.view === v} onClick={() => jump(v)}>{p[v]}</Button>
+        ))}
+        <Button size="md" variant="outline" aria-pressed={!paused} onClick={() => setChoice(paused ? 'play' : 'pause')}>{paused ? p.play : p.pause}</Button>
+        <Button size="md" variant="outline" onClick={fullscreen}>{full ? p.exitFullscreen : p.fullscreen}</Button>
+        <LanguageSwitch />
+        <Button size="md" variant="ghost" href={`/t/${code}`}>{p.phone}</Button>
+        {fullError && <p className="w-full text-sm text-danger">{p.fullscreenError}</p>}
       </div>
-      <div className={`flex flex-wrap gap-2 ${tv ? '[&_button]:text-xl [&_a]:text-xl' : ''}`}><div className={tv ? '[&_button]:min-w-14 [&_button]:whitespace-nowrap' : ''}><LanguageSwitch /></div><Button variant="outline" size="md" onClick={refresh}>{p.refresh}</Button>
-        <Button variant="outline" size="md" href={`/t/${code}${tv ? '' : '/tv'}`}>{tv ? p.phone : p.tv}</Button>
-        {tv && <Button variant="outline" size="md" onClick={fullscreen}>{full ? p.exitFullscreen : p.fullscreen}</Button>}
-      </div>
-    </header>
-    {tv && <p className="mb-3 text-muted">{fullError ? p.fullscreenError : p.hdmi}</p>}
-    {!board ? <section className={card}><h2 className="text-2xl font-semibold">{p.unavailable}</h2><p>{p.unavailableHint}</p></section> : <>
-      <nav aria-label={p.title} className={`mb-4 grid grid-cols-2 gap-2 sm:grid-cols-5 ${tv ? '[&_button]:text-xl' : ''}`}>{views.map(v => <Button key={v} size="md" variant={v === view ? 'primary' : 'outline'} aria-pressed={v === view} onClick={() => { setView(v); setPage(0); }}>{p[v]}</Button>)}</nav>
-      {board.champion && <p className="mb-4 text-2xl font-semibold">{a.champion}: {name(board.champion)}</p>}
-      {board.qualification_pending && <p className="mb-4 text-danger">{p.review}</p>}
-      {view === 'upcoming' && <p className="mb-4">{p.orderHint}</p>}
-      {(view === 'standings' || view === 'bracket') && <div className="mb-4">
-        {(!board.rules_confirmed || !board.standings.every(p => p.complete)) && <p>{p.provisional}</p>}
-        <p>{p.qualification}: {p[board.qualification_state as 'ready'] ?? p.director_review}</p>
-        {board.director_reviewed && <p>{p.resolved}</p>}
-      </div>}
-      {view === 'bracket' && rounds.length > 0 && <label className="mb-4 flex min-h-11 items-center gap-3">{p.round}
-        <select aria-label={p.round} className="min-h-11 rounded-control border border-quiet bg-surface px-3" value={selectedRound} onChange={e => { setRound(rounds.indexOf(Number(e.target.value))); setPage(0); }}>{rounds.map(r => <option key={r} value={r}>{p.round} {r}</option>)}</select>
-      </label>}
-      <div className={`grid gap-4 ${tv ? 'grid-cols-2' : 'grid-cols-1'}`}>
-        {items.slice(visiblePage * size, (visiblePage + 1) * size)}
-      </div>
-      {!items.length && <p className={card}>{view === 'bracket' ? a.noBracket : p.empty}</p>}
-      {(pages > 1 || tv) && <footer className={`mt-4 flex flex-wrap items-center justify-center gap-3 ${tv ? '[&_button]:text-xl' : ''}`}>
-        <Button size="md" variant="outline" disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>{p.previous}</Button>
-        <span>{p.page} {visiblePage + 1} / {pages}</span><Button size="md" variant="outline" disabled={visiblePage === pages - 1} onClick={() => setPage(visiblePage + 1)}>{p.next}</Button>
-        {tv && <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} />{p.auto}</label>}
-      </footer>}
-    </>}
-  </main>;
+
+      {!board ? <Unavailable /> : <>
+        <Champion board={board} tv />
+        {/* A retained champion never hides a pending qualification review (T5). */}
+        {board.qualification_pending && <p className="text-2xl font-semibold text-danger">{p.review}</p>}
+        <div className="min-h-0 flex-1">
+          {slide?.view === 'courts' && <div className="grid h-full grid-cols-2 grid-rows-2 gap-4">{slide.items.map(n => <CourtCard key={n} board={board} court={n} tv />)}</div>}
+          {slide?.view === 'pools' && <div className="flex h-full flex-col gap-3"><Qualification board={board} tv /><div className="grid min-h-0 flex-1 grid-cols-2 gap-4">{slide.items.map(n => <PoolTable key={n} board={board} number={n} tv />)}</div></div>}
+          {slide?.view === 'bracket' && <BracketView board={board} tv />}
+          {!slide && <p className="rounded-card bg-surface p-4 text-muted">{p.empty}</p>}
+        </div>
+      </>}
+
+      {link && (
+        <aside aria-label={p.scan} className="absolute right-8 bottom-6 flex items-center gap-3 rounded-card bg-surface p-3 shadow-lg">
+          {qr && <div role="img" aria-label={p.qr} className="size-28 rounded-control bg-qr p-1.5 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />}
+          <div className="flex max-w-56 flex-col gap-1">
+            <p className="text-lg font-semibold">{p.scan}</p>
+            <p className="text-sm break-all text-muted">{link.replace(/^https?:\/\//, '')}</p>
+          </div>
+        </aside>
+      )}
+    </main>
+  );
 }
