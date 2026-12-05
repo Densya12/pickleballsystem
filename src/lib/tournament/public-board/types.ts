@@ -9,7 +9,8 @@ export type PublicMatch = {
 export type PublicSource = { seed?: number; bye?: boolean; from?: string; outcome?: string };
 export type PublicBoard = {
   code: string; version: number; generated_at: string;
-  event: { name: string; date: string | null; courts: number; players_visible: boolean };
+  /** qualifiers_per_pool: the draw's setting, once the snapshot carries it (TV stage bar and "Top N of each pool"). */
+  event: { name: string; date: string | null; courts: number; players_visible: boolean; qualifiers_per_pool?: number | null };
   teams: { ref: string; name: string; players?: string[] }[];
   matches: PublicMatch[];
   standings: { number: number; complete: boolean; rows: {

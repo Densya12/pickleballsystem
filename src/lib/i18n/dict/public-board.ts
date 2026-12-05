@@ -29,6 +29,14 @@ const en = {
  namesLabel: 'Show player names', namesHint: 'Only with the players’ permission.', consentRequired: 'Tick the box to confirm the players agreed.', saveNames: 'Save player names',
  copyLink: 'Copy link', previewTitle: 'Phone board preview', share: 'Share the board',
  publishedToast: 'Board published.', unpublishedToast: 'Board unpublished.', namesOnToast: 'Player names are shown.', namesOffToast: 'Player names are hidden.',
+ // T7 TV board (design v15): the scoreboard court, Now calling, the stage bar and Live courts.
+ tvChip: { called: 'Starting soon', playing: 'Playing', free: 'Free' } as Record<'called' | 'playing' | 'free', string>,
+ tvGame: (n: number, a: number, b: number) => `Game ${n} · Games ${a}–${b}`, nextHere: 'Next here', nextShort: (match: string) => `Next: ${match}`,
+ nowCalling: 'Now calling', goTo: (n: number) => `Go to Court ${n}`,
+ poolPlay: 'Pool play', knockout: 'Knockout', stages: 'Tournament stages', liveCourts: 'Live courts', tie: 'Tie to decide',
+ stageLine: (stage: string, done: number, total: number) => `${stage} · ${done} of ${total} matches`,
+ advance: (n: number, round: string) => `Top ${n} of each pool advance to the ${round}`,
+ follow: 'Follow on your phone', followLine: 'Live scores, courts and standings on your phone. No sign-in.',
 };
 const fil: typeof en = { ...en,
  versus: 'vs', title: 'Public tournament board', publish: 'I-publish ang board', save: 'I-save ang publication settings', enabled: 'Naka-enable ang public board',
@@ -60,5 +68,12 @@ const fil: typeof en = { ...en,
  namesLabel: 'Ipakita ang player names', namesHint: 'Kung pumayag lang ang mga player.', consentRequired: 'I-tick ang box para i-confirm na pumayag ang mga player.', saveNames: 'I-save ang player names',
  copyLink: 'Kopyahin ang link', previewTitle: 'Preview ng phone board', share: 'I-share ang board',
  publishedToast: 'Na-publish ang board.', unpublishedToast: 'Hindi na naka-publish ang board.', namesOnToast: 'Ipinapakita na ang player names.', namesOffToast: 'Nakatago na ang player names.',
+ tvChip: { called: 'Magsisimula na', playing: 'Naglalaro', free: 'Bakante' },
+ tvGame: (n, a, b) => `Game ${n} · Games ${a}–${b}`, nextHere: 'Susunod dito', nextShort: (match) => `Susunod: ${match}`,
+ nowCalling: 'Tinatawag na', goTo: (n) => `Pumunta na sa Court ${n}`,
+ poolPlay: 'Pool play', knockout: 'Knockout', stages: 'Mga yugto ng tournament', liveCourts: 'Mga laban ngayon', tie: 'May tabla pa',
+ stageLine: (stage, done, total) => `${stage} · ${done} sa ${total} laban`,
+ advance: (n, round) => `Top ${n} ng bawat pool ang papasok sa ${round}`,
+ follow: 'I-follow sa phone', followLine: 'Live na score, court at standings sa phone mo. Walang sign-in.',
 };
 export const publicBoard = { en, fil };

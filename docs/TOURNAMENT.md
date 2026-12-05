@@ -598,9 +598,10 @@ Any blocking usability finding discovered during T5 or T6 is addressed in its cu
 
 ### T7 screens and routes (batches A–D)
 
-Built Dec 2026 from `docs/design/t7-tournament-ux/PROPOSAL.md` (D46). Product rules, RPCs and the
-public snapshot are unchanged; the only T7 migration is `20261210120000_tournament_scorer_emails`
-(PD-9).
+Built Dec 2026 from `docs/design/t7-tournament-ux/PROPOSAL.md` (D46). Product rules and RPCs are
+unchanged. T7 migrations: `20261210120000_tournament_scorer_emails` (PD-9) and
+`20261211120000_tournament_public_board_qualifiers` (the TV board: one key added to the public
+snapshot's event, below).
 
 | Screen | Route | What it is for |
 | --- | --- | --- |
@@ -620,7 +621,7 @@ public snapshot are unchanged; the only T7 migration is `20261210120000_tourname
 | My tournaments | `/tournaments` | A scorer's events, each with its court ("Kapatid Cup · Court 2") |
 | Scorer | `/tournaments/[id]` (`?court=N`) | One court: big buttons, Undo, Fix score, Start game N, Send final result (PD-5–PD-8) |
 | Phone board | `/t/[code]` | "● Live · updated 7:45 PM" (details behind a tap); tabs Courts · Pools · Bracket (PD-13) |
-| TV | `/t/[code]/tv` | No controls until the mouse moves; 4 courts a page; auto-rotate on (Courts 20 s, Pools 10 s, Bracket 10 s) with Pause, paused on focus and with reduced motion; the bracket in pages that fit 1080p (T7-QA-01); QR and short link in their own column, never over a match (PD-12) |
+| TV | `/t/[code]/tv` | Design v15: header with the event and Live · stage · progress; the drawn court is the scoreboard, 6 courts a page (3 × 2; 2 × 2 up to 4); a Now calling banner for 10 s on each desk call (rotation waits); Pools and progress (stage bar, Live courts, 4 pools a page, "Top N of each pool advance to the …"); a Follow on your phone slide (large QR, short link from `NEXT_PUBLIC_SITE_URL`); the bracket in pages once the knockout exists (T7-QA-01). Rotation Courts 20 s → Pools 10 s a page → Follow 8 s → Bracket 10 s a page, with Pause, paused on focus and with reduced motion. The whole board scales to the screen from a 1280×720 layout. Controls only after the mouse moves, in their own row; the TV follows the device's theme (PD-12) |
 
 **Teams import (step 13).** The upload route (`/admin/tournaments/[id]/roster-file`) returns the
 file's tables as found (`extractSource` in `src/lib/tournament/upload/extract.ts`). The page detects
@@ -646,6 +647,48 @@ The TV bracket is paged by `bracketPages` (T7-QA-01): rounds of up to 4 matches 
 to 4 rounds a page); a bigger round gets pages of 8 (4 × 2). For 16 qualifiers that is "Round of 16",
 then Quarterfinal to Final; 4–64 teams work the same way. Each bracket page shows for 10 s. The
 2-second polling and the snapshot are T5's and unchanged.
+
+**TV board redesign (design "v15 · TV board").** The TV's own parts are in
+`src/lib/tournament/public-board/tv.tsx` (`TvCourt`, `NowCalling`, `StageBar`, `LiveCourts`,
+`FollowSlide`), with the plain logic in `tv-model.ts` (`courtPages`, `nextHere`, `stageProgress`,
+`advanceLine`, `newCalls`), tested in `tv-model.test.ts`. **Scale:** the TV is laid out once at
+1280×720 with the token sizes and drawn at `zoom` = the screen's size over 1280×720 (`Board.tsx`,
+`TV_BASE`), so 1920×1080 is the same layout 1.5× larger: event title 45 px, scores 96 px, team names
+on the court 30 px, pool and Live courts rows 27 px. The drawn court (MiniCourt with `fill`)
+carries each team's name and the current game's score on its half, white on the green court in both
+themes, the leader in lime; before a score there is "vs", never a dash. A free court shows "Next
+here" with the desk's next suggestion. **Now calling:** the TV compares each new snapshot with the
+last one; every match newly called joins a queue (lowest court first), and the first shows for 10 s
+on an amber banner (`bg-warn-dot` with `text-on-accent`, 5.17:1, the same in both themes) inside a
+polite live region, with the courts page holding that court on screen. The banner is drawn 1.25×
+on top of the board's scale (at 1080p: team names 56 px, "Go to Court N" 28 px, the court number
+120 px), the loudest thing on screen; the court cards drop the player-name line while it shows.
+Rotation waits while it shows and then gives that page its full 20 s; it interrupts any slide,
+the Follow slide too. With reduced motion the banner appears without sliding in. Matches already
+called when the TV opens aren't announced (they show "Starting soon"). **Pools and progress:** the
+stage bar shows every stage: Pool play x / y, then each knockout round, from the bracket once it
+exists, else from the qualifiers per pool × pools (16 → Round of 16, Quarterfinal, Semifinal,
+Final; a third-place match is never a stage of its own), else one "Knockout" part. The current stage
+fills with its progress, later ones are muted. The footer tells spectators "Top N of each pool
+advance to the <first knockout round>" (TL "Top N ng bawat pool ang papasok sa <round>"); the
+director-review notice stays in the header. Rank shows "–" until the team has a finished match (the
+phone board too). Live courts rows wrap "A vs B" to two lines. On the TV a tie shows ("May tabla
+pa") only once its pool is complete. The qualifiers per pool come from the snapshot's
+`event.qualifiers_per_pool` (the draw setting, added by migration `20261211120000`, which rebuilt
+the published boards of drawn tournaments), so every stage and the footer line show from the start
+of pool play; boards without the key fall back to the qualifiers list (once the rules are
+confirmed), else one "Knockout" part and no footer line. The pgTAP test
+`44_tournament_public_board_qualifiers` checks the key, that the event has no other new field, and
+that anon and authenticated can't run `private.t5_refresh`. **Follow on
+your phone:** a slide of its own after Pools, 8 s once a cycle: a QR about half the screen tall, the
+short link under it and one line on what the phone board shows. `Page.tsx` builds the link from
+`canonicalOrigin()` (`NEXT_PUBLIC_SITE_URL`, then Vercel's production host, then
+`http://localhost:3000`), never from the address the TV was opened on. The header has no QR (too
+small to scan from the stands); the phone board and the board admin page keep theirs.
+`e2e/tournament-public-board.spec.ts` checks every slide, the Follow slide included, at 1920×1080
+and 1280×720, in both themes and in English and Taglish: every card inside the screen, clear of the
+header, footer and controls, nothing cut off inside it; and the rotation order Courts → Pools →
+Follow → Bracket. Physical QR scanning, HDMI and reading distance at the venue stay manual checks.
 
 **QA follow-ups (Dec 5, 2026).** Codex's report and evidence are in
 `docs/qa/tournament/QA-REPORT-2026-12-05.md` and `QA-EVIDENCE-2026-12-05/`. Fixed: T7-QA-01 (TV

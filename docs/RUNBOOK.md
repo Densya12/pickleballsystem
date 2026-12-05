@@ -99,7 +99,7 @@ Variables. `NEXT_PUBLIC_` values are built into the app: redeploy after changing
 | `NEXT_PUBLIC_SUPABASE_URL` | Required | Both | The Supabase project URL (local: the URL `npx supabase start` prints). |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Required (or the next one) | Both | Supabase public (publishable) key. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Optional | Both | Older name for the public key; used only when the publishable key is empty. |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Both | The app's main URL, no trailing slash (local: `http://localhost:3000`). Auth redirects, QR and invite links use it when a request's host isn't allowed. |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Both | The app's main URL, no trailing slash (local: `http://localhost:3000`). Auth redirects, QR and invite links use it when a request's host isn't allowed. The tournament TV board's QR and short link always use it (then Vercel's production host), whatever address the TV was opened on: set it in Production. |
 | `ALLOWED_HOSTS` | Optional | Vercel | Extra hosts (comma-separated, no scheme), e.g. a custom domain and its www. |
 | `NEXT_PUBLIC_FEEDBACK_URL` | Optional | Both | The feedback link in Settings and on the summary; hidden when empty. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional | Both | Contact line on /terms, /privacy and the invite-only screen; hidden when empty. |
