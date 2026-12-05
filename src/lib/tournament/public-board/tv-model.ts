@@ -1,0 +1,125 @@
+import type { PublicBoard, PublicMatch } from './types';
+
+/**
+ * T7 TV board (design v15): what the TV shows, as plain data (tested in
+ * tv-model.test.ts). Courts 6 a page, the stage progress, the free courts'
+ * "Next here" and the desk's new calls for the Now calling banner.
+ */
+export const active = (m: PublicMatch) => m.status === 'called' || m.status === 'playing';
+export const chunk = <T,>(list: T[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
+
+/** Up to 6 courts a page (3 × 2). */
+export const COURTS_PER_PAGE = 6;
+/** How long a call stays on screen; rotation waits while it shows. */
+export const CALL_SECONDS = 10;
+
+/**
+ * The court pages. One page: courts in number order, so a court never moves.
+ * More: the busy courts first (`list` comes from courtList), spread evenly
+ * (8 courts → 4 + 4, 7 → 4 + 3) and in number order within a page.
+ */
+export function courtPages(list: number[]): number[][] {
+  if (!list.length) return [];
+  const pages = Math.ceil(list.length / COURTS_PER_PAGE);
+  return chunk(list, Math.ceil(list.length / pages)).map(page => [...page].sort((x, y) => x - y));
+}
+
+/** The grid for a page of n courts: 2 × 2 up to 4, 3 × 2 for 5 or 6. */
+export function courtGrid(n: number): string {
+  if (n <= 1) return 'grid-cols-1 grid-rows-1';
+  if (n === 2) return 'grid-cols-2 grid-rows-1';
+  if (n <= 4) return 'grid-cols-2 grid-rows-2';
+  return 'grid-cols-3 grid-rows-2';
+}
+
+/**
+ * "Next here" for each free court: the desk's suggestions (up_next, not yet
+ * called) in their order, one per free court, lowest court number first.
+ */
+export function nextHere(board: PublicBoard, courts: number[]): Map<number, PublicMatch> {
+  const busy = new Set(board.matches.filter(active).map(m => m.court));
+  const free = courts.filter(n => !busy.has(n)).sort((x, y) => x - y);
+  const waiting = board.up_next.filter(x => x.kind !== 'called')
+    .map(x => board.matches.find(m => m.ref === x.match))
+    .filter((m): m is PublicMatch => !!m && m.status === 'scheduled');
+  return new Map(free.slice(0, waiting.length).map((court, i) => [court, waiting[i]]));
+}
+
+/** The suggestions that aren't on a court yet, for the footer's Up next strip. */
+export function upNextStrip(board: PublicBoard): PublicMatch[] {
+  return board.up_next.filter(x => x.kind !== 'called')
+    .map(x => board.matches.find(m => m.ref === x.match))
+    .filter((m): m is PublicMatch => !!m && m.status === 'scheduled');
+}
+
+/** One part of the stage bar. `stages` are advancement label keys (the first names the part), or 'knockout'. */
+export type Stage = { key: string; stages: string[]; done: number; total: number };
+const ROUND_BY_SIZE: Record<number, string> = { 2: 'final', 4: 'semifinal', 8: 'quarterfinal' };
+
+/**
+ * How many teams each pool sends on: the draw setting when the snapshot has it
+ * (`event.qualifiers_per_pool`), else the qualifiers list once the rules are
+ * confirmed; null when neither is known yet.
+ */
+export function qualifiersPerPool(board: PublicBoard): number | null {
+  const setting = board.event.qualifiers_per_pool;
+  if (setting) return setting;
+  const pools = board.standings.length;
+  if (!pools || !board.qualifiers.length || board.qualifiers.length % pools) return null;
+  return board.qualifiers.length / pools;
+}
+
+/**
+ * Pool play x / y, then every knockout round: from the bracket once it exists,
+ * else from the number of qualifiers (16 → Round of 16, Quarterfinal,
+ * Semifinal, Final), else one "Knockout" part. A third-place match shares the
+ * final's round and is never a part of its own.
+ */
+export function stageProgress(board: PublicBoard): Stage[] {
+  const out: Stage[] = [];
+  const pool = board.matches.filter(m => m.pool !== null);
+  if (pool.length) out.push({ key: 'pool', stages: ['pool'], done: pool.filter(m => m.status === 'finished').length, total: pool.length });
+  const perPool = qualifiersPerPool(board);
+  const teams = perPool ? perPool * board.standings.length : 0;
+  if (board.bracket.length) {
+    for (const round of [...new Set(board.bracket.map(n => n.round))].sort((x, y) => x - y)) {
+      const nodes = board.bracket.filter(n => n.round === round && !n.bye);
+      const stages = [...new Set(board.bracket.filter(n => n.round === round).sort((x, y) => x.position - y.position).map(n => n.stage))]
+        .sort((x, y) => Number(x === 'third_place') - Number(y === 'third_place'));
+      out.push({ key: `round-${round}`, stages, done: nodes.filter(n => n.winner).length, total: nodes.length });
+    }
+  } else if (teams >= 2) {
+    for (let size = 2 ** Math.ceil(Math.log2(teams)); size >= 2; size /= 2) {
+      out.push({ key: `size-${size}`, stages: [ROUND_BY_SIZE[size] ?? `round_${size}`], done: 0, total: size / 2 });
+    }
+  } else out.push({ key: 'knockout', stages: ['knockout'], done: 0, total: 0 });
+  return out;
+}
+
+/** "Top N of each pool advance to the <first knockout round>": N and the round's label key, when both are known. */
+export function advanceLine(board: PublicBoard): { perPool: number; stage: string } | null {
+  const perPool = qualifiersPerPool(board);
+  const first = stageProgress(board).find(s => s.key !== 'pool');
+  return perPool && first && first.key !== 'knockout' ? { perPool, stage: first.stages[0] } : null;
+}
+
+/** The stage being played now: the first one not finished (the last when all are). */
+export function currentStage(stages: Stage[]): number {
+  const i = stages.findIndex(s => s.done < s.total || (s.total === 0 && s.key === 'knockout'));
+  return i < 0 ? stages.length - 1 : i;
+}
+
+/** A desk call to announce. */
+export type Call = { ref: string; court: number };
+
+/**
+ * The matches the desk called since the last snapshot, lowest court first. A
+ * match called before the TV opened isn't announced (it already shows
+ * "Starting soon"); a match called again after being sent back is.
+ */
+export function newCalls(prev: PublicBoard | null, next: PublicBoard | null): Call[] {
+  if (!prev || !next) return [];
+  const before = new Set(prev.matches.filter(m => m.status === 'called').map(m => m.ref));
+  return next.matches.filter(m => m.status === 'called' && m.court !== null && !before.has(m.ref))
+    .sort((x, y) => x.court! - y.court!).map(m => ({ ref: m.ref, court: m.court! }));
+}

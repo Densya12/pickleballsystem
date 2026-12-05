@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedHosts, originFromHeaders } from "./origin";
+import { allowedHosts, canonicalOrigin, originFromHeaders } from "./origin";
 
 const h = (init: Record<string, string>) => new Headers(init);
 
@@ -73,5 +73,16 @@ describe("originFromHeaders (QA-08)", () => {
       "a.example",
       "b.example:8443",
     ]);
+  });
+});
+
+describe("canonicalOrigin (T7 TV board QR)", () => {
+  it("is the site URL, whatever host the TV was opened from", () => {
+    expect(canonicalOrigin({ NEXT_PUBLIC_SITE_URL: "https://example.com/", VERCEL_URL: "preview-abc.vercel.app" })).toBe("https://example.com");
+  });
+  it("falls back to Vercel's production host, never a deployment's own host, then local", () => {
+    expect(canonicalOrigin({ VERCEL_URL: "preview-abc.vercel.app", VERCEL_PROJECT_PRODUCTION_URL: "example.vercel.app" })).toBe("https://example.vercel.app");
+    expect(canonicalOrigin({ VERCEL_URL: "preview-abc.vercel.app" })).toBe("http://localhost:3000");
+    expect(canonicalOrigin({ NEXT_PUBLIC_SITE_URL: "not a url" })).toBe("http://localhost:3000");
   });
 });

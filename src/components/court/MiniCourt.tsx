@@ -50,23 +50,27 @@ export type ChipSwap = {
  * kitchen zones 7 ft each side of the net, white lines, centerlines from the
  * kitchen line to each baseline, a thicker net. Team 1 (positions 1-2) is on
  * the left, team 2 on the right (D25). Decorative unless `swap` is given (the
- * names are also given as text by the caller).
+ * names are also given as text by the caller). `fill`: no fixed shape; it
+ * takes its box's size, with quieter lines so text over the court reads well
+ * (the TV board's scoreboard court).
  */
 export function MiniCourt({
   format,
   players,
   className,
   swap,
+  fill = false,
 }: {
   format: string;
   players: readonly CourtChip[];
   className?: string;
   swap?: ChipSwap;
+  fill?: boolean;
 }) {
   const spots = format === "singles" ? SINGLES : DOUBLES;
   const labels = chipLabels(players.map((p) => p.name));
   return (
-    <div aria-hidden={swap ? undefined : true} className={cn("relative w-full", className)} style={{ aspectRatio: "440 / 200" }}>
+    <div aria-hidden={swap ? undefined : true} className={cn("relative w-full", fill && "h-full", className)} style={fill ? undefined : { aspectRatio: "440 / 200" }}>
       <svg
         viewBox="0 0 440 200"
         aria-hidden="true"
@@ -75,7 +79,7 @@ export function MiniCourt({
       >
         <rect x="0" y="0" width="440" height="200" style={{ fill: "var(--court-green)" }} />
         <rect x="150" y="0" width="140" height="200" style={{ fill: "var(--court-kitchen)" }} />
-        <g fill="none" style={{ stroke: "var(--court-line)" }} strokeOpacity="0.9" strokeWidth="3">
+        <g fill="none" style={{ stroke: "var(--court-line)" }} strokeOpacity={fill ? 0.4 : 0.9} strokeWidth="3">
           <rect x="6" y="6" width="428" height="188" />
           <path d="M150 6V194M290 6V194M6 100H150M290 100H434" />
         </g>

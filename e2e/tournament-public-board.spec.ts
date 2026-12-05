@@ -56,20 +56,61 @@ async function finish(e: string, id: string, m: DeskMatch) {
     score('start'), score('point', { side, delta: 1 }), score('point', { side, delta: 1 }), score('finalize'),
   ].join(';\n'));
 }
-/** T7-QA-01: every card of the slide on screen sits fully inside the 1920×1080 TV and clear of the QR column. */
+/**
+ * T7-QA-01 and the v15 TV board: every court card, pool table, bracket card and
+ * section on screen (the Follow slide's QR section too) sits fully inside the
+ * viewport (1920×1080 or 1280×720), shows all its content (nothing cut off
+ * inside it), and stays clear of the header, the footer and (when shown) the
+ * controls.
+ */
 async function expectSlideFits(tv: Page) {
-  const qr = await tv.getByRole('complementary', { name: /./ }).boundingBox();
+  const { width, height } = tv.viewportSize()!;
+  // Measure at rest: the Now calling banner slides in with a CSS transition (real time, not the test clock).
+  await tv.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => null))));
+  const slideName = await tv.locator('main').getAttribute('data-slide');
+  const header = await tv.locator('main > header').boundingBox();
+  const footer = await tv.locator('main > footer').boundingBox();
+  const controls = tv.locator('[data-tv-controls="shown"]');
+  const bar = (await controls.count()) ? await controls.boundingBox() : null;
   const cards = tv.locator('main').locator('[data-court], [data-bracket-node], section[aria-label]');
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
+  const clear = (box: { x: number; y: number; width: number; height: number }, other: typeof box | null) =>
+    !other || box.x + box.width <= other.x || box.y + box.height <= other.y || box.x >= other.x + other.width || box.y >= other.y + other.height;
   for (let i = 0; i < count; i++) {
-    const box = (await cards.nth(i).boundingBox())!;
-    const where = `${await tv.locator('main').getAttribute('data-slide')} card ${i}: ${JSON.stringify(box)}`;
+    const card = cards.nth(i);
+    const box = await card.boundingBox();
+    expect(box, `${slideName} ${width}×${height} card ${i} has no box: ${(await card.evaluate(el => el.outerHTML)).slice(0, 300)}`).not.toBeNull();
+    if (!box) return;
+    const where = `${slideName} ${width}×${height} card ${i} (${await card.getAttribute('aria-label')}): ${JSON.stringify(box)}`;
     expect(box.x, where).toBeGreaterThanOrEqual(0); expect(box.y, where).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width, where).toBeLessThanOrEqual(1920); expect(box.y + box.height, where).toBeLessThanOrEqual(1080);
-    if (qr) expect(box.x + box.width <= qr.x || box.y + box.height <= qr.y || box.x >= qr.x + qr.width || box.y >= qr.y + qr.height, `${where} overlaps the QR`).toBe(true);
+    expect(box.x + box.width, where).toBeLessThanOrEqual(width); expect(box.y + box.height, where).toBeLessThanOrEqual(height);
+    expect(clear(box, header), `${where} overlaps the header`).toBe(true);
+    expect(clear(box, footer), `${where} overlaps the footer`).toBe(true);
+    expect(clear(box, bar), `${where} is covered by the controls`).toBe(true);
+    expect(await card.evaluate(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1), `${where} cuts off its content`).toBe(true);
   }
+  expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
 }
+/** The TV page indicator, e.g. "Courts · 1 / 4", in the footer next to the page dots. */
+const indicator = (tv: Page) => tv.locator('main > footer p').filter({ hasText: / · \d+ \/ \d+$/ });
+/** A TV in a given size, theme and language. The theme is the board's own setting on that device (D34). */
+async function tvContext(browser: import('@playwright/test').Browser, origin: string, size: { width: number; height: number }, theme: 'light' | 'dark', locale: 'en' | 'fil', reducedMotion: 'reduce' | 'no-preference' = 'no-preference') {
+  const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: false, hasTouch: false, reducedMotion });
+  await context.addCookies([{ name: 'opq-lang', value: locale, url: origin }]);
+  await context.addInitScript(t => { try { localStorage.setItem('pilaball-theme', t); } catch { /* none */ } }, theme);
+  return context;
+}
+/** Seconds per TV slide (PD-12, v15): Courts 20, Pools 10 a page, Follow on your phone 8, Bracket 10 a page. */
+const SECONDS: Record<string, number> = { courts: 20, pools: 10, qr: 8, bracket: 10 };
+/** The order the views came in, each view once: e.g. courts, pools, qr, bracket. */
+const order = (views: string[]) => views.filter((v, i) => v !== views[i - 1]);
+const TV_SIZES = [
+  { size: { width: 1920, height: 1080 }, theme: 'light', locale: 'en' },
+  { size: { width: 1920, height: 1080 }, theme: 'dark', locale: 'fil' },
+  { size: { width: 1280, height: 720 }, theme: 'dark', locale: 'en' },
+  { size: { width: 1280, height: 720 }, theme: 'light', locale: 'fil' },
+] as const;
 async function advance(email: string, id: string, kind: string, args: unknown) {
   const a = { ...(args as object), reason: 'Dummy T5 director review' };
   const p = await localAdminRpc<{ token: string }>(email, `select public.admin_preview_tournament_advancement(${q(id)},${q(kind)},${q(JSON.stringify(a))}::jsonb)`);
@@ -110,9 +151,10 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
       const scorer = [scorer1, scorer2][i], m = matches[i];
       const accepted = scorer.waitForResponse(r => r.url().includes('/rpc/tournament_score') && r.request().postDataJSON()?.p_kind === 'point' && r.ok());
       await plus(scorer, m.name_a, 0).click(); await accepted; const since = Date.now();
-      await Promise.all([[phone, 'phone'], [tv, 'tv']].map(async ([screen, label]) => {
-        await expect((screen as Page).getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 1 – 0'); latency.push({ screen: label as string, ms: Date.now() - since });
-      }));
+      await Promise.all([
+        (async () => { await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 1 – 0'); latency.push({ screen: 'phone', ms: Date.now() - since }); })(),
+        (async () => { await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1 · Games 0–0'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText('1', { exact: true })).toBeVisible(); latency.push({ screen: 'tv', ms: Date.now() - since }); })(),
+      ]);
     }
     const m = matches[0];
     await scorer1.getByRole('button', { name: 'Fix score', exact: true }).click(); await scorer1.getByRole('button', { name: `Remove a point from ${m.name_a}`, exact: true }).click();
@@ -120,7 +162,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 0 – 0');
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(scorer1.getByText(`Game 1 to ${m.name_a}, 2–0`)).toBeVisible(); await scorer1.getByRole('button', { name: 'Start game 2', exact: true }).click(); await expect(plus(scorer1, m.name_a, 0)).toBeVisible();
-    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText(/· Games won: 1 – 0$/)).toBeVisible();
+    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2 · Games 1–0');
     await contexts[2].setOffline(true);
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(phone.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
@@ -138,7 +180,8 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await tv.mouse.move(500, 300); await tv.getByRole('button', { name: 'Pools', exact: true }).click(); await expect(tv.locator('main')).toHaveAttribute('data-slide', 'pools');
     await expect(tv.getByRole('region', { name: 'Pool A', exact: true }).or(tv.getByRole('region', { name: 'Pool B', exact: true })).getByText('1–0', { exact: true }).first()).toBeVisible();
     await tv.getByRole('button', { name: 'Courts', exact: true }).click(); expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
-    await expect(tv.getByRole('complementary', { name: 'Scan to follow on your phone' })).toContainText(path);
+    await tv.mouse.move(520, 300); await tv.getByRole('button', { name: 'Follow on your phone', exact: true }).click();
+    await expect(tv.getByRole('region', { name: 'Follow on your phone', exact: true })).toContainText(path);
     await tv.screenshot({ path: 'test-results/t5-tv-1080.png', animations: 'disabled' }); await phone.screenshot({ path: 'test-results/t5-phone.png', animations: 'disabled' });
     await page.getByRole('switch', { name: 'Publish the board', exact: true }).click(); await expect(page.getByRole('status').filter({ hasText: 'Board unpublished.' })).toBeVisible();
     await expect(phone.getByRole('heading', { name: 'This board is not available' })).toBeVisible(); await expect(tv.getByRole('heading', { name: 'This board is not available' })).toBeVisible();
@@ -185,26 +228,28 @@ test('T5/T7: eight-pool TV rotation and Pause, isolation, name opt-in and public
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false }); const tv = await context.newPage();
   const details = async () => { if (!(await tv.getByRole('button', { name: 'Check now', exact: true }).isVisible())) await tv.getByRole('button', { name: /Update details$/ }).click(); };
   try {
-    // PD-12: auto-rotate is on by default: 4 courts a page for 20 s, then pools 10 s a page.
+    // PD-12: auto-rotate is on by default: courts 20 s a page (8 courts: two pages of 4), then pools 10 s a page.
     await tv.clock.install(); await tv.goto(`${path}/tv`);
-    await expect(tv.getByText('Courts · 1 / 4', { exact: true })).toBeVisible();
+    await expect(tv.getByText('Courts · 1 / 5', { exact: true })).toBeVisible(); await expectSlideFits(tv);
     await expect(tv.getByRole('article', { name: 'Court 4', exact: true })).toBeVisible(); await expect(tv.getByRole('article', { name: 'Court 5', exact: true })).toHaveCount(0);
     await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'hidden');
-    await expect(tv.getByRole('complementary', { name: 'Scan to follow on your phone' }).getByRole('img', { name: 'Scan to open the public tournament board' })).toBeVisible();
-    await tv.clock.runFor(20_000); await expect(tv.getByText('Courts · 2 / 4', { exact: true })).toBeVisible();
-    await expect(tv.getByRole('article', { name: 'Court 5', exact: true })).toBeVisible();
-    await tv.clock.runFor(20_000); await expect(tv.getByText('Pools · 3 / 4', { exact: true })).toBeVisible();
+    await tv.clock.runFor(20_000); await expect(tv.getByText('Courts · 2 / 5', { exact: true })).toBeVisible();
+    await expect(tv.getByRole('article', { name: 'Court 5', exact: true })).toBeVisible(); await expectSlideFits(tv);
+    await tv.clock.runFor(20_000); await expect(tv.getByText('Pools · 3 / 5', { exact: true })).toBeVisible();
     await expect(tv.getByRole('region', { name: 'Pool A', exact: true })).toBeVisible();
-    await tv.clock.runFor(10_000); await expect(tv.getByText('Pools · 4 / 4', { exact: true })).toBeVisible();
+    await tv.clock.runFor(10_000); await expect(tv.getByText('Pools · 4 / 5', { exact: true })).toBeVisible();
     await expect(tv.getByRole('region', { name: 'Pool H', exact: true })).toBeVisible();
     expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
     await tv.screenshot({ path: 'test-results/t7-tv-pools-1080.png', animations: 'disabled' });
+    // Then Follow on your phone: the big QR on its own slide.
+    await tv.clock.runFor(10_000); await expect(tv.getByText('Follow on your phone · 5 / 5', { exact: true })).toBeVisible();
+    await expect(tv.getByRole('region', { name: 'Follow on your phone', exact: true }).getByRole('img', { name: 'Scan to open the public tournament board' })).toBeVisible();
     await tv.mouse.move(600, 400); await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'shown');
     await tv.getByRole('button', { name: 'Pause', exact: true }).click(); await expect(tv.getByRole('button', { name: 'Play', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await tv.locator('main h1').click(); await tv.clock.runFor(60_000);
-    await expect(tv.getByText('Pools · 4 / 4', { exact: true })).toBeVisible();
+    await expect(tv.getByText('Follow on your phone · 5 / 5', { exact: true })).toBeVisible();
     await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'hidden');
-    await tv.mouse.move(700, 400); await tv.getByRole('button', { name: 'Courts', exact: true }).click(); await expect(tv.getByText('Courts · 1 / 4', { exact: true })).toBeVisible();
+    await tv.mouse.move(700, 400); await tv.getByRole('button', { name: 'Courts', exact: true }).click(); await expect(tv.getByText('Courts · 1 / 5', { exact: true })).toBeVisible();
 
     // Names opt-in, same rule as before: turning names on needs the confirmation (asked for after Save).
     await page.getByRole('switch', { name: 'Show player names', exact: true }).click();
@@ -214,6 +259,9 @@ test('T5/T7: eight-pool TV rotation and Pause, isolation, name opt-in and public
     await expect(page.getByRole('status').filter({ hasText: 'Player names are shown.' })).toBeVisible();
     await desk(email, id, 'call', { match: (await state(email, id)).fixtures[0].id, court: 1 });
     await details(); await tv.getByRole('button', { name: 'Check now', exact: true }).click();
+    // The call shows first (the court cards drop the player line to make room), then the names under the teams.
+    await expect(tv.getByRole('region', { name: 'Now calling', exact: true })).toBeVisible();
+    await tv.clock.runFor(10_000); await expect(tv.getByRole('region', { name: 'Now calling', exact: true })).toHaveCount(0);
     await expect(tv.getByRole('article', { name: 'Court 1', exact: true }).getByText(/^Private Player \d+$/).first()).toBeVisible();
     const response = await tv.request.get(`${path}/data`); const snapshot = await response.json();
     // A retained champion must never hide pending qualification/director review on the default courts view.
@@ -230,7 +278,7 @@ test('T5/T7: eight-pool TV rotation and Pause, isolation, name opt-in and public
   } finally { await context.close(); }
 });
 
-test('T7-QA-01: a 32-team, 16-qualifier TV bracket is paged so every match fits 1080p, clear of the QR', async ({ page, browser }) => {
+test('T7-QA-01: a 32-team, 16-qualifier TV bracket is paged so every match fits 1080p and 720p, both themes, both languages, with the Follow QR slide', async ({ page, browser }) => {
   test.setTimeout(300000);
   const { email, id } = await setup(page, 32, 8, 1, 2);
   for (const m of (await state(email, id)).fixtures) await finish(email, id, m);
@@ -244,28 +292,152 @@ test('T7-QA-01: a 32-team, 16-qualifier TV bracket is paged so every match fits 
   }
   expect((await model()).champion).not.toBeNull();
   const path = await publish(page, id);
-  for (const locale of ['en', 'fil']) {
-    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
-    await context.addCookies([{ name: 'opq-lang', value: locale, url: new URL(page.url()).origin }]);
+  for (const { size, theme, locale } of TV_SIZES) {
+    const context = await tvContext(browser, new URL(page.url()).origin, size, theme, locale);
     const tv = await context.newPage();
     try {
       await tv.clock.install(); await tv.goto(`${path}/tv`);
-      const indicator = tv.locator('header p').filter({ hasText: / · 1 \/ \d+$/ });
-      const total = Number((await indicator.textContent())!.split('/ ')[1]);
-      const bracket: number[] = [];
+      await expect(tv.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(indicator(tv)).toHaveText(/ · 1 \/ \d+$/);
+      const total = Number((await indicator(tv).textContent())!.split('/ ')[1]);
+      const bracket: number[] = [], views: string[] = [];
       for (let slide = 1; slide <= total; slide++) {
-        await expect(tv.locator('header p').filter({ hasText: new RegExp(` · ${slide} / ${total}$`) })).toBeVisible();
+        await expect(indicator(tv)).toHaveText(new RegExp(` · ${slide} / ${total}$`));
         const view = (await tv.locator('main').getAttribute('data-slide'))!;
+        views.push(view);
         await expectSlideFits(tv);
+        // Pools pages tell spectators how many go on, and to which round (8 pools × 2 → Round of 16).
+        if (view === 'pools') await expect(tv.locator('main > footer')).toContainText(locale === 'fil' ? 'Top 2 ng bawat pool ang papasok sa Round of 16' : 'Top 2 of each pool advance to the Round of 16');
         if (view === 'bracket') {
           bracket.push(await tv.locator('[data-bracket-node]').count());
-          await tv.screenshot({ path: `test-results/t7-qa01-tv-bracket-${locale}-${bracket.length}.png`, animations: 'disabled' });
+          await tv.screenshot({ path: `test-results/t7-qa01-tv-bracket-${size.width}-${theme}-${locale}-${bracket.length}.png`, animations: 'disabled' });
         }
-        // Bracket pages keep the 10 s rotation (PD-12).
-        await tv.clock.runFor({ courts: 20, pools: 10, bracket: 10 }[view as 'courts']! * 1000);
+        // Bracket pages keep the 10 s rotation (PD-12); the QR slide shows 8 s.
+        await tv.clock.runFor(SECONDS[view] * 1000);
       }
+      expect(order(views)).toEqual(['courts', 'pools', 'qr', 'bracket']);
       // Round of 16 on its own page, then Quarterfinal to Final with the third-place match: all 16 matches shown.
       expect(bracket).toEqual([8, 8]);
+    } finally { await context.close(); }
+  }
+});
+
+test('T7 TV board (v15): scoreboard courts, Now calling, Pools and progress, the Follow QR slide and the rotation order at 1080p and 720p, both themes, both languages', async ({ page, browser }) => {
+  test.setTimeout(240000);
+  const { email, id } = await setup(page, 32, 8, 1);
+  await desk(email, id, 'settings', { courts: 6, rest: 0, points: 11, margin: 2, needed: 1, format: 'rally', confirmed: true });
+  // Four matches with no team in two of them: courts 1–2 playing with a score, courts 3–4 called, courts 5–6 free.
+  const used = new Set<string>(), picked: DeskMatch[] = [];
+  for (const m of (await state(email, id)).fixtures) {
+    if (picked.length === 6) break;
+    if (used.has(m.team_a) || used.has(m.team_b)) continue;
+    used.add(m.team_a); used.add(m.team_b); picked.push(m);
+  }
+  for (let i = 0; i < 4; i++) await desk(email, id, 'call', { match: picked[i].id, court: i + 1 });
+  for (let i = 0; i < 2; i++) { await score(email, id, picked[i].id, 'start'); for (let n = 0; n < 3 + i; n++) await score(email, id, picked[i].id, 'point', { side: 'a', delta: 1 }); }
+  const path = await publish(page, id);
+  const origin = new URL(page.url()).origin;
+  // The QR and the short link are the canonical production URL, never the address the TV was opened from (127.0.0.1 here).
+  const canonical = `${(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')}${path}`.replace(/^https?:\/\//, '');
+  const tvUrl = `${origin.replace('localhost', '127.0.0.1')}${path}/tv`;
+  const calls = [{ match: picked[4], court: 5 }, { match: picked[5], court: 6 }];
+  for (const [n, { size, theme, locale }] of TV_SIZES.entries()) {
+    const context = await tvContext(browser, origin.replace('localhost', '127.0.0.1'), size, theme, locale);
+    const tv = await context.newPage();
+    const tl = locale === 'fil';
+    try {
+      await tv.clock.install(); await tv.goto(tvUrl);
+      await expect(tv.locator('html')).toHaveAttribute('data-theme', theme);
+      const views: string[] = [];
+      const seen = async () => views.push((await tv.locator('main').getAttribute('data-slide'))!);
+      // Rendered size in px (the TV scales its 1280×720 layout to the screen: 1.5× on 1080p).
+      const px = async (l: import('@playwright/test').Locator) => (await l.boundingBox())!.height;
+      const scale = size.height / 720;
+      // Courts: 6 courts on one 3 × 2 page; no QR in the header; Live · Pool play · progress; Up next and page dots below.
+      await expect(indicator(tv)).toHaveText(tl ? 'Mga court · 1 / 4' : 'Courts · 1 / 4'); await seen();
+      await expect(tv.locator('main > header').getByRole('img')).toHaveCount(0);
+      await expect(tv.locator('[data-court]')).toHaveCount(6);
+      await expect(tv.locator('main > header')).toContainText(tl ? /Pool play · 0 sa 48 laban/ : /Pool play · 0 of 48 matches/);
+      const one = tv.getByTestId(`public-match-${ref(picked[0].id)}`);
+      await expect(one.getByText(tl ? 'Naglalaro' : 'Playing', { exact: true })).toBeVisible();
+      const scoreText = one.getByText('3', { exact: true });
+      await expect(scoreText).toBeVisible();
+      // Scores 64 px on 720p, 96 px on 1080p; the event title 30 / 45 px.
+      expect(await scoreText.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBe(64);
+      expect(await px(scoreText)).toBeGreaterThanOrEqual(60 * scale);
+      expect(await px(tv.locator('main h1'))).toBeGreaterThanOrEqual(30 * scale);
+      await expect(tv.getByTestId(`public-score-${ref(picked[0].id)}`)).toHaveText('Game 1 · Games 0–0');
+      await expect(tv.getByTestId(`public-match-${ref(picked[2].id)}`).getByText(tl ? 'Magsisimula na' : 'Starting soon', { exact: true })).toBeVisible();
+      const free = tv.getByRole('article', { name: 'Court 6', exact: true });
+      await expect(free.getByText(tl ? 'Bakante' : 'Free', { exact: true })).toBeVisible();
+      // Never a dash for a score, on any court.
+      for (const court of await tv.locator('[data-court]').all()) await expect(court).not.toContainText('—');
+      await expect(tv.locator('main > footer')).toContainText(tl ? 'Susunod ·' : 'Up next ·');
+      await expectSlideFits(tv);
+      await tv.screenshot({ path: `test-results/t7-tv-courts-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
+
+      // Now calling (the first and last TV): the desk's call shows above the courts, rotation waits, then it hides.
+      if (n === 0 || n === TV_SIZES.length - 1) {
+        await tv.clock.runFor(15_000);
+        const { match, court } = calls[n === 0 ? 0 : 1];
+        await desk(email, id, 'call', { match: match.id, court });
+        await tv.clock.runFor(2_000); // the next poll (every 2 s) brings the call
+        const banner = tv.getByRole('region', { name: tl ? 'Tinatawag na' : 'Now calling', exact: true });
+        await expect(banner).toBeVisible();
+        await expect(banner).toContainText(`${match.name_a} vs ${match.name_b}`);
+        await expect(banner).toContainText(tl ? `Pumunta na sa Court ${court}` : `Go to Court ${court}`);
+        await expect(tv.locator('[aria-live="polite"]').filter({ has: banner })).toHaveCount(1);
+        // The loudest thing on screen: its court number is bigger than any score.
+        expect(await px(banner.getByText(String(court), { exact: true }))).toBeGreaterThan(await px(scoreText));
+        await expectSlideFits(tv);
+        await tv.screenshot({ path: `test-results/t7-tv-now-calling-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
+        // 15 + 2 + 5 s is past the Courts page's 20 s: the page stays while the call shows.
+        await tv.clock.runFor(5_000);
+        await expect(banner).toBeVisible(); await expect(indicator(tv)).toHaveText(/ · 1 \/ 4$/);
+        await tv.clock.runFor(6_000);
+        await expect(banner).toHaveCount(0); await expect(indicator(tv)).toHaveText(/ · 1 \/ 4$/);
+        // Rotation goes on, with the Courts page's full 20 s.
+        await tv.clock.runFor(20_000);
+      } else await tv.clock.runFor(20_000);
+
+      // Pools and progress: the stage bar, Live courts, Pools A–D, then E–H, 10 s each.
+      await expect(indicator(tv)).toHaveText(tl ? 'Mga pool · 2 / 4' : 'Pools · 2 / 4'); await seen();
+      // Every stage from the draw setting (8 pools × 1 → Quarterfinal), before the rules are confirmed (20261211120000).
+      await expect(tv.getByRole('region', { name: tl ? 'Mga yugto ng tournament' : 'Tournament stages', exact: true }).getByRole('listitem')).toHaveText(['Pool play · 0 / 48', 'Quarterfinal', 'Semifinal', 'Final']);
+      await expect(tv.locator('main > footer')).toContainText(tl ? 'Top 1 ng bawat pool ang papasok sa Quarterfinal' : 'Top 1 of each pool advance to the Quarterfinal');
+      await expect(tv.getByRole('region', { name: tl ? 'Mga laban ngayon' : 'Live courts', exact: true }).getByRole('listitem')).toHaveCount(6);
+      for (const pool of ['A', 'B', 'C', 'D']) await expect(tv.getByRole('region', { name: `Pool ${pool}`, exact: true })).toBeVisible();
+      // No "1" for every team at 0–0: no place before a finished match.
+      await expect(tv.getByRole('region', { name: 'Pool A', exact: true }).getByRole('row').nth(1).getByRole('cell').first()).toHaveText('–');
+      await expectSlideFits(tv);
+      await tv.screenshot({ path: `test-results/t7-tv-pools-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
+      await tv.clock.runFor(10_000);
+      await expect(indicator(tv)).toHaveText(/ · 3 \/ 4$/); await seen();
+      for (const pool of ['E', 'F', 'G', 'H']) await expect(tv.getByRole('region', { name: `Pool ${pool}`, exact: true })).toBeVisible();
+      await expectSlideFits(tv);
+
+      // Follow on your phone, 8 s: a QR about half the screen tall, the canonical short link (never 127.0.0.1) and one line.
+      await tv.clock.runFor(10_000);
+      await expect(indicator(tv)).toHaveText(tl ? 'I-follow sa phone · 4 / 4' : 'Follow on your phone · 4 / 4'); await seen();
+      const follow = tv.getByRole('region', { name: tl ? 'I-follow sa phone' : 'Follow on your phone', exact: true });
+      const qr = follow.locator('[role="img"]');
+      await expect(qr).toBeVisible();
+      expect(await px(qr)).toBeGreaterThanOrEqual(size.height * 0.45);
+      await expect(follow.getByText(canonical, { exact: true })).toBeVisible();
+      await expect(follow).toContainText(tl ? 'Live na score, court at standings sa phone mo. Walang sign-in.' : 'Live scores, courts and standings on your phone. No sign-in.');
+      await expectSlideFits(tv);
+      await tv.screenshot({ path: `test-results/t7-tv-qr-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
+      // No bracket yet: back to Courts after 8 s.
+      await tv.clock.runFor(8_000);
+      await expect(indicator(tv)).toHaveText(/ · 1 \/ 4$/); await seen();
+      expect(order(views)).toEqual(['courts', 'pools', 'qr', 'courts']);
+
+      // Controls appear on mouse move in their own row: nothing on the board is covered. The theme switch is the board's own.
+      await tv.mouse.move(600, 400);
+      await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'shown');
+      await expectSlideFits(tv);
+      await tv.locator('[data-tv-controls]').locator('[data-theme-toggle]').click();
+      await expect(tv.locator('html')).toHaveAttribute('data-theme', theme === 'dark' ? 'light' : 'dark');
     } finally { await context.close(); }
   }
 });

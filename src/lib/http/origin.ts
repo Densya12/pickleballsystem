@@ -76,3 +76,22 @@ export function originFromHeaders(headers: Headers, fallbackUrl?: string, env: E
   }
   return "http://localhost:3000";
 }
+
+/**
+ * The app's canonical production URL, for links printed or shown to be
+ * scanned (the TV board's QR): NEXT_PUBLIC_SITE_URL, then Vercel's
+ * production host, then local. Never the host the page was opened from, so a
+ * TV opened on a preview or local address still points phones at production.
+ */
+export function canonicalOrigin(env: Env = process.env): string {
+  const site = env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (site) {
+    try {
+      return new URL(site).origin;
+    } catch {
+      // fall through
+    }
+  }
+  const host = env.VERCEL_PROJECT_PRODUCTION_URL ? hostOf(env.VERCEL_PROJECT_PRODUCTION_URL) : null;
+  return host ? `https://${host}` : "http://localhost:3000";
+}
