@@ -1,0 +1,87 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { Button, Input } from "@/components/ui";
+import { useT } from "@/lib/i18n/client";
+import { PRESET, TIEBREAKERS, type AdvancementRules } from "@/lib/tournament/advancement/rules";
+
+const field = "min-h-11 w-full rounded-control border border-field bg-surface px-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
+
+export function SelectField({ label, value, onChange, children, disabled = false }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode; disabled?: boolean }) {
+  const id = useId();
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-secondary">{label}</label>
+      <select id={id} disabled={disabled} className={field} value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
+    </div>
+  );
+}
+
+/**
+ * The knockout rules (T4, unchanged): tiebreak order, how exceptions count,
+ * replacements, pairing, third place and scoring by stage. Behind "Change
+ * rules" in step 1; the pairing and third place lock once the bracket exists.
+ */
+export function RulesForm({ rules, locked, onChange }: { rules: AdvancementRules; locked: boolean; onChange: (rules: AdvancementRules) => void }) {
+  const d = useT().advancement;
+  const [stage, setStage] = useState("final");
+  const [points, setPoints] = useState("11");
+  const [margin, setMargin] = useState("2");
+  const [games, setGames] = useState("2");
+  const [format, setFormat] = useState<"side_out" | "rally">("side_out");
+  return (
+    <div className="flex flex-col gap-4 rounded-group bg-surface p-4">
+      <p className="text-sm text-muted">{d.subset} {d.tieHint}</p>
+      <Button variant="outline" size="md" className="self-start" onClick={() => onChange(structuredClone(PRESET))}>{d.reset}</Button>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {Array.from({ length: 5 }, (_, i) => (
+          <SelectField key={i} label={`${d.ties} ${i + 1}`} value={rules.tiebreakers[i] ?? ""} onChange={(v) => {
+            const next = [...rules.tiebreakers];
+            if (v) next[i] = v as (typeof TIEBREAKERS)[number]; else next.splice(i, 1);
+            onChange({ ...rules, tiebreakers: next.filter(Boolean) });
+          }}>
+            <option value="">{d.unused}</option>
+            {TIEBREAKERS.map((k) => <option key={k} value={k}>{d.criteria[k]}</option>)}
+          </SelectField>
+        ))}
+      </div>
+      <SelectField label={d.exceptions} value={rules.exceptions} onChange={(v) => onChange({ ...rules, exceptions: v as AdvancementRules["exceptions"] })}>
+        {(["exclude_entry", "retain_results"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
+      </SelectField>
+      <SelectField label={d.replacement} value={rules.replacement} onChange={(v) => onChange({ ...rules, replacement: v as AdvancementRules["replacement"] })}>
+        {(["next_eligible", "director"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
+      </SelectField>
+      <SelectField disabled={locked} label={d.pairing} value={rules.pairing} onChange={(v) => onChange({ ...rules, pairing: v as AdvancementRules["pairing"] })}>
+        {(["cross_pool", "manual"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
+      </SelectField>
+      <label className="flex min-h-11 items-center gap-3 has-[:disabled]:opacity-60">
+        <input type="checkbox" className="size-5 accent-ink" disabled={locked} checked={rules.third_place} onChange={(e) => onChange({ ...rules, third_place: e.target.checked })} />
+        {d.third}
+      </label>
+      <p className="text-sm text-muted">{d.lockedShape} {d.unequal}</p>
+      <details className="rounded-control">
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{d.stages}</summary>
+        <div className="flex flex-col gap-3 pt-2">
+          <p className="text-sm text-muted">{d.snapshot}</p>
+          <SelectField label={d.stage} value={stage} onChange={setStage}>{Object.entries(d.labels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SelectField>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Input type="number" inputMode="numeric" min={1} max={99} label={d.points} value={points} onChange={(e) => setPoints(e.target.value)} />
+            <Input type="number" inputMode="numeric" min={1} max={10} label={d.margin} value={margin} onChange={(e) => setMargin(e.target.value)} />
+            <Input type="number" inputMode="numeric" min={1} max={5} label={d.games} value={games} onChange={(e) => setGames(e.target.value)} />
+          </div>
+          <SelectField label={d.format} value={format} onChange={(s) => setFormat(s as "rally" | "side_out")}>
+            <option value="side_out">{d.side_out}</option>
+            <option value="rally">{d.rally}</option>
+          </SelectField>
+          <Button variant="outline" size="md" className="self-start" onClick={() => onChange({ ...rules, stages: { ...rules.stages, [stage]: { points: Number(points), margin: Number(margin), games: Number(games), format } } })}>{d.addStage}</Button>
+          {Object.entries(rules.stages).map(([k, r]) => (
+            <div key={k} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span>{d.labels[k as keyof typeof d.labels]}: {r.points} · {r.margin} · {r.games} · {d[r.format]}</span>
+              <Button variant="danger" size="sm" onClick={() => { const next = { ...rules.stages }; delete next[k]; onChange({ ...rules, stages: next }); }}>{d.removeStage}</Button>
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}

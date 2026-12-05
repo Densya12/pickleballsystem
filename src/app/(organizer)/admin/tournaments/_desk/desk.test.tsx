@@ -1,93 +1,208 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act as run, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DeskState } from "@/lib/tournament/desk";
+import type { DeskMatch, DeskState } from "@/lib/tournament/desk";
 import type { OutboxItem } from "@/lib/outbox/rules";
+import { ArrivalsPanel } from "./ArrivalsPanel";
 import { CourtsPanel } from "./CourtsPanel";
 import { DeskProvider } from "./DeskContext";
+import { ScorerScreen } from "./ScorerScreen";
 import { ScoringForm } from "./SetupForms";
 import { ScorersPanel } from "./SetupLists";
 import { SyncChip, syncState } from "./SyncChip";
 
 const mock = vi.hoisted(() => ({
   state: null as DeskState | null,
+  items: [] as OutboxItem[],
   desk: vi.fn<(...args: unknown[]) => Promise<string | null>>(async () => null),
   score: vi.fn(),
   discard: vi.fn(),
 }));
 vi.mock("@/lib/tournament/useTournamentDesk", () => ({
-  useTournamentDesk: () => ({ ...mock, items: [], online: true, busy: false, refresh: async () => mock.state }),
+  useTournamentDesk: () => ({ state: mock.state, items: mock.items, desk: mock.desk, score: mock.score, discard: mock.discard, online: true, busy: false, refresh: async () => mock.state }),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), usePathname: () => "/", useParams: () => ({}) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/", useParams: () => ({}) }));
 
-function state(admin = false): DeskState {
+const rules = { points: 11, margin: 2, games: 2, format: "side_out" };
+function fixture(id: string, a: string, b: string, extra: Partial<DeskMatch> = {}): DeskMatch {
+  return { id, team_a: a, team_b: b, name_a: a, name_b: b, pool_number: 1, round_number: 1, status: "scheduled", court_number: null, score_revision: 2, games: [], scoring_rules: null, winner: null, finished_at: null, ineligible: null, ...extra };
+}
+function state(admin = true, fixtures: DeskMatch[] = []): DeskState {
   return {
     id: "event", name: "Dummy event", revision: 4, admin, court_count: 2, rest: 0, points: 11, margin: 2, needed: 2, format: "side_out", confirmed: true,
-    teams: [], assignments: [{ court: 1, user: "d4470000-0000-0000-0000-000000000002", ...(admin ? { email: "ana@example.com" } : {}) }], audit: [],
-    fixtures: [{ id: "match", team_a: "a", team_b: "b", name_a: "North", name_b: "South", pool_number: 3, round_number: 1, status: "playing", court_number: 1, score_revision: 2, games: [{ a: 0, b: 0 }], scoring_rules: { points: 11, margin: 2, games: 2, format: "side_out" }, winner: null, finished_at: null, ineligible: null }],
+    teams: ["North", "South", "East", "West"].map((name) => ({ id: name, name, arrived: name === "West" ? null : "2026-12-05T08:00:00Z" })),
+    assignments: [{ court: 1, user: "d4470000-0000-0000-0000-000000000002", ...(admin ? { email: "ana@example.com" } : {}) }], audit: [], fixtures,
   };
 }
-beforeEach(() => {
-  vi.clearAllMocks();
-  mock.state = state();
-});
-const courts = () => <CourtsPanel state={mock.state!} items={[]} busy={false} online score={mock.score} discard={mock.discard} act={mock.state!.admin ? mock.desk : undefined} />;
+const item = (match: string, payload: object, blocked?: string) =>
+  ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: "point", args: { match, revision: "3", kind: "point", payload: JSON.stringify(payload), ...(blocked ? { blocked } : {}) } }) as OutboxItem;
+// jsdom has no showModal: a sheet stays a closed <dialog>, so its content counts as hidden.
+const sheetTitled = (title: string) => screen.getByRole("heading", { name: title, hidden: true }).closest("dialog") as HTMLElement;
 const inDesk = (ui: ReactNode) => <DeskProvider initial={mock.state!} userId="admin">{ui}</DeskProvider>;
 
-describe("T3 court and desk boundaries (Courts view)", () => {
-  it("offers assigned scorers labeled points and current game without desk controls", () => {
-    mock.state!.fixtures[0].games = [{ a: 0, b: 1 }];
-    render(courts());
-    expect(screen.queryByRole("region", { name: "Waiting to play" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Scheduled" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/Scorers:/)).not.toBeInTheDocument();
-    expect(screen.getByTestId("score-match-0")).toHaveTextContent("Game 1: 0 – 1");
-    fireEvent.click(screen.getByRole("button", { name: "Add 1 point: North" }));
-    expect(mock.score).toHaveBeenCalledWith(mock.state!.fixtures[0], "point", { side: "a", delta: 1 });
-    fireEvent.click(screen.getByRole("button", { name: "Correct −1 point: South" }));
-    expect(mock.score).toHaveBeenLastCalledWith(mock.state!.fixtures[0], "point", { side: "b", delta: -1 });
+beforeEach(() => {
+  vi.clearAllMocks();
+  mock.items = [];
+  mock.state = state();
+});
+
+describe("Courts tab (step 9, PD-2, PD-9)", () => {
+  it("each free court suggests a different match and calls it to that court", async () => {
+    mock.state = state(true, [fixture("m1", "North", "South"), fixture("m2", "North", "East"), fixture("m3", "East", "West", { ineligible: "arrival" })]);
+    render(inDesk(<CourtsPanel />));
+    const court1 = screen.getByRole("region", { name: "Court 1" });
+    expect(within(court1).getByText("North vs South")).toBeInTheDocument();
+    expect(within(court1).getByText("Scorer: ana@example.com")).toBeInTheDocument();
+    // Court 2 can't take m2 (North is suggested on Court 1) and m3 waits for West: it says so by name.
+    const court2 = screen.getByRole("region", { name: "Court 2" });
+    expect(within(court2).getByText("Waiting for West to arrive")).toBeInTheDocument();
+    expect(within(court2).getByText(/^Scorer: none/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("d4470000");
+    fireEvent.click(within(court1).getByRole("button", { name: "Call to Court 1" }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("call", { match: "m1", court: 1 }));
   });
 
-  it("distinguishes a completed game from a completed match and asks before finalizing", () => {
-    mock.state!.fixtures[0].games = [{ a: 11, b: 0 }];
-    const { rerender } = render(courts());
-    expect(screen.getByRole("button", { name: "Start next game" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Finalize match and release court" })).not.toBeInTheDocument();
-    mock.state = { ...mock.state!, fixtures: [{ ...mock.state!.fixtures[0], games: [{ a: 11, b: 0 }, { a: 11, b: 9 }] }] };
-    rerender(courts());
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    fireEvent.click(screen.getByRole("button", { name: "Finalize match and release court" }));
+  it("Choose another match lists callable matches first and the others with their reason", async () => {
+    mock.state = state(true, [fixture("m3", "East", "West", { ineligible: "arrival" }), fixture("m1", "North", "South"), fixture("m2", "South", "East")]);
+    render(inDesk(<CourtsPanel />));
+    fireEvent.click(within(screen.getByRole("region", { name: "Court 2" })).getByRole("button", { name: "Choose another match" }));
+    const sheet = sheetTitled("Choose a match for Court 2");
+    const rows = within(sheet).getAllByRole("listitem", { hidden: true });
+    expect(rows.map((r) => r.getAttribute("data-callable"))).toEqual(["true", "true", "false"]);
+    expect(within(rows[2]).getByText("Waiting for West to arrive")).toBeInTheDocument();
+    fireEvent.click(within(rows[1]).getByRole("button", { name: "Call to Court 2", hidden: true }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("call", { match: "m2", court: 2 }));
+  });
+
+  it("a called court offers Read aloud and Start; a playing court shows the score and opens the scorer screen", () => {
+    mock.state = state(true, [
+      fixture("c", "North", "South", { status: "called", court_number: 1, called_at: new Date(Date.now() - 3 * 60_000).toISOString() }),
+      fixture("p", "East", "West", { status: "playing", court_number: 2, games: [{ a: 11, b: 5 }, { a: 4, b: 2 }], scoring_rules: rules }),
+    ]);
+    render(inDesk(<CourtsPanel />));
+    const called = screen.getByRole("region", { name: "Court 1" });
+    expect(within(called).getByText("Called", { exact: true })).toBeInTheDocument();
+    expect(within(called).getByText(/Called 3 min ago/)).toBeInTheDocument();
+    fireEvent.click(within(called).getByRole("button", { name: "Start match" }));
+    expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "c" }), "start");
+    const playing = screen.getByRole("region", { name: "Court 2" });
+    expect(within(playing).getByTestId("court-score-p")).toHaveTextContent("East4West2");
+    expect(within(playing).getByText(/Game 2 of 3 · games 1–0/)).toBeInTheDocument();
+    expect(within(playing).getByRole("link", { name: "Score Court 2" })).toHaveAttribute("href", "/tournaments/event?court=2");
+  });
+});
+
+describe("Arrivals (step 10)", () => {
+  const roster = [
+    { id: "North", players: ["Ana Peña"], pool: 1 },
+    { id: "South", players: ["Ben"], pool: 1 },
+    { id: "East", players: ["Carlo"], pool: 2 },
+    { id: "West", players: ["Dina"], pool: 2 },
+  ];
+  it("counts who is here, filters, searches players without accents, and groups by pool", () => {
+    render(inDesk(<ArrivalsPanel roster={roster} />));
+    expect(screen.getByText("3 of 4 here")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pool A" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Not here" }));
+    expect(screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"))).toEqual(["West"]);
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.change(screen.getByLabelText("Search teams"), { target: { value: "pena" } });
+    expect(screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"))).toEqual(["North"]);
+  });
+
+  it("a switch marks a team here, then Undo marks it back", async () => {
+    render(inDesk(<ArrivalsPanel roster={roster} />));
+    fireEvent.click(screen.getByRole("switch", { name: "Here: West" }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("arrival", { team: "West", arrived: true }));
+    expect(await screen.findByText("West marked here")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Undo/ }));
+    await waitFor(() => expect(mock.desk).toHaveBeenLastCalledWith("arrival", { team: "West", arrived: false }));
+  });
+
+  it("a team on court can't change, and says why", () => {
+    mock.state = state(true, [fixture("p", "North", "South", { status: "playing", court_number: 1, games: [{ a: 0, b: 0 }], scoring_rules: rules })]);
+    render(inDesk(<ArrivalsPanel roster={roster} />));
+    expect(screen.getByRole("switch", { name: "Here: North" })).toBeDisabled();
+    expect(within(screen.getByRole("listitem", { name: "North" })).getByText(/On Court 1/)).toBeInTheDocument();
+  });
+});
+
+describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
+  const scorer = (games: { a: number; b: number }[], extra: Partial<DeskMatch> = {}) => {
+    mock.state = state(false, [fixture("m", "North", "South", { status: "playing", court_number: 1, games, scoring_rules: rules, ...extra })]);
+    return render(<ScorerScreen initial={mock.state} userId="scorer" />);
+  };
+
+  it("opens on the scorer's court; one tap adds a point; Undo takes back this device's last tap", () => {
+    scorer([{ a: 6, b: 4 }]);
+    expect(screen.getByRole("heading", { level: 1, name: "Court 1" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /My tournaments/ })).toHaveAttribute("href", "/tournaments");
+    expect(screen.getByText(/Game 1 of 3 · games 0–0/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Undo last point" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Add a point for North, now 6" }));
+    expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), "point", { side: "a", delta: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Undo last point" }));
+    expect(mock.score).toHaveBeenLastCalledWith(expect.objectContaining({ id: "m" }), "point", { side: "a", delta: -1 });
+    fireEvent.click(screen.getByRole("button", { name: "Fix score" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove a point from South" }));
+    expect(mock.score).toHaveBeenLastCalledWith(expect.objectContaining({ id: "m" }), "point", { side: "b", delta: -1 });
+  });
+
+  it("PD-6: unsent points show on the score, drawn differently, and are counted", () => {
+    mock.items = [item("m", { side: "a", delta: 1 }), item("m", { side: "a", delta: 1 })];
+    scorer([{ a: 6, b: 4 }]);
+    const north = screen.getByRole("button", { name: "Add a point for North, now 8" });
+    expect(north).toHaveAttribute("data-unsent", "true");
+    expect(screen.getByRole("button", { name: "Add a point for South, now 4" })).not.toHaveAttribute("data-unsent");
+    expect(screen.getByText("2 points not sent yet")).toBeInTheDocument();
+  });
+
+  it("PD-6: a conflict says in plain words that points weren't saved, and shows the saved score on request", () => {
+    mock.items = [item("m", { side: "a", delta: 1 }, "score_stale"), item("m", { side: "a", delta: 1 })];
+    scorer([{ a: 6, b: 4 }]);
+    expect(screen.getByText(/2 points from this phone weren’t saved because the desk changed the score/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add a point for North, now 6" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Show the saved score" }));
+    expect(mock.discard).toHaveBeenCalledWith("m");
+  });
+
+  it("PD-7: a won game asks for a big Start game N; nothing moves on its own", () => {
+    scorer([{ a: 11, b: 7 }]);
+    expect(screen.getByText("Game 1 to North, 11–7")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add a point for North, now 11" })).toBeDisabled();
     expect(mock.score).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    fireEvent.click(screen.getByRole("button", { name: "Finalize match and release court" }));
-    expect(mock.score).toHaveBeenCalledWith(mock.state.fixtures[0], "finalize");
+    fireEvent.click(screen.getByRole("button", { name: "Start game 2" }));
+    expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), "next");
+  });
+
+  it("PD-8: a won match opens Send final result as a summary sheet, not the browser's confirm", () => {
+    const confirm = vi.spyOn(window, "confirm");
+    scorer([{ a: 11, b: 7 }, { a: 11, b: 9 }]);
+    expect(screen.getByText("Match to North, games 2–0")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Send final result" }));
+    const sheet = sheetTitled("Send the final result?");
+    expect(within(sheet).getByText("Game 2: 11 – 9")).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Send final result", hidden: true }));
+    expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), "finalize");
+    expect(confirm).not.toHaveBeenCalled();
     confirm.mockRestore();
   });
 
-  it("desk: each court names its scorer by email, and Call uses the court picked on Courts (T7-04, PD-9)", () => {
-    mock.state = state(true);
-    mock.state.fixtures.push({ ...mock.state.fixtures[0], id: "next", name_a: "East", name_b: "West", status: "scheduled", court_number: null, pool_number: 2 });
-    render(courts());
-    expect(screen.getByText("Scorers: ana@example.com")).toBeInTheDocument();
-    expect(screen.getByText("Scorers: No scorer")).toBeInTheDocument();
-    expect(document.body.textContent).not.toContain("d4470000");
-    // Pools are letters (PD-10): pool 2 is Pool B.
-    expect(screen.getByText("Pool B · Round 1")).toBeInTheDocument();
-    // Court 1 is busy, so the picker starts on the first free court.
-    expect(screen.getByLabelText("Call to court")).toHaveValue("2");
-    fireEvent.click(screen.getByRole("button", { name: "Call match · Court 2" }));
-    expect(mock.desk).toHaveBeenCalledWith("call", { match: "next", court: 2 });
+  it("nothing on court: waits for the desk to call", () => {
+    mock.state = state(false, []);
+    render(<ScorerScreen initial={mock.state} userId="scorer" />);
+    expect(screen.getByText("Waiting for the desk to call the next match on Court 1.")).toBeInTheDocument();
   });
 });
 
 describe("Sync chip (T7-15)", () => {
-  const item = (blocked?: string) => ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: "point", args: { match: "m", ...(blocked ? { blocked } : {}) } }) as OutboxItem;
+  const queued = (blocked?: string) => ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: "point", args: { match: "m", ...(blocked ? { blocked } : {}) } }) as OutboxItem;
   it.each([
     [true, [], "saved", "Saved"],
-    [true, [item()], "sending", "Sending…"],
+    [true, [queued()], "sending", "Sending…"],
     [false, [], "offline", "Offline"],
-    [false, [item(), item()], "offline", "Offline · 2 waiting"],
-    [true, [item("score_stale"), item()], "blocked", "1 not sent"],
+    [false, [queued(), queued()], "offline", "Offline · 2 waiting"],
+    [true, [queued("score_stale"), queued()], "blocked", "1 not sent"],
   ] as const)("online %s with %j waiting: %s", (online, items, kind, words) => {
     expect(syncState(online, [...items])).toBe(kind);
     render(<SyncChip online={online} items={[...items]} />);
@@ -97,9 +212,8 @@ describe("Sync chip (T7-15)", () => {
 
 describe("Setup forms (pattern C, PD-4)", () => {
   it("a preset sends every setting, with the latest revision when only arrivals changed", async () => {
-    mock.state = state(true);
     const { rerender } = render(inDesk(<ScoringForm />));
-    mock.state = { ...mock.state, revision: 9 };
+    mock.state = { ...mock.state!, revision: 9 };
     rerender(inDesk(<ScoringForm />));
     fireEvent.click(screen.getByRole("radio", { name: /1 game to 15/ }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -107,9 +221,8 @@ describe("Setup forms (pattern C, PD-4)", () => {
   });
 
   it("refuses to overwrite settings another screen changed, and says so above Save", async () => {
-    mock.state = state(true);
     const { rerender } = render(inDesk(<ScoringForm />));
-    mock.state = { ...mock.state, revision: 9, points: 15 };
+    mock.state = { ...mock.state!, revision: 9, points: 15 };
     rerender(inDesk(<ScoringForm />));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("These settings changed on another screen. Reload to see them, then save again.")).toBeInTheDocument();
@@ -118,7 +231,6 @@ describe("Setup forms (pattern C, PD-4)", () => {
   });
 
   it("Custom checks its numbers on Save and puts the message by the field", () => {
-    mock.state = state(true);
     render(inDesk(<ScoringForm />));
     fireEvent.click(screen.getByRole("radio", { name: /Custom/ }));
     fireEvent.change(screen.getByLabelText("Points to win a game"), { target: { value: "0" } });
@@ -128,12 +240,11 @@ describe("Setup forms (pattern C, PD-4)", () => {
   });
 
   it("Scorers: each court has its own row, and Assign sends that court (T7-04)", async () => {
-    mock.state = state(true);
     render(inDesk(<ScorersPanel />));
     const court2 = screen.getByRole("listitem", { name: "Court 2" });
     fireEvent.click(court2.querySelector("button")!);
     fireEvent.change(screen.getByLabelText("Scorer’s email"), { target: { value: "ben@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save scorer" }));
+    await run(async () => { fireEvent.click(screen.getByRole("button", { name: "Save scorer" })); });
     await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("assign", { court: 2, email: "ben@example.com" }));
     expect(screen.getByRole("listitem", { name: "Court 1" })).toHaveTextContent("ana@example.com");
   });

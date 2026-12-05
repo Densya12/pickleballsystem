@@ -107,7 +107,8 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   await expect(topBar(page).getByRole("link", { name: NAME })).toHaveAttribute("href", home);
   await expect(topBar(page).getByRole("status")).toHaveText("Saved");
   await expect(page.getByText("Pool A · Round 1").first()).toBeVisible();
-  await expect(page.getByText(`Scorers: ${scorer}`)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Court 2", exact: true }).filter({ visible: true })).toContainText(`Scorer: ${scorer}`);
+  await expect(page.getByRole("region", { name: "Court 1", exact: true }).filter({ visible: true })).toContainText("Scorer: none · Assign");
   await tab(page, "Arrivals").click();
   await expect(page.getByRole("heading", { level: 1, name: "Arrivals" })).toBeVisible();
   await expect(page.getByText("Registration and payment are handled outside the app.", { exact: false })).toBeVisible();
@@ -133,7 +134,7 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   await expect(page.getByRole("region", { name: "Pool A" }).getByRole("listitem")).toHaveCount(4);
 });
 
-test("Standings: /advancement redirects with ?match=; its jump links land; the sidebar shows the event on desktop", async ({ page }) => {
+test("Standings: /advancement?match= opens that match; #bracket lands clear of the top bar; the sidebar shows the event on desktop", async ({ page }) => {
   test.setTimeout(90_000);
   const { email, id } = await drawnEvent(page, "t7b-standings");
   await op(email, id, "settings", { courts: 1, rest: 0, points: 2, margin: 1, needed: 1, format: "rally", confirmed: true });
@@ -141,18 +142,26 @@ test("Standings: /advancement redirects with ?match=; its jump links land; the s
   const first = (await desk(email, id)).fixtures[0];
   await op(email, id, "call", { match: first.id, court: 1 });
 
+  // An old link to a match (T6 board, bookmarks) opens its Match screen (T7 step 9), with Back to Courts.
   await page.setViewportSize(PHONE);
   await page.goto(`/admin/tournaments/${id}/advancement?match=${first.id}`);
-  await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings\\?match=${first.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/matches/${first.id}$`));
+  await expect(page.getByRole("heading", { level: 1, name: `${first.name_a} vs ${first.name_b}` })).toBeVisible();
+  await expect(topBar(page).getByRole("link", { name: "Courts" })).toHaveAttribute("href", `/admin/tournaments/${id}/desk`);
+
+  // The Match screen is a sub-page (no tab bar); its Back goes to Courts, whose tab bar has Standings.
+  await expect(page.getByRole("navigation", { name: "Desk" }).filter({ visible: true })).toHaveCount(0);
+  await topBar(page).getByRole("link", { name: "Courts" }).click();
+  await tab(page, "Standings").click();
   await expect(page.getByRole("heading", { level: 1, name: "Standings" })).toBeVisible();
   await expect(tab(page, "Standings")).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { name: "Pool A" }).first()).toBeVisible();
+  await expect(page.getByRole("table", { name: "Pool A" }).filter({ visible: true })).toBeVisible();
 
-  // T7-03: "Knockout bracket" scrolls to its section, clear of the sticky top bar.
-  await page.getByRole("navigation", { name: "Standings and knockout" }).getByRole("link", { name: "Knockout bracket" }).click();
-  await expect(page).toHaveURL(/#bracket$/);
-  const section = page.getByRole("region", { name: "Knockout bracket", exact: true });
+  // T7-03: a #bracket link lands on its section, clear of the sticky top bar.
+  await page.goto(`/admin/tournaments/${id}/standings#bracket`);
+  const section = page.getByRole("region", { name: "Bracket", exact: true }).filter({ visible: true });
   await expect(section).toBeInViewport();
+  await expect(section).toContainText("The bracket appears once the knockout is confirmed.");
   await expect.poll(async () => (await section.boundingBox())!.y >= (await topBar(page).boundingBox())!.height - 1).toBe(true);
 
   // Desktop: the sidebar's event block replaces the tab bar.

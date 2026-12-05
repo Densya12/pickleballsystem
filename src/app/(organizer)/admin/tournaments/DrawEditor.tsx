@@ -73,6 +73,8 @@ export function DrawEditor({ id, revision, teams }: { id: string; revision: numb
           try {
             const result = await confirmDrawAction(id, revision, preview.requestId, Number(qualifiers), preview.pools.map((p) => p.team_ids));
             if (result.error) { setError(result.error); setConfirm(false); }
+            // T7 (deferred from Batch B): back on the event home, whose Next card now says "Set scoring rules".
+            else router.push(`/admin/tournaments/${id}`);
           } catch { setError(t.drawError); setConfirm(false); }
         });
       }}>{pending ? t.confirming : t.confirmDraw}</Button>

@@ -393,7 +393,7 @@ patterns first, then the tournament screens. Nothing here starts before you appr
 | 10 | **Arrivals** tab (search, filter, toggles, Undo toast, wrapping names: QA-01) | S |
 | 11 | **Scorer screen** (portrait + landscape, Undo, game/match banners, Send final result sheet, pending display) | M |
 | 12 | **Standings** tab, 3-step knockout flow, bracket view, Exceptions screen; `/advancement` redirect | L |
-| 13 | Teams import layout (one-line rows, problems expanded, sticky Save) | S |
+| 13 | Teams import layout (one-line rows, problems expanded, sticky Save), **upload any organizer's list** and the Teams form fixes; see [Step 13 decision](#step-13-decision-kenji-dec-5-2026) | M |
 | 14 | **Public board, TV and board admin page** | M |
 | 15 | ~~E: More sheet~~ **On hold, out of T7** (Kenji, Dec 4) | — |
 | 16 | Full checks (lint, typecheck, test, build, test:e2e, test:db), the six teammate tasks on phone and desktop, update `docs/TOURNAMENT.md`, report | — |
@@ -411,6 +411,28 @@ Kenji can commit, open a PR and merge before the next one starts:
 Existing e2e tests that use today's labels and section names (tournament desk, advancement,
 public board, rehearsal) are updated in the same step that changes the screen; their assertions
 about rules and results stay as they are.
+
+### Step 13 decision (Kenji, Dec 5, 2026)
+
+Recorded during Batch C; **built in Batch D (step 13)**, not before.
+
+- **Upload is the main way to add teams**, and it must work with **any organizer's existing list**,
+  not only our format.
+- **Detect the layout** of the uploaded sheet: one team per row, or one player per row grouped by a
+  team column.
+- **Show the detected column mapping** (which column is the team, which are players) and let the
+  organizer change it **before** the preview.
+- **Remove the Excel/CSV template downloads.** Instead, one help line on how a list can be laid out.
+  **Paste stays.** Typing a team by hand moves behind **"Add one team"**.
+- **Real master lists Kenji collects are test fixtures only** (with fake names), never the spec.
+
+From Kenji's testing of the Teams page (fix in step 13; not a one-line change, so not done in
+Batch C):
+
+- The empty "Add team" form shows field errors before any Save attempt.
+- "Save team" looks disabled until the fields are valid.
+- Both break pattern C / PD-15: errors appear only after pressing Save, and Save stays enabled
+  (disabled only while saving).
 
 ## Accessibility and quality checks for every step
 

@@ -20,40 +20,80 @@ async function setup(page:Page,qualifiers=1){
  // T7: the old /advancement URL lands on the desk's Standings tab.
  await page.goto(`/admin/tournaments/${id}/advancement`);await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings$`));await expect(page.getByRole('heading',{level:1,name:'Standings'})).toBeVisible();return {email,id};
 }
-async function confirm(page:Page){const region=page.getByRole('region',{name:'Impact review',exact:true});await expect(region).toBeVisible();await expect(region.getByRole('button',{name:'Confirm reviewed change',exact:true})).toBeDisabled();await region.getByLabel('I reviewed the consequences and confirm this change').check();await region.getByRole('button',{name:'Confirm reviewed change',exact:true}).click();await expect(region).toHaveCount(0);}
+const plus=(page:Page,name:string,now:number)=>page.getByRole('button',{name:`Add a point for ${name}, now ${now}`,exact:true});
+/** PD-11: Reason, then Preview; what changes shows above the reason; the box, then Confirm. */
+async function review(scope:Page|ReturnType<Page['locator']>,reason:string,preview:string,confirm:string){
+ await scope.getByLabel('Reason',{exact:true}).fill(reason);await scope.getByRole('button',{name:preview,exact:true}).click();
+ await expect(scope.getByRole('region',{name:'What changes',exact:true})).toBeVisible();
+ await scope.getByRole('button',{name:confirm,exact:true}).click();await expect(scope.getByText('Tick the box to confirm.')).toBeVisible();
+ await scope.getByLabel('I checked what changes and confirm it').check();await scope.getByRole('button',{name:confirm,exact:true}).click();
+}
+/** Standings › Confirm knockout, step 1 (rules): T4 rule confirmation, then on to the seeds. */
+async function confirmRules(page:Page,id:string,reason:string,edit?:()=>Promise<void>){
+ await page.locator('[data-stage="confirm_knockout"]').getByRole('link',{name:'Confirm knockout'}).click();
+ await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings/knockout\\?step=1$`));await expect(page.getByText('Step 1 of 3')).toBeVisible();
+ if(edit){await page.getByRole('button',{name:'Change rules'}).click();await edit();}
+ await review(page,reason,'Preview rules','Confirm rules');
+ await expect(page).toHaveURL(new RegExp(`knockout\\?step=2$`));await expect(page.getByText('Step 2 of 3')).toBeVisible();
+}
+const section=(page:Page,name:string)=>page.getByRole('region',{name,exact:true}).filter({visible:true});
 
 test('T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry',async({page,browser})=>{
  test.setTimeout(100_000);await page.setViewportSize({width:390,height:844});const {email,id}=await setup(page);
- await page.getByLabel('Reason / director notes').fill('Dummy organizer rules reviewed');
- await page.getByText('Scoring by stage',{exact:true}).click();await page.getByLabel('Stage',{exact:true}).first().selectOption('final');await page.getByLabel('Points to win',{exact:true}).fill('3');await page.getByLabel('Winning margin',{exact:true}).fill('1');await page.getByLabel('Games needed to win',{exact:true}).fill('1');await page.getByLabel('Point format',{exact:true}).selectOption('rally');await page.getByRole('button',{name:'Set stage scoring'}).click();
- await page.getByRole('button',{name:'Preview rule confirmation'}).click();expect((await model(email,id)).rules_confirmed).toBe(false);await confirm(page);expect((await model(email,id)).rules.stages.final.points).toBe(3);
- await page.getByRole('button',{name:'Suggest cross-pool slots'}).click();const qualifiers=(await model(email,id)).qualifiers;
- await page.getByLabel('Bracket slot 1',{exact:true}).selectOption(qualifiers[1].team);await page.getByRole('button',{name:'Preview knockout bracket'}).click();expect((await model(email,id)).nodes).toHaveLength(0);await confirm(page);
- let state=await model(email,id);expect(state.nodes).toHaveLength(1);expect(state.nodes[0].stage).toBe('final');const f=state.nodes[0].match!;
+ await expect(page.locator('[data-stage="confirm_knockout"]')).toContainText('Pool play is done.');
+ await confirmRules(page,id,'Dummy organizer rules reviewed',async()=>{
+  await page.getByText('Scoring by stage',{exact:true}).click();await page.getByLabel('Stage',{exact:true}).first().selectOption('final');await page.getByLabel('Points to win',{exact:true}).fill('3');await page.getByLabel('Winning margin',{exact:true}).fill('1');await page.getByLabel('Games needed to win',{exact:true}).fill('1');await page.getByLabel('Point format',{exact:true}).selectOption('rally');await page.getByRole('button',{name:'Set stage scoring'}).click();
+ });
+ expect((await model(email,id)).rules.stages.final.points).toBe(3);expect((await model(email,id)).rules_confirmed).toBe(true);
+ // Step 2: the suggested bracket is filled in; tap two slots to swap them.
+ const qualifiers=(await model(email,id)).qualifiers;
+ await expect(page.getByRole('button',{name:new RegExp(`^Slot 1: ${qualifiers[0].name} `)})).toBeVisible();
+ await page.getByRole('button',{name:/^Slot 1: /}).click();await expect(page.getByRole('button',{name:/^Slot 1: /})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:/^Slot 2: /}).click();
+ await expect(page.getByRole('button',{name:new RegExp(`^Slot 1: ${qualifiers[1].name} `)})).toBeVisible();
+ await page.getByRole('button',{name:'Review bracket'}).click();await expect(page.getByText('Step 3 of 3')).toBeVisible();
+ await page.getByLabel('Reason',{exact:true}).fill('Dummy bracket');await page.getByRole('button',{name:'Preview the bracket'}).click();await expect(page.getByRole('region',{name:'What changes'})).toBeVisible();expect((await model(email,id)).nodes).toHaveLength(0);
+ await page.getByLabel('I checked what changes and confirm it').check();await page.getByRole('button',{name:'Confirm knockout',exact:true}).click();
+ await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings\\?done=knockout$`));await expect(page.getByText('Knockout confirmed.')).toBeVisible();
+ let state=await model(email,id);expect(state.nodes).toHaveLength(1);expect(state.nodes[0].stage).toBe('final');expect(state.nodes[0].team_a).toBe(qualifiers[1].team);const f=state.nodes[0].match!;
  const context=await browser.newContext({viewport:{width:390,height:844}});try{
  const scorer=await context.newPage();const scorerEmail=uniqueEmail('t4-scorer');await signInFrom(scorer,'/tournaments',scorerEmail);await desk(email,id,'assign',{court:1,email:scorerEmail});await desk(email,id,'call',{match:f.id,court:1});await scorer.goto(`/tournaments/${id}`);
- const m=(await deskState(email,id)).fixtures.find(m=>m.id===f.id)!;const group=scorer.getByRole('group',{name:`${m.name_a} vs ${m.name_b}`,exact:true});await group.getByRole('button',{name:'Start play',exact:true}).click();
- await expect(group.getByText('Playing',{exact:true})).toBeVisible();expect((await deskState(email,id)).fixtures.find(m=>m.id===f.id)?.scoring_rules?.points).toBe(3);
- for(let n=1;n<=3;n++){await group.getByRole('button',{name:`Add 1 point: ${m.name_a}`,exact:true}).click();await expect(scorer.getByTestId(`score-${m.id}-0`)).toHaveText(`Game 1: ${n} – 0`);}
- await scorer.reload();await expect(scorer.getByTestId(`score-${m.id}-0`)).toHaveText('Game 1: 3 – 0');scorer.once('dialog',d=>d.accept());await scorer.getByRole('button',{name:'Finalize match and release court'}).click();await expect(page.getByText(`Champion: ${m.name_a}`,{exact:true})).toBeVisible();
+ const m=(await deskState(email,id)).fixtures.find(m=>m.id===f.id)!;await expect(scorer.getByRole('heading',{level:1,name:'Court 1'})).toBeVisible();await scorer.getByRole('button',{name:'Start match',exact:true}).click();
+ await expect(plus(scorer,m.name_a,0)).toBeVisible();expect((await deskState(email,id)).fixtures.find(m=>m.id===f.id)?.scoring_rules?.points).toBe(3);
+ for(let n=0;n<3;n++){await plus(scorer,m.name_a,n).click();await expect(plus(scorer,m.name_a,n+1)).toBeVisible();}
+ await scorer.reload();await expect(plus(scorer,m.name_a,3)).toBeDisabled();await expect(scorer.getByText(`Match to ${m.name_a}, games 1–0`)).toBeVisible();
+ await scorer.getByRole('button',{name:'Send final result',exact:true}).click();await scorer.getByRole('dialog',{name:'Send the final result?'}).getByRole('button',{name:'Send final result',exact:true}).click();
+ await expect(page.locator('[data-stage="champion"]')).toContainText(`Champion: ${m.name_a}`);await expect(section(page,'Bracket').getByText(`Champion: ${m.name_a}`,{exact:true})).toBeVisible();
  state=await model(email,id);expect(state.champion).toBe(m.team_a);
  const audit=await localAdminRpc<{request_id:string;payload:{revision:number;args:unknown}}[]>(email,`select public.tournament_desk_state(${q(id)})->'audit'`);const final=audit.find(a=>(a as unknown as {payload:{kind:string}}).payload.kind==='finalize'&&(a as unknown as {payload:{match:string}}).payload.match===m.id)!;
  const retry=`select public.tournament_score(${q(m.id)},${final.payload.revision},${q(final.request_id)},'finalize',${q(JSON.stringify(final.payload.args))}::jsonb)`;await Promise.all([localAdminRpc(scorerEmail,retry),localAdminRpc(scorerEmail,retry)]);expect((await model(email,id)).nodes).toHaveLength(1);
- await page.getByRole('region',{name:'Knockout bracket',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/t4-bracket-phone.png'});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
- const exceptions=page.getByRole('region',{name:'Withdrawals, retirements and forfeits',exact:true});await exceptions.getByLabel('Affected team',{exact:true}).selectOption(m.team_a);await exceptions.getByLabel('Outcome type',{exact:true}).selectOption('forfeit');await exceptions.getByLabel('Affected match',{exact:true}).selectOption(m.id);await page.getByLabel('Reason / director notes').fill('Dummy final forfeit reviewed separately from played scores');await exceptions.getByRole('button',{name:'Preview exceptional outcome'}).click();await confirm(page);
- await expect(page.getByRole('region',{name:'Knockout bracket',exact:true}).getByText('Administrative outcome: Forfeit',{exact:true})).toBeVisible();const forfeited=(await model(email,id)).matches.find(f=>f.id===m.id)!;expect(forfeited.games).toEqual([{a:3,b:0}]);expect(forfeited.administrative_scores).toEqual([{a:0,b:3}]);expect((await model(email,id)).champion).toBe(m.team_b);
+ await page.getByRole('region',{name:'Bracket rounds',exact:true}).filter({visible:true}).scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/t4-bracket-phone.png'});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ // Standings › Withdrawal, retirement or forfeit: a forfeit keeps the played score and awards the other one.
+ await page.getByRole('link',{name:/^Withdrawal, retirement or forfeit/}).filter({visible:true}).click();await expect(page.getByRole('heading',{level:1,name:'Exceptions'})).toBeVisible();
+ const outcome=section(page,'Record an outcome');await outcome.getByLabel('Affected team',{exact:true}).selectOption(m.team_a);await outcome.getByLabel('Outcome type',{exact:true}).selectOption('forfeit');await outcome.getByLabel('Affected match',{exact:true}).selectOption(m.id);
+ await review(outcome,'Dummy final forfeit reviewed separately from played scores','Preview the outcome','Confirm outcome');
+ await expect(section(page,'Recorded outcomes')).toContainText('Administrative outcome: Forfeit');
+ const forfeited=(await model(email,id)).matches.find(f=>f.id===m.id)!;expect(forfeited.games).toEqual([{a:3,b:0}]);expect(forfeited.administrative_scores).toEqual([{a:0,b:3}]);expect((await model(email,id)).champion).toBe(m.team_b);
+ await page.getByRole('link',{name:'Standings',exact:true}).filter({visible:true}).first().click();await expect(page.getByRole('region',{name:'Bracket rounds',exact:true}).filter({visible:true}).getByText('Administrative outcome: Forfeit',{exact:true})).toBeVisible();
  }finally{await context.close();}
 });
 
 test('T4: withdrawal impact is editable and atomic; stale reviews and unauthorized access are denied',async({page,browser})=>{
- test.setTimeout(90_000);const {email,id}=await setup(page);await page.getByLabel('Reason / director notes').fill('Dummy preset confirmation');await page.getByRole('button',{name:'Preview rule confirmation'}).click();await confirm(page);
- const before=await model(email,id);const team=before.qualifiers[0].team;await page.getByLabel('Affected team',{exact:true}).selectOption(team);await page.getByLabel('Reason / director notes').fill('Dummy withdrawal reviewed');await page.getByRole('button',{name:'Preview exceptional outcome'}).click();
- const impact=page.getByRole('region',{name:'Impact review',exact:true});await expect(impact.getByText('Not eligible',{exact:true})).toBeVisible();expect((await model(email,id)).exceptions).toHaveLength(0);
- // Editing the reason invalidates the previous acknowledgement and preview.
- await impact.getByLabel('I reviewed the consequences and confirm this change').check();await page.getByLabel('Reason / director notes').fill('Dummy withdrawal corrected reason');await expect(impact).toHaveCount(0);await page.getByRole('button',{name:'Preview exceptional outcome'}).click();await confirm(page);
- const after=await model(email,id);expect(after.exceptions).toHaveLength(1);expect(after.qualifiers.some(q=>q.team===team)).toBe(false);expect(after.matches.map(m=>m.games)).toEqual(before.matches.map(m=>m.games));
- await page.getByRole('button',{name:'Preview rule confirmation'}).click();await desk(email,id,'arrival',{team:after.pools[0].rows.find(r=>r.team!==team)!.team,arrived:false});await expect(impact.getByText('Saved results changed. Generate a fresh impact preview.',{exact:true})).toBeVisible();await expect(impact.getByRole('button',{name:'Confirm reviewed change'})).toBeDisabled();
- const context=await browser.newContext();try{const outsider=await context.newPage();const e=uniqueEmail('t4-no-access');await signInFrom(outsider,'/tournaments',e);await outsider.goto(`/admin/tournaments/${id}/advancement`);await expect(outsider.getByRole('heading',{name:"This page can't be found"})).toBeVisible();await expect(outsider.getByRole('heading',{name:'T4 dummy review'})).toHaveCount(0);}finally{await context.close();}
+ test.setTimeout(90_000);const {email,id}=await setup(page);await confirmRules(page,id,'Dummy preset confirmation');
+ await page.goto(`/admin/tournaments/${id}/standings/exceptions`);await expect(page.getByRole('heading',{level:1,name:'Exceptions'})).toBeVisible();
+ const before=await model(email,id);const team=before.qualifiers[0];const outcome=section(page,'Record an outcome');
+ await outcome.getByLabel('Affected team',{exact:true}).selectOption(team.team);await outcome.getByLabel('Reason',{exact:true}).fill('Dummy withdrawal reviewed');await outcome.getByRole('button',{name:'Preview the outcome'}).click();
+ const impact=outcome.getByRole('region',{name:'What changes',exact:true});await expect(impact.getByText(`${team.name}: not eligible`,{exact:true})).toBeVisible();expect((await model(email,id)).exceptions).toHaveLength(0);
+ // Editing the reason drops the preview and the tick.
+ await outcome.getByLabel('I checked what changes and confirm it').check();await outcome.getByLabel('Reason',{exact:true}).fill('Dummy withdrawal corrected reason');await expect(impact).toHaveCount(0);await expect(outcome.getByLabel('I checked what changes and confirm it')).toHaveCount(0);
+ await review(outcome,'Dummy withdrawal corrected reason','Preview the outcome','Confirm outcome');await expect(page.getByText('Saved.',{exact:true})).toBeVisible();
+ const after=await model(email,id);expect(after.exceptions).toHaveLength(1);expect(after.qualifiers.some(q=>q.team===team.team)).toBe(false);expect(after.matches.map(m=>m.games)).toEqual(before.matches.map(m=>m.games));
+ await expect(section(page,'Recorded outcomes')).toContainText(`${team.name} · Withdrawal · Dummy withdrawal corrected reason`);
+ // A preview made before saved results change is stale: it says so and must be previewed again.
+ const other=after.pools[0].rows.find(r=>r.team!==team.team)!;await outcome.getByLabel('Affected team',{exact:true}).selectOption(other.team);await outcome.getByLabel('Reason',{exact:true}).fill('Dummy second withdrawal');await outcome.getByRole('button',{name:'Preview the outcome'}).click();await expect(impact).toBeVisible();
+ await desk(email,id,'arrival',{team:other.team,arrived:false});
+ await expect(outcome.getByText('Saved results changed since this preview. Preview again.',{exact:true})).toBeVisible();await expect(outcome.getByRole('button',{name:'Preview the outcome',exact:true})).toBeVisible();await expect(outcome.getByRole('button',{name:'Confirm outcome'})).toHaveCount(0);
+ expect((await model(email,id)).exceptions).toHaveLength(1);
+ const context=await browser.newContext();try{const outsider=await context.newPage();const e=uniqueEmail('t4-no-access');await signInFrom(outsider,'/tournaments',e);for(const path of ['standings','standings/exceptions','standings/knockout?step=1']){await outsider.goto(`/admin/tournaments/${id}/${path}`);await expect(outsider.getByRole('heading',{name:"This page can't be found"})).toBeVisible();await expect(outsider.getByRole('heading',{name:'T4 dummy review'})).toHaveCount(0);}}finally{await context.close();}
 });
 
 

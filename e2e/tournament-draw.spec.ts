@@ -13,8 +13,10 @@ async function setup(page: Page, count: number) {
   makePlatformAdmin(email);
   await signInFrom(page,"/admin/tournaments",email);
   const name = `Dummy draw ${Date.now()}`;
-  await page.getByRole("textbox",{name:"Tournament name",exact:true}).fill(name);
-  await page.getByRole("button",{name:"Create draft",exact:true}).click();
+  await page.getByRole("button",{name:"New",exact:true}).click();
+  const sheet=page.getByRole("dialog",{name:"New tournament draft"});
+  await sheet.getByRole("textbox",{name:"Tournament name",exact:true}).fill(name);
+  await sheet.getByRole("button",{name:"Create draft",exact:true}).click();
   await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
   // T7: the home's Next card leads to Teams, then back to the home for the draw.
   await page.getByRole("link",{name:"Add teams",exact:true}).click();
@@ -42,6 +44,13 @@ async function confirm(page: Page) {
   const dialog = page.getByRole("dialog",{name:"Lock this draw?",exact:true});
   await expect(dialog).toContainText("The teams, pool assignments and draw settings will lock.");
   await dialog.getByRole("button",{name:"Confirm and lock draw",exact:true}).click();
+}
+/** T7: a confirmed draw goes back to the event home, which now says what's next; the draw page shows it locked. */
+async function confirmed(page: Page, id: string) {
+  await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}$`));
+  await expect(page.getByText("Set the scoring rules before the first match.",{exact:true})).toBeVisible();
+  await page.goto(`/admin/tournaments/${id}/draw`);
+  await expect(page.getByText("The draw is confirmed. The teams and pool assignments are locked.",{exact:true})).toBeVisible();
 }
 
 test("T2: 32-team manual/random previews preserve roster; confirm locks, saves 8 pools/48 fixtures, and survives reload",async ({page}) => {
@@ -72,7 +81,7 @@ test("T2: 32-team manual/random previews preserve roster; confirm locks, saves 8
   await page.getByRole("dialog").getByRole("button",{name:"Cancel",exact:true}).click();
   expect(await state(email,id)).toEqual(initial);
   await confirm(page);
-  await expect(page.getByText("The draw is confirmed. The teams and pool assignments are locked.",{exact:true})).toBeVisible();
+  await confirmed(page,id);
   await page.reload();
   const saved = await state(email,id);
   expect(saved.status).toBe("drawn");
@@ -104,7 +113,7 @@ test("T2: 30 teams give six pools of four and two of three, with idle rounds",as
   await preview(page,8);
   await expect(page.getByRole("status")).toHaveText("42 pool matches · 16 teams will qualify");
   await confirm(page);
-  await expect(page.getByText("The draw is confirmed. The teams and pool assignments are locked.",{exact:true})).toBeVisible();
+  await confirmed(page,id);
   const saved = await state(email,id);
   expect(saved.draw?.pools.map((p) => p.team_ids.length)).toEqual([4,4,4,4,4,4,3,3]);
   expect(saved.draw?.fixtures).toHaveLength(42);
@@ -135,7 +144,7 @@ test("T2: stale preview refuses confirmation and preserves the roster",async ({p
   await expect(page.getByText("This draft changed on another screen. Reload before editing again.",{exact:true})).toHaveCount(0);
   await preview(page,1);
   await confirm(page);
-  await expect(page.getByText("The draw is confirmed. The teams and pool assignments are locked.",{exact:true})).toBeVisible();
+  await confirmed(page,id);
   await second.close();
 });
 

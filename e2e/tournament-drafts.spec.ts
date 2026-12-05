@@ -10,8 +10,11 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await signInFrom(page, "/admin", email);
   await page.getByRole("link", { name: "Tournaments", exact: true }).click();
   const name = `Dummy Cup ${Date.now()}`;
-  await page.getByLabel("Tournament name", { exact: true }).fill(name);
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  // T7: "+ New" in the list's top bar opens a short sheet.
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "New tournament draft" });
+  await sheet.getByLabel("Tournament name", { exact: true }).fill(name);
+  await sheet.getByRole("button", { name: "Create draft", exact: true }).click();
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   const home = page.url();
   // T7: the home shows the stage and one Next step; details and teams have their own screens.
@@ -102,8 +105,10 @@ test("D44: stale desk edits require a reload and cannot overwrite a newer draft"
   const email = uniqueEmail("t1-stale");
   makePlatformAdmin(email);
   await signInFrom(page, "/admin/tournaments", email);
-  await page.getByLabel("Tournament name", { exact: true }).fill(`Dummy Stale ${Date.now()}`);
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "New tournament draft" });
+  await sheet.getByLabel("Tournament name", { exact: true }).fill(`Dummy Stale ${Date.now()}`);
+  await sheet.getByRole("button", { name: "Create draft", exact: true }).click();
   await expect(page.getByText("Add at least 4 teams to draw pools.", { exact: true })).toBeVisible();
   await page.goto(`${page.url()}/details`);
   await expect(page.getByRole("heading", { name: "Event details", exact: true })).toBeVisible();

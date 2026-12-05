@@ -2,6 +2,8 @@ import { publicBoard } from "./dict/public-board";
 import { advancement } from "./dict/advancement";
 import { tournamentDesk } from "./dict/tournament-desk";
 import { tournamentFlow } from "./dict/tournament-flow";
+import { tournamentCourts } from "./dict/tournament-courts";
+import { tournamentStandings } from "./dict/tournament-standings";
 /**
  * Typed dictionaries (D20). Each area's module defines `en` and a `fil`
  * typed as `typeof en`, so a missing or extra key fails typecheck; this file
@@ -46,6 +48,8 @@ export const en = {
   tournament: tournament.en,
   tournamentDesk: tournamentDesk.en,
   tournamentFlow: tournamentFlow.en,
+  tournamentCourts: tournamentCourts.en,
+  tournamentStandings: tournamentStandings.en,
   advancement: advancement.en,
   publicBoard: publicBoard.en,
   rosterUpload: rosterUpload.en,
@@ -80,6 +84,8 @@ export const fil: Dictionary = {
   tournament: tournament.fil,
   tournamentDesk: tournamentDesk.fil,
   tournamentFlow: tournamentFlow.fil,
+  tournamentCourts: tournamentCourts.fil,
+  tournamentStandings: tournamentStandings.fil,
   advancement: advancement.fil,
   publicBoard: publicBoard.fil,
   rosterUpload: rosterUpload.fil,
