@@ -4,7 +4,7 @@ import { BackLink, ListGroup, ListRow, PageShell, RowText } from "@/components/u
 import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
-import { DraftForm } from "./DraftForm";
+import { NewTournament } from "./NewTournament";
 import { TournamentSkeleton } from "./Skeleton";
 
 export const metadata: Metadata = { title: en.tournament.title };
@@ -22,9 +22,8 @@ async function Content() {
     event,
     chip: event.status === "draft" ? f.chip.teams : event.bracket_slots ? f.chip.knockout : f.chip.pool,
   }));
-  return <PageShell title={t.tournament.title} top={<BackLink href="/admin" label={t.admin.title} />} subtitle={t.tournament.privacy}>
+  return <PageShell title={t.tournament.title} top={<><BackLink href="/admin" label={t.admin.title} /><NewTournament /></>} subtitle={t.tournament.privacy}>
     <div className="flex flex-col gap-6">
-      <DraftForm />
       {rows.length ? <ListGroup>{rows.map(({ event, chip }) => (
         <ListRow key={event.id} href={`/admin/tournaments/${event.id}`} trailing={<span className="inline-flex shrink-0 items-center rounded-full bg-chip px-2.5 py-[3px] text-xs font-medium text-secondary">{chip}</span>}>
           <RowText title={event.name} detail={event.event_date ?? undefined} />

@@ -5,11 +5,11 @@ import { PageShell, Skeleton, SkeletonCard, SkeletonLine, SkeletonRegion } from 
 import { useT } from "@/lib/i18n/client";
 import { DeskTabBar, type DeskTab } from "./DeskFrame";
 
-/** Which desk tab a path is (sub-pages of Setup and Standings count as their tab). */
+/** Which desk tab a path is; sub-pages (Setup forms, Match, Confirm knockout, Exceptions) are none: no tab bar. */
 export function deskTabFor(pathname: string): DeskTab | null {
   if (/\/desk\/arrivals$/.test(pathname)) return "arrivals";
   if (/\/desk$/.test(pathname)) return "courts";
-  if (/\/standings(\/|$)/.test(pathname)) return "standings";
+  if (/\/standings$/.test(pathname)) return "standings";
   if (/\/setup$/.test(pathname)) return "setup";
   return null;
 }

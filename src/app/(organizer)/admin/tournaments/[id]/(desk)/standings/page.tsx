@@ -1,34 +1,33 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { SkeletonLine, SkeletonRegion, Skeleton } from "@/components/ui";
+import { notFound, redirect } from "next/navigation";
 import { en } from "@/lib/i18n/dictionary";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import type { AdvancementState } from "@/lib/tournament/advancement/types";
-import { AdvancementEditor } from "../../../AdvancementEditor";
 import { DeskFrame } from "../../../_desk/DeskFrame";
+import { StandingsScreen } from "../../../_standings/StandingsScreen";
+import { StandingsSkeleton } from "../../../_standings/Skeleton";
 
-/** T7: the Standings tab (was /advancement, which redirects here keeping ?match=). The 3-step knockout flow is step 12. */
+/**
+ * T7 step 12: Desk › Standings (was /advancement, which redirects here
+ * keeping ?match=). A ?match= link opens that match, where Fix result lives.
+ */
 export const metadata: Metadata = { title: en.tournamentFlow.tabs.standings };
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ match?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ match?: string; done?: string }> };
 export default function Page(props: Props) {
   return (
     <DeskFrame tab="standings">
-      <Suspense fallback={<SkeletonRegion className="flex flex-col gap-4"><SkeletonLine width="70%" /><Skeleton height={160} className="w-full" /><Skeleton height={160} className="w-full" /></SkeletonRegion>}>
+      <Suspense fallback={<StandingsSkeleton />}>
         <Content {...props} />
       </Suspense>
     </DeskFrame>
   );
 }
+
 async function Content({ params, searchParams }: Props) {
-  const [{ id }, db] = await Promise.all([params, requireTournamentAdmin()]);
-  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) notFound();
-  const [{ data, error }, { data: draw }, { match }] = await Promise.all([
-    db.rpc("admin_tournament_advancement", { p_id: id }),
-    db.rpc("admin_get_tournament_state", { p_id: id }),
-    searchParams,
-  ]);
+  const [{ id }, { match, done }, db] = await Promise.all([params, searchParams, requireTournamentAdmin()]);
+  if (match && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(match)) redirect(`/admin/tournaments/${id}/matches/${match}`);
+  const { data, error } = await db.rpc("admin_tournament_advancement", { p_id: id });
   if (error || !data) notFound();
-  const q = (draw?.[0]?.draw as { qualifiers_per_pool: number } | null)?.qualifiers_per_pool ?? 1;
-  return <AdvancementEditor initial={data as unknown as AdvancementState} qualifiersPerPool={q} initialMatch={match} />;
+  return <StandingsScreen initial={data as unknown as AdvancementState} done={done} />;
 }

@@ -15,6 +15,7 @@ const en = {
   poolsCount: (n: number) => plural(n, "pool", "pools"),
   noDate: "Date not set",
   next: "Next",
+  newEvent: "New",
   nextText: {
     add_teams: "Add at least 4 teams to draw pools.",
     preview_draw: (n: number) => `${n} teams ready.`,
@@ -132,6 +133,7 @@ const fil: typeof en = {
   poolsCount: (n: number) => `${n} pool`,
   noDate: "Wala pang petsa",
   next: "Susunod",
+  newEvent: "Bago",
   nextText: {
     add_teams: "Magdagdag ng hindi bababa sa 4 na team para ma-draw ang pools.",
     preview_draw: (n: number) => `Handa na ang ${n} team.`,

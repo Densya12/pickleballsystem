@@ -1,0 +1,173 @@
+import type { OutboxItem } from "@/lib/outbox/rules";
+import { gameWinner, matchWinner, type DeskMatch, type DeskState, type Game, type Rules } from "./desk";
+
+/*
+ * T7 (D46) step 9–11: what the Courts tab and the scorer screen show, worked
+ * out from the desk snapshot only. Nothing here decides eligibility: the
+ * database re-checks arrival, rest and court use on every Call (T3), and its
+ * reason code (`ineligible`) is only explained here by team name.
+ */
+
+export const isActive = (m: DeskMatch) => m.status === "called" || m.status === "playing";
+
+export const courtNumbers = (state: Pick<DeskState, "court_count">) => Array.from({ length: state.court_count ?? 0 }, (_, i) => i + 1);
+
+export const matchOnCourt = (state: Pick<DeskState, "fixtures">, court: number) =>
+  state.fixtures.find((m) => m.court_number === court && isActive(m)) ?? null;
+
+/**
+ * PD-2: each free court suggests one callable match, in the database's order
+ * (round, then pool), and never one that shares a team with another court's
+ * suggestion.
+ */
+export function suggestions(state: Pick<DeskState, "court_count" | "fixtures">): Map<number, DeskMatch> {
+  const taken = new Set<string>();
+  const callable = state.fixtures.filter((m) => m.status === "scheduled" && !m.ineligible);
+  const result = new Map<number, DeskMatch>();
+  for (const court of courtNumbers(state)) {
+    if (matchOnCourt(state, court)) continue;
+    const match = callable.find((m) => !taken.has(m.team_a) && !taken.has(m.team_b));
+    if (!match) continue;
+    result.set(court, match);
+    taken.add(match.team_a).add(match.team_b);
+  }
+  return result;
+}
+
+/** Why a scheduled match can't be called yet, by team name. */
+export type Blocker =
+  | { kind: "arrival"; names: string[] }
+  | { kind: "busy"; names: string[]; court: number | null }
+  | { kind: "rest"; names: string[]; minutes: number }
+  | { kind: "withdrawn" | "review" | "state" | "other" };
+
+const teamName = (m: DeskMatch, team: string) => (team === m.team_a ? m.name_a : m.name_b);
+
+/** When each team's rest ends (ms), from its last finished match (as the database counts it). */
+function restEnds(state: Pick<DeskState, "fixtures" | "rest">, team: string): number | null {
+  const finished = state.fixtures
+    .filter((f) => f.status === "finished" && f.finished_at && (f.team_a === team || f.team_b === team) && (!f.administrative_kind || f.started_at))
+    .map((f) => Date.parse(f.finished_at!));
+  if (!finished.length) return null;
+  return Math.max(...finished) + state.rest * 1000;
+}
+
+export function blocker(state: Pick<DeskState, "fixtures" | "teams" | "rest">, m: DeskMatch, now = Date.now()): Blocker | null {
+  if (!m.ineligible) return null;
+  const sides = [m.team_a, m.team_b];
+  switch (m.ineligible) {
+    case "arrival": {
+      const missing = sides.filter((team) => !state.teams.find((t) => t.id === team)?.arrived);
+      return { kind: "arrival", names: (missing.length ? missing : sides).map((team) => teamName(m, team)) };
+    }
+    case "busy": {
+      const elsewhere = state.fixtures.filter((f) => f.id !== m.id && isActive(f) && sides.some((team) => team === f.team_a || team === f.team_b));
+      const busy = sides.filter((team) => elsewhere.some((f) => f.team_a === team || f.team_b === team));
+      return { kind: "busy", names: (busy.length ? busy : sides).map((team) => teamName(m, team)), court: elsewhere[0]?.court_number ?? null };
+    }
+    case "rest": {
+      const ends = sides.map((team) => ({ team, ends: restEnds(state, team) })).filter((x) => x.ends !== null && x.ends > now);
+      const latest = Math.max(now, ...ends.map((x) => x.ends!));
+      return {
+        kind: "rest",
+        names: (ends.length ? ends.map((x) => x.team) : sides).map((team) => teamName(m, team)),
+        minutes: Math.max(1, Math.ceil((latest - now) / 60_000)),
+      };
+    }
+    case "withdrawn":
+    case "review":
+    case "state":
+      return { kind: m.ineligible };
+    default:
+      return { kind: "other" };
+  }
+}
+
+/** The scheduled matches in calling order: callable ones first, each group in the database's order. */
+export function callOrder(state: Pick<DeskState, "fixtures">): DeskMatch[] {
+  const scheduled = state.fixtures.filter((m) => m.status === "scheduled");
+  return [...scheduled.filter((m) => !m.ineligible), ...scheduled.filter((m) => m.ineligible)];
+}
+
+/** The latest finished matches, newest first. */
+export const latestResults = (state: Pick<DeskState, "fixtures">) =>
+  state.fixtures.filter((m) => m.status === "finished").sort((a, b) => Date.parse(b.finished_at ?? "0") - Date.parse(a.finished_at ?? "0"));
+
+/** Games won by each side, counting only finished games under the match's rules. */
+export function gamesWon(games: Game[], rules: Rules | null): { a: number; b: number } {
+  const won = { a: 0, b: 0 };
+  if (!rules) return won;
+  for (const g of games) {
+    const w = gameWinner(g, rules);
+    if (w) won[w] += 1;
+  }
+  return won;
+}
+
+/** "Game 2 of 3": the most games a match can take (best of 2n−1). */
+export const maxGames = (rules: Rules | null) => (rules ? rules.games * 2 - 1 : 1);
+
+/** The pending score actions of one match on this device (the outbox). */
+export const pendingFor = (items: OutboxItem[], match: string) => items.filter((i) => i.args.match === match);
+
+export type ShownScore = {
+  games: Game[];
+  /** Points this device has not sent yet, per side, in the current game (PD-6). */
+  unsent: { a: number; b: number };
+  /** Every unsent action of this match (points, next game, final). */
+  waiting: number;
+  /** The actions a conflict stopped (they will not be sent). */
+  blocked: number;
+};
+
+/**
+ * PD-6: the score a scorer sees right away, the saved games plus this
+ * device's unsent points and next-game taps, in order. Blocked actions are
+ * never added: a conflict shows the saved score.
+ */
+export function shownScore(match: DeskMatch, items: OutboxItem[]): ShownScore {
+  const queue = pendingFor(items, match.id);
+  const blocked = queue.filter((i) => i.args.blocked).length;
+  const games = match.games.map((g) => ({ ...g }));
+  const unsent = { a: 0, b: 0 };
+  if (blocked) return { games, unsent, waiting: queue.length, blocked };
+  for (const item of queue) {
+    const kind = String(item.args.kind);
+    let args: { side?: "a" | "b"; delta?: number } = {};
+    try {
+      args = JSON.parse(String(item.args.payload ?? "{}"));
+    } catch {
+      args = {};
+    }
+    if (kind === "start" && !games.length) games.push({ a: 0, b: 0 });
+    else if (kind === "next") {
+      games.push({ a: 0, b: 0 });
+      unsent.a = 0;
+      unsent.b = 0;
+    } else if (kind === "point" && games.length && (args.side === "a" || args.side === "b") && (args.delta === 1 || args.delta === -1)) {
+      const g = games[games.length - 1];
+      g[args.side] = Math.max(0, g[args.side] + args.delta);
+      unsent[args.side] = Math.max(0, unsent[args.side] + args.delta);
+    }
+  }
+  return { games, unsent, waiting: queue.length, blocked };
+}
+
+/** The state of the game being played, from the shown score. */
+export function gameState(games: Game[], rules: Rules | null) {
+  const current = games.at(-1) ?? null;
+  const gameWon = current && rules ? gameWinner(current, rules) : null;
+  const matchWon = rules ? matchWinner(games, rules) : null;
+  return { current, gameWon, matchWon, index: Math.max(games.length, 1) };
+}
+
+/** A finished result the database accepts: every game won under the rules, the match decided by the last one (T3). */
+export function validResult(games: Game[], rules: Rules | null): boolean {
+  if (!rules || !games.length) return false;
+  for (let i = 0; i < games.length; i++) {
+    if (!gameWinner(games[i], rules)) return false;
+    const decided = matchWinner(games.slice(0, i + 1), rules);
+    if (decided && i < games.length - 1) return false;
+  }
+  return !!matchWinner(games, rules);
+}

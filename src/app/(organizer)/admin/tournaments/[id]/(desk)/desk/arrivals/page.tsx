@@ -1,8 +1,39 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Skeleton, SkeletonLine, SkeletonRegion } from "@/components/ui";
 import { en } from "@/lib/i18n/dictionary";
-import { ArrivalsTab } from "../../../../_desk/Tabs";
+import { requireTournamentAdmin } from "@/lib/tournament/admin";
+import type { SavedDraw } from "@/lib/tournament/draw";
+import type { RosterTeam } from "@/lib/tournament/roster";
+import { ArrivalsPanel, type RosterInfo } from "../../../../_desk/ArrivalsPanel";
+import { DeskFrame } from "../../../../_desk/DeskFrame";
 
+/**
+ * T7 step 10: Desk › Arrivals. Players and pools don't change after the draw,
+ * so they are read once here; who is here comes from the live desk (2 s).
+ */
 export const metadata: Metadata = { title: en.tournamentFlow.tabs.arrivals };
-export default function Page() {
-  return <ArrivalsTab />;
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <DeskFrame tab="arrivals">
+      <Suspense fallback={<SkeletonRegion className="flex flex-col gap-4"><Skeleton height={48} className="w-full" /><SkeletonLine width="40%" /><Skeleton height={240} className="w-full" /></SkeletonRegion>}>
+        <Roster params={params} />
+      </Suspense>
+    </DeskFrame>
+  );
+}
+
+async function Roster({ params }: { params: Promise<{ id: string }> }) {
+  const [db, { id }] = await Promise.all([requireTournamentAdmin(), params]);
+  const { data, error } = await db.rpc("admin_get_tournament_state", { p_id: id });
+  const event = data?.[0];
+  if (error || !event) notFound();
+  const pools = (event.draw as SavedDraw | null)?.pools ?? [];
+  const roster: RosterInfo[] = (event.teams as RosterTeam[]).map((team) => ({
+    id: team.id,
+    players: team.players,
+    pool: pools.find((p) => p.team_ids.includes(team.id))?.number ?? null,
+  }));
+  return <ArrivalsPanel roster={roster} />;
 }
