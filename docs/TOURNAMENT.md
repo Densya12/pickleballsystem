@@ -620,14 +620,17 @@ public snapshot are unchanged; the only T7 migration is `20261210120000_tourname
 | My tournaments | `/tournaments` | A scorer's events, each with its court ("Kapatid Cup · Court 2") |
 | Scorer | `/tournaments/[id]` (`?court=N`) | One court: big buttons, Undo, Fix score, Start game N, Send final result (PD-5–PD-8) |
 | Phone board | `/t/[code]` | "● Live · updated 7:45 PM" (details behind a tap); tabs Courts · Pools · Bracket (PD-13) |
-| TV | `/t/[code]/tv` | No controls until the mouse moves; 4 courts a page; auto-rotate on (Courts 20 s, Pools 10 s, Bracket 10 s) with Pause, paused on focus and with reduced motion; QR and short link in a corner (PD-12) |
+| TV | `/t/[code]/tv` | No controls until the mouse moves; 4 courts a page; auto-rotate on (Courts 20 s, Pools 10 s, Bracket 10 s) with Pause, paused on focus and with reduced motion; the bracket in pages that fit 1080p (T7-QA-01); QR and short link in their own column, never over a match (PD-12) |
 
 **Teams import (step 13).** The upload route (`/admin/tournaments/[id]/roster-file`) returns the
 file's tables as found (`extractSource` in `src/lib/tournament/upload/extract.ts`). The page detects
 the header, the team and player columns and the layout (`detectMapping` in
 `src/lib/tournament/upload/layout.ts`): one team per row, or one player per row where a blank team
 cell continues the team above and a team listed again is gathered. The organizer can change the
-layout and columns, then **Preview teams** (`applyMapping`). Paste and upload share one preview
+layout and columns, then **Preview teams** (`applyMapping`). A **First row is column headings**
+switch is always shown, preset from detection (`withHeader`); when no headings were recognized, the
+page shows row 1's values ("Row 1 will be a team: …"), so unfamiliar headings such as
+"Delegation, Starter One, Starter Two" don't become a team unnoticed (T7-QA-02). Paste and upload share one preview
 (`RosterPreview.tsx`): "32 teams · 64 players · 0 problems", one line per team, only rows with a
 problem or a duplicate open as fields, and **Save N teams** in the sticky footer. Save stays
 enabled and says what to fix when pressed (PD-15). The same checks (`checkRoster`, `reviewError`)
@@ -638,7 +641,18 @@ added there later with fake names.
 **Public board and TV (step 14).** `src/lib/tournament/public-board/Board.tsx` (phone shell, Live
 status, TV rotation) and `views.tsx` (court cards with the drawn court, Up next, Latest results,
 pool tables, bracket). The TV's QR is made on the server (`qrSvg`, no external service) and passed
-in. The 2-second polling and the snapshot are T5's and unchanged.
+in; it sits in a column of its own on the right, so it never covers a court, a pool or a match.
+The TV bracket is paged by `bracketPages` (T7-QA-01): rounds of up to 4 matches sit side by side (up
+to 4 rounds a page); a bigger round gets pages of 8 (4 × 2). For 16 qualifiers that is "Round of 16",
+then Quarterfinal to Final; 4–64 teams work the same way. Each bracket page shows for 10 s. The
+2-second polling and the snapshot are T5's and unchanged.
+
+**QA follow-ups (Dec 5, 2026).** Codex's report and evidence are in
+`docs/qa/tournament/QA-REPORT-2026-12-05.md` and `QA-EVIDENCE-2026-12-05/`. Fixed: T7-QA-01 (TV
+bracket pages, QR column), T7-QA-02 (headings switch), T7-QA-03 (the sync chip counts every point a
+conflict stopped, as the scorer screen's explanation does), the Teams toast now sits above the
+sticky Save footer, the T6 rehearsal (`qa/tournament/rehearsal.spec.ts`) runs on the T7 screens, and
+flake F-01 (Standings stage card locator scoped to the visible page).
 
 ## Open questions (asked to the organizers)
 

@@ -1,0 +1,831 @@
+{
+  "event": "677911e1-4517-4ea6-97f3-83ae67e24cec",
+  "pool": 48,
+  "knockout": 15,
+  "champion": "QA Team 01",
+  "ledger": [
+    {
+      "id": "226f7ae2-2cdd-4b0b-9b82-efdf7db76e37",
+      "a": "1124c999-141c-4df8-acff-1e4866b89d47",
+      "b": "1590bb74-b785-44fb-ad3d-7303b90b63c3",
+      "winner": "1590bb74-b785-44fb-ad3d-7303b90b63c3",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        },
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "2b5f162c-f9c8-4bc9-a1bc-efc7f49dbf21",
+      "a": "0dbef2d0-5212-41a4-ac2c-4c965f67c7e2",
+      "b": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "winner": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "5847fc6c-fde9-455f-ae6f-ee423b475a5e",
+      "a": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "b": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "winner": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "7ed8058a-884a-44fc-962f-9416fd3318af",
+      "a": "5074cf92-6de2-41ce-adf8-5daa663e95fd",
+      "b": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "winner": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "9510fc79-2d12-4f9a-8a15-1c57916f6ef6",
+      "a": "34ec7701-c944-4439-848a-f32eeb626fad",
+      "b": "3ab9c994-9474-4f6f-9656-fc718897985b",
+      "winner": "34ec7701-c944-4439-848a-f32eeb626fad",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "81968add-bbd3-45c6-be17-7b218374cb63",
+      "a": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "b": "77ff5dbe-c2a9-402b-a849-528d2fe3f21a",
+      "winner": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "09fe4f90-00ce-49dd-8bfd-d36c6e095a0a",
+      "a": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "b": "ca35cefa-5e9a-45ab-b0a5-8111bab24fc4",
+      "winner": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "b43e2d2d-0929-4584-ae37-3df92deacf82",
+      "a": "1cca1e58-f808-4c9a-b5a9-261362ae5dac",
+      "b": "4f771c90-92bc-424f-b1c6-5464972f9939",
+      "winner": "1cca1e58-f808-4c9a-b5a9-261362ae5dac",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "bb55fbc8-345f-44ef-8496-81b94f554a05",
+      "a": "8477a4cd-a305-4e57-b38f-6fcc93aa7be5",
+      "b": "e742ab03-80ad-4979-ac55-4b44fb75f466",
+      "winner": "e742ab03-80ad-4979-ac55-4b44fb75f466",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "3647fbdf-682c-43fb-bfac-2f5111d548d8",
+      "a": "7961e105-1523-4752-9000-6735f1fa3c0e",
+      "b": "8533ce2f-3764-4f79-b9e4-57c80342435c",
+      "winner": "8533ce2f-3764-4f79-b9e4-57c80342435c",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "b90e742b-1a07-4a5c-895e-e526f4e4baf0",
+      "a": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "b": "39eefac9-2dc3-416e-a167-40828360085b",
+      "winner": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "2b97d840-1052-4351-b472-361ea816a03b",
+      "a": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "b": "a384fb71-725b-46af-80b8-664e2874fb1e",
+      "winner": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "40bc0a73-91f3-4f54-bd60-c5a2506df94c",
+      "a": "7aa67397-ab25-47b9-9a2e-68cee16fb4df",
+      "b": "8349ce37-ad71-4a46-ba4a-189e9723449c",
+      "winner": "7aa67397-ab25-47b9-9a2e-68cee16fb4df",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "e154a92c-36cc-4a58-b6ca-08a6d0caca39",
+      "a": "854362e2-5d0a-43cc-a13f-cf567c4e37e1",
+      "b": "b3f975ec-03c9-4697-9015-2cbf87676046",
+      "winner": "854362e2-5d0a-43cc-a13f-cf567c4e37e1",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "0a2af889-0140-451d-a10e-9c78de2442c0",
+      "a": "b5f7db63-068c-4b76-a5eb-449b50456a14",
+      "b": "e13b5c85-8ec9-4236-997e-6dccbe47dad9",
+      "winner": "b5f7db63-068c-4b76-a5eb-449b50456a14",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "1ba78a0d-dd32-4f41-a5df-9a8e4e60cb5f",
+      "a": "0dbef2d0-5212-41a4-ac2c-4c965f67c7e2",
+      "b": "1590bb74-b785-44fb-ad3d-7303b90b63c3",
+      "winner": "1590bb74-b785-44fb-ad3d-7303b90b63c3",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "6cc0d7c4-9f0a-4ec2-bd34-49218b6c7eff",
+      "a": "c03ca332-e103-45c1-910e-bd117e5a5b24",
+      "b": "c82137ed-e122-4e4f-87a6-dd9c370dcdce",
+      "winner": "c03ca332-e103-45c1-910e-bd117e5a5b24",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "965adfd9-1525-4093-bcfb-96c458a4815d",
+      "a": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "b": "3ab9c994-9474-4f6f-9656-fc718897985b",
+      "winner": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "4e18c8fa-c6b5-4b66-add1-0dd7dfcd6011",
+      "a": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "b": "1124c999-141c-4df8-acff-1e4866b89d47",
+      "winner": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "0373bb39-97d7-4b4e-b4a7-fb489ba649de",
+      "a": "77ff5dbe-c2a9-402b-a849-528d2fe3f21a",
+      "b": "5074cf92-6de2-41ce-adf8-5daa663e95fd",
+      "winner": "77ff5dbe-c2a9-402b-a849-528d2fe3f21a",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "e84a0d78-37aa-4fe7-ac94-5e03b294b9b9",
+      "a": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "b": "34ec7701-c944-4439-848a-f32eeb626fad",
+      "winner": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "52f5ec8a-d7cb-499d-ab67-72e35b5036d5",
+      "a": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "b": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "winner": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "2d246b93-c311-4e9c-90d7-31e0fb969ecc",
+      "a": "e742ab03-80ad-4979-ac55-4b44fb75f466",
+      "b": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "winner": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "9ea0f254-60b5-4d9c-9c53-16cbc0d8ae6d",
+      "a": "8477a4cd-a305-4e57-b38f-6fcc93aa7be5",
+      "b": "ca35cefa-5e9a-45ab-b0a5-8111bab24fc4",
+      "winner": "ca35cefa-5e9a-45ab-b0a5-8111bab24fc4",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "6dcab46d-10ef-4976-ab17-6f6af51c8e8d",
+      "a": "4f771c90-92bc-424f-b1c6-5464972f9939",
+      "b": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "winner": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "af44494f-5fde-4665-b3e4-bdb62e49da9a",
+      "a": "1cca1e58-f808-4c9a-b5a9-261362ae5dac",
+      "b": "39eefac9-2dc3-416e-a167-40828360085b",
+      "winner": "39eefac9-2dc3-416e-a167-40828360085b",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "28417cb5-d52b-485c-ab37-e3eff99066a9",
+      "a": "7961e105-1523-4752-9000-6735f1fa3c0e",
+      "b": "8349ce37-ad71-4a46-ba4a-189e9723449c",
+      "winner": "7961e105-1523-4752-9000-6735f1fa3c0e",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "fb61bff0-f022-4cd1-b305-0bf94f67f03a",
+      "a": "8533ce2f-3764-4f79-b9e4-57c80342435c",
+      "b": "7aa67397-ab25-47b9-9a2e-68cee16fb4df",
+      "winner": "7aa67397-ab25-47b9-9a2e-68cee16fb4df",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "49dc3f49-c627-42ab-8af2-1a9cb70f84d5",
+      "a": "b3f975ec-03c9-4697-9015-2cbf87676046",
+      "b": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "winner": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "51cb7e59-04a0-4a2b-b55d-0be53ca161bf",
+      "a": "b5f7db63-068c-4b76-a5eb-449b50456a14",
+      "b": "c82137ed-e122-4e4f-87a6-dd9c370dcdce",
+      "winner": "b5f7db63-068c-4b76-a5eb-449b50456a14",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "fa2a39e3-7014-42db-a0ed-4c873093ab01",
+      "a": "854362e2-5d0a-43cc-a13f-cf567c4e37e1",
+      "b": "a384fb71-725b-46af-80b8-664e2874fb1e",
+      "winner": "a384fb71-725b-46af-80b8-664e2874fb1e",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "c72c83ed-62a2-48d6-8db8-1b58a2209769",
+      "a": "e13b5c85-8ec9-4236-997e-6dccbe47dad9",
+      "b": "c03ca332-e103-45c1-910e-bd117e5a5b24",
+      "winner": "c03ca332-e103-45c1-910e-bd117e5a5b24",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "425dcd08-61ff-432e-b5cf-3896cd93aa9e",
+      "a": "1590bb74-b785-44fb-ad3d-7303b90b63c3",
+      "b": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "winner": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "74479972-86c5-46c5-997e-39acb271dbef",
+      "a": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "b": "34ec7701-c944-4439-848a-f32eeb626fad",
+      "winner": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "a4f50fec-8fba-432c-88d5-1925b5eeffa9",
+      "a": "0dbef2d0-5212-41a4-ac2c-4c965f67c7e2",
+      "b": "1124c999-141c-4df8-acff-1e4866b89d47",
+      "winner": "0dbef2d0-5212-41a4-ac2c-4c965f67c7e2",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "c015e689-e153-4d56-aacb-c722fa402f81",
+      "a": "3ab9c994-9474-4f6f-9656-fc718897985b",
+      "b": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "winner": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "206aca33-ce4f-4fa8-8b7e-a01c3bd2fd89",
+      "a": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "b": "77ff5dbe-c2a9-402b-a849-528d2fe3f21a",
+      "winner": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "6928fa48-e271-410c-940d-15dac31edf55",
+      "a": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "b": "5074cf92-6de2-41ce-adf8-5daa663e95fd",
+      "winner": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "6c6a8254-a8f2-45d6-adc2-b78ccd856945",
+      "a": "8477a4cd-a305-4e57-b38f-6fcc93aa7be5",
+      "b": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "winner": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "7b57f4c1-c94b-451c-8e70-fe04408649cb",
+      "a": "ca35cefa-5e9a-45ab-b0a5-8111bab24fc4",
+      "b": "e742ab03-80ad-4979-ac55-4b44fb75f466",
+      "winner": "e742ab03-80ad-4979-ac55-4b44fb75f466",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "03b7c1b8-7f46-43aa-8e76-d3d809b29308",
+      "a": "39eefac9-2dc3-416e-a167-40828360085b",
+      "b": "4f771c90-92bc-424f-b1c6-5464972f9939",
+      "winner": "39eefac9-2dc3-416e-a167-40828360085b",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "cf4a3b07-1ac3-4e8f-8737-f37688e522ca",
+      "a": "1cca1e58-f808-4c9a-b5a9-261362ae5dac",
+      "b": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "winner": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "7ededb5e-42a1-4f49-ac01-bb209bd79b53",
+      "a": "7961e105-1523-4752-9000-6735f1fa3c0e",
+      "b": "7aa67397-ab25-47b9-9a2e-68cee16fb4df",
+      "winner": "7aa67397-ab25-47b9-9a2e-68cee16fb4df",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "267ee650-97d4-4fcc-bab5-f58b5126d6fa",
+      "a": "854362e2-5d0a-43cc-a13f-cf567c4e37e1",
+      "b": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "winner": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "83df8caa-9a53-408b-965e-c14b725b8712",
+      "a": "8349ce37-ad71-4a46-ba4a-189e9723449c",
+      "b": "8533ce2f-3764-4f79-b9e4-57c80342435c",
+      "winner": "8533ce2f-3764-4f79-b9e4-57c80342435c",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "841d65fc-7d4a-4721-9fcd-fe9d05016c5c",
+      "a": "a384fb71-725b-46af-80b8-664e2874fb1e",
+      "b": "b3f975ec-03c9-4697-9015-2cbf87676046",
+      "winner": "a384fb71-725b-46af-80b8-664e2874fb1e",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "42a1b00c-d1b6-42c4-b92e-864040aec462",
+      "a": "b5f7db63-068c-4b76-a5eb-449b50456a14",
+      "b": "c03ca332-e103-45c1-910e-bd117e5a5b24",
+      "winner": "c03ca332-e103-45c1-910e-bd117e5a5b24",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "4b54a784-3bc3-4c83-b7cf-30ccc9e92ebe",
+      "a": "c82137ed-e122-4e4f-87a6-dd9c370dcdce",
+      "b": "e13b5c85-8ec9-4236-997e-6dccbe47dad9",
+      "winner": "c82137ed-e122-4e4f-87a6-dd9c370dcdce",
+      "stage": "pool",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "0e94d274-cf11-4562-aeaf-2e3ef3dd68a9",
+      "a": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "b": "b5f7db63-068c-4b76-a5eb-449b50456a14",
+      "winner": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "2588eb66-6171-4024-a2a7-80c98edf3485",
+      "a": "c03ca332-e103-45c1-910e-bd117e5a5b24",
+      "b": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "winner": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "35f0acf2-d87e-470c-a403-1914ae248ff8",
+      "a": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "b": "1590bb74-b785-44fb-ad3d-7303b90b63c3",
+      "winner": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "336ab977-cc4a-4a31-a3d8-bf7c4c820011",
+      "a": "7aa67397-ab25-47b9-9a2e-68cee16fb4df",
+      "b": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "winner": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "4f80fcbf-88ae-46e9-a688-2b3b3aecece1",
+      "a": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "b": "e742ab03-80ad-4979-ac55-4b44fb75f466",
+      "winner": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "45ce12ba-0e4d-41ad-8173-c88ebc296e50",
+      "a": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "b": "a384fb71-725b-46af-80b8-664e2874fb1e",
+      "winner": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "c41ccba9-cbe2-4d54-a694-8d8d9a599b70",
+      "a": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "b": "8533ce2f-3764-4f79-b9e4-57c80342435c",
+      "winner": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "cb8b2c3f-1321-4686-867a-b685e3f6d15e",
+      "a": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "b": "39eefac9-2dc3-416e-a167-40828360085b",
+      "winner": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "stage": "round_16",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "03f67e9a-4749-42a5-8ea8-57a000063228",
+      "a": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "b": "2fad5fb1-ab35-45ed-9675-2fa409de9f89",
+      "winner": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "stage": "quarterfinal",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "4469709c-9f32-4d76-82bf-49f86bd13b19",
+      "a": "2b3aae3a-3531-4985-8ba8-13ed912e806b",
+      "b": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "winner": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "stage": "quarterfinal",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "a4e6fd95-d4c9-4377-859c-52dcd84bb27c",
+      "a": "16945eb1-02e2-4b35-bccf-5e3f4c5aeaae",
+      "b": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "winner": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "stage": "quarterfinal",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "721cd348-f092-42b0-bfe8-0bb017220a4a",
+      "a": "9954e4d1-a065-4fa0-92f0-337476fa6ce0",
+      "b": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "winner": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "stage": "quarterfinal",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "62c1af29-da22-4966-b4c4-f1bdb59dc87b",
+      "a": "5ed700ab-164b-4b00-a225-a2f10abfaf5f",
+      "b": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "winner": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "stage": "semifinal",
+      "games": [
+        {
+          "a": 0,
+          "b": 3
+        }
+      ]
+    },
+    {
+      "id": "b962f97e-3fc4-4f91-9254-d50687e44ebd",
+      "a": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "b": "4da5ee79-9434-4b05-be4a-1838123584e3",
+      "winner": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "stage": "semifinal",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    },
+    {
+      "id": "2df30ae5-c701-4d8d-87a4-250d98308280",
+      "a": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "b": "9668c98e-6482-4ee6-b22a-a9c2ab9fc197",
+      "winner": "496446fb-dce5-44e6-b923-e053aa06b8b9",
+      "stage": "final",
+      "games": [
+        {
+          "a": 3,
+          "b": 0
+        }
+      ]
+    }
+  ]
+}

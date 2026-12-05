@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Input, Notice } from "@/components/ui";
+import { Button, Input, Notice, Toggle } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import type { RosterTeam } from "@/lib/tournament/roster";
-import { applyMapping, columns, detectMapping, type Layout, type Mapping } from "@/lib/tournament/upload/layout";
+import { applyMapping, columns, detectMapping, firstRow, withHeader, type Layout, type Mapping } from "@/lib/tournament/upload/layout";
 import type { Extracted, Grid } from "@/lib/tournament/upload/tabular";
 import { UPLOAD_LIMITS, type UploadRow } from "@/lib/tournament/upload/types";
 import { importUploadedRosterAction } from "./actions";
@@ -27,6 +27,8 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved }: { tourn
   const requestRef = useRef<AbortController | null>(null);
   const [found, setFound] = useState<Extracted | null>(null);
   const [mappings, setMappings] = useState<Mapping[]>([]);
+  // The heading row each table was detected with (null: none found), for the headings switch (T7-QA-02).
+  const [detected, setDetected] = useState<(number | null)[]>([]);
   const [preview, setPreview] = useState<{ rows: UploadRow[]; key: number } | null>(null);
   const [mappingError, setMappingError] = useState("");
   const [reading, setReading] = useState(false);
@@ -55,7 +57,8 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved }: { tourn
       if (controller.signal.aborted) return;
       if (response.ok && result.grids && result.loose) {
         setFound({ grids: result.grids, loose: result.loose });
-        setMappings(result.grids.map(detectMapping));
+        const found = result.grids.map(detectMapping);
+        setMappings(found); setDetected(found.map((x) => x.header));
         // Only loose text (no table): nothing to map, straight to the preview.
         if (!result.grids.length) setPreview({ rows: result.loose, key: Date.now() });
       } else setError(result.error ?? u.failed);
@@ -90,7 +93,7 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved }: { tourn
             <p className="text-sm text-muted">{m.columnsHint}</p>
           </div>
           {found.grids.map((grid, i) => (
-            <MappingFields key={i} grid={grid} mapping={mappings[i]} title={found.grids.length > 1 ? u.source(grid.source) || m.theList : null} onChange={(next) => remap(i, next)} />
+            <MappingFields key={i} grid={grid} mapping={mappings[i]} detected={detected[i] ?? null} title={found.grids.length > 1 ? u.source(grid.source) || m.theList : null} onChange={(next) => remap(i, next)} />
           ))}
           {found.loose.length > 0 && <p className="text-sm text-secondary">{m.looseText(found.loose.length)}</p>}
           {mappingError && <Notice kind="error">{mappingError}</Notice>}
@@ -111,16 +114,27 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved }: { tourn
 }
 
 /** One table's mapping: what a row is, the team column, the player columns, and what's left out. */
-function MappingFields({ grid, mapping, title, onChange }: { grid: Grid; mapping: Mapping; title: string | null; onChange: (m: Mapping) => void }) {
+function MappingFields({ grid, mapping, detected, title, onChange }: { grid: Grid; mapping: Mapping; detected: number | null; title: string | null; onChange: (m: Mapping) => void }) {
   const { tournamentTeams: m } = useT();
   const id = useId();
   const cols = columns(grid, mapping.header);
+  const first = firstRow(grid);
+  const firstValues = first === null ? "" : grid.rows[first].cells.map((c) => c.text.trim()).filter(Boolean).join(" · ");
   const unused = cols.filter((c) => c.index !== mapping.team && !mapping.players.includes(c.index)).map((c) => c.label);
   const togglePlayer = (index: number, on: boolean) =>
     onChange({ ...mapping, players: on ? [...mapping.players, index] : mapping.players.filter((p) => p !== index) });
   return (
     <div className="flex flex-col gap-4" data-mapping={mapping.layout}>
       {title && <h4 className="font-semibold">{title}</h4>}
+      {/* T7-QA-02: always say whether the first row is headings; preset from detection. */}
+      <Toggle label={m.headerLabel} description={m.headerHint} checked={mapping.header !== null}
+        onCheckedChange={(on) => onChange(withHeader(grid, mapping, on, detected))} />
+      {/* When no headings were found, show the row in question so the organizer sees what would become a team. */}
+      {detected === null && first !== null && (
+        <p className="text-sm text-secondary [overflow-wrap:anywhere]">
+          {mapping.header === null ? m.firstRowTeam(first + 1, firstValues) : m.firstRowHeadings(first + 1, firstValues)}
+        </p>
+      )}
       {mapping.header === null && <p className="text-sm text-secondary">{m.noHeader}</p>}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium text-secondary">{m.rowIs}</legend>

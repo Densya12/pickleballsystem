@@ -1,0 +1,208 @@
+
+> open-play-queue@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:49404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49441) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49445) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 123 tests using 3 workers
+
+(node:49486) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49487) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    3 [mobile-chromium] › e2e/add-players.spec.ts:135:1 › Courts: Games & standings › at the top right (also still in More) (4.3s)
+  ✓    2 [mobile-chromium] › e2e/add-players.spec.ts:158:1 › a free session: Courts · Queue · [+] · More (4.7s)
+  ✓    4 [mobile-chromium] › e2e/appearance-archive.spec.ts:77:1 › Settings › Appearance: Dark survives a reload with no light flash; System follows the device (6.3s)
+  ✓    1 [mobile-chromium] › e2e/add-players.spec.ts:45:1 › the + opens Add players: Walk-in adds to the queue, Show QR opens the QR; Escape returns focus to the + (13.9s)
+  ✓    7 [mobile-chromium] › e2e/auth.spec.ts:17:3 › signed-out visitor › visiting / redirects to /login (180ms)
+  ✓    8 [mobile-chromium] › e2e/auth.spec.ts:24:3 › signed-out visitor › private pages redirect to /login and remember where to return (101ms)
+  ✓    9 [mobile-chromium] › e2e/auth.spec.ts:29:3 › signed-out visitor › /login: the wordmark, one main button (Google), email one tap away, legal links (111ms)
+  ✓   10 [mobile-chromium] › e2e/auth.spec.ts:46:3 › signed-out visitor › the email flow reaches Check your email, and back keeps the address (409ms)
+  ✓   11 [mobile-chromium] › e2e/auth.spec.ts:62:3 › signed-out visitor › /login?error=link shows the link alert, then Send a new email link opens email (124ms)
+  ✓   12 [mobile-chromium] › e2e/auth.spec.ts:72:3 › signed-out visitor › /login?error=auth (Google didn't finish) shows a general message, not the link one (155ms)
+  ✓   13 [mobile-chromium] › e2e/auth.spec.ts:88:5 › signed-out visitor › sheet buttons are on screen and not covered at 360x640 (921ms)
+  ✓   14 [mobile-chromium] › e2e/auth.spec.ts:88:5 › signed-out visitor › sheet buttons are on screen and not covered at 390x844 (927ms)
+  ✓   15 [mobile-chromium] › e2e/auth.spec.ts:88:5 › signed-out visitor › sheet buttons are on screen and not covered at 844x390 (949ms)
+  ✓   16 [mobile-chromium] › e2e/auth.spec.ts:98:3 › signed-out visitor › with the keyboard open (short viewport), the email button stays in view (181ms)
+  ✓   17 [mobile-chromium] › e2e/auth.spec.ts:110:3 › signed-out visitor › an unsafe next value is ignored (89ms)
+  ✓   18 [mobile-chromium] › e2e/auth.spec.ts:115:3 › signed-out visitor › the design system stays public (96ms)
+  ✓   19 [mobile-chromium] › e2e/auth.spec.ts:124:5 › signed-out visitor › /terms loads signed out, with the draft line and a way back (150ms)
+  ✓   20 [mobile-chromium] › e2e/auth.spec.ts:124:5 › signed-out visitor › /privacy loads signed out, with the draft line and a way back (145ms)
+  ✓    5 [mobile-chromium] › e2e/appearance-archive.spec.ts:138:1 › dark theme: players' switch persists; hero surfaces stay dark; contrast on Home, Courts, Queue, My place, Standings (20.6s)
+  ✓    6 [mobile-chromium] › e2e/appearance-archive.spec.ts:245:1 › archive from Home with Undo; restore from Settings › Archived sessions; the summary's Archive and Restore (16.2s)
+  ✓   21 [mobile-chromium] › e2e/balanced.spec.ts:9:1 › Balanced teams: Settings and More list it after Mixed; levels 4, 2, 3, 3 play 4+2 vs 3+3 (9.8s)
+  ✓   24 [mobile-chromium] › e2e/brand.spec.ts:36:1 › Taglish: the sign-in headline and Terms/Privacy (422ms)
+  ✓   22 [mobile-chromium] › e2e/balanced.spec.ts:50:1 › a player picking a level sees what each level means, wrapped at 360 px (4.4s)
+  ✓   25 [mobile-chromium] › e2e/checkin-limits.spec.ts:10:1 › duplicate names at check-in, the walk-in warning, and 'New' on the Queue tab (10.5s)
+  ✓   23 [mobile-chromium] › e2e/brand.spec.ts:16:1 › the old name 'Open Play Queue' appears nowhere in the rendered UI (13.2s)
+  ✓   28 [mobile-chromium] › e2e/design-system.spec.ts:3:1 › design system page shows its heading and the v5 components (86ms)
+  ✓   26 [mobile-chromium] › e2e/courts-alerts.spec.ts:23:1 › player Courts: who plays, who's next, holds, and 'You', live within 2 seconds (16.3s)
+  ✓   30 [mobile-chromium] › e2e/fewer-steps.spec.ts:24:1 › club QR: prints, opens the live session, says when nothing is live, and can be replaced (6.8s)
+  ✓   31 [mobile-chromium] › e2e/fewer-steps.spec.ts:87:1 › Repeat last: the last session again in two taps (4.5s)
+  ✓   27 [mobile-chromium] › e2e/courts-alerts.spec.ts:143:1 › Tagatawag reads each new call once, and stays silent when off (also after a reload) (20.1s)
+  ✓   32 [mobile-chromium] › e2e/fewer-steps.spec.ts:132:1 › Undo: finishing a game by mistake is undone and the queue is back as before (11.9s)
+  ✓   33 [mobile-chromium] › e2e/fewer-steps.spec.ts:161:1 › a returning player checks in with one tap: Join as … (9.9s)
+  ✓   35 [mobile-chromium] › e2e/invite-only.spec.ts:29:1 › not on the list: the invite-only screen (no form); after being added, they create a club (3.7s)
+  ✓   34 [mobile-chromium] › e2e/fewer-steps.spec.ts:195:1 › a walk-in can't be added without a payment choice (4.5s)
+  ✓   36 [mobile-chromium] › e2e/invite-only.spec.ts:48:1 › 360x640: the screen fits, and Sign out works (1.4s)
+  ✓   37 [mobile-chromium] › e2e/invite-only.spec.ts:58:1 › an existing organizer is unaffected, even after leaving the list (their club stays) (3.5s)
+  ✓   38 [mobile-chromium] › e2e/invite-only.spec.ts:69:1 › joining a club by invite link works without the allowlist (4.8s)
+  ✓   39 [mobile-chromium] › e2e/language.spec.ts:9:1 › organizer: Settings › Language switches to Taglish, survives a reload, and back to English (3.9s)
+  ✓   40 [mobile-chromium] › e2e/language.spec.ts:41:1 › player: the EN | TL switch on check-in, kept after reload, separate from the organizer's phone (6.8s)
+  ✓   29 [mobile-chromium] › e2e/dry-run.spec.ts:13:1 › dry run: a full session from members and phones to the summary and CSV (55.5s)
+  ✓   42 [mobile-chromium] › e2e/match-log.spec.ts:25:1 › organizer corrects a game in Games & standings; a player sees the standings update (11.5s)
+
+Tap -> "You're up" on each phone:
+Player 01   1744 ms  (Court 1: Call)
+Player 02   1704 ms  (Court 1: Call)
+Player 03   1748 ms  (Court 1: Call)
+Player 04   1752 ms  (Court 1: Call)
+Player 05    887 ms  (Court 2: Call)
+Player 06    887 ms  (Court 2: Call)
+Player 07    891 ms  (Court 2: Call)
+Player 08    895 ms  (Court 2: Call)
+Player 09    574 ms  (Court 1: Done)
+Player 10    572 ms  (Court 1: Done)
+
+  ✓   41 [mobile-chromium] › e2e/load.spec.ts:19:1 › 10 phones: every player sees 'You're up' within 5 seconds of the call (18.0s)
+  ✓   45 [mobile-chromium] › e2e/matchmaking.spec.ts:162:1 › Settings › club defaults: Same level says courts may wait, in English and Taglish (3.2s)
+  ✓   44 [mobile-chromium] › e2e/matchmaking.spec.ts:143:1 › Same level with no group: the court says so; Call mixed plays queue order once (9.3s)
+  ✓   43 [mobile-chromium] › e2e/matchmaking.spec.ts:38:1 › Mixed: levels, the next group and why, teams, Who won by side, team swap, level change, preset in More (14.0s)
+  ✓   46 [mobile-chromium] › e2e/matchmaking.spec.ts:180:1 › Keeps queue order: a later arrival in the next group never shows above an earlier player (11.8s)
+  ✓   49 [mobile-chromium] › e2e/new-session-errors.spec.ts:18:3 › New session on 360x640: live notice up front, BR1 refusal and field errors in view (5.2s)
+  ✓   47 [mobile-chromium] › e2e/members.spec.ts:7:1 › members: add, search, edit; a walk-in from members; save a player as a member (or link) (14.8s)
+  ✓   50 [mobile-chromium] › e2e/new-session-errors.spec.ts:18:3 › New session on Pixel 7: live notice up front, BR1 refusal and field errors in view (5.1s)
+  ✓   51 [mobile-chromium] › e2e/offline-nav.spec.ts:8:1 › offline: tab bar, Home, Games & standings, the + sheet's Show QR and Walk-in, and More links don't leave the app (12.8s)
+  ✓   52 [mobile-chromium] › e2e/offline.spec.ts:7:1 › offline: a finished game and a walk-in are saved, then applied exactly once (10.6s)
+  ✓   48 [mobile-chromium] › e2e/mobile-responsive.spec.ts:44:1 › phones 320–844 px, English and Taglish: no sideways scroll, last items above the tab bar, sheets' last buttons reachable (28.7s)
+  ✓   55 [mobile-chromium] › e2e/organizer-invites.spec.ts:124:1 › a non-admin gets the normal not-found page on /admin, and no Admin row (2.9s)
+  ✓   54 [mobile-chromium] › e2e/organizer-invites.spec.ts:86:1 › revoke, add and remove on /admin; a revoked link is turned off (360x640) (9.2s)
+  ✓   53 [mobile-chromium] › e2e/organizer-invites.spec.ts:44:1 › admin makes a link; a new organizer opens it signed out, continues and creates a club; the link is then used (13.6s)
+  ✓   57 [mobile-chromium] › e2e/payment-method.spec.ts:17:1 › Settings › Club details › Payment: method, Other name, account, cash accepted; the old page redirects (4.4s)
+  ✓   58 [mobile-chromium] › e2e/payment-method.spec.ts:68:1 › a player pays with Maya; no cash choices; nothing says GCash anywhere (9.0s)
+  ✓   56 [mobile-chromium] › e2e/outbox-conflict.spec.ts:8:1 › offline Remove of a player who was called meanwhile: 'Not sent' with the reason, then Discard (16.2s)
+  ✓   60 [mobile-chromium] › e2e/payments.spec.ts:170:1 › a free session has no payment step (3.8s)
+  ✓   59 [mobile-chromium] › e2e/payments.spec.ts:46:1 › pay first: GCash (to check) gets called, cash is held until received on Payments (16.3s)
+  ✓   62 [mobile-chromium] › e2e/players.spec.ts:122:1 › an anonymous player is not an organizer (5.7s)
+  ✓   61 [mobile-chromium] › e2e/players.spec.ts:42:1 › a player checks in by link, gets called, swaps out, pauses, leaves, rejoins, and sees the end (17.2s)
+  ✓   64 [mobile-chromium] › e2e/queue.spec.ts:70:3 › queue engine, Courts and Queue tabs › winners stay: pick 2 winners; after 2 wins in a row all four go off (12.9s)
+  ✓   63 [mobile-chromium] › e2e/queue.spec.ts:10:3 › queue engine, Courts and Queue tabs › all off: 2 courts, 9 walk-ins, call, finish, pause, remove, end (19.3s)
+  ✓   66 [mobile-chromium] › e2e/queue.spec.ts:136:3 › queue engine, Courts and Queue tabs › QR page and the public /j link (6.2s)
+  ✓   65 [mobile-chromium] › e2e/queue.spec.ts:102:3 › queue engine, Courts and Queue tabs › NF9: an action in one browser shows in another within 2 seconds (11.0s)
+  ✓   67 [mobile-chromium] › e2e/realtime-payloads.spec.ts:63:1 › Realtime payloads never carry display_token, device_id or user_id (1.6s)
+  ✓   68 [mobile-chromium] › e2e/realtime-payloads.spec.ts:138:1 › NF14: Realtime never gives a player another player's payment or reference (2.1s)
+  ✓   71 [mobile-chromium] › e2e/responsive-shell.spec.ts:183:1 › tablet: the + sheet stays a bottom sheet, at most 560 px wide and centered (5.3s)
+  ✓   70 [mobile-chromium] › e2e/responsive-shell.spec.ts:99:1 › desktop sidebar: club items, the live session block, + Add players and N, Session settings; dialogs close with Escape and return focus (8.6s)
+  ✓   73 [mobile-chromium] › e2e/roster-upload.spec.ts:41:1 › T1b/T7: a 32-team XLSX (one team per row) previews one line each and saves exact names; no template downloads (3.2s)
+  ✓   74 [mobile-chromium] › e2e/roster-upload.spec.ts:67:1 › T7 step 13: a made-up master list, one player per row with merged team cells, is detected; the mapping can be changed (2.3s)
+  ✓   75 [mobile-chromium] › e2e/roster-upload.spec.ts:92:1 › T7 step 13: a CSV with the organizer's own headings (Barangay, Captain, Partner) and other columns (2.2s)
+  ✓   76 [mobile-chromium] › e2e/roster-upload.spec.ts:113:46 › T1b: docx table retains names and associations (1.4s)
+  ✓   77 [mobile-chromium] › e2e/roster-upload.spec.ts:113:46 › T1b: pdf table retains names and associations (3.2s)
+  ✓   69 [mobile-chromium] › e2e/responsive-shell.spec.ts:46:1 › no horizontal scroll at 360–1440 px; the tab bar on phones and tablets, the sidebar on desktop; player pages stay a centered column (22.9s)
+  ✓   72 [mobile-chromium] › e2e/responsive-shell.spec.ts:201:1 › screenshots: Home, Courts and Settings, light and dark, at 390x844, 768x1024 and 1440x900 (16.1s)
+  ✓   78 [mobile-chromium] › e2e/roster-upload.spec.ts:138:1 › T1b: duplicates need the tick; any edit or a new file clears it (3.7s)
+  ✓   79 [mobile-chromium] › e2e/roster-upload.spec.ts:159:1 › T1b: missing names and the 64-team limit are said on Save; unreadable and scanned files leave the roster intact (2.3s)
+  ✓   80 [mobile-chromium] › e2e/roster-upload.spec.ts:185:1 › T1b: server rejects stale previews and uploads after draw confirmation; the template route is gone (2.4s)
+  ✓   81 [mobile-chromium] › e2e/roster-upload.spec.ts:210:1 › T1b: regular organizers cannot use the extraction endpoint (2.1s)
+  ✓   84 [mobile-chromium] › e2e/sessions.spec.ts:19:3 › sessions (organizer) › create and start a session, see it live on Home, end it, find it under Past (5.0s)
+  ✓   82 [mobile-chromium] › e2e/rotation.spec.ts:8:1 › singles with 2 players: Done calls them again (Game 2, banner); then Winners stay from More (6.8s)
+  ✓   83 [mobile-chromium] › e2e/session-tabs.spec.ts:7:1 › session tab bar: Courts, Queue, Payments (with badge), More, and the old /live URL (6.7s)
+  ✓   86 [mobile-chromium] › e2e/sessions.spec.ts:146:3 › sessions (organizer) › form errors show inline and keep what was typed (3.0s)
+  ✓   87 [mobile-chromium] › e2e/sessions.spec.ts:166:3 › sessions (organizer) › a draft can be deleted after confirming (3.3s)
+  ✓   89 [mobile-chromium] › e2e/sessions.spec.ts:206:3 › sessions (signed out) › session pages redirect to /login (110ms)
+  ✓   85 [mobile-chromium] › e2e/sessions.spec.ts:100:3 › sessions (organizer) › save a draft, start it from Home, and a second live session is refused (BR1) (7.5s)
+  ✓   88 [mobile-chromium] › e2e/sessions.spec.ts:181:3 › sessions (organizer) › staff of another club get not-found for a session (5.2s)
+  ✓   90 [mobile-chromium] › e2e/singles.spec.ts:5:1 › singles: a doubles court and a singles court in winners stay (15.5s)
+  ✓   92 [mobile-chromium] › e2e/sit-out.spec.ts:77:1 › the organizer taps a staying chip, then Send to line (English and Taglish) (12.5s)
+  ✓   91 [mobile-chromium] › e2e/sit-out.spec.ts:51:1 › the winner taps Sit out on their phone: back in line, and the court shows Call 3 (13.5s)
+  ✓   94 [mobile-chromium] › e2e/skeleton.spec.ts:195:3 › skeleton loading › Courts: the skeleton on a slow first load, then the lime ring when a new game starts (7.6s)
+  ✓   96 [mobile-chromium] › e2e/t7-courts.spec.ts:34:1 › Arrivals search, filter and Undo; Courts says why by name, chooses another match and cancels a call (2.0s)
+  ✓   97 [mobile-chromium] › e2e/t7-courts.spec.ts:95:1 › scorer screen in landscape: the two big buttons sit side by side and nothing scrolls sideways (1.5s)
+  ✓   98 [mobile-chromium] › e2e/t7-courts.spec.ts:120:1 › "+ New" on the tournaments list opens a short sheet; its error appears by the field after Create (988ms)
+  ✓   99 [mobile-chromium] › e2e/t7-patterns.spec.ts:38:1 › B: the top bar stays with Back; a small title and a hairline after scrolling; Save stays at the bottom (2.7s)
+  ✓   95 [mobile-chromium] › e2e/skeleton.spec.ts:224:3 › skeleton loading › no delay: the skeleton never appears; a Realtime update on Courts keeps the content (19.0s)
+CLS (1 s data delay): Courts 0.0000, Home 0.0000; largest skeleton→content offset: Courts 0px, Home 0px
+  ✓   93 [mobile-chromium] › e2e/skeleton.spec.ts:103:3 › skeleton loading › throttled: Courts, Queue, Payments, Home and My place show skeletons, then content; CLS on Courts and Home (23.5s)
+  ✓  101 [mobile-chromium] › e2e/t7-patterns.spec.ts:145:1 › C: New member keeps Save at the bottom, focuses a missing name, and Members says it's saved (3.3s)
+  ✓  100 [mobile-chromium] › e2e/t7-patterns.spec.ts:76:1 › C + D: Club details takes +63 numbers, says Saved by the button, and takes you to errors (8.3s)
+  ✓  104 [mobile-chromium] › e2e/t7-tournament-desk.spec.ts:182:1 › a draft's home asks for teams, then for the draw; the desk tabs don't exist before the draw (1.9s)
+  ✓  103 [mobile-chromium] › e2e/t7-tournament-desk.spec.ts:137:1 › Standings: /advancement?match= opens that match; #bracket lands clear of the top bar; the sidebar shows the event on desktop (3.7s)
+  ✘  105 [mobile-chromium] › e2e/tournament-advancement.spec.ts:41:1 › T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry (1.8s)
+(node:53914) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  102 [mobile-chromium] › e2e/t7-tournament-desk.spec.ts:35:1 › home: the stage and Next card follow the saved data; tabs, Back labels and Setup's forms (7.5s)
+  ✓  107 [mobile-chromium] › e2e/tournament-advancement.spec.ts:100:1 › T4: concurrent bracket confirmation and semifinal finalization create one downstream contest (2.5s)
+  ✓  109 [mobile-chromium] › e2e/tournament-desk.spec.ts:99:1 › T3: competing calls and score revisions are serialized; conflicts stop offline replay without losing saved score (5.2s)
+  ✓  106 [mobile-chromium] › e2e/tournament-advancement.spec.ts:80:1 › T4: withdrawal impact is editable and atomic; stale reviews and unauthorized access are denied (8.8s)
+  ✓  108 [mobile-chromium] › e2e/tournament-desk.spec.ts:33:1 › T3: phone desk configures, checks arrival, calls; two scorer devices sync, persist, replay offline, finalize and correct (8.3s)
+  ✓  111 [mobile-chromium] › e2e/tournament-drafts.spec.ts:128:1 › D44: regular organizer cannot open tournament list or guessed draft (3.1s)
+  ✓  112 [mobile-chromium] › e2e/tournament-drafts.spec.ts:136:1 › D44: stale desk edits require a reload and cannot overwrite a newer draft (1.8s)
+  ✓  114 [mobile-chromium] › e2e/tournament-draw.spec.ts:111:1 › T2: 30 teams give six pools of four and two of three, with idle rounds (2.9s)
+  ✓  113 [mobile-chromium] › e2e/tournament-draw.spec.ts:57:1 › T2: 32-team manual/random previews preserve roster; confirm locks, saves 8 pools/48 fixtures, and survives reload (5.2s)
+  ✓  110 [mobile-chromium] › e2e/tournament-drafts.spec.ts:5:1 › D44: clubless admin saves a private draft, previews and corrects an atomic roster import (11.1s)
+  ✓  115 [mobile-chromium] › e2e/tournament-draw.spec.ts:129:1 › T2: stale preview refuses confirmation and preserves the roster (3.7s)
+  ✓  116 [mobile-chromium] › e2e/tournament-draw.spec.ts:152:1 › T2: concurrent exact confirmations and retries produce one six-fixture schedule (4.0s)
+  ✓  117 [mobile-chromium] › e2e/tournament-draw.spec.ts:181:1 › T2: regular organizer cannot open a draw page (2.8s)
+  ✓  120 [mobile-chromium] › e2e/tournament-public-board.spec.ts:153:1 › T5/T7: eight-pool TV rotation and Pause, isolation, name opt-in and public stale response protection (5.5s)
+  ✓  119 [mobile-chromium] › e2e/tournament-public-board.spec.ts:123:1 › T5: T4 qualifiers, knockout bye, third place, champion and administrative scores remain authoritative (9.0s)
+T5 accepted RPC response → public render latency (ms): [{"screen":"phone","ms":1786},{"screen":"tv","ms":1786},{"screen":"phone","ms":1784},{"screen":"tv","ms":1784}]
+  ✓  118 [mobile-chromium] › e2e/tournament-public-board.spec.ts:51:1 › T5: two scorers, signed-out phone/TV live points, correction, game transition, results, reconnect and unpublish (19.1s)
+  ✓  121 [mobile-chromium] › e2e/wait-for-call.spec.ts:32:1 › Wait for me, All off: Done leaves the court empty with Call; the phone rings only at Call; Ready to call (14.0s)
+  ✓  122 [mobile-chromium] › e2e/wait-for-call.spec.ts:90:1 › Wait for me, Winners stay: winners stay as 'staying', Call 2 fills the other side; the More setting (15.6s)
+  ✓  123 [mobile-chromium] › e2e/winners-few-waiting.spec.ts:8:1 › winners stay, 5 players on doubles: the waiting player, both losers and one winner play next (9.1s)
+
+
+  1) [mobile-chromium] › e2e/tournament-advancement.spec.ts:41:1 › T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('[data-stage="confirm_knockout"]')
+    Expected substring: "Pool play is done."
+    Error: strict mode violation: locator('[data-stage="confirm_knockout"]') resolved to 2 elements:
+        1) <div data-stage="confirm_knockout" class="flex flex-col gap-3 rounded-group bg-surface p-4">…</div> aka getByRole('main').getByText('Pool play is done.Confirm')
+        2) <div data-stage="confirm_knockout" class="flex flex-col gap-3 rounded-group bg-surface p-4">…</div> aka getByText('Pool play is done.Confirm').nth(1)
+
+    Call log:
+      - Expect "toContainText" locator('[data-stage="confirm_knockout"]') with timeout 5000ms
+      - waiting for locator('[data-stage="confirm_knockout"]')
+
+
+      41 | test('T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry',async({page,browser})=>{
+      42 |  test.setTimeout(100_000);await page.setViewportSize({width:390,height:844});const {email,id}=await setup(page);
+    > 43 |  await expect(page.locator('[data-stage="confirm_knockout"]')).toContainText('Pool play is done.');
+         |                                                                ^
+      44 |  await confirmRules(page,id,'Dummy organizer rules reviewed',async()=>{
+      45 |   await page.getByText('Scoring by stage',{exact:true}).click();await page.getByLabel('Stage',{exact:true}).first().selectOption('final');await page.getByLabel('Points to win',{exact:true}).fill('3');await page.getByLabel('Winning margin',{exact:true}).fill('1');await page.getByLabel('Games needed to win',{exact:true}).fill('1');await page.getByLabel('Point format',{exact:true}).selectOption('rally');await page.getByRole('button',{name:'Set stage scoring'}).click();
+      46 |  });
+        at /Users/kenjiro/pilaball-qa/e2e/tournament-advancement.spec.ts:43:64
+
+    Error Context: test-results/tournament-advancement-T4--71860--and-idempotent-final-retry-mobile-chromium/error-context.md
+
+  1 failed
+    [mobile-chromium] › e2e/tournament-advancement.spec.ts:41:1 › T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry 
+  122 passed (5.3m)

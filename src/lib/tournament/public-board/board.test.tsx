@@ -4,7 +4,7 @@ import type { PublicBoard, PublicMatch } from "./types";
 
 const state = vi.hoisted(() => ({ delayed: false, checkedAt: null as number | null }));
 vi.mock("./useBoard", () => ({ useBoard: (_code: string, initial: unknown) => ({ board: initial, delayed: state.delayed, checkedAt: state.checkedAt, refresh: vi.fn() }) }));
-import { TournamentBoard, tvSlides } from "./Board";
+import { bracketPages, TournamentBoard, tvSlides } from "./Board";
 
 const match = (ref: string, a: string, b: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
   ref, a, b, stage: "pool", pool: 1, round: 1, court: null, status: "scheduled", games: [], rules: { points: 11, margin: 2, games: 1 },
@@ -37,6 +37,48 @@ describe("tvSlides (PD-12)", () => {
     expect(slides[0].items[0]).toBe(1);
     const withBracket = tvSlides(board({ bracket: [{ ref: "b", round: 1, position: 1, stage: "final", a: "n", b: "e", winner: null, match: null, bye: false, settled: false, source_a: {}, source_b: {}, director_reviewed: false }] }));
     expect(withBracket.at(-1)!.view).toBe("bracket");
+  });
+});
+
+/** A single-elimination bracket for `size` slots (a power of two), with an optional third-place match. */
+function bracket(size: number, third = false): PublicBoard["bracket"] {
+  const out: PublicBoard["bracket"] = [];
+  const names: Record<number, string> = { 2: "final", 4: "semifinal", 8: "quarterfinal" };
+  for (let round = 1, matches = size / 2; matches >= 1; round++, matches /= 2) {
+    for (let position = 1; position <= matches; position++) {
+      out.push({ ref: `r${round}-${position}`, round, position, stage: names[matches * 2] ?? `round_of_${matches * 2}`, a: null, b: null, winner: null, match: null, bye: false, settled: false, source_a: {}, source_b: {}, director_reviewed: false });
+    }
+    if (matches === 1 && third) out.push({ ref: `r${round}-third`, round, position: 2, stage: "third_place", a: null, b: null, winner: null, match: null, bye: false, settled: false, source_a: {}, source_b: {}, director_reviewed: false });
+  }
+  return out;
+}
+
+describe("bracketPages (T7-QA-01)", () => {
+  const sizes = (pages: string[][]) => pages.map((p) => p.length);
+  it("16 qualifiers: Round of 16 on its own page, then Quarterfinal to Final", () => {
+    const pages = bracketPages(bracket(16, true));
+    expect(sizes(pages)).toEqual([8, 4 + 2 + 2]);
+    expect(pages[0].every((ref) => ref.startsWith("r1-"))).toBe(true);
+    expect(pages[1]).toContain("r4-1");
+  });
+  it("4 to 64 teams: every match on exactly one page, no page over 8 matches or 4 per round", () => {
+    for (const size of [4, 8, 16, 32, 64]) {
+      const all = bracket(size, true);
+      const pages = bracketPages(all);
+      expect(pages.flat().sort()).toEqual(all.map((n) => n.ref).sort());
+      for (const page of pages) {
+        const rounds = new Set(page.map((ref) => all.find((n) => n.ref === ref)!.round));
+        expect(page.length).toBeLessThanOrEqual(rounds.size === 1 ? 8 : 16);
+        expect(rounds.size).toBeLessThanOrEqual(4);
+        if (rounds.size > 1) for (const r of rounds) expect(all.filter((n) => n.round === r).length).toBeLessThanOrEqual(4);
+      }
+    }
+    expect(sizes(bracketPages(bracket(4)))).toEqual([3]);
+    expect(sizes(bracketPages(bracket(64)))).toEqual([8, 8, 8, 8, 8, 8, 8, 4 + 2 + 1]);
+  });
+  it("the TV rotates through every bracket page, 10 s each", () => {
+    const slides = tvSlides(board({ bracket: bracket(16) }));
+    expect(slides.filter((s) => s.view === "bracket").map((s) => s.nodes!.length)).toEqual([8, 7]);
   });
 });
 

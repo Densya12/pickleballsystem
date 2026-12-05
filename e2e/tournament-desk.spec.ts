@@ -118,6 +118,8 @@ test('T3: competing calls and score revisions are serialized; conflicts stop off
  // PD-6: the conflict says in plain words what happened; the score shown is the saved one.
  const words='2 points from this phone weren’t saved because the desk changed the score. The score shown is the saved one. Check it and add the points again if they’re missing.';
  await page.context().setOffline(false);await expect(page.getByText(words)).toBeVisible();await expect(plus(page,m.name_b,1)).toBeVisible();await expect(plus(page,m.name_a,1)).toBeDisabled();
+ // T7-QA-03: the top chip counts the same two stopped points as the explanation.
+ await expect(page.locator('[data-sync]').filter({visible:true})).toHaveText('2 not sent');
  await page.reload();await expect(page.getByText(words)).toBeVisible();await page.getByRole('button',{name:'Show the saved score'}).click();await expect(page.getByText(words)).toHaveCount(0);await expect(plus(page,m.name_a,1)).toBeEnabled();
  const context=await browser.newContext();try{const outsider=await context.newPage();const user=uniqueEmail('t3-no-access');await signInFrom(outsider,'/tournaments',user);await outsider.goto(`/tournaments/${id}`);await expect(outsider.getByRole('heading',{name:"This page can't be found"})).toBeVisible();}finally{await context.close();}
 });

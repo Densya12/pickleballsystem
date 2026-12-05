@@ -110,6 +110,28 @@ test("T7 step 13: a CSV with the organizer's own headings (Barangay, Captain, Pa
   expect((await snapshot(email,id)).teams.find((t) => t.name==="Dummy Team 8")?.players).toEqual(["Carla Dummy 8","Dan Dummy 8"]);
 });
 
+test("T7-QA-02: unfamiliar headings (Delegation / Starter One / Starter Two): the headings switch keeps row 1 from becoming a team",async({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  const {email,id}=await setup(page);
+  // The CSV from Codex's QA report (docs/qa/tournament/QA-EVIDENCE-2026-12-05/odd-header.csv).
+  await upload(page,"odd-header.csv",csv("Delegation,Starter One,Starter Two\nQA Odd A,Dummy A1,Dummy A2\nQA Odd B,Dummy B1,Dummy B2\n"));
+  const headings=columns(page).getByRole("switch",{name:"First row is column headings",exact:true});
+  await expect(headings).not.toBeChecked();
+  await expect(columns(page).getByText("Row 1 will be a team: Delegation · Starter One · Starter Two",{exact:true})).toBeVisible();
+  await page.screenshot({path:"test-results/t7-qa02-headings-off.png",animations:"disabled"});
+  await headings.click();
+  await expect(headings).toBeChecked();
+  await expect(columns(page).getByText("Row 1 is read as headings: Delegation · Starter One · Starter Two",{exact:true})).toBeVisible();
+  await expect(columns(page).getByLabel("Team column",{exact:true})).toHaveValue("0");
+  await expect(columns(page).getByRole("checkbox",{name:"Starter One (e.g. Dummy A1)"})).toBeChecked();
+  await previewTeams(page);
+  await expect(summary(page)).toHaveText("2 teams · 4 players · 0 problems");
+  await expect(preview(page).getByRole("listitem",{name:"Delegation",exact:true})).toHaveCount(0);
+  await save(page).click();
+  await expect(page.getByRole("region",{name:"Teams · 2 teams",exact:true})).toBeVisible();
+  expect((await snapshot(email,id)).teams.map((t) => t.name).sort()).toEqual(["QA Odd A","QA Odd B"]);
+});
+
 for(const format of ["docx","pdf"] as const) test(`T1b: ${format} table retains names and associations`,async({page}) => {
   const {email,id}=await setup(page);
   await upload(page,`names.${format}`,format==="docx" ? wordFixture() : await pdfFixture());

@@ -30,17 +30,19 @@ async function review(scope:Page|ReturnType<Page['locator']>,reason:string,previ
 }
 /** Standings › Confirm knockout, step 1 (rules): T4 rule confirmation, then on to the seeds. */
 async function confirmRules(page:Page,id:string,reason:string,edit?:()=>Promise<void>){
- await page.locator('[data-stage="confirm_knockout"]').getByRole('link',{name:'Confirm knockout'}).click();
+ await stage(page,'confirm_knockout').getByRole('link',{name:'Confirm knockout'}).click();
  await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings/knockout\\?step=1$`));await expect(page.getByText('Step 1 of 3')).toBeVisible();
  if(edit){await page.getByRole('button',{name:'Change rules'}).click();await edit();}
  await review(page,reason,'Preview rules','Confirm rules');
  await expect(page).toHaveURL(new RegExp(`knockout\\?step=2$`));await expect(page.getByText('Step 2 of 3')).toBeVisible();
 }
+/** F-01: Next keeps earlier pages in the DOM, hidden (cacheComponents): only the visible Standings stage card. */
+const stage=(page:Page,name:string)=>page.locator(`[data-stage="${name}"]`).filter({visible:true});
 const section=(page:Page,name:string)=>page.getByRole('region',{name,exact:true}).filter({visible:true});
 
 test('T4: rules review, manually adjusted two-team final, assigned scorer, synchronized champion and idempotent final retry',async({page,browser})=>{
  test.setTimeout(100_000);await page.setViewportSize({width:390,height:844});const {email,id}=await setup(page);
- await expect(page.locator('[data-stage="confirm_knockout"]')).toContainText('Pool play is done.');
+ await expect(stage(page,'confirm_knockout')).toContainText('Pool play is done.');
  await confirmRules(page,id,'Dummy organizer rules reviewed',async()=>{
   await page.getByText('Scoring by stage',{exact:true}).click();await page.getByLabel('Stage',{exact:true}).first().selectOption('final');await page.getByLabel('Points to win',{exact:true}).fill('3');await page.getByLabel('Winning margin',{exact:true}).fill('1');await page.getByLabel('Games needed to win',{exact:true}).fill('1');await page.getByLabel('Point format',{exact:true}).selectOption('rally');await page.getByRole('button',{name:'Set stage scoring'}).click();
  });
@@ -62,7 +64,7 @@ test('T4: rules review, manually adjusted two-team final, assigned scorer, synch
  for(let n=0;n<3;n++){await plus(scorer,m.name_a,n).click();await expect(plus(scorer,m.name_a,n+1)).toBeVisible();}
  await scorer.reload();await expect(plus(scorer,m.name_a,3)).toBeDisabled();await expect(scorer.getByText(`Match to ${m.name_a}, games 1–0`)).toBeVisible();
  await scorer.getByRole('button',{name:'Send final result',exact:true}).click();await scorer.getByRole('dialog',{name:'Send the final result?'}).getByRole('button',{name:'Send final result',exact:true}).click();
- await expect(page.locator('[data-stage="champion"]')).toContainText(`Champion: ${m.name_a}`);await expect(section(page,'Bracket').getByText(`Champion: ${m.name_a}`,{exact:true})).toBeVisible();
+ await expect(stage(page,'champion')).toContainText(`Champion: ${m.name_a}`);await expect(section(page,'Bracket').getByText(`Champion: ${m.name_a}`,{exact:true})).toBeVisible();
  state=await model(email,id);expect(state.champion).toBe(m.team_a);
  const audit=await localAdminRpc<{request_id:string;payload:{revision:number;args:unknown}}[]>(email,`select public.tournament_desk_state(${q(id)})->'audit'`);const final=audit.find(a=>(a as unknown as {payload:{kind:string}}).payload.kind==='finalize'&&(a as unknown as {payload:{match:string}}).payload.match===m.id)!;
  const retry=`select public.tournament_score(${q(m.id)},${final.payload.revision},${q(final.request_id)},'finalize',${q(JSON.stringify(final.payload.args))}::jsonb)`;await Promise.all([localAdminRpc(scorerEmail,retry),localAdminRpc(scorerEmail,retry)]);expect((await model(email,id)).nodes).toHaveLength(1);

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { strToU8 } from "fflate";
 import { extractRoster, extractSource } from "./extract";
 import { csvByPlayerFixture, csvByTeamFixture, excelByPlayerFixture, wordFixture } from "./fixtures";
-import { applyMapping, columns, detectMapping } from "./layout";
+import { applyMapping, columns, detectMapping, firstRow, withHeader } from "./layout";
 import type { Grid } from "./tabular";
 import { reviewError } from "./types";
 
@@ -63,6 +63,37 @@ describe("detectMapping (T7 step 13): any organizer's list", () => {
     expect(columns(grid([["Team", "", "Player"], ["North", "x", "Ana"]]), 0)).toEqual([
       { index: 0, label: "Team", sample: "North" }, { index: 1, label: "B", sample: "x" }, { index: 2, label: "Player", sample: "Ana" },
     ]);
+  });
+});
+
+describe("T7-QA-02: the \"First row is column headings\" switch", () => {
+  // The CSV from Codex's QA report (docs/qa/tournament/QA-EVIDENCE-2026-12-05/odd-header.csv): unfamiliar headings.
+  const odd = "Delegation,Starter One,Starter Two\nQA Odd A,Dummy A1,Dummy A2\nQA Odd B,Dummy B1,Dummy B2\n";
+
+  it("unfamiliar headings aren't detected, so row 1 would be a team until the switch is turned on", async () => {
+    const { grids } = await extractSource("odd-header.csv", strToU8(odd));
+    const g = grids[0];
+    const detected = detectMapping(g);
+    expect(detected).toEqual({ header: null, team: 0, players: [1, 2], layout: "teams" });
+    expect(applyMapping(g, detected).map((r) => r.entry.name)).toEqual(["Delegation", "QA Odd A", "QA Odd B"]);
+    const on = withHeader(g, detected, true, detected.header);
+    expect(on).toEqual({ header: 0, team: 0, players: [1, 2], layout: "teams" });
+    expect(columns(g, on.header).map((c) => c.label)).toEqual(["Delegation", "Starter One", "Starter Two"]);
+    expect(applyMapping(g, on).map((r) => r.entry)).toEqual([
+      { name: "QA Odd A", players: ["Dummy A1", "Dummy A2"] },
+      { name: "QA Odd B", players: ["Dummy B1", "Dummy B2"] },
+    ]);
+    expect(withHeader(g, on, false, detected.header)).toEqual(detected);
+  });
+
+  it("turning it back on uses the detected heading row (below a title), and the first non-empty row otherwise", () => {
+    const titled = grid([["DUMMY CUP"], [], ["Team", "Player 1"], ["North", "Ana"]]);
+    const m = detectMapping(titled);
+    expect(m.header).toBe(2);
+    const off = withHeader(titled, m, false, m.header);
+    expect(off.header).toBeNull();
+    expect(withHeader(titled, off, true, m.header).header).toBe(2);
+    expect(firstRow(grid([[], ["", ""], ["A", "B"]]))).toBe(2);
   });
 });
 

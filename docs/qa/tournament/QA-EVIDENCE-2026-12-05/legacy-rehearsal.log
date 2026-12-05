@@ -1,0 +1,59 @@
+
+> open-play-queue@0.1.0 test:tournament:rehearsal
+> node qa/tournament/preflight.mjs && playwright test --config playwright.tournament.config.ts rehearsal.spec.ts --max-failures=1
+
+[WebServer] (node:65614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65643) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65645) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65641) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65642) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65649) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65646) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65647) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:65700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [mobile-chromium] › qa/tournament/rehearsal.spec.ts:9:1 › T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, independent standings and champion (11.4s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) [mobile-chromium] › qa/tournament/rehearsal.spec.ts:9:1 › T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, independent standings and champion 
+
+    TimeoutError: locator.fill: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Tournament name', { exact: true })
+
+
+      12 |   await signInFrom(page, '/admin/tournaments', email);
+      13 |   const name = `T6 COMPRESSED TEST — 32 teams ${Date.now()}`;
+    > 14 |   await page.getByLabel('Tournament name', { exact: true }).fill(name);
+         |                                                             ^
+      15 |   await page.getByRole('button', { name: 'Create draft', exact: true }).click();
+      16 |   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+      17 |   const id = new URL(page.url()).pathname.split('/').at(-1)!;
+        at /Users/kenjiro/pilaball-qa/qa/tournament/rehearsal.spec.ts:14:61
+
+    Error Context: test-results/tournament/rehearsal-T6-32-team-norma-06bc6-dent-standings-and-champion-mobile-chromium/error-context.md
+
+  1 failed
+    [mobile-chromium] › qa/tournament/rehearsal.spec.ts:9:1 › T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, independent standings and champion 
+  4 did not run
+  1 error was not a part of any test, see above for details
