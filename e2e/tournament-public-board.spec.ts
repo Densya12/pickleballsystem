@@ -29,10 +29,15 @@ async function setup(page: Page, n = 4, pools = 2, needed = 2) {
   for (const team of (await state(email, id)).teams) await desk(email, id, 'arrival', { team: team.id, arrived: true });
   return { email, id };
 }
+/** T7 step 14: the board page's Publish switch saves at once, then shows the QR, Copy link and the two Open buttons. */
 async function publish(page: Page, id: string) {
-  await page.goto(`/admin/tournaments/${id}/board`); await page.getByLabel('Public board enabled', { exact: true }).check();
-  await page.getByRole('button', { name: 'Save publication settings' }).click();
+  await page.goto(`/admin/tournaments/${id}/board`);
+  await page.getByRole('switch', { name: 'Publish the board', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Board published.' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Scan to open the public tournament board' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy link', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open TV display', exact: true })).toBeVisible();
+  await expect(page.frameLocator('iframe[title="Phone board preview"]').getByRole('heading', { name: 'T5 dummy public cup' })).toBeVisible();
   const url = await page.getByRole('link', { name: 'Open phone board', exact: true }).getAttribute('href');
   expect(await page.getByRole('img').locator('svg').count()).toBe(1);
   return new URL(url!).pathname;
@@ -46,7 +51,7 @@ async function advance(email: string, id: string, kind: string, args: unknown) {
 test('T5: two scorers, signed-out phone/TV live points, correction, game transition, results, reconnect and unpublish', async ({ page, browser }) => {
   test.setTimeout(180000);
   const { email, id } = await setup(page), path = await publish(page, id);
-  const contexts = await Promise.all(Array.from({ length: 4 }, (_, i) => browser.newContext({ viewport: i === 3 ? { width: 1920, height: 1080 } : { width: 390, height: 844 }, ...(i === 3 ? { deviceScaleFactor: 1, isMobile: false, hasTouch: false } : {}) })));
+  const contexts = await Promise.all(Array.from({ length: 4 }, (_, i) => browser.newContext({ viewport: i === 3 ? { width: 1920, height: 1080 } : { width: 390, height: 844 }, ...(i === 3 ? { deviceScaleFactor: 1, isMobile: false, hasTouch: false, reducedMotion: 'reduce' as const } : {}) })));
   const [scorer1, scorer2, phone, tv] = await Promise.all(contexts.map(c => c.newPage()));
   const latency: { screen: string; ms: number }[] = [];
   try {
@@ -54,10 +59,24 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await Promise.all([signInFrom(scorer1, '/tournaments', emails[0]), signInFrom(scorer2, '/tournaments', emails[1])]);
     const matches = (await state(email, id)).fixtures;
     for (let i = 0; i < 2; i++) { await desk(email, id, 'assign', { court: i + 1, email: emails[i] }); await desk(email, id, 'call', { match: matches[i].id, court: i + 1 }); }
+    // T7: My tournaments says which court is the scorer's own ("T5 dummy public cup · Court 1"), never another scorer's (PD-9).
+    await Promise.all([scorer1.goto('/tournaments'), scorer2.goto('/tournaments')]);
+    await expect(scorer1.getByRole('link', { name: /^T5 dummy public cup/ })).toContainText('Court 1');
+    await expect(scorer2.getByRole('link', { name: /^T5 dummy public cup/ })).toContainText('Court 2');
+    await expect(scorer2.getByRole('link', { name: /^T5 dummy public cup/ })).not.toContainText('Court 1');
     await Promise.all([scorer1.goto(`/tournaments/${id}`), scorer2.goto(`/tournaments/${id}`), phone.goto(path), tv.goto(`${path}/tv`)]);
     await expect(phone.getByText('Private Player', { exact: false })).toHaveCount(0);
     await expect(phone.getByRole('heading', { name: 'T5 dummy public cup' })).toBeVisible();
+    // PD-13: a quiet Live line; details and Check now behind a tap.
+    await expect(phone.getByRole('status')).toHaveText(/^(Live · updated |Checking for updates…)/);
+    await expect(phone.getByRole('button', { name: 'Check now', exact: true })).toHaveCount(0);
+    await phone.getByRole('button', { name: /Update details$/ }).click(); await expect(phone.getByRole('button', { name: 'Check now', exact: true })).toBeVisible();
+    // PD-12: no TV controls until the mouse moves; reduced motion starts the rotation paused.
+    await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'hidden');
+    await tv.mouse.move(400, 300);
+    await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'shown');
     await expect(tv.getByRole('button', { name: 'Enter fullscreen', exact: true })).toBeVisible();
+    await expect(tv.getByRole('button', { name: 'Play', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await Promise.all([scorer1.getByRole('button', { name: 'Start match', exact: true }).click(), scorer2.getByRole('button', { name: 'Start match', exact: true }).click()]);
     for (let i = 0; i < 2; i++) {
       const scorer = [scorer1, scorer2][i], m = matches[i];
@@ -73,7 +92,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 0 – 0');
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(scorer1.getByText(`Game 1 to ${m.name_a}, 2–0`)).toBeVisible(); await scorer1.getByRole('button', { name: 'Start game 2', exact: true }).click(); await expect(plus(scorer1, m.name_a, 0)).toBeVisible();
-    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByText('Games won: 1 – 0', { exact: true })).toBeVisible();
+    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText(/· Games won: 1 – 0$/)).toBeVisible();
     await contexts[2].setOffline(true);
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(phone.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
@@ -82,13 +101,18 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await scorer1.getByRole('button', { name: 'Send final result', exact: true }).click();
     const sheet = scorer1.getByRole('dialog', { name: 'Send the final result?' }); await expect(sheet).toContainText('Game 1: 2 – 0'); await expect(sheet).toContainText('Game 2: 2 – 0');
     await sheet.getByRole('button', { name: 'Send final result', exact: true }).click();
-    await phone.getByRole('button', { name: 'Results', exact: true }).click(); await tv.getByRole('button', { name: 'Results', exact: true }).click();
-    await expect(phone.getByText(`Match winner: ${m.name_a}`, { exact: true })).toBeVisible(); await expect(tv.getByText(`Match winner: ${m.name_a}`, { exact: true })).toBeVisible();
-    await phone.reload(); await phone.getByRole('button', { name: 'Results', exact: true }).click(); await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 2 – 0');
-    for (const width of [320, 360, 390, 430]) { await phone.setViewportSize({ width, height: 844 }); for (const label of ['Courts', 'Up next', 'Results', 'Standings', 'Bracket']) { await phone.getByRole('button', { name: label, exact: true }).click(); expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width); } }
+    // Courts: the court frees up and the result moves to Latest results; the TV's court frees up too.
+    const latest = phone.getByRole('region', { name: 'Latest results', exact: true });
+    await expect(latest.getByText(`Match winner: ${m.name_a}`, { exact: true })).toBeVisible();
+    await expect(tv.getByTestId(`public-match-${ref(m.id)}`)).toHaveCount(0);
+    await phone.reload(); await expect(latest.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 2 – 0');
+    for (const width of [320, 360, 390, 430]) { await phone.setViewportSize({ width, height: 844 }); for (const label of ['Courts', 'Pools', 'Bracket']) { await phone.getByRole('button', { name: label, exact: true }).click(); await expect(phone.getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true'); expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width); } }
+    await tv.mouse.move(500, 300); await tv.getByRole('button', { name: 'Pools', exact: true }).click(); await expect(tv.locator('main')).toHaveAttribute('data-slide', 'pools');
+    await expect(tv.getByRole('region', { name: 'Pool A', exact: true }).or(tv.getByRole('region', { name: 'Pool B', exact: true })).getByText('1–0', { exact: true }).first()).toBeVisible();
     await tv.getByRole('button', { name: 'Courts', exact: true }).click(); expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
+    await expect(tv.getByRole('complementary', { name: 'Scan to follow on your phone' })).toContainText(path);
     await tv.screenshot({ path: 'test-results/t5-tv-1080.png', animations: 'disabled' }); await phone.screenshot({ path: 'test-results/t5-phone.png', animations: 'disabled' });
-    await page.getByLabel('Public board enabled', { exact: true }).uncheck(); await page.getByRole('button', { name: 'Save publication settings' }).click();
+    await page.getByRole('switch', { name: 'Publish the board', exact: true }).click(); await expect(page.getByRole('status').filter({ hasText: 'Board unpublished.' })).toBeVisible();
     await expect(phone.getByRole('heading', { name: 'This board is not available' })).toBeVisible(); await expect(tv.getByRole('heading', { name: 'This board is not available' })).toBeVisible();
     expect((await phone.request.get(`${path}/data`)).status()).toBe(404);
     await phone.goto('/t/not-a-valid-code'); await expect(phone.getByRole('heading', { name: 'This board is not available' })).toBeVisible();
@@ -105,7 +129,7 @@ test('T5: T4 qualifiers, knockout bye, third place, champion and administrative 
   await advance(email, id, 'bracket', { slots: suggestSlots((await model()).qualifiers) });
   const context = await browser.newContext({ viewport: { width: 320, height: 844 } }); const phone = await context.newPage();
   try {
-    await phone.goto(path); await phone.getByRole('button', { name: 'Standings', exact: true }).click(); await expect(phone.getByText('Qualified', { exact: true })).toHaveCount(3);
+    await phone.goto(path); await phone.getByRole('button', { name: 'Pools', exact: true }).click(); await expect(phone.getByText('Qualifies', { exact: true })).toHaveCount(3);
     await phone.getByRole('button', { name: 'Bracket', exact: true }).click(); await expect(phone.getByText('Bye — advances without a played score', { exact: true })).toBeVisible();
     for (let round = 0; round < 3; round++) {
       const fixtures = (await state(email, id)).fixtures.filter(m => m.stage !== 'pool' && m.status === 'scheduled');
@@ -113,10 +137,11 @@ test('T5: T4 qualifiers, knockout bye, third place, champion and administrative 
     }
     const s = await model(), final = s.matches.find(m => m.stage === 'final')!;
     await expect(phone.getByText(`Champion: ${s.pools.flatMap(p => p.rows).find(r => r.team === s.champion)!.name}`, { exact: true })).toBeVisible();
-    await phone.getByLabel('Round', { exact: true }).selectOption('2'); await expect(phone.getByRole('heading', { name: 'Third place 2' })).toBeVisible();
+    // Rounds sit side by side (a sideways scroll on a phone); the third-place match is its own card.
+    await phone.getByRole('button', { name: 'Bracket', exact: true }).click(); await expect(phone.getByRole('region', { name: 'Bracket', exact: true }).getByText('Third place · 2', { exact: true })).toBeVisible();
     await advance(email, id, 'exception', { team: final.team_a, match: final.id, kind: 'forfeit' });
-    await phone.getByRole('button', { name: 'Results', exact: true }).click();
-    await expect(phone.getByText('Administrative outcome: Forfeit', { exact: true })).toBeVisible();
+    await phone.getByRole('button', { name: 'Courts', exact: true }).click();
+    await expect(phone.getByRole('region', { name: 'Latest results', exact: true }).getByText('Administrative outcome: Forfeit', { exact: true })).toBeVisible();
     await expect(phone.getByText('Actual played scores: 2–0', { exact: true })).toBeVisible();
     await expect(phone.getByText('Administrative reported scores: 0–2', { exact: true })).toBeVisible();
     const response = await phone.request.get(`${path}/data`), data = (await response.json()).board as PublicBoard;
@@ -125,31 +150,53 @@ test('T5: T4 qualifiers, knockout bye, third place, champion and administrative 
   } finally { await context.close(); }
 });
 
-test('T5: eight-pool TV paging, isolation, name opt-in and public stale response protection', async ({ page, browser }) => {
+test('T5/T7: eight-pool TV rotation and Pause, isolation, name opt-in and public stale response protection', async ({ page, browser }) => {
   test.setTimeout(120000); const { email, id } = await setup(page, 32, 8, 1);
   await desk(email, id, 'settings', { courts: 8, rest: 0, points: 2, margin: 1, needed: 1, format: 'rally', confirmed: true });
   const path = await publish(page, id);
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false }); const tv = await context.newPage();
+  const details = async () => { if (!(await tv.getByRole('button', { name: 'Check now', exact: true }).isVisible())) await tv.getByRole('button', { name: /Update details$/ }).click(); };
   try {
-    await tv.goto(`${path}/tv`); await expect(tv.getByText('Page 1 / 4', { exact: true })).toBeVisible();
-    await tv.getByRole('button', { name: 'Next page', exact: true }).click(); await expect(tv.getByRole('heading', { name: 'Court 3', exact: true })).toBeVisible();
-    await tv.getByRole('button', { name: 'Standings', exact: true }).click();
-    await expect(tv.getByText('Page 1 / 8', { exact: true })).toBeVisible(); await tv.getByRole('button', { name: 'Next page', exact: true }).click();
-    await expect(tv.getByRole('heading', { name: 'Pool B · 1/2', exact: true })).toBeVisible();
+    // PD-12: auto-rotate is on by default: 4 courts a page for 20 s, then pools 10 s a page.
+    await tv.clock.install(); await tv.goto(`${path}/tv`);
+    await expect(tv.getByText('Courts · 1 / 4', { exact: true })).toBeVisible();
+    await expect(tv.getByRole('article', { name: 'Court 4', exact: true })).toBeVisible(); await expect(tv.getByRole('article', { name: 'Court 5', exact: true })).toHaveCount(0);
+    await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'hidden');
+    await expect(tv.getByRole('complementary', { name: 'Scan to follow on your phone' }).getByRole('img', { name: 'Scan to open the public tournament board' })).toBeVisible();
+    await tv.clock.runFor(20_000); await expect(tv.getByText('Courts · 2 / 4', { exact: true })).toBeVisible();
+    await expect(tv.getByRole('article', { name: 'Court 5', exact: true })).toBeVisible();
+    await tv.clock.runFor(20_000); await expect(tv.getByText('Pools · 3 / 4', { exact: true })).toBeVisible();
+    await expect(tv.getByRole('region', { name: 'Pool A', exact: true })).toBeVisible();
+    await tv.clock.runFor(10_000); await expect(tv.getByText('Pools · 4 / 4', { exact: true })).toBeVisible();
+    await expect(tv.getByRole('region', { name: 'Pool H', exact: true })).toBeVisible();
     expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
-    await page.getByLabel('Show player names publicly', { exact: true }).check(); await expect(page.getByRole('button', { name: 'Save publication settings' })).toBeDisabled();
-    await page.getByLabel('I confirm these player names may be displayed publicly').check(); await page.getByRole('button', { name: 'Save publication settings' }).click();
-    await tv.getByRole('button', { name: 'Up next', exact: true }).click(); await expect(tv.getByText('Private Player 1', { exact: true })).toBeVisible();
+    await tv.screenshot({ path: 'test-results/t7-tv-pools-1080.png', animations: 'disabled' });
+    await tv.mouse.move(600, 400); await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'shown');
+    await tv.getByRole('button', { name: 'Pause', exact: true }).click(); await expect(tv.getByRole('button', { name: 'Play', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await tv.locator('main h1').click(); await tv.clock.runFor(60_000);
+    await expect(tv.getByText('Pools · 4 / 4', { exact: true })).toBeVisible();
+    await expect(tv.locator('[data-tv-controls]')).toHaveAttribute('data-tv-controls', 'hidden');
+    await tv.mouse.move(700, 400); await tv.getByRole('button', { name: 'Courts', exact: true }).click(); await expect(tv.getByText('Courts · 1 / 4', { exact: true })).toBeVisible();
+
+    // Names opt-in, same rule as before: turning names on needs the confirmation (asked for after Save).
+    await page.getByRole('switch', { name: 'Show player names', exact: true }).click();
+    await page.getByRole('button', { name: 'Save player names', exact: true }).click();
+    await expect(page.getByText('Tick the box to confirm the players agreed.', { exact: true })).toBeVisible();
+    await page.getByLabel('I confirm these player names may be displayed publicly').check(); await page.getByRole('button', { name: 'Save player names', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Player names are shown.' })).toBeVisible();
+    await desk(email, id, 'call', { match: (await state(email, id)).fixtures[0].id, court: 1 });
+    await details(); await tv.getByRole('button', { name: 'Check now', exact: true }).click();
+    await expect(tv.getByRole('article', { name: 'Court 1', exact: true }).getByText(/^Private Player \d+$/).first()).toBeVisible();
     const response = await tv.request.get(`${path}/data`); const snapshot = await response.json();
     // A retained champion must never hide pending qualification/director review on the default courts view.
     await tv.route(`**${path}/data?*`, r => r.fulfill({ json: { ...snapshot, version: snapshot.version + 1, board: { ...snapshot.board, version: snapshot.version + 1, qualification_pending: true } } }));
-    await tv.getByRole('button', { name: 'Courts', exact: true }).click(); await tv.getByRole('button', { name: 'Check now', exact: true }).click();
+    await tv.getByRole('button', { name: 'Check now', exact: true }).click();
     await expect(tv.getByText('Director review required', { exact: true })).toBeVisible();
     await tv.unrouteAll(); await tv.reload();
     await tv.route(`**${path}/data?*`, r => r.fulfill({ json: { ...snapshot, version: 0, board: { ...snapshot.board, event: { ...snapshot.board.event, name: 'OUTDATED EVENT' } } } }));
-    await tv.getByRole('button', { name: 'Check now', exact: true }).click(); await expect(tv.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
+    await details(); await tv.getByRole('button', { name: 'Check now', exact: true }).click(); await expect(tv.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
     await expect(tv.getByRole('heading', { name: 'T5 dummy public cup', exact: true })).toBeVisible();
-    await tv.unrouteAll(); await tv.getByRole('button', { name: 'Check now', exact: true }).click(); await expect(tv.getByRole('status')).toHaveText('Updates connected');
+    await tv.unrouteAll(); await details(); await tv.getByRole('button', { name: 'Check now', exact: true }).click(); await expect(tv.getByRole('status')).toHaveText(/^Live · updated /);
     expect((await tv.request.get(`/t/${'b'.repeat(32)}/data`)).status()).toBe(404);
     const privateResult = await localAdminRpc<{ code: string }>(email, `select public.admin_get_tournament_publication(${q(id)})`); expect(path.endsWith(privateResult.code)).toBe(true);
   } finally { await context.close(); }

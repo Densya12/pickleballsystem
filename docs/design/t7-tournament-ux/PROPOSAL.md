@@ -222,8 +222,8 @@ appears only if they have more than one).
     banner.
   - The "Updates delayed" state stays prominent, as today.
 - **TV:** no controls on screen (they appear on mouse move). 4 courts a page at 1080p, Pools
-  2–4 at a time, Bracket fitted to the screen. **Auto-rotate on by default**: Courts → Pools →
-  Bracket every 15 s, pausing on focus and with reduced motion (PD-12). A QR and the short link
+  2–4 at a time, Bracket fitted to the screen. **Auto-rotate on by default**: Courts 20 s, then
+  Pools and Bracket 10 s each, pausing on focus and with reduced motion (PD-12, as approved). A QR and the short link
   in a corner.
 - **Admin board page:** publish switch, player-name opt-in (unchanged rules), then a big QR,
   **Copy link**, **Open phone board**, **Open TV display**, and a small live preview.

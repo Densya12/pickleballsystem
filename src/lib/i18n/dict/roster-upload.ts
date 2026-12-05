@@ -1,7 +1,6 @@
 import type { SourceRef } from "@/lib/tournament/upload/types";
 const en = {
-  title: "Upload roster", excel: "Download Excel template", csv: "Download CSV template",
-  templateHint: "One team per row: Team / Barangay, Player 1, Player 2, and more Player columns up to Player 64. Empty trailing player cells are ignored.",
+  title: "Upload roster",
   file: "Roster file", limits: "XLSX, CSV, DOCX, or searchable PDF. Up to 3 MB, 100 extracted rows, 20 PDF pages, and 10 sheets. Large or complex documents may need splitting.",
   privacy: "Extraction happens on this app’s server. No external AI/OCR service is used. The file is not stored; only reviewed team and player names are saved.",
   extract: "Extract preview", extracting: "Extracting…", preview: "Review uploaded roster", original: "Open or download original",
@@ -18,18 +17,17 @@ const en = {
     pdfLayout: "PDF columns are inferred from text positions. Compare the names and grouping with the original page.",
   },
   errors: {
-    type: "Choose an .xlsx, .csv, .docx, or .pdf file.", size: "The file exceeds 3 MB. Split it or use the roster template.",
+    type: "Choose an .xlsx, .csv, .docx, or .pdf file.", size: "The file exceeds 3 MB. Split it, or paste the list instead.",
     limit: "The document exceeds the extraction limits. Keep only the roster, remove excess formatting/content, or split it into smaller files.",
-    corrupt: "This file could not be read. It may be damaged, encrypted, or use an unsupported layout. Export it again or use the template.",
-    empty: "No roster content was found. Add team and player names or use the template.",
-    scanned: "One or more PDF pages have no selectable text. OCR is not included. Export a searchable PDF, remove blank pages, or copy the names into the Excel/CSV template or Paste Roster.",
+    corrupt: "This file could not be read. It may be damaged or encrypted. Export it again, or paste the list instead.",
+    empty: "No team or player names were found in this file. Check that it holds the list, or paste the list instead.",
+    scanned: "One or more PDF pages have no selectable text. OCR is not included. Export a searchable PDF, remove blank pages, or paste the names instead.",
     encoding: "Save the CSV as UTF-8 to preserve names and Unicode, then upload it again.",
   },
   failed: "Could not extract the file. The saved roster is unchanged. Try again.", forbidden: "Only platform admins can upload rosters.",
 };
 const fil: typeof en = {
-  title: "I-upload ang roster", excel: "I-download ang Excel template", csv: "I-download ang CSV template",
-  templateHint: "Isang team bawat row: Team / Barangay, Player 1, Player 2, at dagdag na Player columns hanggang Player 64. Hindi isasama ang mga blankong player cell sa dulo.",
+  title: "I-upload ang roster",
   file: "Roster file", limits: "XLSX, CSV, DOCX, o searchable PDF. Hanggang 3 MB, 100 extracted row, 20 PDF page, at 10 sheet. Hatiin ang malaki o komplikadong dokumento.",
   privacy: "Sa server ng app kinukuha ang text. Walang external AI/OCR service. Hindi sine-save ang file; reviewed na team at player names lang ang sine-save.",
   extract: "Kunin ang preview", extracting: "Kinukuha…", preview: "Suriin ang uploaded roster", original: "Buksan o i-download ang original",
@@ -46,11 +44,11 @@ const fil: typeof en = {
     pdfLayout: "Batay sa posisyon ng text ang PDF columns. Ikumpara ang mga pangalan at grouping sa original na page.",
   },
   errors: {
-    type: "Pumili ng .xlsx, .csv, .docx, o .pdf file.", size: "Lampas 3 MB ang file. Hatiin ito o gamitin ang roster template.",
+    type: "Pumili ng .xlsx, .csv, .docx, o .pdf file.", size: "Lampas 3 MB ang file. Hatiin ito, o i-paste na lang ang listahan.",
     limit: "Lampas sa extraction limits ang dokumento. Iwan ang roster lang, alisin ang sobrang formatting/content, o hatiin ang file.",
-    corrupt: "Hindi mabasa ang file. Maaaring sira, encrypted, o unsupported ang layout. I-export ulit o gamitin ang template.",
-    empty: "Walang nakitang roster content. Maglagay ng team at player names o gamitin ang template.",
-    scanned: "May PDF page na walang selectable text. Walang OCR sa phase na ito. Gumawa ng searchable PDF, alisin ang blankong page, o ilipat ang mga pangalan sa Excel/CSV template o Paste Roster.",
+    corrupt: "Hindi mabasa ang file. Maaaring sira o encrypted. I-export ulit, o i-paste na lang ang listahan.",
+    empty: "Walang nakitang pangalan ng team o player sa file. Tingnan kung nandito ang listahan, o i-paste na lang ito.",
+    scanned: "May PDF page na walang selectable text. Walang OCR. Gumawa ng searchable PDF, alisin ang blankong page, o i-paste na lang ang mga pangalan.",
     encoding: "I-save ang CSV bilang UTF-8 para mapanatili ang mga pangalan at Unicode, saka i-upload ulit.",
   },
   failed: "Hindi nakuha ang text. Hindi nagbago ang saved roster. Subukan ulit.", forbidden: "Platform admin lang ang puwedeng mag-upload ng roster.",

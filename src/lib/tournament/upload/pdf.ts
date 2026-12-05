@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { headerMap, tableRows, unstructured, type Cell, type SourceRow } from "./tabular";
+import { isHeaderRow } from "./layout";
+import { unstructured, type Cell, type Extracted, type SourceRow } from "./tabular";
 import { RosterFileError, UPLOAD_LIMITS, type UploadRow } from "./types";
 
 // These assets are explicitly included in next.config.ts server traces.
@@ -8,7 +9,7 @@ import { RosterFileError, UPLOAD_LIMITS, type UploadRow } from "./types";
 const root = join(process.cwd(),"node_modules","pdfjs-dist");
 GlobalWorkerOptions.workerSrc = join(root,"legacy/build/pdf.worker.mjs");
 type Fragment = {str: string; x: number; y: number; width: number};
-export async function extractPdf(data: Uint8Array): Promise<UploadRow[]> {
+export async function extractPdf(data: Uint8Array): Promise<Extracted> {
   const task = getDocument({ data: new Uint8Array(data), useWorkerFetch: false, disableFontFace: true,
     stopAtErrors: true, cMapUrl: join(root,"cmaps/"), cMapPacked: true, standardFontDataUrl: join(root,"standard_fonts/") });
   const timeout = setTimeout(() => { void task.destroy(); }, 15_000);
@@ -16,6 +17,9 @@ export async function extractPdf(data: Uint8Array): Promise<UploadRow[]> {
     const document = await task.promise;
     if (document.numPages > UPLOAD_LIMITS.pages) throw new RosterFileError("limit");
     const rows: UploadRow[] = [];
+    // The header's column positions carry on to the next pages, so a list continued over pages stays one table.
+    let anchors: number[] | null = null;
+    const table: SourceRow[] = [];
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent({disableNormalization:true});
@@ -30,8 +34,6 @@ export async function extractPdf(data: Uint8Array): Promise<UploadRow[]> {
         const line = lines.find((l) => Math.abs(l[0].y-f.y) < 2);
         if (line) line.push(f); else lines.push([f]);
       }
-      let anchors: number[] | null = null;
-      const table: SourceRow[] = [];
       for (let i=0;i<lines.length;i++) {
         const line = lines[i].sort((a,b) => a.x-b.x);
         // Join adjacent text runs within a cell; retain visible word gaps, not invented names.
@@ -46,7 +48,7 @@ export async function extractPdf(data: Uint8Array): Promise<UploadRow[]> {
         }
         const cells: Cell[] = groups.map((g) => ({text:g.str}));
         const source = {page:pageNumber,row:i+1};
-        if (headerMap(cells)) { anchors = groups.map((g) => g.x); table.push({cells,source}); continue; }
+        if (isHeaderRow(cells)) { anchors = groups.map((g) => g.x); table.push({cells,source}); continue; }
         if (anchors) {
           const values = anchors.map(() => ""); const previous: (Fragment | undefined)[] = anchors.map(() => undefined); let uncertain = false;
           for (const f of line) {
@@ -60,9 +62,8 @@ export async function extractPdf(data: Uint8Array): Promise<UploadRow[]> {
           table.push({cells:values.map((text) => ({text})),source,issues:uncertain ? ["pdfLayout","layout"] : ["pdfLayout"]});
         } else rows.push(unstructured(groups.map((g) => g.str).join(" | "),source));
       }
-      rows.push(...tableRows(table));
       page.cleanup();
     }
-    return rows;
+    return { grids: table.length ? [{ source: {}, rows: table }] : [], loose: rows };
   } finally { clearTimeout(timeout); await task.destroy(); }
 }
