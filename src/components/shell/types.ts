@@ -3,7 +3,8 @@ export type ShellData = {
   clubName: string;
   /** The organizer's name, or the email when there is no name. */
   userLabel: string;
-  role: "owner" | "organizer" | "admin";
+  role: "owner" | "organizer" | "admin" | "scorer";
+  isScorer?: boolean;
   isAdmin: boolean;
 };
 
@@ -22,7 +23,7 @@ export type SidebarSessionInfo = {
 
 /** The organizer's first letter for the avatar. */
 export function initialOf(label: string): string {
-  return label.trim().charAt(0).toUpperCase() || "?";
+  return [...label.trim()][0]?.toUpperCase() || "?";
 }
 
 /** T7 (D46): the tournament the open page is about, for the sidebar's event block. */

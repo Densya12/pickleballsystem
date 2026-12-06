@@ -2,9 +2,9 @@ import { Suspense, type ReactNode } from "react";
 import { DesktopSidebar } from "@/components/shell/DesktopSidebar";
 import { SidebarProvider } from "@/components/shell/SidebarContext";
 import type { ShellData } from "@/components/shell/types";
-import { getAuthUser, getCurrentMembership } from "@/lib/auth/dal";
+import { getAuthUser } from "@/lib/auth/dal";
 import { getT } from "@/lib/i18n/server";
-import { createClient } from "@/lib/supabase/server";
+import { getOrganizerAccess } from "@/lib/auth/organizer-access";
 
 /**
  * The organizer app (D39): Home, Members, Settings, Admin, new sessions and a
@@ -31,17 +31,14 @@ async function SidebarLoader() {
 async function getShellData(): Promise<ShellData | null> {
   const user = await getAuthUser();
   if (!user) return null;
-  const supabase = await createClient();
-  const [membership, admin] = await Promise.all([getCurrentMembership(user.id), supabase.rpc("is_platform_admin")]);
-  if (!membership) {
-    if (admin.data !== true) return null;
-    const t = await getT();
-    return { clubName: t.admin.title, userLabel: user.name ?? user.email ?? "", role: "admin", isAdmin: true };
-  }
+  const { membership, isAdmin, scorerEvents } = await getOrganizerAccess(user.id);
+  if (!membership && !isAdmin && !scorerEvents.length) return null;
+  const t = await getT();
   return {
-    clubName: membership.club.name,
+    clubName: membership?.club.name ?? (isAdmin ? t.admin.title : t.tournamentCourts.myTournaments),
     userLabel: user.name ?? user.email ?? "",
-    role: membership.role,
-    isAdmin: admin.data === true,
+    role: membership?.role ?? (isAdmin ? "admin" : "scorer"),
+    isAdmin,
+    isScorer: scorerEvents.length > 0,
   };
 }

@@ -9,7 +9,7 @@ import { signInWithNewClub } from "./support/organizer";
 const PHONE = { width: 390, height: 844 };
 
 async function openClubDetails(page: Page) {
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: /Club details/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Club details" })).toBeVisible();
 }
@@ -156,8 +156,6 @@ test("C: New member keeps Save at the bottom, focuses a missing name, and Member
   await save(page).click();
   await expect(page.getByRole("heading", { level: 1, name: "Members" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Ana Reyes is saved." })).toBeVisible();
-  // The toast sits above the floating tab bar.
-  const toast = (await page.getByRole("status").filter({ hasText: "Ana Reyes is saved." }).boundingBox())!;
-  const tabBar = (await page.getByRole("navigation", { name: "Main menu" }).boundingBox())!;
-  expect(toast.y + toast.height).toBeLessThanOrEqual(tabBar.y);
+  await expect(page.locator("nav.fixed").filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Home", exact: true })).toBeVisible();
 });

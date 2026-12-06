@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { allowlistOrganizer, removeFromAllowlist } from "./support/db";
-import { signInNewOrganizer, signInWithEmail, signInWithNewClub, uniqueEmail } from "./support/organizer";
+import { expectHomeClub, signInNewOrganizer, signInWithEmail, signInWithNewClub, uniqueEmail } from "./support/organizer";
 
 // D31: invite-only organizers during the pilot. Signing in stays open; creating a
 // club needs the allowlist (added in the local database, as the owner of Pilaball
@@ -21,7 +21,7 @@ async function expectInviteOnly(page: Page) {
 }
 
 async function signOut(page: Page) {
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login/);
 }
@@ -42,7 +42,7 @@ test("not on the list: the invite-only screen (no form); after being added, they
   await expect(page.getByRole("heading", { level: 1, name: "Create your club" })).toBeVisible();
   await page.getByLabel("Club name").fill("Invited Club");
   await page.getByRole("button", { name: "Create club" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Invited Club" })).toBeVisible();
+  await expectHomeClub(page, "Invited Club");
 });
 
 test("360x640: the screen fits, and Sign out works", async ({ page }) => {
@@ -61,7 +61,7 @@ test("an existing organizer is unaffected, even after leaving the list (their cl
   await signOut(page);
   await signInWithEmail(page, email);
   // Staff of a club go Home, not to the invite-only screen.
-  await expect(page.getByRole("heading", { level: 1, name: "Existing Club" })).toBeVisible();
+  await expectHomeClub(page, "Existing Club");
   await expect(page).not.toHaveURL(/\/club\/new/);
   await expect(page.getByText("Pilaball is invite-only for now")).toHaveCount(0);
 });
@@ -69,7 +69,7 @@ test("an existing organizer is unaffected, even after leaving the list (their cl
 test("joining a club by invite link works without the allowlist", async ({ page, browser }) => {
   // The club's owner (allowlisted) creates an invite link.
   await signInWithNewClub(page, "d31-owner", "Owner Club");
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: /Co-organizers/ }).click();
   await page.getByRole("button", { name: "Create invite link" }).click();
   const link = await page.getByText(/\/invite\/[^\s]+$/).first().textContent();
@@ -82,6 +82,6 @@ test("joining a club by invite link works without the allowlist", async ({ page,
   await joiner.goto(path);
   await expect(joiner.getByRole("heading", { level: 1, name: "Join Owner Club as an organizer" })).toBeVisible();
   await joiner.getByRole("button", { name: "Join" }).click();
-  await expect(joiner.getByRole("heading", { level: 1, name: "Owner Club" })).toBeVisible();
+  await expectHomeClub(joiner, "Owner Club");
   await joiner.context().close();
 });

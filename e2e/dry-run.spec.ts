@@ -10,6 +10,9 @@ import { signInWithNewClub } from "./support/organizer";
 const MEMBERS = Array.from({ length: 14 }, (_, i) => `Member ${String(i + 1).padStart(2, "0")}`);
 const PHONES = ["Pia Phone", "Quin Phone", "Rio Phone", "Sol Phone"];
 
+// Keep navigation and network evidence if the intermittent Walk-in timeout recurs.
+test.use({ trace: "retain-on-failure" });
+
 test("dry run: a full session from members and phones to the summary and CSV", async ({ page: organizer, browser }) => {
   test.setTimeout(300_000);
   await signInWithNewClub(organizer, "dryrun", "Dry Run Club");
@@ -123,7 +126,7 @@ test("dry run: a full session from members and phones to the summary and CSV", a
 
   // Home: the past session with its players and ₱ collected.
   await organizer.getByRole("link", { name: "Home" }).click();
-  const past = organizer.getByRole("region", { name: "Past" });
+  const past = organizer.getByRole("region", { name: "Recent sessions" });
   await expect(past).toContainText("18 players");
   await expect(past).toContainText("₱2,100");
 

@@ -93,13 +93,16 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
       </div>
 
       <nav aria-label={t.nav.mainMenu} className="px-3">
-        <p className="section-label mb-1 px-3">{shell?.role === "admin" ? t.admin.title : t.settings.club}</p>
+        <p className="section-label mb-1 px-3">{shell?.role === "admin" ? t.admin.title : shell?.role === "scorer" ? t.tournament.title : t.settings.club}</p>
         <ul className="flex flex-col gap-0.5">
-          {shell?.role !== "admin" && <>
           <Item href="/" icon={<HomeIcon />} label={t.nav.home} active={main === "home"} />
-          <Item href="/members" icon={<UsersIcon />} label={t.nav.members} active={main === "members"} />
+          {(!shell || shell.role === "owner" || shell.role === "organizer") && (
+            <Item href="/members" icon={<UsersIcon />} label={t.nav.members} active={main === "members"} />
+          )}
           <Item href="/settings" icon={<GearIcon />} label={t.nav.settings} active={main === "settings"} />
-          </>}
+          {shell?.isScorer && !shell.isAdmin && (
+            <Item href="/tournaments" icon={null} label={t.tournament.title} active={pathname.startsWith("/tournaments")} indent />
+          )}
           {shell?.isAdmin && <>
             <Item href="/admin" icon={null} label={t.admin.settingsLink} active={pathname === "/admin"} indent />
             <Item href="/admin/tournaments" icon={null} label={t.tournament.title} active={pathname.startsWith("/admin/tournaments")} indent />
@@ -118,7 +121,7 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
             </span>
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-footnote font-medium">{shell.userLabel}</span>
-              <span className="text-footnote text-muted">{shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : t.settings.organizer}</span>
+              <span className="text-footnote text-muted">{shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : shell.role === "scorer" ? t.tournamentDesk.scorer : t.settings.organizer}</span>
             </span>
           </>
         ) : (

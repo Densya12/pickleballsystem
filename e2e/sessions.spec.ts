@@ -7,7 +7,7 @@ function upcoming(page: Page) {
 }
 
 function past(page: Page) {
-  return page.getByRole("region", { name: "Past" });
+  return page.getByRole("region", { name: "Recent sessions" });
 }
 
 /** Home's dark live card (D19). */
@@ -16,12 +16,12 @@ function liveCard(page: Page) {
 }
 
 test.describe("sessions (organizer)", () => {
-  test("create and start a session, see it live on Home, end it, find it under Past", async ({ page }) => {
+  test("create and start a session, see it live on Home, end it, find it under Recent sessions", async ({ page }) => {
     await signInWithNewClub(page, "live", "Makati Picklers");
 
     // Empty Home
     await expect(liveCard(page)).toHaveCount(0);
-    await expect(upcoming(page).getByText("Nothing scheduled.", { exact: false })).toBeVisible();
+    await expect(upcoming(page)).toHaveCount(0);
     await expect(past(page).getByText("No finished sessions yet.")).toBeVisible();
 
     await page.getByRole("link", { name: "New session" }).click();
@@ -88,11 +88,11 @@ test.describe("sessions (organizer)", () => {
     ]);
     await expect(page.getByText("Friday, Nov 27 · 6:00 PM – 9:00 PM", { exact: true })).toBeVisible();
 
-    // Home: no live card; the session is under Past
+    // Home: no live card; the session is under Recent sessions
     await page.getByRole("link", { name: "Home" }).first().click();
-    await expect(page.getByRole("heading", { level: 2, name: "Past" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Recent sessions" })).toBeVisible();
     await expect(liveCard(page)).toHaveCount(0);
-    await expect(past(page).getByRole("link", { name: /Friday Night Open Play/ })).toBeVisible();
+    await expect(past(page).getByRole("link", { name: /^Friday Night Open Play/ })).toBeVisible();
     await expect(past(page).getByText("Nov 27 · 0 players")).toBeVisible();
     await expect(past(page).getByText("₱0")).toBeVisible();
   });
@@ -108,7 +108,7 @@ test.describe("sessions (organizer)", () => {
 
     // Back on Home, listed under Upcoming
     await expect(page).toHaveURL(/\/$/);
-    const row = upcoming(page).getByRole("link", { name: /Saturday Smash/ });
+    const row = upcoming(page).getByRole("link", { name: /^Saturday Smash/ });
     await expect(row).toBeVisible();
     await expect(row).toContainText("NOV");
     await expect(row).toContainText("28");
@@ -125,7 +125,7 @@ test.describe("sessions (organizer)", () => {
 
     await page.getByRole("link", { name: "Home" }).first().click();
     await expect(liveCard(page)).toHaveAccessibleName("Open Saturday Smash");
-    await expect(upcoming(page).getByText("Nothing scheduled.", { exact: false })).toBeVisible();
+    await expect(upcoming(page)).toHaveCount(0);
 
     // BR1: starting another one while Saturday Smash is live is refused, and the form keeps its input.
     await page.getByRole("link", { name: "New session" }).click();
@@ -140,7 +140,7 @@ test.describe("sessions (organizer)", () => {
 
     // Saving it as a draft instead works.
     await page.getByRole("button", { name: "Save as draft" }).click();
-    await expect(upcoming(page).getByRole("link", { name: /Sunday Social/ })).toBeVisible();
+    await expect(upcoming(page).getByRole("link", { name: /^Sunday Social/ })).toBeVisible();
   });
 
   test("form errors show inline and keep what was typed", async ({ page }) => {
@@ -169,13 +169,14 @@ test.describe("sessions (organizer)", () => {
     await page.getByLabel("Session name").fill("Mistake Session");
     await page.getByRole("button", { name: "Save as draft" }).click();
 
-    await upcoming(page).getByRole("link", { name: /Mistake Session/ }).click();
+    await upcoming(page).getByRole("link", { name: /^Mistake Session/ }).click();
     await page.getByRole("button", { name: "Delete draft" }).click();
     await expect(page.getByText("Delete this draft?")).toBeVisible();
     await page.getByRole("button", { name: "Yes, delete" }).click();
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(upcoming(page).getByText("Nothing scheduled.", { exact: false })).toBeVisible();
+    await expect(upcoming(page)).toHaveCount(0);
+    await expect(past(page)).toBeVisible();
   });
 
   test("staff of another club get not-found for a session", async ({ page, browser }) => {

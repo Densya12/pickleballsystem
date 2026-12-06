@@ -135,6 +135,9 @@ test("Scorer phone: games 1–4 end by themselves; game 5 asks Game over?, Keep 
   await page.getByRole("button", { name: "Start game 2", exact: true }).click();
   await expect(plus(page, m.name_a, 0)).toBeVisible();
 
+  // The phone can show game 2 optimistically. Wait for its write before a second client scores.
+  await expect.poll(async () => (await match(email, id, m.id)).games).toMatchObject([{ a: 11, b: 0 }, { a: 0, b: 0 }]);
+
   // Games 2–4 and game 5 up to 20–19 through the RPC (fast), then the phone again.
   await scoreMany(email, id, m.id, [...points("b", 11), ["next"], ...points("a", 11), ["next"], ...points("b", 11), ["next"], ...points("a", 20), ...points("b", 19)]);
   await page.reload();

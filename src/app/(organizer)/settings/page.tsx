@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
-import { MainTabBar } from "@/components/nav/MainTabBar";
-import { FeedbackRow, ListGroup, ListRow, PageShell, Section } from "@/components/ui";
-import { requireClub } from "@/lib/auth/dal";
+import { redirect } from "next/navigation";
+import { initialOf } from "@/components/shell/types";
+import { BackLink, FeedbackRow, ListGroup, ListRow, PageShell, Section } from "@/components/ui";
+import { requireUser } from "@/lib/auth/dal";
+import { getOrganizerAccess } from "@/lib/auth/organizer-access";
 import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { countArchivedSessions } from "@/lib/session/data";
@@ -27,15 +29,15 @@ export default function SettingsPage() {
 }
 
 async function SettingsContent() {
-  const [{ club, role }, t] = await Promise.all([requireClub("/settings"), getT()]);
+  const user = await requireUser("/settings");
+  const [{ membership, isAdmin, scorerEvents }, t] = await Promise.all([getOrganizerAccess(user.id), getT()]);
+  if (!membership && !isAdmin && !scorerEvents.length) redirect("/club/new");
+  const club = membership?.club;
   const supabase = await createClient();
-  const [{ data: staff }, { data: isAdmin }, archivedCount] = await Promise.all([
-    supabase.rpc("list_club_staff", { p_club_id: club.id }),
-    // D32: only admins see the Admin row (the page itself is not-found for everyone else).
-    supabase.rpc("is_platform_admin"),
-    // D35: archived sessions live here, with their number (none shown at 0).
+  const [staff, archivedCount] = club ? await Promise.all([
+    supabase.rpc("list_club_staff", { p_club_id: club.id }).then(({ data }) => data),
     countArchivedSessions(club.id),
-  ]);
+  ]) : [null, 0];
   const value = (text: string) => (
     <span className="max-w-[45%] truncate text-footnote text-muted" title={text}>
       {text}
@@ -43,14 +45,26 @@ async function SettingsContent() {
   );
 
   return (
-    <PageShell title={t.settings.title} tabBar={<MainTabBar current="settings" />}>
+    <PageShell title={t.settings.title} top={<BackLink href="/" label={t.nav.home} />}>
       <div className="flex flex-col gap-6">
-        <Section id="club" label={t.settings.club}>
+        <ListGroup aria-label={t.home.account}>
+          <li className="flex min-h-15 items-center gap-3 px-4 py-3">
+            <span aria-hidden="true" className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary text-footnote font-semibold text-on-primary">
+              {initialOf(user.name ?? user.email ?? "")}
+            </span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {user.name && <span className="block text-headline">{user.name}</span>}
+              {user.email && <span className="block text-subhead text-secondary">{user.email}</span>}
+            </span>
+          </li>
+        </ListGroup>
+
+        {club && <Section id="club" label={t.settings.club}>
           <ListGroup>
             <ListRow href="/settings/club" trailing={value(club.name)}>
               {t.settings.clubDetails}
             </ListRow>
-            {role === "owner" && <ListRow href="/settings/qr">{t.settings.clubQr}</ListRow>}
+            {membership.role === "owner" && <ListRow href="/settings/qr">{t.settings.clubQr}</ListRow>}
             <ListRow href="/settings/organizers" trailing={value(String(staff?.length ?? 1))}>
               {t.settings.coOrganizers}
             </ListRow>
@@ -58,7 +72,7 @@ async function SettingsContent() {
               {t.archive.settingsRow}
             </ListRow>
           </ListGroup>
-        </Section>
+        </Section>}
 
         <Section id="app" label={t.settings.app}>
           <ListGroup>

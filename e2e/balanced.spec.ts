@@ -12,7 +12,7 @@ test("Balanced teams: Settings and More list it after Mixed; levels 4, 2, 3, 3 p
   await signInWithNewClub(page, "d29-balanced", "Balanced Club");
 
   // Settings › Club details: the default for new sessions, right after Mixed.
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: /Club details/ }).click();
   const defaults = page.getByRole("group", { name: "Who plays together" });
   await expect(defaults.getByRole("radio")).toHaveCount(4);

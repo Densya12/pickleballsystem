@@ -77,6 +77,12 @@ export async function signInWithNewClub(page: Page, prefix: string, clubName: st
   await signInNewOrganizer(page, email);
   await page.getByLabel("Club name").fill(clubName);
   await page.getByRole("button", { name: "Create club" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: clubName })).toBeVisible();
+  await expectHomeClub(page, clubName);
   return email;
+}
+
+/** The greeting is the heading; the club name is the signed-in Home subtitle. */
+export async function expectHomeClub(page: Page, clubName: string, timeout?: number): Promise<void> {
+  await expect(page).toHaveURL(/\/$/, { timeout });
+  await expect(page.locator("[data-home-club]")).toHaveText(clubName, { timeout });
 }

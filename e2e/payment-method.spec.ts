@@ -17,7 +17,7 @@ async function noGcash(page: Page) {
 test("Settings › Club details › Payment: method, Other name, account, cash accepted; the old page redirects", async ({ page }) => {
   await page.setViewportSize(SIZE);
   await signInWithNewClub(page, "pay-settings", "Maya Club");
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   // One place for payment now: no separate "GCash and fee" row.
   await expect(page.getByRole("link", { name: /GCash/ })).toHaveCount(0);
   await page.getByRole("link", { name: /Club details/ }).click();
@@ -69,7 +69,7 @@ test("a player pays with Maya; no cash choices; nothing says GCash anywhere", as
   test.setTimeout(120_000);
   await page.setViewportSize(SIZE);
   await signInWithNewClub(page, "pay-maya", "Maya Club");
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: /Club details/ }).click();
   await page.getByRole("group", { name: "Payment method" }).getByRole("radio", { name: "Maya" }).check();
   await page.getByLabel("Account name").fill("Juan Dela Cruz");

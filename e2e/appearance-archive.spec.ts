@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { addWalkIn, court, endSession, finishGame, onCourt, openTab, SESSION_URL, startSession, openShowQr } from "./support/live";
-import { signInWithNewClub } from "./support/organizer";
+import { expectHomeClub, signInWithNewClub } from "./support/organizer";
 
 // Phase 13. D34: dark theme (System / Light / Dark per device, no light flash
 // on load, a players' switch). D35: archive ended sessions from Home and the
@@ -80,7 +80,7 @@ test("Settings › Appearance: Dark survives a reload with no light flash; Syste
   await recordThemeAtFirstPaint(page);
   await signInWithNewClub(page, "d34-theme", "Dark Club");
 
-  await page.getByRole("navigation").getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   const appearance = page.getByRole("radiogroup", { name: "Appearance" });
   await expect(appearance).toHaveAttribute("data-hydrated", "true");
   await expect(appearance.getByRole("radio", { name: "System" })).toHaveAttribute("aria-checked", "true");
@@ -104,7 +104,7 @@ test("Settings › Appearance: Dark survives a reload with no light flash; Syste
   // Home too (a new document, straight to dark).
   await page.goto("/");
   expect(await themeAtBody(page)).toBe("dark");
-  await expect(page.getByRole("heading", { level: 1, name: "Dark Club" })).toBeVisible();
+  await expectHomeClub(page, "Dark Club");
   await expectGoodContrast(page, "Home (dark, empty)");
 
   // Light: stays light on a dark device.
@@ -252,7 +252,7 @@ test("archive from Home with Undo; restore from Settings › Archived sessions; 
     await page.goto("/");
   }
   const FIND_LATER = "Find it later in Settings › Archived sessions.";
-  const past = page.getByRole("region", { name: "Past" });
+  const past = page.getByRole("region", { name: "Recent sessions" });
   const rows = past.locator("[data-past-row]");
   const settingsRow = page.locator('[data-settings-row="archived"]');
   const archivedRows = page.locator("[data-archived-row]");
@@ -326,7 +326,7 @@ test("archive from Home with Undo; restore from Settings › Archived sessions; 
   await page.goto("/settings/archived");
   await archivedRows.getByRole("link", { name: /Monday Smash/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Summary" })).toBeVisible();
-  await expect(page.getByText("This session is archived, so it's not in Past on Home. Nothing else changed.")).toBeVisible();
+  await expect(page.getByText("This session is archived, so it's not in Recent sessions on Home. Nothing else changed.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Download (Excel)" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1, name: "Archived sessions" })).toBeVisible();
@@ -346,7 +346,7 @@ test("archive from Home with Undo; restore from Settings › Archived sessions; 
   await expect(rows).toHaveCount(2);
 
   // From the summary: Archive session (it shows up in Settings), then Restore on the summary.
-  await rows.filter({ hasText: "Tuesday Rally" }).getByRole("link").click();
+  await rows.filter({ hasText: "Tuesday Rally" }).getByRole("link", { name: /^Tuesday Rally/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Summary" })).toBeVisible();
   await page.getByRole("button", { name: "Archive session" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Archived Tuesday Rally" })).toBeVisible();
@@ -370,4 +370,15 @@ test("archive from Home with Undo; restore from Settings › Archived sessions; 
   await expect(page.locator("[data-busy]")).toHaveCount(0);
   await page.goto("/settings");
   await expect(settingsRow).toHaveText(/^Archived sessions\s*1$/);
+
+  // An archived-only history has no Repeat shortcut on Home.
+  await page.goto("/");
+  await expect(past.getByRole("link", { name: "Repeat: Monday Smash" })).toBeVisible();
+  await page.getByRole("button", { name: "Options for Monday Smash" }).click();
+  await page.getByRole("dialog", { name: "Monday Smash" }).getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(past.getByText("No finished sessions yet.")).toBeVisible();
+  await expect(page.locator("[data-busy]")).toHaveCount(0);
+  await page.reload();
+  await expect(past.getByText("No finished sessions yet.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Repeat:/ })).toHaveCount(0);
 });

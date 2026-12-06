@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { addWalkIn, court, endSession, PAYMENTS_URL, QUEUE_URL, SESSION_URL, startSession, finishGame, openShowQr } from "./support/live";
-import { signInWithNewClub } from "./support/organizer";
+import { expectHomeClub, signInWithNewClub } from "./support/organizer";
 
 /*
  * Skeleton loading (first loads). The server's data is slowed per request with
@@ -150,17 +150,17 @@ test.describe("skeleton loading", () => {
     await expectSkeletonThenContent(
       home,
       async () => {
-        await expect(home.getByRole("heading", { level: 1, name: "Skeleton Club" })).toBeVisible({ timeout: 10_000 });
+        await expectHomeClub(home, "Skeleton Club", 10_000);
         await expect(home.getByRole("link", { name: "Open Skeleton Night" })).toBeVisible();
       },
       async () => {
-        // D40 (a): only what is always there. No dark live card (it might not exist), but the
-        // quick actions and the Upcoming and Past groups.
+        // D40 / D48: show neutral placeholders while the account's role and live session load.
         const skeleton = home.locator("[data-skeleton]");
         await expect(skeleton.locator(".bg-hero")).toHaveCount(0);
-        await expect(skeleton.getByRole("link", { name: "New session" })).toBeVisible();
-        await expect(skeleton.getByRole("region", { name: "Upcoming" })).toBeVisible();
-        await expect(skeleton.getByRole("region", { name: "Past" })).toBeVisible();
+        await expect(skeleton.getByRole("link", { name: "New session" })).toHaveCount(0);
+        await expect(skeleton.locator(".skeleton-card").first()).toBeVisible();
+        await expect(skeleton.getByRole("region", { name: "Upcoming" })).toHaveCount(0);
+        await expect(skeleton.getByRole("region", { name: "Recent sessions" })).toBeVisible();
         skeletonHome = await boxes(home, "header .text-large-title");
       },
     );

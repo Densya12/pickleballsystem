@@ -1,6 +1,6 @@
 # v22 · Apple feel: build proposal (Batch C, draft D48)
 
-Status: **approved direction (D48); v22-1 merged, v22-2 implemented for review, uncommitted.**
+Status: **approved direction (D48); v22-1 merged, v22-2 merged, v22-3 implemented for review.**
 The audit below records the proposal baseline: branch `phase-v22` from `main` at `9eff353`
 (T8 Batches 1–3 merged). Build notes in §9 record what has landed since that audit.
 
@@ -497,7 +497,7 @@ and in 17 code comments). Where it differs, and why:
   light/dark × 100/200 % text) on 17 screens, 408 screenshots in `test-results/v22/v22-1/`. Its
   checker (`e2e/support/layout.ts`) is itself tested with a deliberately broken box.
 
-### 9.4 Build notes: v22-2 Chrome (implemented, uncommitted)
+### 9.4 Build notes: v22-2 Chrome (merged)
 
 Branch `phase-v22-2` from updated main `cff2d30`. Chrome only (D48 / UD-5, UD-11, UD-15):
 
@@ -530,6 +530,66 @@ The final full browser run passed all 139 tests in 9.3 minutes with three worker
 unit tests passed all 984 tests in 93 files. The desktop Add players links explicitly close
 their persistent sidebar sheet on accepted navigation, fixing a regression found in that run.
 No SQL, authorization, scoring or other data rule changes.
+
+
+### 9.5 Build notes: v22-3 Home + Settings
+
+Branch `phase-v22-3` from `85f06b0` (v22-2 merged). Implements D48 and UD-1–3.
+
+- The date uses the Manila timezone. The greeting and avatar come from the verified account
+  details. An account without a name sees “Hi there” or “Kumusta” with the email's
+  initial. Named greetings fit within two lines, with the full name in the heading's
+  accessible name.
+- Club tiles show alongside the tournament tile when the account has both roles. A clubless
+  account with tournament access gets the same Home and an account row in Settings.
+  Members shows the club's exact count or a localized empty message. The Taglish
+  New session tile uses only “Bagong open play”. At larger text sizes the tiles stack
+  when there is too little room for two columns of readable labels.
+- An admin hero uses the desk's stage calculation for the newest drawn event with confirmed
+  rules and a pending final. Home stops its desk reads once it finds that event. The tile
+  uses a separate exact count and indicates whether a live event is available. A single-court
+  scorer gets a direct link with `?court=N`.
+- Upcoming appears above Recent sessions when there are drafts. Both use the content
+  heading style. When the date badge crowds a draft title, the date moves into the
+  row's detail line. Recent sessions previews four rows from the existing history limit.
+  “See all” reveals that history. Repeat appears only on the newest finished row in
+  Recent sessions and uses the existing D18 copy form. Upcoming rows are single links.
+- The club bottom bar gives way to Home's Members tile and Settings avatar. Session and event
+  tabs continue to follow their own designs. There is no database migration for this batch.
+
+Initial verification on local Supabase and Chromium with dummy accounts.
+
+- Lint, typecheck and standalone build passed. Unit passed 984 tests across 93 files.
+- First full run: 135 passed, 7 failed (8.0 min). Updated six stale Home selectors and
+  waited for the scorer's saved Game 2 before the test's second client scored.
+- Second full run: 142 passed (8.6 min).
+- After the tournament count/read optimization, the focused admin/scorer test passed
+  in 10.6 s. The final full run had 141 passed and one timeout (9.4 min, three workers).
+- Fit passed at 360/390/430 px, 100/200% text, EN/TL and light/dark. This includes
+  all 48 long-name Home and Settings captures and the full-width third tile check.
+
+**Known flake.** The open-play Dry Run (`e2e/dry-run.spec.ts`) timed out once while
+opening Add walk-in during the member walk-ins. The Queue remained visible after the
+sheet closed and the heading never appeared within 5 s. It passed both earlier full runs
+and an isolated rerun (1 passed in 1.2 min). The cause was unconfirmed. Dry Run now retains
+a trace on failure to capture the navigation and network events if it recurs.
+
+After the review fixes:
+
+- Lint, typecheck and standalone build passed. Unit passed 984 tests across 93 files.
+- Full Playwright passed 143/143 in 9.8 min on the final version, with three workers and
+  zero retries. Dry Run passed in 1.1 min, and the Add walk-in timeout did not recur.
+- Home and Settings passed all 96 combinations across 360/390/430 px, 100/200% text,
+  light/dark and EN/TL, with long names and with no name. The browser checks the full
+  accessible greeting, section order, member counts and tile geometry.
+- Final evidence is in `test-results/v22/v22-3/`, with 764 screenshots and logs.
+
+Final UD-2 follow-up verified that Repeat appears only beside the newest finished
+session in Recent sessions. Upcoming uses a single link per draft. At 390 px in
+Taglish, the test title fits in two lines at standard text size. Lint, typecheck,
+build, and all 984 unit tests passed. The focused run passed all 13 tests, including
+96 Home and Settings fit cases. The full run passed 143/143 in 8.3 min, including
+Dry Run. Updated screenshots and logs are in the same evidence folder.
 
 ---
 

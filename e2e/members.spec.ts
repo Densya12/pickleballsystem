@@ -8,7 +8,7 @@ test("members: add, search, edit; a walk-in from members; save a player as a mem
   test.setTimeout(90_000);
   await signInWithNewClub(page, "members", "Member Club");
 
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Members" }).click();
+  await page.getByRole("link", { name: "Members", exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Members" })).toBeVisible();
   await expect(page.getByText("No members yet.", { exact: false })).toBeVisible();
 
