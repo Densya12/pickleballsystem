@@ -2,7 +2,7 @@
 -- Run from the repo root (applies the drafts and this script inside ONE transaction, then rolls back):
 --   { echo "begin;"; for f in docs/design/t8-rules/sql/2026121*.sql; do grep -vE "^(begin|commit);$" "$f"; done;
 --     cat docs/design/t8-rules/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
--- Since T8 batch 1, the two batch-1 files are in supabase/migrations/ (apply them locally first); the glob finds the rest.
+-- Since T8 batch 2, the batch-1 and batch-2 files are in supabase/migrations/ (apply them locally first); the glob finds the rest.
 -- Every check prints "ok …"; the first failure stops with "SMOKE FAILED: …". Dummy names and example.com only.
 \set ON_ERROR_STOP on
 set client_min_messages=notice;

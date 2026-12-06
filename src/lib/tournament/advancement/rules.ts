@@ -1,12 +1,15 @@
 import type {GameRule} from '../desk';
 /** D44/T4. This is a supported tournament-operations subset, not sanctioning certification. */
 export const RULE_SOURCE='https://usapickleball.org/docs/rules/USAP-Official-Rulebook.pdf';
-export const TIEBREAKERS=['head_to_head','point_difference','tied_point_difference','next_highest_difference','points_scored'] as const;
+/** T4's five, in the preset's order. */
+export const PRESET_TIEBREAKERS=['head_to_head','point_difference','tied_point_difference','next_highest_difference','points_scored'] as const;
+/** T8 batch 2 (draft D47, RD-5): also game difference, and head-to-head only when exactly two teams are tied. Up to 7, each once. */
+export const TIEBREAKERS=[...PRESET_TIEBREAKERS,'game_difference','head_to_head_pair'] as const;
 export type Tiebreaker=typeof TIEBREAKERS[number];
 export type AdvancementRules={preset:string;version:string;source:string;implemented_rules:string[];verified_on:string;tiebreakers:Tiebreaker[];exceptions:'exclude_entry'|'retain_results';replacement:'next_eligible'|'director';pairing:'cross_pool'|'manual';unequal:'pool_positions';third_place:boolean;stages:Record<string,StageScoring>};
 /** A stage's own scoring (T4); T8 adds "Game over?" for every game and each game's own rules, like the event's. */
 export type StageScoring={points:number;margin:number;games:number;format:'side_out'|'rally';confirm_end?:boolean;per_game?:GameRule[]};
-export const PRESET:AdvancementRules={preset:'USA Pickleball 2026 — round-robin operations subset',version:'2026-15B4-v1',source:RULE_SOURCE,implemented_rules:['15.B.4.a–f','15.B.5','22.K','23.A.4','23.B.4'],verified_on:'2026-12-02',tiebreakers:[...TIEBREAKERS],exceptions:'exclude_entry',replacement:'next_eligible',pairing:'cross_pool',unequal:'pool_positions',third_place:false,stages:{}};
+export const PRESET:AdvancementRules={preset:'USA Pickleball 2026 — round-robin operations subset',version:'2026-15B4-v1',source:RULE_SOURCE,implemented_rules:['15.B.4.a–f','15.B.5','22.K','23.A.4','23.B.4'],verified_on:'2026-12-02',tiebreakers:[...PRESET_TIEBREAKERS],exceptions:'exclude_entry',replacement:'next_eligible',pairing:'cross_pool',unequal:'pool_positions',third_place:false,stages:{}};
 export function differences(r:AdvancementRules):string[]{
  const keys=['tiebreakers','exceptions','replacement','pairing','unequal','third_place','stages'] as const;
  return keys.filter(k=>JSON.stringify(r[k])!==JSON.stringify(PRESET[k]));

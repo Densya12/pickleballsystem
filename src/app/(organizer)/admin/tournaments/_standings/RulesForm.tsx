@@ -21,7 +21,7 @@ export function SelectField({ label, value, onChange, children, disabled = false
 }
 
 /**
- * The knockout rules (T4, unchanged): tiebreak order, how exceptions count,
+ * The knockout rules (T4): tiebreak order (T8: up to 7, each once), how exceptions count,
  * replacements, pairing, third place and scoring by stage. Behind "Change
  * rules" in step 1; the pairing and third place lock once the bracket exists.
  * T8 (draft D47): a stage's scoring also takes "Game over?" for every game and
@@ -65,14 +65,15 @@ export function RulesForm({ rules, locked, onChange, event = null }: { rules: Ad
       <p className="text-sm text-muted">{d.subset} {d.tieHint}</p>
       <Button variant="outline" size="md" className="self-start" onClick={() => onChange(structuredClone(PRESET))}>{d.reset}</Button>
       <div className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: 5 }, (_, i) => (
+        {/* T8 batch 2: up to 7 slots, one per tiebreaker; a key chosen in another slot isn't offered again. */}
+        {TIEBREAKERS.map((_, i) => (
           <SelectField key={i} label={`${d.ties} ${i + 1}`} value={rules.tiebreakers[i] ?? ""} onChange={(v) => {
             const next = [...rules.tiebreakers];
             if (v) next[i] = v as (typeof TIEBREAKERS)[number]; else next.splice(i, 1);
             onChange({ ...rules, tiebreakers: next.filter(Boolean) });
           }}>
             <option value="">{d.unused}</option>
-            {TIEBREAKERS.map((k) => <option key={k} value={k}>{d.criteria[k]}</option>)}
+            {TIEBREAKERS.filter((k) => k === rules.tiebreakers[i] || !rules.tiebreakers.includes(k)).map((k) => <option key={k} value={k}>{d.criteria[k]}</option>)}
           </SelectField>
         ))}
       </div>

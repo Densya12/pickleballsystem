@@ -19,12 +19,16 @@ export type PublicBoard = {
   standings: { number: number; complete: boolean; rows: {
     team: string; rank: number | null; played: number; wins: number; losses: number;
     scored: number; conceded: number; difference: number; eligible: boolean; unresolved: boolean;
+    /** T8 batch 2: games won and lost in counted pool matches (absent in snapshots made before it). */
+    games_won?: number; games_lost?: number; game_difference?: number;
   }[] }[];
   qualifiers: { team: string; pool: number; position: number; seed: number }[];
   bracket: { ref: string; round: number; position: number; stage: string; a: string | null; b: string | null;
     winner: string | null; match: string | null; bye: boolean; settled: boolean;
     source_a: PublicSource; source_b: PublicSource; director_reviewed: boolean }[];
   outcomes: { team: string; match: string | null; kind: "withdrawal" | "retirement" | "forfeit"; stage: string }[];
+  /** T8 batch 2: the event's tiebreak order; the boards show G± only when it has game_difference (RD-7). */
+  tiebreakers?: string[];
   champion: string | null; rules_confirmed: boolean; qualification_pending: boolean;
   qualification_state: string; director_reviewed: boolean;
   up_next: { match: string; kind: 'called' | 'suggested' }[];
@@ -45,6 +49,8 @@ export function gamesWon(match: PublicMatch): [number, number] {
   });
   return wins;
 }
+/** T8 batch 2 (RD-7): the event ranks by games, so the pool tables show G±. */
+export const ranksByGames = (board: Pick<PublicBoard, 'tiebreakers'>) => !!board.tiebreakers?.includes('game_difference');
 /** T8: the points to win game n (1-based): the game's own target, else the match's. */
 export const gameTarget = (match: PublicMatch, n: number) =>
   match.rules?.per_game?.find((g) => g.game === n)?.points ?? match.rules?.points ?? 0;

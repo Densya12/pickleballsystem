@@ -727,6 +727,29 @@ categories columns only; nothing reads them until batch 5). pgTAP `45_tournament
   `end` flag, so the boards count games won from finished games only while a match is played (as the
   desk does).
 
+## T8 batch 2: game difference and head-to-head (2 teams)
+
+Draft D47, RD-5 to RD-7. Migration `20261213120000_tournament_game_difference` (replaces
+`t4_validate_rules`, `t4_pool` and `t5_derived` from their latest bodies; only marked lines differ).
+pgTAP `47_tournament_game_difference`.
+
+- **Two new tiebreakers**, usable in any order with T4's five, up to 7, each once:
+  `game_difference` (games won − lost in the counted pool matches, administrative scores included,
+  RD-6) and `head_to_head_pair` (head-to-head only when exactly two eligible teams share the win
+  total; with three or more it is 0 for everyone, so the next criterion decides). T4's
+  `head_to_head` and the preset are unchanged; there is still no restart after a partial split (RD-5).
+  Example (pool of 5, A beat B and C, B beat C, all on 2 wins): the preset ranks A, B, C; pair →
+  games → points ranks B, C, A.
+- **Standings rows** gain `games_won`, `games_lost`, `game_difference`; the public board also gets
+  the event's `tiebreakers`. The tie basis (director orders) has the same inputs as T4, so saved
+  director orders still apply.
+- **Rules form**: 7 tiebreaker slots; a key used in one slot isn't offered in another. Labels "Game
+  difference" and "Head-to-head (2 teams)" (TL "Head-to-head (2 team lang)"), also in "Separated by".
+- **G±** (RD-7): Standings, the phone board and the TV Pools tables show a G± column only when the
+  order includes `game_difference`; the Standings row detail adds "Games 9–4". The TV Pools footer is
+  unchanged. `src/lib/tournament/advancement/rules.ts` keeps `PRESET_TIEBREAKERS` (T4's five) apart
+  from `TIEBREAKERS` (all seven).
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

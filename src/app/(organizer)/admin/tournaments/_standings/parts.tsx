@@ -17,7 +17,8 @@ const chip = "inline-flex shrink-0 items-center rounded-full px-2 py-[2px] text-
 
 /**
  * One pool as a compact table: rank, team, W–L, ±, and a "Qualifies" chip
- * (words, not color). Tap a team for its tiebreak detail.
+ * (words, not color). Tap a team for its tiebreak detail. T8 batch 2 (RD-7):
+ * when the event ranks by games, G± and "Games 9–4" in the detail too.
  */
 export function PoolTable({ pool, state }: { pool: StandingPool; state: AdvancementState }) {
   const t = useT();
@@ -26,6 +27,8 @@ export function PoolTable({ pool, state }: { pool: StandingPool; state: Advancem
   const [open, setOpen] = useState<string | null>(null);
   const qualified = new Set(state.qualifiers.map((q) => q.team));
   const title = t.tournament.pool(poolLabel(pool.number - 1));
+  const byGames = state.rules.tiebreakers.includes("game_difference");
+  const signed = (n: number) => (n > 0 ? `+${n}` : n);
   return (
     <Card className="flex min-w-0 flex-col gap-2" data-pool={pool.number}>
       <h3 className="font-display text-xl">{title}</h3>
@@ -37,6 +40,7 @@ export function PoolTable({ pool, state }: { pool: StandingPool; state: Advancem
             <th scope="col" className="py-1 font-medium">{s.table.team}</th>
             <th scope="col" className="w-12 py-1 text-right font-medium">{s.table.wl}</th>
             <th scope="col" className="w-12 py-1 text-right font-medium">{s.table.diff}</th>
+            {byGames && <th scope="col" className="w-12 py-1 text-right font-medium"><span aria-hidden="true">{s.table.gd}</span><span className="sr-only">{s.table.gdLabel}</span></th>}
           </tr>
         </thead>
         <tbody>
@@ -62,17 +66,19 @@ export function PoolTable({ pool, state }: { pool: StandingPool; state: Advancem
                   </button>
                 </td>
                 <td className="py-2.5 text-right tabular-nums">{s.record(r.wins, r.losses)}</td>
-                <td className="py-2.5 text-right tabular-nums">{r.difference > 0 ? `+${r.difference}` : r.difference}</td>
+                <td className="py-2.5 text-right tabular-nums">{signed(r.difference)}</td>
+                {byGames && <td className="py-2.5 text-right tabular-nums">{signed(r.game_difference)}</td>}
               </tr>,
             ];
             if (detail) {
               rows.push(
                 <tr key={`${r.team}-detail`}>
-                  <td colSpan={4} className="pb-3 text-sm text-secondary">
+                  <td colSpan={byGames ? 5 : 4} className="pb-3 text-sm text-secondary">
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-control bg-subtle px-3 py-2">
                       <dt>{d.played}</dt><dd>{r.played}</dd>
                       <dt>{d.scored}</dt><dd>{r.scored}</dd>
                       <dt>{d.conceded}</dt><dd>{r.conceded}</dd>
+                      {byGames && <><dt>{s.games}</dt><dd>{s.record(r.games_won, r.games_lost)}</dd></>}
                       {r.eligible && !r.unresolved && <><dt>{d.decided}</dt><dd>{r.decided_by === "director" ? d.directorOrder : r.decided_by === "wins" ? d.wins : d.criteria[r.decided_by as keyof typeof d.criteria] ?? r.decided_by}</dd></>}
                       {state.rules.tiebreakers.map((k, i) => <FragmentRow key={k} term={d.criteria[k]} value={r.metrics[i]} />)}
                       {r.director_position && <><dt>{d.directorOrder}</dt><dd>{r.director_position}</dd></>}

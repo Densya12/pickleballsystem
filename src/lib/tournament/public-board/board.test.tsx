@@ -103,6 +103,20 @@ describe("phone board (PD-13)", () => {
     expect(screen.getByText("Bracket not confirmed.")).toBeInTheDocument();
   });
 
+  it("G± only when the event ranks by games (T8 batch 2, RD-7)", () => {
+    const games = (r: PublicBoard["standings"][number]["rows"][number]) => ({ ...r, games_won: r.rank === 1 ? 2 : 0, games_lost: r.rank === 1 ? 0 : 2, game_difference: r.rank === 1 ? 2 : -2 });
+    const withGames = (tiebreakers?: string[]) => board({ tiebreakers, standings: board().standings.map((s) => ({ ...s, rows: s.rows.map(games) })) });
+    const { unmount } = render(<TournamentBoard code="c" initial={withGames(["head_to_head", "point_difference"])} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pools" }));
+    expect(screen.queryAllByRole("columnheader", { name: "Game difference" })).toHaveLength(0);
+    unmount();
+    render(<TournamentBoard code="c" initial={withGames(["head_to_head_pair", "game_difference", "point_difference"])} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pools" }));
+    expect(screen.getAllByRole("columnheader", { name: "Game difference" })[0]).toHaveTextContent("G±");
+    expect(within(screen.getAllByTestId("public-standing-n")[0]).getAllByRole("cell").at(-1)).toHaveTextContent("+2");
+    expect(within(screen.getAllByTestId("public-standing-s")[0]).getAllByRole("cell").at(-1)).toHaveTextContent("-2");
+  });
+
   it("'Updates delayed' stays loud", () => {
     state.delayed = true;
     render(<TournamentBoard code="c" initial={board()} />);
@@ -260,6 +274,17 @@ describe("TV (PD-12, design v15)", () => {
     expect(within(live).getAllByRole("listitem")[1]).toHaveTextContent("2Free");
     expect(screen.getAllByRole("region", { name: /^Pool [A-D]$/ })).toHaveLength(4);
     expect(within(screen.getByRole("region", { name: "Pool A" })).getByText("Qualifies")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Pool A" })).queryByRole("columnheader", { name: "Game difference" })).not.toBeInTheDocument();
+  });
+
+  it("Pools on the TV get G± when the event ranks by games; a snapshot made before T8 batch 2 shows 0 (T8 batch 2, RD-7)", () => {
+    motion(false);
+    vi.useFakeTimers();
+    render(<TournamentBoard code="c" initial={board({ tiebreakers: ["game_difference"] })} tv />);
+    act(() => { vi.advanceTimersByTime(20_000); });
+    const pool = screen.getByRole("region", { name: "Pool A" });
+    expect(within(pool).getByRole("columnheader", { name: "Game difference" })).toHaveTextContent("G±");
+    expect(within(within(pool).getByTestId("public-standing-n")).getAllByRole("cell").at(-1)).toHaveTextContent("0");
   });
 
   it("a tie shows on the TV only once its pool is complete, as a short word; the phone keeps the full warning", () => {

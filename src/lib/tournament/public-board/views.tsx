@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { poolLabel } from '@/lib/tournament/draw';
 import { active } from './tv-model';
-import { gameInfo, gamesWon, type PublicBoard, type PublicMatch, type PublicSource } from './types';
+import { gameInfo, gamesWon, ranksByGames, type PublicBoard, type PublicMatch, type PublicSource } from './types';
 
 /**
  * T7 step 14 (D46, PD-12): what the phone board and the TV show. Courts
@@ -142,12 +142,14 @@ export function CourtsView({ board }: { board: PublicBoard }) {
   );
 }
 
-/** One pool's table: rank, team, W–L, ±, and Qualifies / Not eligible in words. */
+/** One pool's table: rank, team, W–L, ±, and Qualifies / Not eligible in words; G± too when the event ranks by games (T8). */
 export function PoolTable({ board, number, tv = false }: { board: PublicBoard; number: number; tv?: boolean }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const { name } = useNames(board);
   const pool = board.standings.find(x => x.number === number)!;
   const title = t.tournament.pool(poolLabel(number - 1));
+  const byGames = ranksByGames(board);
+  const signed = (n: number) => (n > 0 ? `+${n}` : n);
   return (
     <section aria-label={title} className={cn(card, 'flex flex-col gap-2', tv && 'min-h-0 gap-0 overflow-hidden px-5 py-2')}>
       <h2 className="font-display text-xl">{title}</h2>
@@ -155,7 +157,8 @@ export function PoolTable({ board, number, tv = false }: { board: PublicBoard; n
       <table className={cn('w-full table-fixed border-collapse text-left', tv ? 'min-h-0 flex-1 text-lg' : 'text-body')}>
         <caption className="sr-only">{title}</caption>
         <thead className={cn('text-muted', tv ? 'text-body' : 'text-xs')}>
-          <tr className={cn(tv ? '[&>th]:py-0' : '[&>th]:py-1')}><th scope="col" className={cn('font-medium', tv ? 'w-8' : 'w-10')}>#</th><th scope="col" className="font-medium">{p.team}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-16' : 'w-14')}>{p.wl}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-14' : 'w-12')}>{p.diff}</th></tr>
+          <tr className={cn(tv ? '[&>th]:py-0' : '[&>th]:py-1')}><th scope="col" className={cn('font-medium', tv ? 'w-8' : 'w-10')}>#</th><th scope="col" className="font-medium">{p.team}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-16' : 'w-14')}>{p.wl}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-14' : 'w-12')}>{p.diff}</th>
+            {byGames && <th scope="col" className={cn('text-right font-medium', tv ? 'w-14' : 'w-12')}><span aria-hidden="true">{p.gd}</span><span className="sr-only">{p.gdLabel}</span></th>}</tr>
         </thead>
         <tbody className="divide-y divide-hairline">
           {pool.rows.map(row => {
@@ -178,7 +181,8 @@ export function PoolTable({ board, number, tv = false }: { board: PublicBoard; n
                   </span>
                 </td>
                 <td className={cn('text-right tabular-nums', tv ? 'py-0.5' : 'py-2')}>{row.wins}–{row.losses}</td>
-                <td className={cn('text-right tabular-nums', tv ? 'py-0.5 text-secondary' : 'py-2')}>{row.difference > 0 ? `+${row.difference}` : row.difference}</td>
+                <td className={cn('text-right tabular-nums', tv ? 'py-0.5 text-secondary' : 'py-2')}>{signed(row.difference)}</td>
+                {byGames && <td className={cn('text-right tabular-nums', tv ? 'py-0.5 text-secondary' : 'py-2')}>{signed(row.game_difference ?? 0)}</td>}
               </tr>
             );
           })}
