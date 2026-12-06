@@ -62,8 +62,8 @@ export function TvCourt({ board, court, next, compact = false }: { board: Public
     <article data-court={court} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className="flex min-h-0 min-w-0 flex-col gap-2 rounded-card bg-surface p-4 [overflow-wrap:anywhere]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl">{p.courtN(court)}</h2>
-        <span className={cn('inline-flex shrink-0 items-center rounded-full px-3 py-0.5 text-lg font-semibold whitespace-nowrap', PILL[status])}>{p.tvChip[status]}</span>
+        <h2 className="text-title1">{p.courtN(court)}</h2>
+        <span className={cn('inline-flex shrink-0 items-center rounded-full px-3 py-0.5 text-headline font-semibold whitespace-nowrap', PILL[status])}>{p.tvChip[status]}</span>
       </div>
       {m ? (
         // The drawn court is the scoreboard: each team on its own half, the score under its name.
@@ -72,12 +72,12 @@ export function TvCourt({ board, court, next, compact = false }: { board: Public
           <div className="absolute inset-0 grid grid-cols-2">
             {[m.a, m.b].map((ref, i) => (
               <div key={ref} className="flex min-w-0 flex-col items-center justify-center px-3 text-center text-on-hero">
-                <span className="line-clamp-2 text-xl font-bold">{name(ref)}</span>
+                <span className="line-clamp-2 text-title3 font-bold">{name(ref)}</span>
                 {players(ref) && !compact && <span className="line-clamp-1 text-body">{players(ref)!.join(' · ')}</span>}
                 {/* No score yet (called, or before the first point is saved): "vs" in its place, never a dash. */}
                 {current
-                  ? <span className={cn('font-display text-display-court font-bold tabular-nums', lead === i && 'text-accent')}>{i ? current.b : current.a}</span>
-                  : <span className="mt-1 text-xl font-semibold">{p.versus}</span>}
+                  ? <span className={cn('text-display-court font-bold tabular-nums', lead === i && 'text-accent')}>{i ? current.b : current.a}</span>
+                  : <span className="mt-1 text-title3 font-semibold">{p.versus}</span>}
               </div>
             ))}
           </div>
@@ -85,13 +85,13 @@ export function TvCourt({ board, court, next, compact = false }: { board: Public
       ) : (
         <div className="flex min-h-0 flex-1 flex-col justify-center gap-1 overflow-hidden rounded-control border-2 border-dashed border-quiet px-5">
           {next ? <>
-            <span className="text-lg text-muted">{p.nextHere}</span>
-            <span className="line-clamp-2 text-xl font-semibold">{name(next.a)} {p.versus} {name(next.b)}</span>
-          </> : <span className="text-lg text-muted">{p.available}</span>}
+            <span className="text-headline text-muted">{p.nextHere}</span>
+            <span className="line-clamp-2 text-title3 font-semibold">{name(next.a)} {p.versus} {name(next.b)}</span>
+          </> : <span className="text-headline text-muted">{p.available}</span>}
         </div>
       )}
       {/* One meta line: "Game 2 · Games 1–0" once play has a score ("Game 5 · Deciding game · to 21 · Games 2–2" for a named game, T8), else where the match is from. */}
-      <p data-testid={m ? `public-score-${m.ref}` : undefined} className="line-clamp-1 min-h-[1lh] text-lg text-secondary">
+      <p data-testid={m ? `public-score-${m.ref}` : undefined} className="line-clamp-1 min-h-[1lh] text-headline text-secondary">
         {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1])) : place(m))}
         {m?.needs_review && <span className="text-danger"> · {p.review}</span>}
       </p>
@@ -114,15 +114,15 @@ export function NowCalling({ board, call }: { board: PublicBoard; call: Call }) 
   return (
     <section aria-label={p.nowCalling} data-call={call.ref} style={{ zoom: 1.25 }}
       className="mb-3 flex items-center gap-5 rounded-card bg-warn-dot px-5 py-2 text-on-accent motion-safe:transition motion-safe:duration-300 motion-safe:starting:-translate-y-4 motion-safe:starting:opacity-0 motion-reduce:transition-none">
-      <p className="w-24 shrink-0 font-display text-body leading-tight font-bold tracking-wide uppercase">{p.nowCalling}</p>
+      <p className="w-24 shrink-0 text-body leading-tight font-bold tracking-wide uppercase">{p.nowCalling}</p>
       <span aria-hidden className="w-1 self-stretch rounded-full bg-current opacity-30" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="line-clamp-2 font-display text-3xl font-bold">{name(m.a)} {p.versus} {name(m.b)}</p>
+        <p className="line-clamp-2 text-large-title font-bold">{name(m.a)} {p.versus} {name(m.b)}</p>
         <p className="text-body font-bold">{p.goTo(call.court)} · {place(m)}</p>
       </div>
       <p aria-hidden className="flex shrink-0 flex-col items-center font-bold">
-        <span className="text-sm uppercase">{p.court}</span>
-        <span className="font-display text-display-court">{call.court}</span>
+        <span className="text-footnote uppercase">{p.court}</span>
+        <span className="text-display-court">{call.court}</span>
       </p>
     </section>
   );
@@ -144,7 +144,7 @@ export function StageBar({ board }: { board: PublicBoard }) {
               <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-chip">
                 <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round((i < now ? 1 : i === now ? share : 0) * 100)}%` }} />
               </span>
-              <span className={cn('text-lg font-semibold', i === now ? 'text-ink' : 'text-muted')}>
+              <span className={cn('text-headline font-semibold', i === now ? 'text-ink' : 'text-muted')}>
                 {label(s)}{i === now && s.total ? ` · ${s.done} / ${s.total}` : ''}
               </span>
             </li>
@@ -163,7 +163,7 @@ export function LiveCourts({ board }: { board: PublicBoard }) {
   const next = nextHere(board, courts);
   return (
     <section aria-label={p.liveCourts} className="flex min-h-0 flex-col overflow-hidden rounded-card bg-surface px-5 py-3">
-      <h2 className="pb-1 font-display text-2xl">{p.liveCourts}</h2>
+      <h2 className="pb-1 text-title1">{p.liveCourts}</h2>
       <ol className="flex min-h-0 flex-1 flex-col divide-y divide-hairline overflow-hidden border-t border-hairline">
         {courts.map(n => {
           const m = board.matches.find(x => x.court === n && active(x));
@@ -172,10 +172,10 @@ export function LiveCourts({ board }: { board: PublicBoard }) {
           const text = m ? `${name(m.a)} ${p.versus} ${name(m.b)}` : after ? p.nextShort(`${name(after.a)} ${p.versus} ${name(after.b)}`) : '';
           const right = m ? (m.status === 'called' ? p.tvChip.called : g ? `${g.a} – ${g.b}` : p.tvChip.playing) : p.tvChip.free;
           return (
-            <li key={n} className="flex flex-1 items-center gap-3 py-1 text-lg">
-              <span className="w-7 shrink-0 font-display font-bold text-muted tabular-nums">{n}</span>
+            <li key={n} className="flex flex-1 items-center gap-3 py-1 text-headline">
+              <span className="w-7 shrink-0 font-bold text-muted tabular-nums">{n}</span>
               <span className="line-clamp-2 min-w-0 flex-1 leading-tight font-semibold">{text}</span>
-              <span className={cn('shrink-0 font-display font-bold tabular-nums', m?.status === 'called' ? 'text-warn' : m ? 'text-ink' : 'text-muted')}>{right}</span>
+              <span className={cn('shrink-0 font-bold tabular-nums', m?.status === 'called' ? 'text-warn' : m ? 'text-ink' : 'text-muted')}>{right}</span>
             </li>
           );
         })}
@@ -193,13 +193,13 @@ export function FollowSlide({ link, qr }: { link: string; qr: string | null }) {
   const p = useT().publicBoard;
   return (
     <section aria-label={p.follow} className="flex h-full min-h-0 flex-col items-center justify-center gap-2 rounded-card bg-surface p-3 text-center">
-      <h2 className="font-display text-3xl">{p.follow}</h2>
+      <h2 className="text-large-title">{p.follow}</h2>
       {/* The QR takes every pixel the three lines leave (about half the screen's height). */}
       {qr && <div className="flex min-h-0 w-full flex-1 justify-center">
         <div role="img" aria-label={p.qr} className="aspect-square h-full rounded-control bg-qr p-3 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
       </div>}
-      <p className="font-display text-2xl break-all">{link.replace(/^https?:\/\//, '')}</p>
-      <p className="text-xl text-secondary">{p.followLine}</p>
+      <p className="text-title1 break-all">{link.replace(/^https?:\/\//, '')}</p>
+      <p className="text-title3 text-secondary">{p.followLine}</p>
     </section>
   );
 }

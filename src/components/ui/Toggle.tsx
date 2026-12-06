@@ -3,13 +3,13 @@
 import { useId, type ChangeEvent } from "react";
 import { cn } from "@/lib/cn";
 
-/** The switch itself (also for rows that lay out their own label, e.g. Arrivals). */
+/** The switch itself (also for rows that lay out their own label, e.g. Arrivals). iOS size, 51×31 (v22). */
 export const switchClassName = cn(
-  "relative h-[30px] w-[50px] shrink-0 cursor-pointer appearance-none rounded-full bg-switch-off transition-colors",
+  "relative h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full bg-switch-off transition-colors",
   // Off: a field-colored outline (border-field, 1.4.11); on: the green track says it.
   "shadow-[inset_0_0_0_1px_var(--border-color-field)] checked:shadow-none",
   "checked:bg-live focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed",
-  "before:absolute before:top-[3px] before:left-[3px] before:size-6 before:rounded-full before:bg-white before:shadow-sm before:transition-transform before:content-['']",
+  "before:absolute before:top-[2px] before:left-[2px] before:size-[27px] before:rounded-full before:bg-white before:shadow-sm before:transition-transform before:content-['']",
   "checked:before:translate-x-5",
 );
 
@@ -43,7 +43,7 @@ export function Toggle({ label, description, name, defaultChecked, checked, onCh
   return (
     <label
       className={cn(
-        "flex min-h-12 cursor-pointer items-center justify-between gap-3 py-2.5",
+        "flex min-h-13 cursor-pointer items-center justify-between gap-3 py-2.5",
         "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
         className,
       )}
@@ -53,7 +53,7 @@ export function Toggle({ label, description, name, defaultChecked, checked, onCh
           {label}
         </span>
         {description && (
-          <span id={descriptionId} className="text-sm text-muted">
+          <span id={descriptionId} className="text-subhead text-muted">
             {description}
           </span>
         )}

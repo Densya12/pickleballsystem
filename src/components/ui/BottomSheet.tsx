@@ -13,7 +13,7 @@ type Props = {
 
 /**
  * A modal sheet from the bottom (native <dialog>: focus trap, Escape, the
- * scrim and focus return for free). D38: phones as before (the 430 px
+ * scrim and focus return for free). D39: phones as before (the 430 px
  * column); tablets (>= 640 px) a bottom sheet capped at 560 px, centered;
  * desktop (>= 1024 px) a centered dialog, same API.
  */
@@ -54,10 +54,10 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Props)
         <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:px-6 lg:pt-6 lg:pb-6">
           <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-input lg:hidden" />
           <div className="px-1">
-            <h2 id={titleId} className="font-display text-xl [overflow-wrap:anywhere]">
+            <h2 id={titleId} className="text-title3 [overflow-wrap:anywhere]">
               {title}
             </h2>
-            {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+            {subtitle && <p className="text-footnote text-muted">{subtitle}</p>}
           </div>
           {children}
         </div>

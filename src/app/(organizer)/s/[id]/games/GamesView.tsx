@@ -62,9 +62,9 @@ export function GamesView({
               return (
                 <li key={game.id} aria-label={t.games.gameLine(game.number, game.courtLabel, formatTime(new Date(game.startedAt), locale))} className="flex items-center gap-3 px-4 py-3" data-game={game.number}>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-sm text-muted">{t.games.gameLine(game.number, game.courtLabel, formatTime(new Date(game.startedAt), locale))}</span>
+                    <span className="text-footnote text-muted">{t.games.gameLine(game.number, game.courtLabel, formatTime(new Date(game.startedAt), locale))}</span>
                     <span className="font-medium [overflow-wrap:anywhere]">{t.games.versus(team(left), team(right))}</span>
-                    <span className={won === null ? "text-sm text-muted" : "text-sm font-medium text-secondary"} data-testid="result">
+                    <span className={won === null ? "text-footnote text-muted" : "text-footnote font-medium text-secondary"} data-testid="result">
                       {won === null ? t.games.noResult : t.games.won((won === 0 ? left : right).map(label))}
                     </span>
                   </div>
@@ -90,7 +90,7 @@ export function GamesView({
       </Section>
 
       <Section id="standings" label={t.games.standingsTitle}>
-        <p className="mx-1 -mt-0.5 mb-2 text-sm text-muted">{t.games.standingsHint}</p>
+        <p className="mx-1 -mt-0.5 mb-2 text-footnote text-muted">{t.games.standingsHint}</p>
         <StandingsTable rows={standings} />
       </Section>
 

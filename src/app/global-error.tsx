@@ -21,7 +21,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
       </head>
       <body className="bg-page text-ink">
         <main className="mx-auto flex min-h-dvh w-full max-w-app flex-col gap-4 px-4 pt-16">
-          <h1 className="title-large">{t.system.errorTitle}</h1>
+          <h1 className="text-large-title">{t.system.errorTitle}</h1>
           <button type="button" onClick={() => reset()} className="min-h-[52px] rounded-button bg-primary px-6 font-semibold text-on-primary">
             {t.common.retry}
           </button>

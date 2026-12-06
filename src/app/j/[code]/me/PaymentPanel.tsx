@@ -65,8 +65,8 @@ export function PaymentRow({ playerId, fee, payFirst, payTo, payment }: Props) {
         <Icon className={cn("size-5 shrink-0", status === "unpaid" ? "text-warn" : status === "confirmed" ? "text-success" : "text-muted")} />
         <div className="min-w-0 flex-1">
           <p className="font-medium">{t.player.paymentRow(formatPeso(fee))}</p>
-          <p className={cn("text-sm", status === "unpaid" ? "text-warn" : "text-muted")}>{detail}</p>
-          {status === "unpaid" && payFirst && <p className="text-sm font-medium text-warn">{t.player.heldNote}</p>}
+          <p className={cn("text-footnote", status === "unpaid" ? "text-warn" : "text-muted")}>{detail}</p>
+          {status === "unpaid" && payFirst && <p className="text-footnote font-medium text-warn">{t.player.heldNote}</p>}
         </div>
       </div>
       {status === "unpaid" &&
@@ -75,7 +75,7 @@ export function PaymentRow({ playerId, fee, payFirst, payTo, payment }: Props) {
             {payTo.accountNumber ? (
               <div className="flex items-center justify-between gap-3 rounded-control bg-info px-3 py-2.5" data-testid="pay-to">
                 <div className="min-w-0">
-                  <p className="text-sm text-muted [overflow-wrap:anywhere]">
+                  <p className="text-footnote text-muted [overflow-wrap:anywhere]">
                     {methodName(t, payTo)} · {t.player.sendTo(payTo.accountName)}
                   </p>
                   <p className="font-medium">{formatAccountNumber(payTo.accountNumber)}</p>
@@ -83,7 +83,7 @@ export function PaymentRow({ playerId, fee, payFirst, payTo, payment }: Props) {
                 <CopyButton text={payTo.accountNumber} label={t.player.copyNumber} />
               </div>
             ) : (
-              <p className="text-sm text-muted">{t.player.noAccount(methodName(t, payTo), payTo.cashAccepted)}</p>
+              <p className="text-footnote text-muted">{t.player.noAccount(methodName(t, payTo), payTo.cashAccepted)}</p>
             )}
             <Input label={t.player.reference} name="reference" inputMode="numeric" autoComplete="off" hint={t.payments.referenceHint} error={error} />
             <div className="flex gap-2">

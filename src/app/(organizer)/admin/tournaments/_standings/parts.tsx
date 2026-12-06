@@ -14,7 +14,7 @@ import type { Review } from "./useReview";
 export const scoreText = (games: { a: number; b: number }[]) => games.map((g) => `${g.a}–${g.b}`).join(" · ") || "—";
 export const namesOf = (state: Pick<AdvancementState, "pools">) => new Map(state.pools.flatMap((p) => p.rows.map((r) => [r.team, r.name] as const)));
 
-const chip = "inline-flex shrink-0 items-center rounded-full px-2 py-[2px] text-xs font-medium";
+const chip = "inline-flex shrink-0 items-center rounded-full px-2 py-[2px] text-footnote font-medium";
 
 /**
  * One pool as a compact table: rank, team, W–L, ±, and a "Qualifies" chip
@@ -32,11 +32,13 @@ export function PoolTable({ pool, state }: { pool: StandingPool; state: Advancem
   const signed = (n: number) => (n > 0 ? `+${n}` : n);
   return (
     <Card className="flex min-w-0 flex-col gap-2" data-pool={pool.number}>
-      <h3 className="font-display text-xl">{title}</h3>
-      <table className="w-full table-fixed border-collapse text-left">
+      <h3 className="text-title3">{title}</h3>
+      {/* v22: tables use Subhead 15. At large text sizes the table scrolls sideways (on purpose) rather than squeeze the team names. */}
+      <div className="-mx-1 overflow-x-auto px-1">
+      <table className="w-full min-w-[17rem] table-fixed border-collapse text-left text-subhead">
         <caption className="sr-only">{title}</caption>
         <thead>
-          <tr className="text-xs text-muted">
+          <tr className="text-footnote text-muted">
             <th scope="col" className="w-10 py-1 font-medium">{s.table.rank}</th>
             <th scope="col" className="py-1 font-medium">{s.table.team}</th>
             <th scope="col" className="w-12 py-1 text-right font-medium">{s.table.wl}</th>
@@ -74,7 +76,7 @@ export function PoolTable({ pool, state }: { pool: StandingPool; state: Advancem
             if (detail) {
               rows.push(
                 <tr key={`${r.team}-detail`}>
-                  <td colSpan={byGames ? 5 : 4} className="pb-3 text-sm text-secondary">
+                  <td colSpan={byGames ? 5 : 4} className="pb-3 text-footnote text-secondary">
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-control bg-subtle px-3 py-2">
                       <dt>{d.played}</dt><dd>{r.played}</dd>
                       <dt>{d.scored}</dt><dd>{r.scored}</dd>
@@ -92,6 +94,7 @@ export function PoolTable({ pool, state }: { pool: StandingPool; state: Advancem
           })}
         </tbody>
       </table>
+      </div>
     </Card>
   );
 }
@@ -133,10 +136,10 @@ export function BracketView({ state, label }: { state: AdvancementState; label: 
           const nodes = state.nodes.filter((n) => n.round_number === round).sort((a, b) => a.position - b.position);
           return (
             <div key={round} className="flex w-56 shrink-0 flex-col gap-3">
-              <h3 className="text-sm font-semibold text-secondary">{[...new Set(nodes.map((n) => d.labels[n.stage as keyof typeof d.labels]))].join(" · ")}</h3>
+              <h3 className="text-footnote font-semibold text-secondary">{[...new Set(nodes.map((n) => d.labels[n.stage as keyof typeof d.labels]))].join(" · ")}</h3>
               {nodes.map((n) => (
                 <Card key={n.id} className="flex flex-col gap-1.5 p-3 [overflow-wrap:anywhere]" data-node={n.id}>
-                  <p className="text-xs text-muted">{d.labels[n.stage as keyof typeof d.labels]} · {n.position}</p>
+                  <p className="text-footnote text-muted">{d.labels[n.stage as keyof typeof d.labels]} · {n.position}</p>
                   {(["a", "b"] as const).map((side) => {
                     const team = side === "a" ? n.team_a : n.team_b;
                     const won = !!team && n.winner === team;
@@ -147,10 +150,10 @@ export function BracketView({ state, label }: { state: AdvancementState; label: 
                       </p>
                     );
                   })}
-                  {n.match && n.match.games.length > 0 && <p className="text-sm tabular-nums text-secondary">{scoreText(n.match.games)}</p>}
-                  {n.match?.administrative_kind && <p className="text-sm">{d.administrative}: {d[n.match.administrative_kind]}</p>}
-                  {n.match?.needs_review && <p className="text-sm font-medium text-danger">{d.reviewNeeded}</p>}
-                  {n.director_override && <p className="text-sm">{d.resolution}: {n.director_override.reason ?? d.errors.director_resolution_required}</p>}
+                  {n.match && n.match.games.length > 0 && <p className="text-footnote tabular-nums text-secondary">{scoreText(n.match.games)}</p>}
+                  {n.match?.administrative_kind && <p className="text-footnote">{d.administrative}: {d[n.match.administrative_kind]}</p>}
+                  {n.match?.needs_review && <p className="text-footnote font-medium text-danger">{d.reviewNeeded}</p>}
+                  {n.director_override && <p className="text-footnote">{d.resolution}: {n.director_override.reason ?? d.errors.director_resolution_required}</p>}
                 </Card>
               ))}
             </div>
@@ -202,19 +205,19 @@ export function ImpactSummary({ review }: { review: Review }) {
 
   return (
     <section aria-label={s.impact} className="flex flex-col gap-3 rounded-group bg-surface p-4 [overflow-wrap:anywhere]">
-      <h2 className="font-display text-xl">{s.impact}</h2>
+      <h2 className="text-title3">{s.impact}</h2>
       {review.reviewed.kind === "rules" && (
         ruleRows.length ? (
-          <dl className="flex flex-col gap-2 text-sm">
+          <dl className="flex flex-col gap-2 text-footnote">
             {ruleRows.map(([label, from, to]) => (
               <div key={label}><dt className="font-medium">{label}</dt><dd className="text-secondary">{s.before}: {from}</dd><dd>{s.after}: {to}</dd></div>
             ))}
           </dl>
-        ) : <p className="text-sm">{d.differences}: {d.none}</p>
+        ) : <p className="text-footnote">{d.differences}: {d.none}</p>
       )}
-      {excluded.map((r) => <p key={r.team} className="text-sm font-medium">{s.excluded(r.name)}</p>)}
+      {excluded.map((r) => <p key={r.team} className="text-footnote font-medium">{s.excluded(r.name)}</p>)}
       {qualifiersChanged && (
-        <div className="text-sm">
+        <div className="text-footnote">
           <p className="font-medium">{s.qualifiers}</p>
           <p className="text-secondary">{s.before}: {before.qualifiers.map((q) => q.name).join(" · ") || "—"}</p>
           <p>{s.after}: {after.qualifiers.map((q) => q.name).join(" · ") || "—"}</p>
@@ -222,7 +225,7 @@ export function ImpactSummary({ review }: { review: Review }) {
       )}
       {poolsChanged.map((p) => <PoolTable key={p.id} pool={p} state={after} />)}
       {changedMatches.length > 0 && (
-        <div className="text-sm">
+        <div className="text-footnote">
           <p className="font-medium">{s.changedMatches}</p>
           <ul className="flex flex-col gap-1">
             {changedMatches.map((m) => {
@@ -238,8 +241,8 @@ export function ImpactSummary({ review }: { review: Review }) {
           </ul>
         </div>
       )}
-      {bracketChanged && <><p className="text-sm font-medium">{s.bracketAfter}</p><BracketView state={after} label={s.bracketAfter} /></>}
-      {nothing && <p className="text-sm">{s.nothingElse}</p>}
+      {bracketChanged && <><p className="text-footnote font-medium">{s.bracketAfter}</p><BracketView state={after} label={s.bracketAfter} /></>}
+      {nothing && <p className="text-footnote">{s.nothingElse}</p>}
     </section>
   );
 }
@@ -289,7 +292,7 @@ export function ReviewBlock({ review, kind, args, previewLabel, confirmLabel, cu
       {review.askDirector && (
         <label className="flex items-start gap-3 text-body">
           <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={review.director} onChange={(e) => review.setDirector(e.target.checked)} />
-          <span className="flex flex-col"><span>{s.director}</span><span className="text-sm text-muted">{s.directorHint}</span></span>
+          <span className="flex flex-col"><span>{s.director}</span><span className="text-footnote text-muted">{s.directorHint}</span></span>
         </label>
       )}
       {confirmStep && (
@@ -305,7 +308,7 @@ export function ReviewBlock({ review, kind, args, previewLabel, confirmLabel, cu
             />
             <span>{s.ack}</span>
           </label>
-          {review.errors.ack && <p id={`${id}-ack`} className="text-sm font-medium text-danger">{review.errors.ack}</p>}
+          {review.errors.ack && <p id={`${id}-ack`} className="text-footnote font-medium text-danger">{review.errors.ack}</p>}
         </div>
       )}
       {sticky ? (

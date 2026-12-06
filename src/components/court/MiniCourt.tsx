@@ -87,7 +87,7 @@ export function MiniCourt({
       </svg>
       {players.slice(0, spots.length).map((player, index) => {
         const chipClass = cn(
-          "absolute inline-flex max-w-[44%] -translate-x-1/2 -translate-y-1/2 items-center gap-1 truncate rounded-full px-2 py-1 text-xs font-semibold whitespace-nowrap shadow-chip",
+          "absolute inline-flex max-w-[44%] -translate-x-1/2 -translate-y-1/2 items-center gap-1 truncate rounded-full px-2 py-1 text-footnote font-semibold whitespace-nowrap shadow-chip",
           player.highlight ? "bg-accent text-on-accent" : player.notReady ? "bg-warn text-warn" : "bg-surface text-ink",
         );
         const content = (

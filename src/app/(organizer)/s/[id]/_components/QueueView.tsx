@@ -58,12 +58,12 @@ export function QueueView({ state, rules, sessionId }: { state: LiveState; rules
         <button
           type="button"
           onClick={() => setOpenId(player.id)}
-          className="flex min-h-12 w-full items-center gap-3 px-4 py-[11px] text-left hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+          className="flex min-h-13 w-full items-center gap-3 px-4 py-[11px] text-left hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
         >
           {tone === "line" && place && (
             <span
               className={cn(
-                "flex size-[26px] shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                "flex size-[26px] shrink-0 items-center justify-center rounded-full text-footnote font-semibold",
                 next ? "bg-accent text-on-accent" : "bg-subtle text-ink",
               )}
             >
@@ -75,20 +75,20 @@ export function QueueView({ state, rules, sessionId }: { state: LiveState; rules
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-medium [overflow-wrap:anywhere]">{player.name}</span>
               {next && (
-                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent" data-testid="next-tag">
+                <span className="rounded-full bg-accent px-2 py-0.5 text-footnote font-semibold text-on-accent" data-testid="next-tag">
                   {t.live.nextTag}
                 </span>
               )}
               {entry && isNewCheckIn(entry, now) && (
                 // QA-05: phone check-ins from the last 10 minutes, so a flood is easy to spot.
                 // "Next" is the only filled lime pill; "New" is a neutral outline (D26 follow-up).
-                <span className="rounded-full border border-field px-2 py-px text-xs font-semibold text-secondary" data-testid="new-tag">
+                <span className="rounded-full border border-field px-2 py-px text-footnote font-semibold text-secondary" data-testid="new-tag">
                   {t.live.newPlayer}
                 </span>
               )}
             </span>
             {place?.passedOver && (
-              <span className="text-sm text-muted" data-testid="waiting-for">
+              <span className="text-footnote text-muted" data-testid="waiting-for">
                 {waitingFor(entry?.level)}
               </span>
             )}

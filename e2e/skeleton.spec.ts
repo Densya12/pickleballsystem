@@ -161,10 +161,10 @@ test.describe("skeleton loading", () => {
         await expect(skeleton.getByRole("link", { name: "New session" })).toBeVisible();
         await expect(skeleton.getByRole("region", { name: "Upcoming" })).toBeVisible();
         await expect(skeleton.getByRole("region", { name: "Past" })).toBeVisible();
-        skeletonHome = await boxes(home, "header .title-large");
+        skeletonHome = await boxes(home, "header .text-large-title");
       },
     );
-    const homeOffset = expectSameBoxes(skeletonHome, await boxes(home, "header .title-large"), "Home title");
+    const homeOffset = expectSameBoxes(skeletonHome, await boxes(home, "header .text-large-title"), "Home title");
     await home.waitForTimeout(500);
     const homeCls = await cls(home);
 

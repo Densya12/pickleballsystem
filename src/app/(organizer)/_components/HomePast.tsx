@@ -103,11 +103,11 @@ export function HomePast({ past }: { past: PastRow[] }) {
               <CollapseRow key={row.id} data-past-row={row.id} leaving={leaving.has(row.id)}>
                 <Link
                   href={`/s/${row.id}`}
-                  className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+                  className="flex min-h-13 min-w-0 flex-1 items-center gap-3 py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
-                    <span className="text-sm text-muted">{row.line}</span>
+                    <span className="text-footnote text-muted">{row.line}</span>
                   </span>
                   <span className="shrink-0 font-medium">{row.trailing}</span>
                 </Link>
@@ -135,7 +135,7 @@ export function HomePast({ past }: { past: PastRow[] }) {
               <ArchiveIcon className="size-[18px]" />
               {t.archive.archive}
             </Button>
-            <p className="px-1 text-sm text-muted" data-testid="archive-note">
+            <p className="px-1 text-footnote text-muted" data-testid="archive-note">
               {t.archive.archiveHint} {t.archive.findLater}
             </p>
             <Button variant="ghost" size="md" fullWidth onClick={() => setMenuFor(null)}>

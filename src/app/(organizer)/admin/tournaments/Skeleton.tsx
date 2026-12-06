@@ -11,11 +11,11 @@ export function HomeSkeleton() {
     <PageShell titleSkeleton={200} top={<SkeletonLine width={110} />}>
       <SkeletonRegion className="flex flex-col gap-6">
         <div className="grid grid-cols-5 gap-1">
-          {[0, 1, 2, 3, 4].map((i) => <div key={i} className="flex flex-col items-center gap-1.5"><Skeleton width={28} height={28} rounded="full" /><SkeletonLine size="xs" width={44} /></div>)}
+          {[0, 1, 2, 3, 4].map((i) => <div key={i} className="flex flex-col items-center gap-1.5"><Skeleton width={28} height={28} rounded="full" /><SkeletonLine size="footnote" width={44} /></div>)}
         </div>
-        <SkeletonCard className="flex flex-col gap-3"><SkeletonLine size="sm" width={48} /><SkeletonLine size="lg" width="75%" /><Skeleton height={52} className="w-full" /></SkeletonCard>
+        <SkeletonCard className="flex flex-col gap-3"><SkeletonLine size="footnote" width={48} /><SkeletonLine size="headline" width="75%" /><Skeleton height={52} className="w-full" /></SkeletonCard>
         <SkeletonCard padding="p-0" rounded="group" className="flex flex-col divide-y divide-hairline">
-          {[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 px-4 py-3"><SkeletonLine width={90} /><SkeletonLine size="sm" width={140} /></div>)}
+          {[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 px-4 py-3"><SkeletonLine width={90} /><SkeletonLine size="footnote" width={140} /></div>)}
         </SkeletonCard>
       </SkeletonRegion>
     </PageShell>
@@ -28,7 +28,7 @@ export function ListSkeleton() {
     <PageShell titleSkeleton={160} top={<SkeletonLine width={90} />}>
       <SkeletonRegion>
         <SkeletonCard padding="p-0" rounded="group" className="flex flex-col divide-y divide-hairline">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="flex flex-col gap-1 px-4 py-3"><SkeletonLine width={150} /><SkeletonLine size="sm" width={90} /></div>)}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="flex flex-col gap-1 px-4 py-3"><SkeletonLine width={150} /><SkeletonLine size="footnote" width={90} /></div>)}
         </SkeletonCard>
       </SkeletonRegion>
     </PageShell>

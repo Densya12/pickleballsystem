@@ -23,7 +23,7 @@ type Props = {
 export function FeedbackBanner({ text, detail, onClose, undo }: Props) {
   const t = useT();
   return (
-    <div role="status" className="flex items-start gap-2 rounded-control bg-success px-3.5 py-2.5 text-sm text-on-accent-soft">
+    <div role="status" className="flex items-start gap-2 rounded-control bg-success px-3.5 py-2.5 text-footnote text-on-accent-soft">
       <CheckIcon className="mt-px size-4 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="flex flex-col">

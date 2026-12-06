@@ -55,7 +55,7 @@ function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId
     {error && <Notice kind="error">{error}</Notice>}
     {error === t.stale && <Button variant="outline" onClick={() => router.refresh()}>{t.reload}</Button>}
     <Section id="roster" label={`${t.roster} · ${t.count(teams.length)}`}>
-      <p className="mb-3 text-sm text-muted">{t.rosterHint}</p>
+      <p className="mb-3 text-footnote text-muted">{t.rosterHint}</p>
       {!teams.length ? <p className="text-muted">{t.rosterEmpty}</p> : (
         <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
           {teams.map((team, i) => <li key={team.id} aria-label={team.name} className="flex flex-col gap-2 px-4 py-3">
@@ -65,7 +65,7 @@ function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId
               <div className="flex items-start gap-3">
                 <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
                   <span className="font-medium">{team.name}</span>
-                  <span className="text-sm text-muted">{team.players.join(" · ")}</span>
+                  <span className="text-footnote text-muted">{team.players.join(" · ")}</span>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   <Button variant="ghost" size="sm" aria-label={m.editTeam(team.name)} disabled={pending} onClick={() => setEditing(team.id)}>{t.edit}</Button>
@@ -88,7 +88,7 @@ function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId
         <div role="group" aria-label={m.addTitle} className="mb-4 flex flex-wrap gap-1 self-start rounded-full bg-chip p-1">
           {(["upload", "paste", "one"] as const).map((key) => (
             <button key={key} type="button" aria-pressed={way === key} onClick={() => setWay(key)}
-              className={cn("touch-target min-h-9 rounded-full px-3.5 text-sm font-medium focus-visible:outline-3 focus-visible:outline-focus", way === key ? "bg-surface text-ink shadow-sm" : "text-secondary")}>
+              className={cn("touch-target min-h-9 rounded-full px-3.5 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-focus", way === key ? "bg-surface text-ink shadow-sm" : "text-secondary")}>
               {m.ways[key]}
             </button>
           ))}
@@ -109,9 +109,9 @@ function PastePanel({ tournamentId, revision, teams, onSaved }: { tournamentId: 
   const lines = text.trim().split(/\r?\n/);
   return <div className="flex flex-col gap-4">
     <div className="flex flex-col gap-1.5">
-      <label htmlFor="paste-roster-text" className="text-sm font-medium text-secondary">{t.paste}</label>
+      <label htmlFor="paste-roster-text" className="text-footnote font-medium text-secondary">{t.paste}</label>
       <textarea id="paste-roster-text" className={textAreaClass} value={text} aria-describedby="paste-hint" onChange={(e) => { setText(e.target.value); setPreview(null); }} />
-      <p id="paste-hint" className="text-xs text-muted">{t.pasteHint}</p>
+      <p id="paste-hint" className="text-footnote text-muted">{t.pasteHint}</p>
     </div>
     <Button variant="outline" size="md" className="self-start" onClick={() => setPreview({ key: Date.now(), rows: parseRoster(text).map((entry, i) => ({ entry, source: { row: i + 1 }, original: lines[i] ?? "", issues: [], reviewed: false })) })}>{t.preview}</Button>
     {preview && (
@@ -165,14 +165,14 @@ function TeamForm({ tournamentId, revision, teams, team, onCancel, onSaved }: {
   return <form ref={formRef} noValidate onSubmit={submit} aria-label={team ? m.editTeam(team.name) : m.oneTitle} className="flex flex-col gap-3">
     <Input label={t.teamName} value={name} onChange={(e) => { setName(e.target.value); setAck(false); }} error={nameError} maxLength={200} />
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`team-players-${team?.id ?? "new"}`} className="text-sm font-medium text-secondary">{t.players}</label>
+      <label htmlFor={`team-players-${team?.id ?? "new"}`} className="text-footnote font-medium text-secondary">{t.players}</label>
       <textarea id={`team-players-${team?.id ?? "new"}`} value={players} onChange={(e) => { setPlayers(e.target.value); setAck(false); }} className={textAreaClass}
         aria-invalid={playersError ? true : undefined} aria-describedby={`team-players-${team?.id ?? "new"}-hint`} />
-      <p id={`team-players-${team?.id ?? "new"}-hint`} className={cn("text-sm", playersError ? "font-medium text-danger" : "text-muted")}>{playersError ?? t.playersHint}</p>
+      <p id={`team-players-${team?.id ?? "new"}-hint`} className={cn("text-footnote", playersError ? "font-medium text-danger" : "text-muted")}>{playersError ?? t.playersHint}</p>
     </div>
     {check.duplicate && <>
       <Notice kind="warning">{t.duplicate}</Notice>
-      <label className="flex min-h-11 items-start gap-3 text-sm">
+      <label className="flex min-h-11 items-start gap-3 text-footnote">
         <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={ack} onChange={(e) => setAck(e.target.checked)} aria-invalid={ackError ? true : undefined} />
         <span className="flex flex-col">{t.reviewed}{ackError && <span className="font-medium text-danger">{ackError}</span>}</span>
       </label>

@@ -61,7 +61,7 @@ export function isAddPlayersShortcut(event: Pick<KeyboardEvent, "key" | "metaKey
 }
 
 /**
- * D38: the desktop sidebar (>= 1024 px), replacing the bottom tab bars. The
+ * D39: the desktop sidebar (>= 1024 px), replacing the bottom tab bars. The
  * club (Home, Members, Settings, Admin for admins), the open session (live:
  * Add players, Courts, Queue, Payments, Games & standings, Session settings;
  * ended: the summary), and the signed-in organizer. `shell` is null while it
@@ -84,7 +84,7 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
       <div className="flex items-center gap-3 px-5 pt-6 pb-5">
         <BrandMark size={32} />
         {shell ? (
-          <span className="min-w-0 truncate font-display text-lg font-semibold" data-sidebar-club="">
+          <span className="min-w-0 truncate text-headline font-semibold" data-sidebar-club="">
             {shell.clubName}
           </span>
         ) : (
@@ -117,8 +117,8 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
               {initialOf(shell.userLabel)}
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium">{shell.userLabel}</span>
-              <span className="text-sm text-muted">{shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : t.settings.organizer}</span>
+              <span className="truncate text-footnote font-medium">{shell.userLabel}</span>
+              <span className="text-footnote text-muted">{shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : t.settings.organizer}</span>
             </span>
           </>
         ) : (
@@ -149,8 +149,8 @@ function EventBlock({ event, pathname }: { event: SidebarEventInfo; pathname: st
   return (
     <nav aria-label={f.deskMenu} className="mt-5 border-t border-hairline px-3 pt-5" data-sidebar-event="">
       <div className="mb-3 flex flex-col items-start gap-1.5 px-3">
-        <span className="inline-flex items-center rounded-full bg-chip px-2.5 py-[3px] text-xs font-medium text-secondary">{event.stageLabel}</span>
-        <Link href={base} className="rounded-control font-display text-lg leading-tight font-semibold [overflow-wrap:anywhere] hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <span className="inline-flex items-center rounded-full bg-chip px-2.5 py-[3px] text-footnote font-medium text-secondary">{event.stageLabel}</span>
+        <Link href={base} className="rounded-control text-headline leading-tight font-semibold [overflow-wrap:anywhere] hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
           {event.name}
         </Link>
       </div>
@@ -191,14 +191,14 @@ function SessionBlock({ session, pathname }: { session: SidebarSessionInfo; path
       <div className="mb-3 flex flex-col items-start gap-1.5 px-3">
         {live ? (
           // The same LIVE chip as Home's live card.
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-footnote font-semibold text-on-accent">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
             {t.home.live}
           </span>
         ) : (
           <StatusChip kind="ended" />
         )}
-        <span className="font-display text-lg leading-tight font-semibold [overflow-wrap:anywhere]">{session.name}</span>
+        <span className="text-headline leading-tight font-semibold [overflow-wrap:anywhere]">{session.name}</span>
       </div>
       {live ? (
         <>
@@ -273,7 +273,7 @@ function Item({
         {icon && <span className="flex size-5 shrink-0 items-center justify-center [&>svg]:size-5">{icon}</span>}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {badge ? (
-          <span aria-hidden="true" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-badge px-1.5 text-xs font-semibold text-on-badge">
+          <span aria-hidden="true" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-badge px-1.5 text-footnote font-semibold text-on-badge">
             {badge}
           </span>
         ) : null}

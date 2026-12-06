@@ -32,7 +32,7 @@ async function Guide() {
       <div className="flex flex-col gap-5 print:gap-3">
         {t.guide.sections.map((section) => (
           <section key={section.title} className="flex flex-col gap-2 rounded-card bg-surface p-4 break-inside-avoid print:p-0">
-            <h2 className="font-display text-lg">{section.title}</h2>
+            <h2 className="text-headline">{section.title}</h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body leading-relaxed">
               {section.items.map((item) => (
                 <li key={item}>{item}</li>

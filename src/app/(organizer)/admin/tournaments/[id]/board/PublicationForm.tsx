@@ -69,7 +69,7 @@ export function PublicationForm({ id, revision, enabled, showPlayers, url, qr }:
                 aria-describedby={tried && !consent ? `${id}-consent` : undefined} onChange={(e) => setConsent(e.target.checked)} />
               <span>{p.consent}</span>
             </label>
-            {tried && !consent && <p id={`${id}-consent`} className="text-sm font-medium text-danger">{p.consentRequired}</p>}
+            {tried && !consent && <p id={`${id}-consent`} className="text-footnote font-medium text-danger">{p.consentRequired}</p>}
             <Button type="submit" variant="outline" size="md" className="self-start" disabled={pending}>{p.saveNames}</Button>
           </form>
         )}
@@ -81,14 +81,14 @@ export function PublicationForm({ id, revision, enabled, showPlayers, url, qr }:
           <div className="flex flex-col gap-4">
             {qr && <div role="img" aria-label={p.qr} className="mx-auto w-full max-w-72 rounded-card bg-qr p-4 [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />}
             <div className="flex items-center gap-2 rounded-group bg-surface px-4 py-3">
-              <p className="min-w-0 flex-1 text-sm break-all">{url}</p>
+              <p className="min-w-0 flex-1 text-footnote break-all">{url}</p>
               <CopyButton text={url} label={p.copyLink} />
             </div>
             <Button href={url} size="lg" fullWidth>{p.phone}</Button>
             <Button href={`${url}/tv`} variant="outline" size="md" fullWidth>{p.tv}</Button>
             <figure className="flex flex-col items-center gap-2">
               <iframe src={url} title={p.previewTitle} loading="lazy" className="h-[480px] w-[300px] rounded-card border border-hairline bg-page" />
-              <figcaption className="text-xs text-muted">{p.previewTitle}</figcaption>
+              <figcaption className="text-footnote text-muted">{p.previewTitle}</figcaption>
             </figure>
           </div>
         </Section>

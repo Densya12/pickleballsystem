@@ -71,7 +71,7 @@ export function ScorerScreen({ initial, userId, court: wanted }: { initial: Desk
         )}
         {!match ? (
           <div className="flex flex-col gap-2 rounded-group bg-surface p-4">
-            <p className="text-lg font-semibold">{c.waitingCall(court)}</p>
+            <p className="text-headline font-semibold">{c.waitingCall(court)}</p>
             {next && <p className="text-muted">{c.suggestedNext(next.name_a, next.name_b)}</p>}
           </div>
         ) : (
@@ -107,7 +107,7 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
   const asking = !!reached && !blocked && keptAt !== scoreKey;
 
   const header = (
-    <p className="text-sm font-medium text-secondary">
+    <p className="text-footnote font-medium text-secondary">
       {place(m)}
       {m.status === "playing" && <>
         {" · "}{c.gameOf(index, maxGames(rules))}
@@ -122,7 +122,7 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
     return (
       <div className="flex flex-col gap-4">
         {header}
-        <p className="text-xl font-semibold [overflow-wrap:anywhere]">{c.vs(m.name_a, m.name_b)}</p>
+        <p className="text-title3 font-semibold [overflow-wrap:anywhere]">{c.vs(m.name_a, m.name_b)}</p>
         <p className="text-muted">{c.calledWaiting}</p>
         <Button size="lg" fullWidth disabled={blocked || sending} onClick={() => flow.score(m, "start")}>{c.startMatch}</Button>
       </div>
@@ -169,24 +169,24 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
                 gameWon && gameWon !== side && "opacity-60",
               )}
             >
-              <span className="text-lg font-semibold [overflow-wrap:anywhere]">{name(side)}</span>
+              <span className="text-headline font-semibold [overflow-wrap:anywhere]">{name(side)}</span>
               <span
                 className={cn(
-                  "font-display text-display-number font-semibold tabular-nums",
+                  "text-display-number font-semibold tabular-nums",
                   // PD-6: an unsent number is drawn in outline, not only labelled.
                   pending && "text-transparent [-webkit-text-stroke:2px_var(--text-color-ink)]",
                 )}
               >
                 {score}
               </span>
-              <span className="text-sm text-muted">{c.tapToAdd}</span>
+              <span className="text-footnote text-muted">{c.tapToAdd}</span>
             </button>
           );
         })}
       </div>
 
       {(unsent > 0 || sending) && (
-        <p role="status" className="text-sm font-medium text-secondary">{unsent ? c.notSent(unsent) : c.changesNotSent(shown.waiting)}</p>
+        <p role="status" className="text-footnote font-medium text-secondary">{unsent ? c.notSent(unsent) : c.changesNotSent(shown.waiting)}</p>
       )}
 
       <div className="flex flex-wrap gap-2">
@@ -208,12 +208,12 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
       {confirmEnd && !ended && !matchWon && (
         reached && !asking
           ? <Button variant="outline" size="md" className="self-start" disabled={blocked} onClick={() => setKeptAt(null)}>{c.gameOverTitle}</Button>
-          : <p className="text-sm text-muted">{c.confirmHint}</p>
+          : <p className="text-footnote text-muted">{c.confirmHint}</p>
       )}
       {gameWon && !matchWon && current && (
         <div className="flex flex-col gap-3">
           <Notice kind="success">{c.gameWon(index, name(gameWon), current.a, current.b)}</Notice>
-          {sending && <p className="text-sm text-secondary">{c.sendingFirst}</p>}
+          {sending && <p className="text-footnote text-secondary">{c.sendingFirst}</p>}
           <Button size="lg" fullWidth disabled={blocked || sending} onClick={() => { flow.score(m, "next"); setTaps([]); }}>{c.startGame(index + 1)}</Button>
           {ended && <Button variant="ghost" size="md" disabled={blocked} onClick={() => { setKeptAt(scoreKey); flow.score(m, "reopen_game"); }}>{c.reopen}</Button>}
         </div>
@@ -221,7 +221,7 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
       {matchWon && (
         <div className="flex flex-col gap-3">
           <Notice kind="success">{c.matchWon(name(matchWon), won[matchWon], won[matchWon === "a" ? "b" : "a"])}</Notice>
-          {sending && <p className="text-sm text-secondary">{c.sendingFirst}</p>}
+          {sending && <p className="text-footnote text-secondary">{c.sendingFirst}</p>}
           <Button size="lg" fullWidth disabled={blocked || sending} onClick={() => setFinalOpen(true)}>{c.sendFinal}</Button>
           {ended && <Button variant="ghost" size="md" disabled={blocked} onClick={() => { setKeptAt(scoreKey); flow.score(m, "reopen_game"); }}>{c.reopen}</Button>}
         </div>
@@ -233,7 +233,7 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
         title={c.gameOverTitle}
         subtitle={reached && current ? c.gameOverLine(current.a, current.b, name(reached), index) : undefined}
       >
-        <p className="text-sm text-muted">{c.gameOverBody}</p>
+        <p className="text-footnote text-muted">{c.gameOverBody}</p>
         <Button size="lg" fullWidth onClick={() => { setKeptAt(null); flow.score(m, "end_game"); }}>{c.gameOver}</Button>
         <Button variant="outline" size="md" onClick={() => setKeptAt(scoreKey)}>{c.keepPlaying}</Button>
       </BottomSheet>
@@ -242,7 +242,7 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
         <ul className="flex flex-col gap-1 rounded-group bg-surface px-4 py-3 tabular-nums">
           {shown.games.map((g, i) => <li key={i}>{c.gameLine(i + 1, g.a, g.b)}{rules && gameRules(rules, i + 1).name && <span className="text-muted"> · {gameRules(rules, i + 1).name}</span>}</li>)}
         </ul>
-        <p className="text-sm text-muted">{c.finalBody}</p>
+        <p className="text-footnote text-muted">{c.finalBody}</p>
         <Button size="lg" fullWidth onClick={() => { setFinalOpen(false); flow.score(m, "finalize"); }}>{c.sendFinal}</Button>
         <Button variant="ghost" size="md" onClick={() => setFinalOpen(false)}>{c.notYet}</Button>
       </BottomSheet>

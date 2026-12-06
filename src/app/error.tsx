@@ -22,7 +22,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         </Button>
       }
     >
-      {error.digest && <p className="px-1 text-xs text-muted">{t.system.errorCode(error.digest)}</p>}
+      {error.digest && <p className="px-1 text-footnote text-muted">{t.system.errorCode(error.digest)}</p>}
     </PageShell>
   );
 }

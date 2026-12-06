@@ -63,11 +63,11 @@ export function MatchScreen({ matchId }: { matchId: string }) {
         {fixable && (state.advancement_confirmed ? <KnockoutFix match={m} /> : <DirectFix match={m} />)}
 
         <Section id="match-history" label={c.history}>
-          <p className="mb-2 text-sm text-muted">{c.historyHint}</p>
+          <p className="mb-2 text-footnote text-muted">{c.historyHint}</p>
           {history.length ? (
             <ol className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
               {history.map((a) => (
-                <li key={a.request_id} className="flex flex-col gap-0.5 px-4 py-3 text-sm">
+                <li key={a.request_id} className="flex flex-col gap-0.5 px-4 py-3 text-footnote">
                   <p className="font-medium">{c.historyLine(d.actions[a.payload.kind as keyof typeof d.actions] ?? a.payload.kind, actor(a.actor))}</p>
                   <p className="text-muted">{when.format(new Date(a.created_at))} · {a.before_value.games.map((g) => `${g.a}–${g.b}`).join(" · ") || "—"} → {a.after_value.games.map((g) => `${g.a}–${g.b}`).join(" · ") || "—"}</p>
                 </li>
@@ -137,7 +137,7 @@ function GameTarget({ rules, game }: { rules: Rules; game: number }) {
   const c = useT().tournamentCourts;
   const own = gameRules(rules, game);
   const parts = [own.points !== rules.points && c.gameTo(own.points), own.confirm_end && c.pastTarget].filter(Boolean);
-  return parts.length ? <p className="text-sm text-muted">{parts.join(" · ")}</p> : null;
+  return parts.length ? <p className="text-footnote text-muted">{parts.join(" · ")}</p> : null;
 }
 
 /** Before the knockout: the T3 correction, sent like any score action (and kept on this device when offline). */
@@ -166,10 +166,10 @@ function DirectFix({ match }: { match: DeskMatch }) {
   return (
     <Section id="fix-result" label={c.fixTitle}>
       <form ref={formRef} noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <p className="text-sm text-muted">{c.fixHint}</p>
+        <p className="text-footnote text-muted">{c.fixHint}</p>
         <GameSteppers match={match} games={games} onChange={(g) => { setGames(g); setErrors(null); }} />
         <Input label={c.reason} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} error={errors?.reason} />
-        {waiting && <p role="status" className="text-sm text-secondary">{c.fixWaiting}</p>}
+        {waiting && <p role="status" className="text-footnote text-secondary">{c.fixWaiting}</p>}
         <FormFooter error={errors?.form}>
           <SaveButton pending={false} savedKey={sent} label={c.saveFix} />
         </FormFooter>
@@ -192,7 +192,7 @@ function KnockoutFix({ match }: { match: DeskMatch }) {
   return (
     <Section id="fix-result" label={c.fixTitle}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">{c.fixHint} {c.fixKnockout}</p>
+        <p className="text-footnote text-muted">{c.fixHint} {c.fixKnockout}</p>
         <GameSteppers match={match} games={games} onChange={(g) => { setGames(g); review.reset(); }} />
         <ReviewBlock
           review={review}

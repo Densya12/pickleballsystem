@@ -57,7 +57,7 @@ export function ClubSettingsForm({ club, isOwner }: { club: ClubValues; isOwner:
               <Input label={t.settings.clubName} name="name" required maxLength={60} defaultValue={value("name")} error={errors.name} />
               <Input label={t.settings.city} labelNote={t.common.optional} name="city" maxLength={60} defaultValue={value("city")} error={errors.city} />
             </Card>
-            <h2 className="section-label mx-1 mt-3">{t.settings.defaultsSection}</h2>
+            <h2 className="section-label mx-4 mt-3">{t.settings.defaultsSection}</h2>
             <Card className="flex flex-col gap-4">
               <RadioGroup
                 legend={t.settings.defaultPoints}
@@ -89,7 +89,7 @@ export function ClubSettingsForm({ club, isOwner }: { club: ClubValues; isOwner:
                 error={errors.default_matchmaking}
               />
             </Card>
-            <h2 id="payment" className="section-label mx-1 mt-3 scroll-mt-4">
+            <h2 id="payment" className="section-label mx-4 mt-3 scroll-mt-4">
               {t.settings.paymentSection}
             </h2>
             <Card className="flex flex-col gap-4">

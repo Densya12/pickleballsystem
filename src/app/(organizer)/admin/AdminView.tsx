@@ -114,10 +114,10 @@ export function AdminView({ links, organizers }: { links: AdminLink[]; organizer
           </form>
           {newLink && (
             <div className="flex flex-col gap-2 rounded-control bg-info p-3" data-testid="new-link">
-              <p className="text-sm text-muted">{t.admin.linkReady}</p>
+              <p className="text-footnote text-muted">{t.admin.linkReady}</p>
               <p className="font-medium break-all">{newLink.url}</p>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm text-muted">{t.admin.expires(date(newLink.expiresAt))}</p>
+                <p className="text-footnote text-muted">{t.admin.expires(date(newLink.expiresAt))}</p>
                 <Button variant="outline" size="sm" className={tap} onClick={() => void copy("new", newLink.url)}>
                   {copied === "new" ? t.common.copied : t.common.copy}
                 </Button>
@@ -138,10 +138,10 @@ export function AdminView({ links, organizers }: { links: AdminLink[]; organizer
                 <li key={link.id} className="flex flex-col gap-2 px-4 py-3" data-link-status={link.status} aria-label={note}>
                   <div className="flex flex-col">
                     <span className="font-medium [overflow-wrap:anywhere]">{note}</span>
-                    <span className="text-sm text-muted">
+                    <span className="text-footnote text-muted">
                       {t.admin.created(date(link.createdAt))} · {link.status === "unused" ? t.admin.expires(date(link.expiresAt)) : statusText(link)}
                     </span>
-                    {link.status === "unused" && <span className="text-sm font-medium text-secondary">{statusText(link)}</span>}
+                    {link.status === "unused" && <span className="text-footnote font-medium text-secondary">{statusText(link)}</span>}
                   </div>
                   {link.status === "unused" && (
                     <div className="flex gap-2">
@@ -168,7 +168,7 @@ export function AdminView({ links, organizers }: { links: AdminLink[]; organizer
       </Section>
 
       <Section id="organizers" label={t.admin.organizersTitle}>
-        <p className="mx-1 -mt-0.5 mb-2 text-sm text-muted">{t.admin.organizersHint}</p>
+        <p className="mx-1 -mt-0.5 mb-2 text-footnote text-muted">{t.admin.organizersHint}</p>
         <Card className="mb-3 flex flex-col gap-3">
           <form onSubmit={addEmail} noValidate className="flex flex-col gap-3">
             <Input label={t.admin.email} name="email" type="email" inputMode="email" autoComplete="off" required />
@@ -187,7 +187,7 @@ export function AdminView({ links, organizers }: { links: AdminLink[]; organizer
                 <div className="flex items-center gap-3">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="font-medium [overflow-wrap:anywhere]">{o.email}</span>
-                    <span className="text-sm text-muted">
+                    <span className="text-footnote text-muted">
                       {[o.note, t.admin.added(date(o.addedAt))].filter(Boolean).join(" · ")}
                     </span>
                   </div>
@@ -200,7 +200,7 @@ export function AdminView({ links, organizers }: { links: AdminLink[]; organizer
                 {removing === o.email && (
                   <div role="group" aria-label={t.admin.removeQuestion(o.email)} className="flex flex-col gap-2 rounded-control bg-info p-3">
                     <p className="font-medium [overflow-wrap:anywhere]">{t.admin.removeQuestion(o.email)}</p>
-                    <p className="text-sm text-secondary">{t.admin.removeWarning}</p>
+                    <p className="text-footnote text-secondary">{t.admin.removeWarning}</p>
                     <div className="flex gap-2">
                       <Button variant="ghost" size="md" className="flex-1" disabled={pending} onClick={() => setRemoving(null)}>
                         {t.common.cancel}

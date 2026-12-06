@@ -33,8 +33,8 @@ export function DrawEditor({ id, revision, teams }: { id: string; revision: numb
 
   return <div className="flex flex-col gap-6">
     <Section id="draw-config" label={t.drawTitle}>
-      <p className="mb-2 text-sm text-muted">{t.drawHint}</p>
-      <p className="mb-4 text-xs text-muted">{t.sample}</p>
+      <p className="mb-2 text-footnote text-muted">{t.drawHint}</p>
+      <p className="mb-4 text-footnote text-muted">{t.sample}</p>
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
         <Input label={t.poolCount} type="number" min={1} max={32} step={1} inputMode="numeric" value={poolCount}
           onChange={(e) => { setPoolCount(e.target.value); setPreview(null); setError(""); }} />
@@ -42,12 +42,12 @@ export function DrawEditor({ id, revision, teams }: { id: string; revision: numb
           onChange={(e) => { setQualifiers(e.target.value); setPreview(null); setError(""); }} />
         {!valid && <Notice kind="error">{t.configError}</Notice>}
         {sizes.length > 0 && <section aria-label={t.sizesTitle}>
-          <h3 className="text-sm font-semibold">{t.sizesTitle}</h3>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
+          <h3 className="text-footnote font-semibold">{t.sizesTitle}</h3>
+          <ul className="mt-2 flex flex-col gap-1 text-footnote">
             {sizes.map((size, i) => <li key={i}>{t.pool(poolLabel(i))}: {t.poolSummary(size, fixtureCount(size))}</li>)}
           </ul>
         </section>}
-        {valid && <p className="text-sm font-semibold" role="status">{t.drawSummary(total, sizes.length * Number(qualifiers))}</p>}
+        {valid && <p className="text-footnote font-semibold" role="status">{t.drawSummary(total, sizes.length * Number(qualifiers))}</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={!valid} onClick={() => generate(true)}>{t.randomDraw}</Button>
           <Button variant="outline" disabled={!valid} onClick={() => generate(false)}>{t.manualDraw}</Button>
@@ -66,7 +66,7 @@ export function DrawEditor({ id, revision, teams }: { id: string; revision: numb
       </fieldset>
     </Section>}
     <BottomSheet open={confirm} onClose={() => setConfirm(false)} title={t.confirmTitle}>
-      <p className="text-sm">{t.confirmBody}</p>
+      <p className="text-footnote">{t.confirmBody}</p>
       <Button disabled={pending} onClick={() => {
         if (!preview) return;
         start(async () => {

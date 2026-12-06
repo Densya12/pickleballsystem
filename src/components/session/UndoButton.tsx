@@ -31,7 +31,7 @@ export function UndoButton({ deadline, onUndo, disabled }: Props) {
       type="button"
       onClick={onUndo}
       disabled={disabled}
-      className="touch-target inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-on-primary tabular-nums disabled:opacity-50"
+      className="touch-target inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-footnote font-semibold text-on-primary tabular-nums disabled:opacity-50"
     >
       <UndoIcon className="size-4" />
       {t.live.undo(left)}

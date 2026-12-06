@@ -6,7 +6,7 @@ import { TopBar } from "./TopBar";
 export type PageShellProps = {
   /** Top row: back link on the left, icon buttons and pills on the right. It stays at the top while the page scrolls (T7 pattern B). */
   top?: ReactNode;
-  /** Small muted line above the title. */
+  /** The kicker above the title (v22): Footnote 13, uppercase, semibold, muted, e.g. the date. */
   eyebrow?: ReactNode;
   title?: ReactNode;
   /**
@@ -16,17 +16,15 @@ export type PageShellProps = {
   smallTitle?: string;
   /** While the title is loading: a skeleton line this wide in the title's line box (no empty h1). */
   titleSkeleton?: number | string;
-  /** 30px on top-level screens (Home, Settings), 28px elsewhere. */
-  titleSize?: "lg" | "xl";
-  /** Small muted line under the title. */
+  /** Subhead (15) muted line under the title, e.g. "4 playing · 1 called". */
   subtitle?: ReactNode;
   children: ReactNode;
   /** The screen's one main button, kept at the bottom. */
   footer?: ReactNode;
-  /** A floating tab bar; content is padded so nothing hides behind it. Hidden from 1024 px (the sidebar takes over, D38). */
+  /** A floating tab bar; content is padded so nothing hides behind it. Hidden from 1024 px (the sidebar takes over, D39). */
   tabBar?: ReactNode;
   /**
-   * D38 widths. Phones (< 640 px) always get the 430 px column.
+   * D39 widths. Phones (< 640 px) always get the 430 px column.
    * - readable (default): forms and settings; 720 px on tablets, a ~640 px column on desktop.
    * - wide: lists (Home, Members, Courts, Queue, Payments, Games); 720 px on tablets, up to ~1200 px on desktop.
    * - narrow: player pages, sign-in, guide and legal pages; the phone layout, centered, up to 480 px.
@@ -49,7 +47,7 @@ export function pageColumn(width: PageWidth = "readable"): string {
 }
 
 /**
- * Mobile-first frame (D19): a sticky top row (T7 pattern B), large title, content,
+ * Mobile-first frame (D19, v22 type): a sticky top row (T7 pattern B), large title, content,
  * then a main button or a tab bar.
  */
 export function PageShell({
@@ -58,7 +56,6 @@ export function PageShell({
   title,
   smallTitle,
   titleSkeleton,
-  titleSize = "lg",
   subtitle,
   children,
   footer,
@@ -67,7 +64,8 @@ export function PageShell({
   className,
 }: PageShellProps) {
   const column = pageColumn(width);
-  const titleClass = cn("title-large [overflow-wrap:anywhere]", titleSize === "xl" && "text-3xl tracking-[-0.5px]", Boolean(eyebrow) && "mt-0.5");
+  // v22 (D48): one large title (34) on every screen.
+  const titleClass = cn("text-large-title [overflow-wrap:anywhere]", Boolean(eyebrow) && "mt-0.5");
   const small = smallTitle ?? (typeof title === "string" ? title : undefined);
   return (
     <div data-page-shell="" className={cn("flex min-h-dvh flex-col bg-page", className)}>
@@ -79,7 +77,7 @@ export function PageShell({
       <header className={cn(column, !top && "pt-[max(1rem,env(safe-area-inset-top))]")}>
         {(eyebrow || title || titleSkeleton !== undefined || subtitle) && (
           <div className={cn("px-1", top ? "pt-2" : "pt-8")}>
-            {eyebrow && <div className="text-sm text-muted [overflow-wrap:anywhere]">{eyebrow}</div>}
+            {eyebrow && <div className="text-footnote font-semibold tracking-[0.02em] text-muted uppercase [overflow-wrap:anywhere]">{eyebrow}</div>}
             {title ? (
               <h1 data-page-title="" className={titleClass}>
                 {title}
@@ -89,7 +87,7 @@ export function PageShell({
                 <SkeletonLine size="inherit" width={titleSkeleton} />
               </div>
             ) : null}
-            {subtitle && <div className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{subtitle}</div>}
+            {subtitle && <div className="mt-1 text-subhead text-muted [overflow-wrap:anywhere]">{subtitle}</div>}
           </div>
         )}
       </header>

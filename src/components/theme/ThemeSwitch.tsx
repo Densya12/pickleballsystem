@@ -41,7 +41,7 @@ export function ThemeSwitch({ labelledBy }: { labelledBy?: string }) {
               if (!checked) writeThemeChoice(value);
             }}
             className={cn(
-              "touch-target flex h-[34px] flex-1 items-center justify-center rounded-[10px] text-sm font-medium",
+              "touch-target flex h-[34px] flex-1 items-center justify-center rounded-[10px] text-footnote font-medium",
               "focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus",
               checked ? "bg-segment text-ink shadow-[0_1px_2px_rgba(17,20,18,0.08)]" : "text-secondary",
             )}

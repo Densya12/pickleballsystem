@@ -87,9 +87,9 @@ export function RosterPreview({ initial, existing, onSave }: {
   return (
     <form ref={formRef} noValidate onSubmit={submit} aria-label={m.previewTitle} className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h3 className="font-display text-xl">{m.previewTitle}</h3>
+        <h3 className="text-title3">{m.previewTitle}</h3>
         <p className="font-semibold" role="status">{m.summary(rows.length, players, problems)}</p>
-        <p className="text-sm text-muted">{m.previewHint}</p>
+        <p className="text-footnote text-muted">{m.previewHint}</p>
       </div>
       {rows.length + existing.length > 64 || rows.length > UPLOAD_LIMITS.rows ? <Notice kind="error">{t.limit}</Notice> : null}
 
@@ -104,7 +104,7 @@ export function RosterPreview({ initial, existing, onSave }: {
               <li key={id} aria-label={label} className="flex items-center gap-3 px-4 py-3">
                 <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
                   <span className="font-medium">{row.entry.name}</span>
-                  <span className="text-sm text-muted">{row.entry.players.join(" · ")}</span>
+                  <span className="text-footnote text-muted">{row.entry.players.join(" · ")}</span>
                 </div>
                 <Button variant="ghost" size="sm" aria-label={m.editTeam(label)} onClick={() => setOpen((o) => new Set(o).add(id))}>{t.edit}</Button>
               </li>
@@ -113,26 +113,26 @@ export function RosterPreview({ initial, existing, onSave }: {
           return (
             <li key={id} aria-label={label} className="flex min-w-0 flex-col gap-3 px-4 py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-secondary">{[m.unnamed(i + 1), u.source(row.source)].filter(Boolean).join(" · ")}</p>
-                {(errors.length > 0 || toCheck || checked[i].duplicate) && <span className="rounded-full bg-warn px-2.5 py-[3px] text-xs font-medium text-warn">{m.problem}</span>}
+                <p className="text-footnote font-semibold text-secondary">{[m.unnamed(i + 1), u.source(row.source)].filter(Boolean).join(" · ")}</p>
+                {(errors.length > 0 || toCheck || checked[i].duplicate) && <span className="rounded-full bg-warn px-2.5 py-[3px] text-footnote font-medium text-warn">{m.problem}</span>}
               </div>
               <Input label={t.teamName} value={row.entry.name} error={errors.includes("name") ? t.invalidName : undefined}
                 onChange={(e) => change(id, { ...row, entry: { ...row.entry, name: e.target.value } })} />
               <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${prefix}-players-${id}`} className="text-sm font-medium text-secondary">{t.players}</label>
+                <label htmlFor={`${prefix}-players-${id}`} className="text-footnote font-medium text-secondary">{t.players}</label>
                 <textarea id={`${prefix}-players-${id}`} className={area} value={row.entry.players.join("\n")} aria-invalid={errors.includes("players") || undefined}
                   aria-describedby={`${prefix}-hint-${id}`} onChange={(e) => change(id, { ...row, entry: { ...row.entry, players: e.target.value.split(/\r?\n/) } })} />
-                <p id={`${prefix}-hint-${id}`} className={cn("text-sm", errors.includes("players") ? "font-medium text-danger" : "text-muted")}>{errors.includes("players") ? t.invalidPlayers : t.playersHint}</p>
+                <p id={`${prefix}-hint-${id}`} className={cn("text-footnote", errors.includes("players") ? "font-medium text-danger" : "text-muted")}>{errors.includes("players") ? t.invalidPlayers : t.playersHint}</p>
               </div>
               {row.original && (
                 <details>
-                  <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{u.sourceText}</summary>
-                  <pre className="whitespace-pre-wrap break-words text-sm text-muted">{row.original}</pre>
+                  <summary className="min-h-11 cursor-pointer py-2 text-footnote font-medium">{u.sourceText}</summary>
+                  <pre className="whitespace-pre-wrap break-words text-footnote text-muted">{row.original}</pre>
                 </details>
               )}
               {row.issues.length > 0 && <>
                 <Notice kind="warning"><ul>{row.issues.map((issue) => <li key={issue}>{u.issue[issue]}</li>)}</ul></Notice>
-                <label className="flex min-h-11 items-start gap-3 text-sm">
+                <label className="flex min-h-11 items-start gap-3 text-footnote">
                   <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={row.reviewed}
                     aria-invalid={result && toCheck ? true : undefined}
                     onChange={(e) => setItems((all) => all.map((x) => (x.id === id ? { id, row: { ...row, reviewed: e.target.checked } } : x)))} />
@@ -150,7 +150,7 @@ export function RosterPreview({ initial, existing, onSave }: {
       </ul>
       <Button variant="outline" size="md" className="self-start" disabled={rows.length >= UPLOAD_LIMITS.rows} onClick={add}>{m.addRow}</Button>
       {duplicates && (
-        <label className="flex min-h-11 items-start gap-3 text-sm">
+        <label className="flex min-h-11 items-start gap-3 text-footnote">
           <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={duplicatesReviewed} aria-invalid={result && !duplicatesReviewed ? true : undefined}
             onChange={(e) => setDuplicatesReviewed(e.target.checked)} />
           {t.reviewed}

@@ -94,7 +94,7 @@ const navFil: typeof navEn = {
   needsAction: (n: number) => `${n} na aasikasuhin`,
 };
 
-/** One word per state, everywhere (D19). */
+/** One word per state, everywhere (D19); the last four are v22's tournament words (with a dot). */
 const statusEn = {
   unpaid: "Unpaid",
   resting: "Resting",
@@ -106,6 +106,10 @@ const statusEn = {
   live: "Live",
   draft: "Draft",
   ended: "Ended",
+  ready: "Ready",
+  finished: "Finished",
+  free: "Free",
+  called: "Called",
 };
 const statusFil: typeof statusEn = {
   unpaid: "Bayad muna",
@@ -118,6 +122,10 @@ const statusFil: typeof statusEn = {
   live: "Live",
   draft: "Draft",
   ended: "Tapos na",
+  ready: "Handa na",
+  finished: "Tapos na",
+  free: "Bakante",
+  called: "Tinawag",
 };
 
 /** Level 1-5 (D25): a pickleball rating like the stars in other club apps, or not set. */

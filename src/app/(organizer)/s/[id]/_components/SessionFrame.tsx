@@ -98,7 +98,7 @@ export function SessionFrame({
   const [moreOpen, setMoreOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const openSettings = useCallback(() => setMoreOpen(true), []);
-  // D38: the desktop sidebar's session block (live: Add players, the tabs, Session settings).
+  // D39: the desktop sidebar's session block (live: Add players, the tabs, Session settings).
   useSidebarSession({
     id: session.id,
     name: session.name,
@@ -420,7 +420,7 @@ function MoreSheet({
             type="button"
             aria-expanded={showDetails}
             onClick={() => setShowDetails((v) => !v)}
-            className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+            className="flex min-h-13 w-full items-center gap-3 px-4 py-3 text-left hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
           >
             <span className="flex-1">{t.session.details}</span>
             <ChevronRightIcon className={cn("size-4 text-chevron transition-transform", showDetails && "rotate-90")} />

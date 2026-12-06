@@ -26,8 +26,8 @@ export function ChooseMatchSheet({ court, onClose }: { court: number | null; onC
           return (
             <li key={m.id} className="flex flex-col gap-1.5 px-4 py-3 [overflow-wrap:anywhere]" data-callable={why ? "false" : "true"}>
               <p className={why ? "font-medium text-muted" : "font-semibold"}>{c.vs(m.name_a, m.name_b)}</p>
-              <p className="text-sm text-muted">{place(m)}</p>
-              {why ? <p className="text-sm text-muted">{why}</p> : court && (
+              <p className="text-footnote text-muted">{place(m)}</p>
+              {why ? <p className="text-footnote text-muted">{why}</p> : court && (
                 <Button variant="outline" size="md" className="self-start whitespace-normal" disabled={busy || !online} onClick={() => { onClose(); void act("call", { match: m.id, court }); }}>
                   {c.callTo(court)}
                 </Button>

@@ -139,10 +139,10 @@ export function ScoringForm() {
           <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
           <span className="flex flex-col">
             <span className="font-medium">{f.rulesConfirmed}</span>
-            <span className="text-sm text-muted">{f.rulesConfirmedHint}</span>
+            <span className="text-footnote text-muted">{f.rulesConfirmedHint}</span>
           </span>
         </label>
-        <p className="text-sm text-muted">{f.rulesSnapshot}</p>
+        <p className="text-footnote text-muted">{f.rulesSnapshot}</p>
         <SettingsFooter flow={flow} toast={f.scoringSaved} />
       </form>
     </SetupPage>
@@ -197,7 +197,7 @@ export function CourtsForm() {
     <SetupPage title={f.setupRows.courts}>
       <form key={flow.formKey} className="flex flex-col gap-6" onSubmit={(e) => { e.preventDefault(); void flow.save({ courts: Number(new FormData(e.currentTarget).get("courts")) }); }}>
         <Stepper label={f.setupRows.courts} name="courts" min={1} max={64} defaultValue={flow.base.courts} decrementLabel={f.fewerCourts} incrementLabel={f.moreCourts} formatValue={f.courtsCount} />
-        <p className="text-sm text-muted">{f.courtsHint}</p>
+        <p className="text-footnote text-muted">{f.courtsHint}</p>
         <SettingsFooter flow={flow} toast={f.courtsSaved} />
       </form>
     </SetupPage>

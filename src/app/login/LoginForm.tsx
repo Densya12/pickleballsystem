@@ -162,13 +162,13 @@ export function LoginForm({ next, initialError, failure }: Props) {
               <AlertIcon className="mt-0.5 size-5 shrink-0" />
               <div>
                 <p className="text-body font-semibold">{shownFailure === "link" ? t.auth.linkFailedTitle : t.auth.authFailedTitle}</p>
-                <p className="mt-0.5 text-sm">{shownFailure === "link" ? t.auth.linkFailedBody : t.auth.authFailedBody}</p>
+                <p className="mt-0.5 text-footnote">{shownFailure === "link" ? t.auth.linkFailedBody : t.auth.authFailedBody}</p>
               </div>
             </div>
           ) : (
             <>
               <h2 className="text-body font-semibold">{t.auth.sheetTitle}</h2>
-              <p className="mt-1 mb-4 text-sm text-muted">{t.auth.sheetLead}</p>
+              <p className="mt-1 mb-4 text-footnote text-muted">{t.auth.sheetLead}</p>
             </>
           )}
           {errorNotice}
@@ -181,7 +181,7 @@ export function LoginForm({ next, initialError, failure }: Props) {
           <Button variant="ghost" size="md" fullWidth className="mt-1.5" onClick={() => go("email")}>
             {shownFailure === "link" ? t.auth.newLink : t.auth.useEmail}
           </Button>
-          <p className="mt-2.5 text-center text-xs text-muted">
+          <p className="mt-2.5 text-center text-footnote text-muted">
             {t.auth.legalBefore}
             <Link href="/terms" className="touch-target text-ink underline underline-offset-2">
               {t.auth.terms}
@@ -227,13 +227,13 @@ export function LoginForm({ next, initialError, failure }: Props) {
           <span className="flex size-11 items-center justify-center rounded-full bg-accent text-on-accent" aria-hidden="true">
             <MailIcon className="size-[22px]" />
           </span>
-          <h2 className="mt-3.5 font-display text-xl">{t.auth.checkEmail}</h2>
+          <h2 className="mt-3.5 text-title3">{t.auth.checkEmail}</h2>
           <p className="mt-1.5 text-secondary [overflow-wrap:anywhere]">
             {t.auth.sentToBefore}
             <b className="font-semibold text-ink">{sentTo}</b>
             {t.auth.sentToAfter}
           </p>
-          <p className="mt-3.5 mb-4 rounded-control bg-surface px-3.5 py-3 text-sm text-secondary">
+          <p className="mt-3.5 mb-4 rounded-control bg-surface px-3.5 py-3 text-footnote text-secondary">
             {t.auth.sameBrowserBefore}
             <b className="font-semibold text-ink">{t.auth.sameBrowserBold}</b>
             {t.auth.sameBrowserAfter}

@@ -33,7 +33,7 @@ export function Wordmark({ tone = "light", size, className }: Props) {
       data-wordmark={tone}
       style={size ? { fontSize: `${size}px` } : undefined}
       className={cn(
-        "inline-block pt-[0.2em] font-display leading-none font-semibold tracking-[-0.03em] whitespace-nowrap",
+        "inline-block pt-[0.2em] font-wordmark leading-none font-semibold tracking-[-0.03em] whitespace-nowrap",
         dark ? "text-on-hero" : "text-ink",
         className,
       )}

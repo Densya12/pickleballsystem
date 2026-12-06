@@ -11,7 +11,7 @@ export function LevelBadge({ level, className }: { level: string; className?: st
   const t = useT();
   const n = levelNumber(level);
   return (
-    <span data-level={n ?? "none"} className={cn("inline-flex shrink-0 items-center gap-1 text-sm text-secondary", className)}>
+    <span data-level={n ?? "none"} className={cn("inline-flex max-w-[40%] items-center gap-1 text-right text-footnote text-secondary", className)}>
       <LevelBall filled={n !== null} className="size-4" />
       {n === null ? (
         t.levels.notSet

@@ -33,13 +33,13 @@ async function NewClubGate() {
   const [{ data: canCreate }, t] = await Promise.all([supabase.rpc("can_create_club"), getT()]);
   if (!canCreate) {
     return (
-      <PageShell title={t.club.inviteOnlyTitle} titleSize="xl">
+      <PageShell title={t.club.inviteOnlyTitle}>
         <InviteOnly t={t} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null} />
       </PageShell>
     );
   }
   return (
-    <PageShell title={t.club.newTitle} titleSize="xl" subtitle={t.club.newSubtitle}>
+    <PageShell title={t.club.newTitle} subtitle={t.club.newSubtitle}>
       <CreateClubForm />
     </PageShell>
   );

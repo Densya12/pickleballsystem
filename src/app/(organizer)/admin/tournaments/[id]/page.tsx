@@ -88,7 +88,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <StageSteps stage={stage} t={t} />
         <Card className="flex flex-col gap-3" data-next={stage.next.kind}>
           <h2 className="section-label">{f.next}</h2>
-          <p className="text-lg font-semibold [overflow-wrap:anywhere]">{nextText(t, stage.next)}</p>
+          <p className="text-headline font-semibold [overflow-wrap:anywhere]">{nextText(t, stage.next)}</p>
           <Button href={nextHref(id, stage.next)} fullWidth>{f.nextButton[stage.next.kind]}</Button>
         </Card>
         <ListGroup>

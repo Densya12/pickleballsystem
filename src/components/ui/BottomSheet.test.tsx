@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BottomSheet } from "./BottomSheet";
 
 // jsdom has no showModal; this checks the responsive classes (the switch is CSS).
-describe("BottomSheet (D38: sheet on phones and tablets, centered dialog on desktop)", () => {
+describe("BottomSheet (D39: sheet on phones and tablets, centered dialog on desktop)", () => {
   function sheet() {
     const { container } = render(
       <BottomSheet open onClose={() => {}} title="Add players">

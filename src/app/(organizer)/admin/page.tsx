@@ -52,7 +52,6 @@ async function AdminContent() {
         </>
       }
       title={t.admin.title}
-      titleSize="xl"
     >
       <ListGroup className="mb-6"><ListRow href="/admin/tournaments">{t.tournament.title}</ListRow></ListGroup>
       <AdminView

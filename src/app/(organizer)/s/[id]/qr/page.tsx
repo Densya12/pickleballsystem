@@ -74,11 +74,11 @@ async function QrContent({ params }: Pick<PageProps<"/s/[id]/qr">, "params">) {
               dangerouslySetInnerHTML={{ __html: svg }}
             />
             <p className="text-center">
-              <span className="block text-sm text-muted">
+              <span className="block text-footnote text-muted">
                 {t.live.joinCode}
               </span>
               <span
-                className="font-display text-3xl font-semibold tracking-[0.2em]"
+                className="text-large-title font-semibold tracking-[0.2em]"
                 aria-label={code.split("").join(" ")}
               >
                 {code}
@@ -86,7 +86,7 @@ async function QrContent({ params }: Pick<PageProps<"/s/[id]/qr">, "params">) {
             </p>
           </div>
 
-          <ol className="flex flex-col gap-1 px-1 text-sm text-muted print:hidden">
+          <ol className="flex flex-col gap-1 px-1 text-footnote text-muted print:hidden">
             {t.live.qrSteps.map((step, index) => (
               <li key={step} className="flex gap-2">
                 <span className="font-semibold text-ink">{index + 1}.</span>
@@ -96,14 +96,14 @@ async function QrContent({ params }: Pick<PageProps<"/s/[id]/qr">, "params">) {
           </ol>
 
           <div className="rounded-group bg-surface px-4 py-3 print:hidden">
-            <p className="text-sm text-muted">{t.live.orGoTo}</p>
+            <p className="text-footnote text-muted">{t.live.orGoTo}</p>
             <p className="font-medium break-all">{url}</p>
           </div>
 
           {showClubQrLink && (
             <Link
               href="/settings/qr"
-              className="flex min-h-11 items-center justify-center gap-1 self-center rounded-control px-3 text-sm font-medium underline underline-offset-2 print:hidden"
+              className="flex min-h-11 items-center justify-center gap-1 self-center rounded-control px-3 text-footnote font-medium underline underline-offset-2 print:hidden"
             >
               {t.live.clubQrLink}
               <ChevronRightIcon className="size-4" />

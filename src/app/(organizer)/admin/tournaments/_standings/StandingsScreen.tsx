@@ -67,7 +67,7 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
     <div className="flex flex-col gap-6">
       {text && (
         <div className="flex flex-col gap-3 rounded-group bg-surface p-4" data-stage={draw?.mode === "ready" ? "draw_round" : next.kind}>
-          <p className="text-lg font-semibold">{text}</p>
+          <p className="text-headline font-semibold">{text}</p>
           {action && <Button href={action.href} size="lg" fullWidth>{action.label}</Button>}
           {draw?.mode === "redraw" && <Button href={`${base}/standings/draw`} variant="outline" size="md" className="self-start">{s.redrawRound(plural(draw.stage))}</Button>}
         </div>
@@ -82,7 +82,7 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
                 type="button"
                 aria-pressed={pool === n}
                 onClick={() => setPool(n)}
-                className={cn("touch-target min-h-9 shrink-0 rounded-full px-4 text-sm font-medium focus-visible:outline-3 focus-visible:outline-focus", pool === n ? "bg-primary text-on-primary" : "bg-surface text-ink")}
+                className={cn("touch-target min-h-9 shrink-0 rounded-full px-4 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-focus", pool === n ? "bg-primary text-on-primary" : "bg-surface text-ink")}
               >
                 {n === null ? s.allPools : t.tournament.pool(poolLabel(n - 1))}
               </button>

@@ -159,12 +159,12 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
   return (
     <div className="flex flex-col gap-5 [overflow-wrap:anywhere]">
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-secondary">{s.stepOf(step)}</p>
+        <p className="text-footnote font-medium text-secondary">{s.stepOf(step)}</p>
         <ol aria-label={s.stepsLabel} className="flex gap-2">
           {STEPS.map((key, i) => {
             const n = (i + 1) as KnockoutStep;
             return (
-              <li key={key} aria-current={n === step ? "step" : undefined} className={cn("flex flex-1 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium", n === step ? "bg-primary text-on-primary" : n < step ? "bg-accent-soft text-on-accent-soft" : "bg-chip text-secondary")}>
+              <li key={key} aria-current={n === step ? "step" : undefined} className={cn("flex flex-1 items-center gap-1.5 rounded-full px-3 py-1.5 text-footnote font-medium", n === step ? "bg-primary text-on-primary" : n < step ? "bg-accent-soft text-on-accent-soft" : "bg-chip text-secondary")}>
                 {n < step && <CheckIcon className="size-3.5" />}
                 {s.steps[key]}
               </li>
@@ -176,9 +176,9 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
       {step === 1 && <>
         <div className="flex flex-col gap-1 rounded-group bg-surface p-4">
           <p className="font-semibold">{s.presetLine(rules.preset)}</p>
-          <p className="text-sm text-muted">{d.version}: {rules.version}</p>
-          <p className="text-sm">{changes.length ? s.changed(changes.map((k) => ({ tiebreakers: d.ties, exceptions: d.exceptions, replacement: d.replacement, pairing: d.pairing, unequal: d.unequal, third_place: d.third, stages: d.stages, avoid_same_pool: d.avoidSamePool, different_positions: d.differentPositions, knockout_draw: d.laterRounds })[k as "stages"]).join(" · ")) : s.noChanges}</p>
-          <a className="text-sm underline underline-offset-2" href={rules.source} target="_blank" rel="noreferrer">{d.source}</a>
+          <p className="text-footnote text-muted">{d.version}: {rules.version}</p>
+          <p className="text-footnote">{changes.length ? s.changed(changes.map((k) => ({ tiebreakers: d.ties, exceptions: d.exceptions, replacement: d.replacement, pairing: d.pairing, unequal: d.unequal, third_place: d.third, stages: d.stages, avoid_same_pool: d.avoidSamePool, different_positions: d.differentPositions, knockout_draw: d.laterRounds })[k as "stages"]).join(" · ")) : s.noChanges}</p>
+          <a className="text-footnote underline underline-offset-2" href={rules.source} target="_blank" rel="noreferrer">{d.source}</a>
         </div>
         <Button variant="outline" size="md" className="self-start" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? s.hideRules : s.changeRules}</Button>
         {editing && <RulesForm rules={rules} locked={state.bracket_confirmed} event={eventScoring} perPool={perPool} onChange={(next) => { setRules(next); setEdited(true); review.reset(); }} />}
@@ -203,12 +203,12 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
             options={[{ value: "seeds", label: s.modes.seeds }, { value: "draw", label: s.modes.draw }]}
           />
           {mode === "seeds" ? <>
-          <p className="text-sm text-muted">{s.seedsHint}</p>
+          <p className="text-footnote text-muted">{s.seedsHint}</p>
           <ol className="flex flex-col divide-y divide-hairline overflow-hidden rounded-group bg-surface">
-            {state.qualifiers.map((q) => <li key={q.seed} className="px-4 py-2.5 text-sm">{d.seed} {q.seed}: <span className="font-medium">{q.name}</span> · {t.tournament.pool(poolLabel(q.pool - 1))} #{q.position}</li>)}
+            {state.qualifiers.map((q) => <li key={q.seed} className="px-4 py-2.5 text-footnote">{d.seed} {q.seed}: <span className="font-medium">{q.name}</span> · {t.tournament.pool(poolLabel(q.pool - 1))} #{q.position}</li>)}
           </ol>
           <section aria-label={s.firstRound} className="flex flex-col gap-3">
-            <h2 className="font-display text-xl">{s.firstRound}</h2>
+            <h2 className="text-title3">{s.firstRound}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {Array.from({ length: slots.length / 2 }, (_, pair) => (
                 <div key={pair} className="flex flex-col gap-2 rounded-group bg-surface p-3">
@@ -221,11 +221,11 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
                       onClick={() => tap(i)}
                       className={cn("touch-target flex min-h-11 flex-col items-start rounded-control border px-3 py-2 text-left focus-visible:outline-3 focus-visible:outline-focus", picked === i ? "border-2 border-ink bg-subtle" : "border-quiet")}
                     >
-                      <span className="text-xs text-muted">{s.slot(i + 1)}{picked === i ? ` · ${s.selected}` : ""}</span>
+                      <span className="text-footnote text-muted">{s.slot(i + 1)}{picked === i ? ` · ${s.selected}` : ""}</span>
                       <span className="font-medium">{label(slots[i])}</span>
                     </button>
                   ))}
-                  {shownProblems[pair]?.length > 0 && <p className="text-sm font-medium text-danger">{shownProblems[pair].join(" · ")}</p>}
+                  {shownProblems[pair]?.length > 0 && <p className="text-footnote font-medium text-danger">{shownProblems[pair].join(" · ")}</p>}
                 </div>
               ))}
             </div>
@@ -233,7 +233,7 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
 
           </> : (
             <section aria-label={s.modes.draw} className="flex flex-col gap-3">
-              <p className="text-sm text-muted">{s.drawHint}</p>
+              <p className="text-footnote text-muted">{s.drawHint}</p>
               <ol className="flex flex-col gap-3">
                 {Array.from({ length: rows.length / 2 }, (_, m) => (
                   <li key={m} className="flex flex-col gap-2 rounded-group bg-surface p-3" data-draw-match={m + 1}>
@@ -254,10 +254,10 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
                             {size > state.qualifiers.length && <option value="bye">{s.byeOption}</option>}
                           </select>
                         );
-                        return k === 0 ? select : [<span key="vs" className="text-sm text-muted">{s.vs}</span>, select];
+                        return k === 0 ? select : [<span key="vs" className="text-footnote text-muted">{s.vs}</span>, select];
                       })}
                     </div>
-                    {shownProblems[m]?.length > 0 && <p className="text-sm font-medium text-danger">{shownProblems[m].join(" · ")}</p>}
+                    {shownProblems[m]?.length > 0 && <p className="text-footnote font-medium text-danger">{shownProblems[m].join(" · ")}</p>}
                   </li>
                 ))}
               </ol>
@@ -273,9 +273,9 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
 
       {step === 3 && <>
         <section aria-label={s.firstRound} className="flex flex-col gap-2">
-          <h2 className="font-display text-xl">{s.firstRound}</h2>
+          <h2 className="text-title3">{s.firstRound}</h2>
           <ol className="flex flex-col divide-y divide-hairline overflow-hidden rounded-group bg-surface">
-            {Array.from({ length: slots.length / 2 }, (_, pair) => <li key={pair} className="px-4 py-2.5 text-sm">{label(slots[pair * 2])} vs {label(slots[pair * 2 + 1])}</li>)}
+            {Array.from({ length: slots.length / 2 }, (_, pair) => <li key={pair} className="px-4 py-2.5 text-footnote">{label(slots[pair * 2])} vs {label(slots[pair * 2 + 1])}</li>)}
           </ol>
         </section>
         <div ref={reviewRef}>

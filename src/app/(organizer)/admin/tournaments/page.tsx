@@ -25,7 +25,7 @@ async function Content() {
   return <PageShell title={t.tournament.title} top={<><BackLink href="/admin" label={t.admin.title} /><NewTournament /></>} subtitle={t.tournament.privacy}>
     <div className="flex flex-col gap-6">
       {rows.length ? <ListGroup>{rows.map(({ event, chip }) => (
-        <ListRow key={event.id} href={`/admin/tournaments/${event.id}`} trailing={<span className="inline-flex shrink-0 items-center rounded-full bg-chip px-2.5 py-[3px] text-xs font-medium text-secondary">{chip}</span>}>
+        <ListRow key={event.id} href={`/admin/tournaments/${event.id}`} trailing={<span className="inline-flex shrink-0 items-center rounded-full bg-chip px-2.5 py-[3px] text-footnote font-medium text-secondary">{chip}</span>}>
           <RowText title={event.name} detail={event.event_date ?? undefined} />
         </ListRow>
       ))}</ListGroup> : <p className="text-muted">{t.tournament.empty}</p>}

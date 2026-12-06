@@ -32,7 +32,7 @@ export function Input({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={inputId} className="text-sm font-medium text-secondary">
+      <label htmlFor={inputId} className="text-footnote font-medium text-secondary">
         {label}
         {labelNote && <span className="font-normal text-muted"> {labelNote}</span>}
       </label>
@@ -53,12 +53,12 @@ export function Input({
         />
       </div>
       {hint && (
-        <p id={hintId} className="text-xs text-muted">
+        <p id={hintId} className="text-footnote text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="flex items-start gap-1.5 text-sm font-medium text-danger">
+        <p id={errorId} className="flex items-start gap-1.5 text-footnote font-medium text-danger">
           <AlertIcon className="mt-px size-4 shrink-0" />
           <span>{error}</span>
         </p>

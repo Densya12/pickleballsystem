@@ -43,7 +43,7 @@ export function SyncChip({ online, items, className }: { online: boolean; items:
   const text =
     state === "blocked" ? s.notSent(stoppedCount(items)) : state === "offline" ? (items.length ? s.waiting(items.length) : s.offline) : state === "sending" ? s.sending : s.saved;
   return (
-    <span role="status" aria-live="polite" data-sync={state} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium", STYLE[state], className)}>
+    <span role="status" aria-live="polite" data-sync={state} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-footnote font-medium", STYLE[state], className)}>
       {state === "saved" ? (
         <CheckIcon className="size-3.5" />
       ) : state === "sending" ? (

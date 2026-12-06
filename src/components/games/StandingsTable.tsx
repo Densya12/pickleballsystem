@@ -18,7 +18,7 @@ export function StandingsTable({ rows, meId = null }: { rows: readonly StandingR
     <div className="overflow-hidden rounded-group bg-surface">
       <table className="w-full border-collapse text-body" data-testid="standings">
         <thead>
-          <tr className="border-b border-hairline text-left text-sm text-muted">
+          <tr className="border-b border-hairline text-left text-footnote text-muted">
             <th scope="col" className="w-12 py-2.5 pl-4 font-medium">
               <abbr title={t.games.colRank} className="no-underline">#</abbr>
             </th>
@@ -44,7 +44,7 @@ export function StandingsTable({ rows, meId = null }: { rows: readonly StandingR
                 <td className="py-3 pl-4 text-muted tabular-nums">{row.rank}</td>
                 <th scope="row" className="py-3 pr-2 text-left font-medium [overflow-wrap:anywhere]">
                   {row.name}
-                  {me && <span className="ml-1.5 text-sm font-normal text-muted">· {t.games.you}</span>}
+                  {me && <span className="ml-1.5 text-footnote font-normal text-muted">· {t.games.you}</span>}
                 </th>
                 <td className={cn(num, "font-semibold")}>{row.wins}</td>
                 <td className={num}>{row.losses}</td>

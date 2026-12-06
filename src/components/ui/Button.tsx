@@ -3,7 +3,9 @@ import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * D19 buttons:
+ * v22 buttons (D48): capsules. Every label may wrap to more lines rather than be cut or leave the
+ * screen (17 px body, 200 % text, Taglish). At normal text size compact capsules fit on one line;
+ * the v22-foundations e2e matrix checks it.
  * - primary: the screen's one main action (ink, 52px, size "lg"), or an ink pill.
  * - lime: the key row action (e.g. "Done", "Received").
  * - secondary: white button on the page background (e.g. "New session").
@@ -11,7 +13,7 @@ import { cn } from "@/lib/cn";
  * - ghost / danger: text buttons.
  */
 export type ButtonVariant = "primary" | "lime" | "secondary" | "outline" | "ghost" | "danger" | "danger-outline";
-/** lg = 52px main button · md = 44px · pill = 40px round · sm = 36px round; pill and sm get a 44×44 touch area (QA-11). */
+/** lg = 52px main button · md = 44px · pill = 40px · sm = 36px; all capsules. pill and sm get a 44×44 touch area (QA-11). */
 export type ButtonSize = "lg" | "md" | "pill" | "sm";
 
 type BaseProps = {
@@ -37,7 +39,7 @@ type ButtonAsLink = BaseProps &
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const base =
-  "inline-flex items-center justify-center gap-2 text-center leading-tight select-none whitespace-nowrap " +
+  "inline-flex items-center justify-center gap-2 rounded-button text-center leading-tight select-none " +
   "transition-[background-color,transform] duration-150 active:scale-[0.98] " +
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
@@ -53,10 +55,10 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  lg: "min-h-[52px] rounded-button px-6 text-lg font-semibold",
-  md: "min-h-11 rounded-[14px] px-4 text-body font-medium",
-  pill: "touch-target min-h-10 rounded-full px-5 text-body font-semibold",
-  sm: "touch-target min-h-9 rounded-full px-4 text-sm font-semibold",
+  lg: "min-h-[52px] px-6 py-3 text-headline [overflow-wrap:anywhere]",
+  md: "min-h-11 px-4 py-2 text-body font-medium [overflow-wrap:anywhere]",
+  pill: "touch-target min-h-10 px-5 py-1.5 text-body font-semibold [overflow-wrap:anywhere]",
+  sm: "touch-target min-h-9 px-4 py-1 text-subhead font-semibold [overflow-wrap:anywhere]",
 };
 
 export function buttonClassName({

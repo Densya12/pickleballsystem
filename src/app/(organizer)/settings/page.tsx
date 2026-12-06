@@ -37,13 +37,13 @@ async function SettingsContent() {
     countArchivedSessions(club.id),
   ]);
   const value = (text: string) => (
-    <span className="max-w-[45%] truncate text-sm text-muted" title={text}>
+    <span className="max-w-[45%] truncate text-footnote text-muted" title={text}>
       {text}
     </span>
   );
 
   return (
-    <PageShell title={t.settings.title} titleSize="xl" tabBar={<MainTabBar current="settings" />}>
+    <PageShell title={t.settings.title} tabBar={<MainTabBar current="settings" />}>
       <div className="flex flex-col gap-6">
         <Section id="club" label={t.settings.club}>
           <ListGroup>
@@ -69,7 +69,7 @@ async function SettingsContent() {
             <li className="flex flex-col gap-2.5 px-4 py-3">
               <span id="appearance-label">{t.appearance.title}</span>
               <ThemeSwitch labelledBy="appearance-label" />
-              <span className="text-sm text-muted">{t.appearance.systemHint}</span>
+              <span className="text-footnote text-muted">{t.appearance.systemHint}</span>
             </li>
             <ReadAloudSetting />
           </ListGroup>
@@ -88,7 +88,7 @@ async function SettingsContent() {
             <form action={signOutAction}>
               <button
                 type="submit"
-                className="flex min-h-12 w-full items-center px-4 py-3 text-left text-danger hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+                className="flex min-h-13 w-full items-center px-4 py-3 text-left text-danger hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
               >
                 {t.settings.signOut}
               </button>

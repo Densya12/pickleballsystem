@@ -29,7 +29,6 @@ async function MembersContent({ searchParams }: Pick<PageProps<"/members">, "sea
   return (
     <PageShell
       title={t.members.title}
-      titleSize="xl"
       top={
         <>
           <span />

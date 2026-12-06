@@ -54,13 +54,13 @@ export function LevelPicker({ legend, name, defaultValue, value, onValueChange, 
     </span>
   );
   const row = cn(
-    "relative flex min-h-12 cursor-pointer items-start gap-3 py-2.5",
+    "relative flex min-h-13 cursor-pointer items-start gap-3 py-2.5",
     "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus",
   );
 
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-1.5", className)} aria-describedby={[hintId, errorId].filter(Boolean).join(" ")}>
-      <legend className="mb-1.5 text-sm font-medium text-secondary">{legend}</legend>
+      <legend className="mb-1.5 text-footnote font-medium text-secondary">{legend}</legend>
       <div className={cn("flex flex-col divide-y divide-hairline", error && "rounded-control outline outline-1 outline-danger")} data-level-picker="">
         {LEVEL_NUMBERS.map((level) => (
           <label key={level} className={row}>
@@ -84,7 +84,7 @@ export function LevelPicker({ legend, name, defaultValue, value, onValueChange, 
                   ))}
                 </span>
               </span>
-              <span id={`${id}-d${level}`} className="text-sm text-muted [overflow-wrap:anywhere]">
+              <span id={`${id}-d${level}`} className="text-footnote text-muted [overflow-wrap:anywhere]">
                 {levelDescription(t, level)}
               </span>
             </span>
@@ -104,14 +104,14 @@ export function LevelPicker({ legend, name, defaultValue, value, onValueChange, 
         </label>
       </div>
       {/* D30: the chosen level's meaning, under the picker. */}
-      <p className="text-sm text-secondary empty:hidden" data-testid="level-description" aria-live="polite">
+      <p className="text-footnote text-secondary empty:hidden" data-testid="level-description" aria-live="polite">
         {chosen ? `${t.levels.level(n!)}: ${chosen}` : ""}
       </p>
-      <p id={hintId} className="text-xs text-muted">
+      <p id={hintId} className="text-footnote text-muted">
         {t.levels.hint}
       </p>
       {error && (
-        <p id={errorId} className="flex items-start gap-1.5 text-sm font-medium text-danger">
+        <p id={errorId} className="flex items-start gap-1.5 text-footnote font-medium text-danger">
           <AlertIcon className="mt-px size-4 shrink-0" />
           <span>{error}</span>
         </p>

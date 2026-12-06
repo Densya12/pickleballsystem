@@ -52,7 +52,7 @@ export function ArchiveControl({ sessionId, name, archived }: { sessionId: strin
             <ArchiveIcon className="size-[18px]" />
             {pendingAction ? t.archive.archiving : t.archive.archiveSession}
           </Button>
-          <p className="px-1 text-sm text-muted">{t.archive.archiveHint}</p>
+          <p className="px-1 text-footnote text-muted">{t.archive.archiveHint}</p>
         </>
       )}
     </div>
