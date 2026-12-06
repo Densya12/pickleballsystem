@@ -1,5 +1,8 @@
 export { BackLink, type BackLinkProps } from "./BackLink";
-export { BottomSheet } from "./BottomSheet";
+export { BottomSheet, type BottomSheetProps } from "./BottomSheet";
+export { ActionMenu, type MenuAction } from "./ActionMenu";
+export { SearchField, type SearchFieldProps } from "./SearchField";
+export { SegmentedTabs, type SegmentedTabsProps, type SegmentOption } from "./SegmentedTabs";
 export { Button, buttonClassName, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card, type CardProps } from "./Card";
 export { CopyButton } from "./CopyButton";

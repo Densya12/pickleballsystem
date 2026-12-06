@@ -16,7 +16,7 @@ import type { DeskState } from "../src/lib/tournament/desk";
  * Long dummy names on purpose: Taglish labels and long names are what overflows first.
  */
 
-const BATCH = "v22-1";
+const BATCH = process.env.V22_SCREENSHOT_BATCH ?? "v22-1";
 
 async function matrix(page: Page, screens: [string, string][]) {
   const problems: string[] = [];

@@ -1,7 +1,8 @@
 # v22 · Apple feel: build proposal (Batch C, draft D48)
 
-Status: **proposal for Kenji's review. Nothing is built.** Branch `phase-v22` from `main` at `9eff353`
-(T8 Batches 1–3 merged). No changes in `src/`, `supabase/migrations/`, `e2e/` or `AGENTS.md`.
+Status: **approved direction (D48); v22-1 merged, v22-2 implemented for review, uncommitted.**
+The audit below records the proposal baseline: branch `phase-v22` from `main` at `9eff353`
+(T8 Batches 1–3 merged). Build notes in §9 record what has landed since that audit.
 
 Source of truth for the look: [`README.md`](README.md) and [`img/`](img/) (v22, approved 2026-12-05).
 It replaces `docs/design/tournament-polish/` (not adopted; the README lists the findings that were kept).
@@ -223,7 +224,7 @@ The blur makes the real background softer than these solid blocks, so the number
 
 **Where glass is allowed:** only floating chrome. That means the tab bars, the back pill, the toolbar circles (+, ⋯, ×), the bottom toolbar and the sheet's × circle. **Never** on data, forms, cards, sheets' bodies, the TV, or the public board's content.
 
-A unit test fails if `glass` appears in a file outside `components/ui/{TopBar,BackLink,IconButton,PageShell,BottomSheet}`, `components/nav/*` and `components/shell/*`.
+A unit test fails if `glass` appears in a file outside `components/ui/{TopBar,BackLink,IconButton,PageShell,FormFooter,BottomSheet}`, `components/nav/*` and `components/shell/*`.
 
 ---
 
@@ -466,7 +467,7 @@ Applied in v22-1, then completed in v22-2 for the chrome. Proposed text, replaci
 - **Swipe** is only a shortcut: every swipe action is also in a visible ⋯ menu or button.
 - **Unchanged:** contrast (text ≥ 4.5:1, controls and boundaries ≥ 3:1), skeleton first loads, the dark theme from tokens (`bg-hero` surfaces stay dark, QR on `bg-qr`), and the responsive shell (**D39**: phones never change; `PageShell` widths `readable` / `wide` / `narrow`; the desktop sidebar from 1024 px, event-only inside an event).
 
-### 9.3 Build notes: v22-1 Foundations (built, uncommitted)
+### 9.3 Build notes: v22-1 Foundations (merged)
 
 Built as planned in §2.1 and §9 (AGENTS.md lines, type roles and codemod, system font, Space Grotesk
 for the wordmark only via `font-wordmark`, colour and shape tokens, capsule buttons, `List` /
@@ -495,6 +496,40 @@ and in 17 code comments). Where it differs, and why:
 - **Checked:** `e2e/v22-foundations.spec.ts` runs the §2.4 matrix (360/390/430 × EN/TL ×
   light/dark × 100/200 % text) on 17 screens, 408 screenshots in `test-results/v22/v22-1/`. Its
   checker (`e2e/support/layout.ts`) is itself tested with a deliberately broken box.
+
+### 9.4 Build notes: v22-2 Chrome (implemented, uncommitted)
+
+Branch `phase-v22-2` from updated main `cff2d30`. Chrome only (D48 / UD-5, UD-11, UD-15):
+
+- Added `glass` with the approved .78/.86 tokens, positive feature detection for both filter
+  spellings, opaque default, reduced-transparency and more-contrast fallbacks. Guarded its use
+  to shared floating chrome; `FormFooter` is included because it is the existing form toolbar.
+- `TopBar` uses a 52 px row with a transparent strip; its Back and collapsed title are individual
+  glass pills. `IconButton`/`IconLink` provide 44 px glass circles. The hero-specific theme control
+  retains its contrasting treatment on the always-dark hero.
+- All `TabBar` consumers use ink + selected fill and secondary labels. The viewport cap is 32 px
+  narrower than the phone. The open-play centre action retains its 56 px size and behaviour.
+  No new event tab or Home/navigation redesign is included (v22-3/v22-5).
+- `BottomSheet` adds medium/large detents, a separate scroll body, persistent localized ×,
+  native modal/Escape/return, explicit keyboard wrapping and header swipe-down. Long match subtitles
+  scroll with the body, leaving the title and × within reach. No swipe-only action.
+- Added `SegmentedTabs`, `SearchField`, and `ActionMenu`; integrated existing view/filter/search
+  controls and the court's existing menu without changing their actions. Settings remain radios.
+- `/design-system` now includes a localized interactive Chrome reference, with dummy sheet rows
+  and glass over hero/lime fixtures. `PageShell` also accepts an optional title trailing slot;
+  product screens do not use it until their later batch.
+- `e2e/v22-chrome.spec.ts` checks 24 reference combinations, 48 sheet combinations, focus return,
+  focus trap, ×/Escape/swipe, short landscape, contrast and fallbacks. The full v22 foundations
+  matrix is reused via `V22_SCREENSHOT_BATCH=v22-2`. The fit checker exempts reachable vertical
+  scroll-body rows only from vertical clipping checks; hidden content without a scroller is
+  still a failure, and horizontal/control checks remain active.
+
+Verification results and repeat commands: [V22-2-VERIFICATION.md](V22-2-VERIFICATION.md).
+Generated screenshots and logs are in `test-results/v22/v22-2/` (665 screenshots).
+The final full browser run passed all 139 tests in 9.3 minutes with three workers, no retries;
+unit tests passed all 984 tests in 93 files. The desktop Add players links explicitly close
+their persistent sidebar sheet on accepted navigation, fixing a regression found in that run.
+No SQL, authorization, scoring or other data rule changes.
 
 ---
 

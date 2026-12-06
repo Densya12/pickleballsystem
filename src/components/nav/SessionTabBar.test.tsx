@@ -33,7 +33,7 @@ describe("SessionTabBar (D36)", () => {
     expect(plus.tagName).toBe("BUTTON");
     expect(plus).toHaveAttribute("aria-expanded", "false");
     expect(plus).toHaveAttribute("aria-haspopup", "dialog");
-    expect(plus.className).toContain("size-14");
+    expect(plus.className).toContain("size-[56px]");
     expect(plus.className).toContain("rounded-full");
     expect(plus.className).toContain("bg-primary");
     expect(plus.className).toContain("text-on-primary");

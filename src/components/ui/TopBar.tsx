@@ -65,7 +65,9 @@ export function TopBar({ children, smallTitle, column }: TopBarProps) {
     const measure = () => setPlace(placeSmallTitle(row));
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    for (const child of row.children) if (!child.hasAttribute("data-small-title")) observer?.observe(child);
+    return () => { window.removeEventListener("resize", measure); observer?.disconnect(); };
   }, [titleAway]);
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export function TopBar({ children, smallTitle, column }: TopBarProps) {
     const title = smallTitle ? shell.querySelector("[data-page-title]") : null;
     if (title) {
       // The title counts as gone once it is fully under the bar.
-      const barHeight = Math.max(bar.firstElementChild?.getBoundingClientRect().height ?? 0, 44);
+      const barHeight = Math.max(bar.firstElementChild?.getBoundingClientRect().height ?? 0, 52);
       const io = new IntersectionObserver(
         ([entry]) => setTitleAway(!entry.isIntersecting && entry.boundingClientRect.top < barHeight),
         { rootMargin: `-${Math.round(barHeight)}px 0px 0px 0px` },
@@ -103,7 +105,7 @@ export function TopBar({ children, smallTitle, column }: TopBarProps) {
       data-small-title={smallTitle}
       style={style}
       className={cn(
-        "pointer-events-none absolute top-1/2 -translate-y-1/2 truncate text-center text-body font-semibold text-ink",
+        "glass pointer-events-none absolute top-1/2 -translate-y-1/2 truncate rounded-full px-3 py-2 text-center text-body font-semibold text-ink",
         "transition-opacity duration-150 motion-reduce:transition-none",
         // The text only exists while it shows, so a text search finds the large title alone.
         shown ? "opacity-100 before:content-[attr(data-small-title)]" : "opacity-0",
@@ -119,12 +121,12 @@ export function TopBar({ children, smallTitle, column }: TopBarProps) {
       <div ref={ref} data-top-bar="overlay" data-titled={titleAway || undefined} className="pointer-events-none sticky top-0 z-20 h-0 print:hidden">
         <div
           className={cn(
-            "absolute inset-x-0 top-0 border-b bg-page/95 backdrop-blur-sm transition-opacity duration-150 motion-reduce:transition-none",
+            "absolute inset-x-0 top-0 border-b transition-opacity duration-150 motion-reduce:transition-none",
             titleAway ? "border-hairline opacity-100" : "border-transparent opacity-0",
           )}
         >
-          <div className={cn(column, "pt-[max(1rem,env(safe-area-inset-top))]")}>
-            <div ref={rowRef} className="relative min-h-11">
+          <div className={cn(column, "pt-[env(safe-area-inset-top)]")}>
+            <div ref={rowRef} className="relative min-h-[52px]">
               {small}
             </div>
           </div>
@@ -140,12 +142,12 @@ export function TopBar({ children, smallTitle, column }: TopBarProps) {
       data-scrolled={scrolled || undefined}
       data-titled={titleAway || undefined}
       className={cn(
-        "sticky top-0 z-20 border-b bg-page/95 backdrop-blur-sm print:hidden",
+        "sticky top-0 z-20 border-b print:hidden",
         scrolled ? "border-hairline" : "border-transparent",
       )}
     >
-      <div className={cn(column, "pt-[max(1rem,env(safe-area-inset-top))]")}>
-        <div ref={rowRef} className="relative flex min-h-11 items-center justify-between gap-2">
+      <div className={cn(column, "pt-[env(safe-area-inset-top)]")}>
+        <div ref={rowRef} className="relative flex min-h-[52px] items-center justify-between gap-2 [&>a]:shrink [&>button]:shrink-0">
           {children}
           {small}
         </div>

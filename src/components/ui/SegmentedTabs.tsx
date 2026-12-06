@@ -1,0 +1,45 @@
+"use client";
+
+import { useId, useRef } from "react";
+import { cn } from "@/lib/cn";
+
+export type SegmentOption<V extends string> = { value: V; label: string; disabled?: boolean };
+export type SegmentedTabsProps<V extends string> = {
+  label: string;
+  value: V;
+  options: readonly SegmentOption<V>[];
+  onValueChange: (value: V) => void;
+  /** Optional ID of the view controlled by these tabs. */
+  panelId?: string;
+  scrollable?: boolean;
+  className?: string;
+};
+
+/** D48: views/filters are tabs; form settings remain native RadioGroup controls. */
+export function SegmentedTabs<V extends string>({ label, value, options, onValueChange, panelId, scrollable, className }: SegmentedTabsProps<V>) {
+  const id = useId();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  return <div role="tablist" aria-label={label} className={cn("flex w-fit max-w-full min-w-0 gap-1 rounded-full bg-chip p-1", scrollable && "overflow-x-auto", className)}>
+    {options.map((option, i) => <button
+      key={option.value} ref={(node) => { refs.current[i] = node; }}
+      id={`${id}-${option.value}`} type="button" role="tab" aria-selected={value === option.value}
+      aria-controls={panelId} tabIndex={value === option.value ? 0 : -1} disabled={option.disabled}
+      onClick={() => onValueChange(option.value)}
+      onKeyDown={(event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const enabled = options.map((o, n) => o.disabled ? -1 : n).filter((n) => n >= 0);
+        const at = enabled.indexOf(i);
+        const next = event.key === "Home" ? enabled[0] : event.key === "End" ? enabled.at(-1) : enabled[(at + (event.key === "ArrowRight" ? 1 : -1) + enabled.length) % enabled.length];
+        if (next === undefined) return;
+        refs.current[next]?.focus();
+        onValueChange(options[next].value);
+      }}
+      className={cn(
+        "touch-target min-h-11 min-w-0 flex-1 rounded-full px-3 py-1 text-center text-subhead font-medium [overflow-wrap:anywhere] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:opacity-50",
+        scrollable && "shrink-0 flex-none whitespace-nowrap",
+        value === option.value ? "bg-segment text-ink shadow-chip" : "text-secondary",
+      )}
+    >{option.label}</button>)}
+  </div>;
+}

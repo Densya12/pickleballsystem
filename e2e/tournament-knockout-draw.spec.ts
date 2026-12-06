@@ -134,7 +134,7 @@ test("Knockout draw: same-pool and winner-v-winner pairs refused in words, Draw 
     try {
       const phone = await context.newPage();
       await phone.goto(`/t/${code}`);
-      await phone.getByRole("button", { name: "Bracket", exact: true }).click();
+      await phone.getByRole("tab", { name: "Bracket", exact: true }).click();
       await expect(phone.getByText(line, { exact: true })).toHaveCount(4);
       await phone.screenshot({ path: `test-results/t8-draw-phone-board-${locale}-${theme}.png`, fullPage: true });
     } finally {
@@ -233,7 +233,7 @@ test("Knockout draw: same-pool and winner-v-winner pairs refused in words, Draw 
   try {
     const phone = await phoneContext.newPage();
     await phone.goto(`/t/${code}`);
-    await phone.getByRole("button", { name: "Bracket", exact: true }).click();
+    await phone.getByRole("tab", { name: "Bracket", exact: true }).click();
     await expect(phone.getByText("Drawn after the quarterfinals", { exact: true })).toHaveCount(0);
     await expect(phone.locator(`[data-bracket-node]`).filter({ hasText: "Semifinal · 1" })).toContainText(name(sf(1).team_a));
     await phone.screenshot({ path: "test-results/t8-draw-phone-board-drawn.png", fullPage: true });

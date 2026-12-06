@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { FeedbackBanner } from "@/components/session/FeedbackBanner";
 import { FloatingToast } from "@/components/session/FloatingToast";
-import { Input, StatusChip, switchClassName } from "@/components/ui";
+import { SearchField, SegmentedTabs, StatusChip, switchClassName } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 import { isActive } from "@/lib/tournament/courts";
@@ -59,25 +59,11 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-footnote text-muted">{d.arrivalHint}</p>
-      <Input id={searchId} type="search" label={c.search} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+      <SearchField id={searchId} label={c.search} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-semibold" aria-live="polite">{c.hereCount(here, state.teams.length)}</p>
-        <div role="group" aria-label={c.filter} className="flex max-w-full min-w-0 gap-1 rounded-full bg-chip p-1">
-          {(["all", "notHere", "here"] as const).map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-              className={cn(
-                "touch-target min-h-8 min-w-0 rounded-full px-3 py-1 text-footnote leading-tight font-medium [overflow-wrap:anywhere] focus-visible:outline-3 focus-visible:outline-focus",
-                filter === key ? "bg-surface text-ink shadow-sm" : "text-secondary",
-              )}
-            >
-              {c.filters[key]}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs label={c.filter} value={filter} onValueChange={setFilter}
+          options={(["all", "notHere", "here"] as const).map(value => ({ value, label: c.filters[value] }))} />
       </div>
 
       {shown.length === 0 && <p className="text-muted">{c.noMatch}</p>}

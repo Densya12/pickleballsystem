@@ -120,8 +120,8 @@ describe("Upload any list (T7 step 13)", () => {
 describe("Teams page (pattern C)", () => {
   it("Add one team shows no errors before Save; Save stays enabled and then marks the fields", async () => {
     render(<TeamsScreen tournamentId="dummy" revision={1} teams={[]} />);
-    expect(screen.getByRole("button", { name: "Upload a list" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Add one team" }));
+    expect(screen.getByRole("tab", { name: "Upload a list" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: "Add one team" }));
     const form = screen.getByRole("form", { name: "Add one team" });
     expect(within(form).queryByText("Enter a name of 1–120 characters.")).not.toBeInTheDocument();
     const save = within(form).getByRole("button", { name: "Save team" });
@@ -138,7 +138,7 @@ describe("Teams page (pattern C)", () => {
 
   it("a possible duplicate needs the tick, asked for only after Save", async () => {
     render(<TeamsScreen tournamentId="dummy" revision={1} teams={[{ id: "t1", name: "North", players: ["Ana"] }]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Add one team" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Add one team" }));
     const form = screen.getByRole("form", { name: "Add one team" });
     fireEvent.change(within(form).getByLabelText("Team or barangay name"), { target: { value: "north" } });
     fireEvent.change(within(form).getByLabelText("Player names"), { target: { value: "Zed" } });
@@ -150,7 +150,7 @@ describe("Teams page (pattern C)", () => {
 
   it("Paste a list previews with the same summary and saves through the paste import", async () => {
     render(<TeamsScreen tournamentId="dummy" revision={1} teams={[]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Paste a list" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Paste a list" }));
     fireEvent.change(screen.getByLabelText("Roster text"), { target: { value: "North | Ana | Ben\nSouth | Cara" } });
     fireEvent.click(screen.getByRole("button", { name: "Preview roster" }));
     const preview = screen.getByRole("form", { name: "Check the teams" });

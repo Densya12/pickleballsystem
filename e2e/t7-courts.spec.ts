@@ -56,9 +56,9 @@ test("Arrivals search, filter and Undo; Courts says why by name, chooses another
   await expect(page.getByText("0 of 4 here")).toBeVisible();
   await expect(page.getByRole("switch", { name: "Here: North" })).not.toBeChecked();
   await expect.poll(() => arrived(email, id)).toEqual([]);
-  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Here", exact: true }).click();
+  await page.getByRole("tablist", { name: "Show" }).getByRole("tab", { name: "Here", exact: true }).click();
   await expect(page.getByText("No teams match.")).toBeVisible();
-  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Not here", exact: true }).click();
+  await page.getByRole("tablist", { name: "Show" }).getByRole("tab", { name: "Not here", exact: true }).click();
   await expect(list.getByRole("listitem")).toHaveCount(4);
 
   // Only North and South are here: Court 1 suggests their match; Court 2 says who it waits for.

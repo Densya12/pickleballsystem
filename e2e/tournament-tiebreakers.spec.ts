@@ -148,7 +148,7 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   try {
     const phone = await phoneContext.newPage();
     await phone.goto(`/t/${code}`);
-    await phone.getByRole("button", { name: "Pools", exact: true }).click();
+    await phone.getByRole("tab", { name: "Pools", exact: true }).click();
     const pa = phone.getByRole("region", { name: "Pool A", exact: true });
     await expect(pa.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");
     await expect(pa.getByTestId(`public-standing-${await teamRef("B")}`).getByRole("cell").last()).toHaveText("+2");

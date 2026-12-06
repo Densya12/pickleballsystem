@@ -95,12 +95,12 @@ describe("phone board (PD-13)", () => {
     expect(screen.queryByRole("button", { name: "Check now" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Update details/ }));
     expect(screen.getByRole("button", { name: "Check now" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Courts" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("tab", { name: "Courts" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("public-score-m1")).toHaveTextContent("Game 1: 7 – 5");
     expect(screen.getByRole("region", { name: "Latest results" })).toHaveTextContent("Match winner: East");
-    fireEvent.click(screen.getByRole("button", { name: "Pools" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pools" }));
     expect(within(screen.getAllByTestId("public-standing-n")[0]).getByText("Qualifies")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Bracket" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Bracket" }));
     expect(screen.getByText("Bracket not confirmed.")).toBeInTheDocument();
   });
 
@@ -108,11 +108,11 @@ describe("phone board (PD-13)", () => {
     const games = (r: PublicBoard["standings"][number]["rows"][number]) => ({ ...r, games_won: r.rank === 1 ? 2 : 0, games_lost: r.rank === 1 ? 0 : 2, game_difference: r.rank === 1 ? 2 : -2 });
     const withGames = (tiebreakers?: string[]) => board({ tiebreakers, standings: board().standings.map((s) => ({ ...s, rows: s.rows.map(games) })) });
     const { unmount } = render(<TournamentBoard code="c" initial={withGames(["head_to_head", "point_difference"])} />);
-    fireEvent.click(screen.getByRole("button", { name: "Pools" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pools" }));
     expect(screen.queryAllByRole("columnheader", { name: "Game difference" })).toHaveLength(0);
     unmount();
     render(<TournamentBoard code="c" initial={withGames(["head_to_head_pair", "game_difference", "point_difference"])} />);
-    fireEvent.click(screen.getByRole("button", { name: "Pools" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pools" }));
     expect(screen.getAllByRole("columnheader", { name: "Game difference" })[0]).toHaveTextContent("G±");
     expect(within(screen.getAllByTestId("public-standing-n")[0]).getAllByRole("cell").at(-1)).toHaveTextContent("+2");
     expect(within(screen.getAllByTestId("public-standing-s")[0]).getAllByRole("cell").at(-1)).toHaveTextContent("-2");
@@ -121,7 +121,7 @@ describe("phone board (PD-13)", () => {
   it("Drawn after the quarterfinals until the desk draws the semifinals, on the phone and the TV (T8 batch 3)", () => {
     const drawn = bracket(8).map((n) => (n.stage === "semifinal" ? { ...n, source_a: { draw: true }, source_b: { draw: true } } : n));
     const { unmount } = render(<TournamentBoard code="c" initial={board({ bracket: drawn })} />);
-    fireEvent.click(screen.getByRole("button", { name: "Bracket" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Bracket" }));
     expect(screen.getAllByText("Drawn after the quarterfinals")).toHaveLength(4);
     unmount();
     render(<BracketView board={board({ bracket: drawn })} tv />);

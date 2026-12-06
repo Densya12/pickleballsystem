@@ -21,7 +21,7 @@ async function setup(page: Page, count: number) {
   // T7: the home's Next card leads to Teams, then back to the home for the draw.
   await page.getByRole("link",{name:"Add teams",exact:true}).click();
   await expect(page.getByRole("heading",{level:1,name:"Teams",exact:true})).toBeVisible();
-  await page.getByRole("button",{name:"Paste a list",exact:true}).click();
+  await page.getByRole("tab",{name:"Paste a list",exact:true}).click();
   await page.getByRole("textbox",{name:"Roster text",exact:true}).fill(rosterText(count));
   await page.getByRole("button",{name:"Preview roster",exact:true}).click();
   await page.getByRole("button",{name:`Save ${count} teams`,exact:true}).click();

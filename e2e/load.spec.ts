@@ -40,7 +40,8 @@ test("10 phones: every player sees 'You\'re up' within 5 seconds of the call", a
     await player.goto(path);
     await player.getByLabel("Name", { exact: true }).fill(name);
     await player.getByRole("button", { name: "Join queue" }).click();
-    await expect(player.getByRole("heading", { level: 1, name: "Hi, Player" })).toBeVisible();
+    // Initial hydration is setup, not the measured call-to-render budget below.
+    await expect(player.getByRole("heading", { level: 1, name: "Hi, Player" })).toBeVisible({ timeout: 15_000 });
     phones.set(name, player);
   }
   for (const player of phones.values()) await expect(player.locator('[data-live-sync="connected"]')).toBeVisible();

@@ -13,7 +13,7 @@ export function FormFooter({ error, children, className }: { error?: string | nu
     <div
       data-form-footer=""
       className={cn(
-        "sticky bottom-0 z-10 -mx-4 mt-2 flex flex-col gap-3 bg-page/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm lg:-mx-8 lg:px-8 print:hidden",
+        "glass sticky bottom-0 z-10 -mx-4 mt-2 flex flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8 print:hidden",
         className,
       )}
     >

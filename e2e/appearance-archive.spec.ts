@@ -94,7 +94,7 @@ test("Settings › Appearance: Dark survives a reload with no light flash; Syste
   await expect.poll(() => pageBackground(page)).toBe("rgb(15, 17, 16)");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("dark");
   // An explicit Dark colors the browser bar dark whatever the system says.
-  expect(await themeColors(page)).toEqual(["#0f1110", "#0f1110"]);
+  await expect.poll(() => themeColors(page)).toEqual(["#0f1110", "#0f1110"]);
 
   // Reload: dark before the first paint (set by the inline script, before hydration).
   await page.reload();
@@ -115,14 +115,14 @@ test("Settings › Appearance: Dark survives a reload with no light flash; Syste
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   expect(await themeAtBody(page)).toBe("light");
-  expect(await themeColors(page)).toEqual(["#f4f4f1", "#f4f4f1"]);
+  await expect.poll(() => themeColors(page)).toEqual(["#f4f4f1", "#f4f4f1"]);
   // Hydrated: the switch shows the stored choice (the server can only render System).
   await expect(page.getByRole("radiogroup", { name: "Appearance" }).getByRole("radio", { name: "Light" })).toHaveAttribute("aria-checked", "true");
 
   // System: follows the device, also while the page is open.
   await page.getByRole("radiogroup", { name: "Appearance" }).getByRole("radio", { name: "System" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await themeColors(page)).toEqual(["#f4f4f1", "#0f1110"]);
+  await expect.poll(() => themeColors(page)).toEqual(["#f4f4f1", "#0f1110"]);
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.emulateMedia({ colorScheme: "dark" });
@@ -162,11 +162,11 @@ test("dark theme: players' switch persists; hero surfaces stay dark; contrast on
   await pia.getByRole("button", { name: "Join queue" }).click();
   await expect(pia.getByTestId("position")).toBeVisible();
 
-  // The switch next to EN | TL: a 40px round button with a 44px touch area.
+  // D48: the switch next to EN | TL is a 44px chrome circle.
   const toDark = pia.getByRole("button", { name: "Switch to dark theme" });
   await expect(toDark).toBeVisible();
   const box = await toDark.boundingBox();
-  expect(box?.width).toBe(40);
+  expect(box?.width).toBe(44);
   expect(await toDark.evaluate((el) => getComputedStyle(el, "::after").width)).toBe("44px");
   await toDark.click();
   await expect(pia.locator("html")).toHaveAttribute("data-theme", "dark");

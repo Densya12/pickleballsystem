@@ -42,7 +42,7 @@ test("members: add, search, edit; a walk-in from members; save a player as a mem
   // Niño is already a member.
   let sheet = await openPlayer(page, "Niño Santos");
   await expect(sheet.getByText("Member", { exact: true })).toBeVisible();
-  await sheet.getByRole("button", { name: "Close" }).click();
+  await sheet.getByRole("button", { name: "Close" }).last().click();
 
   // Ana Reyes: same name as a member, so linking is offered instead of a duplicate.
   sheet = await openPlayer(page, "Ana Reyes");
@@ -50,13 +50,13 @@ test("members: add, search, edit; a walk-in from members; save a player as a mem
   await expect(sheet.getByText("Ana Reyes is already a member. Link Ana Reyes to them?")).toBeVisible();
   await sheet.getByRole("button", { name: "Link to them" }).click();
   await expect(sheet.getByText("Member", { exact: true })).toBeVisible();
-  await sheet.getByRole("button", { name: "Close" }).click();
+  await sheet.getByRole("button", { name: "Close" }).last().click();
 
   // Carlo: a new member.
   sheet = await openPlayer(page, "Carlo Diaz");
   await sheet.getByRole("button", { name: "Save as member" }).click();
   await expect(sheet.getByText("Member", { exact: true })).toBeVisible();
-  await sheet.getByRole("button", { name: "Close" }).click();
+  await sheet.getByRole("button", { name: "Close" }).last().click();
 
   await page.goto("/members");
   await expect(list).toHaveText([

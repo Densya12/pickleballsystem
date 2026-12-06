@@ -2,7 +2,6 @@
 
 import { IconButton } from "@/components/ui/IconButton";
 import { MoonIcon, SunIcon } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { toggledTheme, writeThemeChoice } from "@/lib/theme/theme";
 import { themeToggleLabel } from "@/lib/theme/labels";
@@ -19,9 +18,10 @@ export function ThemeToggle({ onHero = false }: { onHero?: boolean }) {
   return (
     <IconButton
       label={themeToggleLabel(theme, t)}
-      size="md"
+      size="lg"
+      look={onHero ? "surface" : "glass"}
       data-theme-toggle={theme}
-      className={cn(onHero ? "bg-white/10 text-on-hero hover:bg-white/20" : "bg-subtle text-ink hover:bg-chip")}
+      className={onHero ? "bg-white/10 text-on-hero hover:bg-white/20" : undefined}
       onClick={() => writeThemeChoice(toggledTheme(theme))}
     >
       {theme === "dark" ? <SunIcon className="size-[18px]" /> : <MoonIcon className="size-[18px]" />}
