@@ -35,3 +35,9 @@ export function removeFromAllowlist(email: string): void {
 export function makePlatformAdmin(email: string): void {
   sql(`insert into private.platform_admins (email) values ('${checked(email)}') on conflict (email) do nothing`);
 }
+
+/** Emulate the full_name claim supplied by Google, on a dummy account only. */
+export function setTestAccountName(email: string, name: string): void {
+  const value = name.replaceAll("'", "''");
+  sql(`update auth.users set raw_user_meta_data = raw_user_meta_data || jsonb_build_object('full_name', '${value}') where email = '${checked(email)}'`);
+}

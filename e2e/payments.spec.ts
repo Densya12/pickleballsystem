@@ -49,7 +49,7 @@ test("pay first: GCash (to check) gets called, cash is held until received on Pa
   await signInWithNewClub(organizer, "payments", "Makati Picklers");
 
   // The club's GCash (Settings › Club details › Payment), shown to players on My place.
-  await organizer.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await organizer.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await organizer.getByRole("link", { name: /Club details/ }).click();
   await expect(organizer.getByRole("group", { name: "Payment method" }).getByRole("radio", { name: "GCash" })).toBeChecked();
   await organizer.getByLabel("Account name").fill("Juan Dela Cruz");

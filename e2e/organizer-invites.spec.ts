@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { makePlatformAdmin } from "./support/db";
-import { signInFrom, signInWithNewClub, uniqueEmail } from "./support/organizer";
+import { expectHomeClub, signInFrom, signInWithNewClub, uniqueEmail } from "./support/organizer";
 import { capturePage, shotPath } from "./support/layout";
 
 // D32: organizer invite links and /admin. The admin makes a link, sends it; whoever
@@ -22,7 +22,7 @@ async function newPhone(browser: Browser, size = { width: 390, height: 844 }) {
 async function openAdmin(page: Page) {
   const email = await signInWithNewClub(page, "d32-admin", "Admin Club");
   makePlatformAdmin(email);
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: "Admin", exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { level: 1, name: "Admin" })).toBeVisible();
@@ -66,7 +66,7 @@ test("admin makes a link; a new organizer opens it signed out, continues and cre
   await expect(newcomer.getByRole("heading", { level: 1, name: "Create your club" })).toBeVisible();
   await newcomer.getByLabel("Club name").fill("Makati Picklers");
   await newcomer.getByRole("button", { name: "Create club" }).click();
-  await expect(newcomer.getByRole("heading", { level: 1, name: "Makati Picklers" })).toBeVisible();
+  await expectHomeClub(newcomer, "Makati Picklers");
 
   // The same link now says it was used (never by whom) to someone else.
   const other = await newPhone(browser);
@@ -124,7 +124,7 @@ test("revoke, add and remove on /admin; a revoked link is turned off (360x640)",
 
 test("a non-admin gets the normal not-found page on /admin, and no Admin row", async ({ page }) => {
   await signInWithNewClub(page, "d32-plain", "Plain Club");
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
   await page.goto("/admin");

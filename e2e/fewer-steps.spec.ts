@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { addWalkIn, banner, court, endSession, onCourt, openTab, queueRows, QUEUE_URL, sessionTabs, SESSION_URL, startSession, finishGame, openShowQr, openWalkIn } from "./support/live";
-import { signInWithNewClub } from "./support/organizer";
+import { expectHomeClub, signInWithNewClub } from "./support/organizer";
 
 // Phase 5b (D18): fewer taps for a regular session.
 
@@ -84,10 +84,10 @@ test("club QR: prints, opens the live session, says when nothing is live, and ca
   await player.context().close();
 });
 
-test("Repeat last: the last session again in two taps", async ({ page: organizer }) => {
+test("Repeat: copy the newest finished session and start it in two taps", async ({ page: organizer }) => {
   await signInWithNewClub(organizer, "repeat", "Repeat Club");
 
-  // Last week's session, with non-default settings, saved as a draft.
+  // A draft has no Repeat shortcut. Finish it before using its settings as the source.
   await organizer.getByRole("link", { name: "New session" }).click();
   await organizer.getByLabel("Session name").fill("Friday Smash");
   await organizer.getByRole("button", { name: "More courts" }).click();
@@ -101,14 +101,19 @@ test("Repeat last: the last session again in two taps", async ({ page: organizer
   const startsAt = await organizer.getByLabel("Starts").inputValue();
   const endsAt = await organizer.getByLabel("Ends").inputValue();
   await organizer.getByRole("button", { name: "Save as draft" }).click();
-  await expect(organizer.getByRole("heading", { level: 1, name: "Repeat Club" })).toBeVisible();
+  await expectHomeClub(organizer, "Repeat Club");
+  await expect(organizer.getByRole("link", { name: /^Repeat:/ })).toHaveCount(0);
+  await organizer.getByRole("region", { name: "Upcoming" }).getByRole("link", { name: /^Friday Smash/ }).click();
+  await organizer.getByRole("button", { name: "Start session", exact: true }).click();
+  await endSession(organizer);
+  await organizer.goto("/");
 
-  // Tap 1: Repeat last. Everything is filled in (the start time hasn't passed, so: today).
-  await organizer.getByRole("link", { name: "Repeat last: Friday Smash" }).click();
+  // Tap 1: Repeat copies the same times of day and settings onto the next available date.
+  await organizer.getByRole("link", { name: "Repeat: Friday Smash" }).click();
   await expect(organizer.getByText("Copied from Friday Smash.", { exact: false })).toBeVisible();
   await expect(organizer.getByLabel("Session name")).toHaveValue("Friday Smash");
-  await expect(organizer.getByLabel("Starts")).toHaveValue(startsAt);
-  await expect(organizer.getByLabel("Ends")).toHaveValue(endsAt);
+  await expect(organizer.getByLabel("Starts")).toHaveValue(new RegExp(`T${startsAt.slice(11)}$`));
+  await expect(organizer.getByLabel("Ends")).toHaveValue(new RegExp(`T${endsAt.slice(11)}$`));
   await expect(organizer.getByText("3 courts", { exact: true })).toBeVisible();
   await expect(organizer.getByRole("group", { name: "Court 2" }).getByRole("radio", { name: "Singles" })).toBeChecked();
   await expect(organizer.getByRole("group", { name: "Court 3" }).getByRole("radio", { name: "Doubles" })).toBeChecked();

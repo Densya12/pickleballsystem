@@ -46,6 +46,11 @@ export function formatDay(date: Date, locale: Locale): string {
   return format(date, { weekday: "long", month: "short", day: "numeric" }, locale);
 }
 
+/** Home kicker: today's date in Manila, with the full month name. */
+export function formatHomeDate(date: Date, locale: Locale): string {
+  return format(date, { weekday: "long", month: "long", day: "numeric" }, locale);
+}
+
 /** "Nov 24, 2026" */
 export function formatDate(date: Date, locale: Locale): string {
   return format(date, { month: "short", day: "numeric", year: "numeric" }, locale);

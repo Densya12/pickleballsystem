@@ -21,7 +21,7 @@ const en = {
     {
       title: "2. Starting",
       items: [
-        "On Home, tap Repeat last to copy the last session, then Start session.",
+        "On Home, tap Repeat on the newest finished session in Recent sessions, then Start session.",
         "Or tap New session for new settings.",
         "Let players scan the QR. They join the queue on their own phone.",
       ],
@@ -80,7 +80,7 @@ const fil: typeof en = {
     {
       title: "2. Pagsisimula",
       items: [
-        "Sa Home, pindutin ang Ulitin ang huli para kopyahin ang huling session, saka Simulan ang session.",
+        "Sa Home, pindutin ang Ulitin sa pinakabagong natapos na session sa Mga nakaraang session, saka Simulan ang session.",
         "O kaya Bagong open play para sa bagong settings.",
         "Ipa-scan ang QR. Pipila ang mga player sa sarili nilang phone.",
       ],

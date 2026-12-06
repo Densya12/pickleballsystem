@@ -1,28 +1,26 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { Suspense } from "react";
-import { Wordmark } from "@/components/brand/Wordmark";
-import { MainTabBar } from "@/components/nav/MainTabBar";
-import { Button, EmptyState, ListGroup, PageShell, Section } from "@/components/ui";
-import { ArrowRightIcon, ChevronRightIcon, PlusIcon, RepeatIcon } from "@/components/ui/icons";
-import { requireClub, requireUser, getCurrentMembership } from "@/lib/auth/dal";
+import { Button, ListGroup, PageShell } from "@/components/ui";
+import { ArrowRightIcon, ChevronRightIcon, GridIcon, PlusIcon, UsersIcon } from "@/components/ui/icons";
+import { requireUser } from "@/lib/auth/dal";
+import { getOrganizerAccess } from "@/lib/auth/organizer-access";
+import { initialOf } from "@/components/shell/types";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locale";
 import { getLocale, getT } from "@/lib/i18n/server";
+import { countClubMembers } from "@/lib/members/data";
 import { getLiveState } from "@/lib/queue/data";
 import { getHomeSessions, type Session } from "@/lib/session/data";
-import { dateBadge, dayPart, formatShortDate, formatTime, formatTimeRange } from "@/lib/session/time";
+import { dateBadge, formatHomeDate, formatShortDate, formatTime, formatTimeRange, toManilaLocal } from "@/lib/session/time";
 import { HomeSkeleton } from "@/components/skeletons/OrganizerSkeletons";
 import { toPastRow } from "@/lib/session/past-row";
 import { HomePast } from "./_components/HomePast";
+import { HomeTile, HomeTileGrid } from "./_components/HomeActions";
+import { HomeSection } from "./_components/HomeSection";
+import { getAdminTournamentCards, getSingleScorerCourt } from "./_components/home-tournaments";
 
-/**
- * Home (D19): the live session as a dark card (hero, dark in both themes, D34), New session / Repeat last,
- * then upcoming and past sessions (each can be archived, D35; the archived
- * ones are in Settings › Archived sessions).
- * Members and Settings are in the tab bar.
- */
+/** D48 / UD-1–3: one signed-in Home, with tiles and cards for the user's roles. */
 export default function Home() {
   return (
     <Suspense fallback={<HomeSkeleton />}>
@@ -32,67 +30,116 @@ export default function Home() {
 }
 
 async function HomeContent() {
-  const signedIn = await requireUser();
-  if (!await getCurrentMembership(signedIn.id)) {
-    const db = await createClient();
-    const { data: admin } = await db.rpc("is_platform_admin");
-    if (admin === true) redirect("/admin/tournaments");
-    const { data: assignments } = await db.rpc("tournament_scorer_events");
-    if (Array.isArray(assignments) && assignments.length) redirect("/tournaments");
-  }
-  const [{ user, club }, t, locale] = await Promise.all([requireClub(), getT(), getLocale()]);
-  const { live, drafts, ended, endedStats, lastRepeatable } = await getHomeSessions(club.id);
-  const liveState = live ? await getLiveState(live.id, { withPreview: false }) : null;
-  const firstName = user.name?.split(/\s+/)[0];
+  const user = await requireUser();
+  const [{ membership, isAdmin, scorerEvents }, t, locale] = await Promise.all([
+    getOrganizerAccess(user.id), getT(), getLocale(),
+  ]);
+  if (!membership && !isAdmin && !scorerEvents.length) redirect("/club/new");
+  const club = membership?.club;
+  const [sessions, tournaments, singleCourt, memberCount] = await Promise.all([
+    club ? getHomeSessions(club.id) : null,
+    isAdmin ? getAdminTournamentCards(t) : null,
+    scorerEvents.length === 1 ? getSingleScorerCourt(scorerEvents[0], user.id) : null,
+    club ? countClubMembers(club.id) : 0,
+  ]);
+  const liveSession = sessions?.live;
+  const liveState = liveSession ? await getLiveState(liveSession.id, { withPreview: false }) : null;
+  const liveTournament = tournaments?.live;
+  const adminTournamentDetail = tournaments?.count == null
+    ? undefined
+    : t.home.tournamentCount(Boolean(liveTournament), tournaments.count);
+  const showTournaments = isAdmin || scorerEvents.length > 0;
+  const today = new Date();
+  const greeting = t.home.greeting(user.name?.split(/\s+/)[0]);
 
   return (
     <PageShell
-      top={<Wordmark className="text-title3" />}
-      eyebrow={t.home.greetingName(t.home.greeting[dayPart(new Date())], firstName)}
-      title={club.name}
+      eyebrow={<time dateTime={toManilaLocal(today).slice(0, 10)}>{formatHomeDate(today, locale)}</time>}
+      title={
+        <>
+          <span className="line-clamp-2" aria-hidden="true">{greeting}</span>
+          <span className="sr-only">{t.home.greeting(user.name ?? undefined)}</span>
+        </>
+      }
+      smallTitle={greeting}
+      subtitle={club && <span data-home-club="">{club.name}</span>}
+      trailing={
+        <Link href="/settings" aria-label={t.settings.title}
+          className="flex size-[44px] items-center justify-center rounded-full bg-primary text-footnote font-semibold text-on-primary hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          {initialOf(user.name ?? user.email ?? "")}
+        </Link>
+      }
       width="wide"
-      tabBar={<MainTabBar current="home" />}
     >
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-7">
         <div className="flex flex-col gap-3">
-          {live && liveState && <LiveCard session={live} state={liveState} t={t} locale={locale} />}
-          {/* Phase R: the two buttons stack when both labels don't fit (e.g. Taglish at 320 px). */}
-          <div className="flex flex-wrap gap-2.5">
-            <Button href="/sessions/new" variant="secondary" size="md" className="min-w-fit flex-1">
-              <PlusIcon className="size-4" />
-              {t.home.newSession}
-            </Button>
-            {lastRepeatable && (
-              // D18: same settings as last time, on the next date; then one tap on Start.
-              <Button
-                href={`/sessions/new?ulitin=${lastRepeatable.id}`}
-                variant="secondary"
-                size="md"
-                className="min-w-fit flex-1"
-                aria-label={t.home.repeatLastOf(lastRepeatable.name)}
-              >
-                <RepeatIcon className="size-4" />
-                {t.home.repeatLast}
-              </Button>
-            )}
-          </div>
+          {liveSession && liveState && <LiveCard session={liveSession} state={liveState} t={t} locale={locale} />}
+          {liveTournament && <TournamentHero event={liveTournament} t={t} />}
+          {singleCourt && (
+            <Link href={singleCourt.href}
+              className="flex items-center gap-3 rounded-card bg-surface p-4 hover:bg-info focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <span className="block text-footnote font-semibold uppercase text-secondary">{t.home.yourCourt}</span>
+                <span className="block text-headline font-semibold">{t.tournamentCourts.court(singleCourt.court)}</span>
+                <span className="block text-subhead text-secondary">{singleCourt.name}</span>
+              </span>
+              <ChevronRightIcon className="size-5 shrink-0 text-chevron" />
+            </Link>
+          )}
+          <HomeTileGrid>
+            {club && <>
+              <HomeTile href="/sessions/new" label={t.home.newSession} detail={t.home.newSessionDetail()} icon={<PlusIcon />} />
+              <HomeTile href="/members" label={t.nav.members} detail={t.home.memberCount(memberCount)} icon={<UsersIcon />} />
+            </>}
+            {showTournaments && <HomeTile
+              href={isAdmin ? "/admin/tournaments" : singleCourt?.href ?? "/tournaments"}
+              label={t.tournament.title}
+              detail={isAdmin ? adminTournamentDetail : t.home.assignedEvents(scorerEvents.length)}
+              icon={<GridIcon />}
+              fullWidth
+            />}
+          </HomeTileGrid>
         </div>
 
-        <Section id="upcoming" label={t.home.upcoming}>
-          {drafts.length > 0 ? (
-            <ListGroup>
-              {drafts.map((session) => (
-                <UpcomingRow key={session.id} session={session} t={t} locale={locale} />
-              ))}
-            </ListGroup>
-          ) : (
-            <EmptyState>{t.home.noUpcoming}</EmptyState>
+        {sessions && <>
+          {sessions.drafts.length > 0 && (
+            <HomeSection id="upcoming" title={t.home.upcoming}>
+              <ListGroup>
+                {sessions.drafts.map((session) => (
+                  <UpcomingRow key={session.id} session={session} t={t} locale={locale} />
+                ))}
+              </ListGroup>
+            </HomeSection>
           )}
-        </Section>
-
-        <HomePast past={ended.map((session) => toPastRow(session, endedStats.get(session.id), t, locale))} />
+          <HomePast
+            past={sessions.ended.map((session) => toPastRow(session, sessions.endedStats.get(session.id), t, locale))}
+          />
+        </>}
       </div>
     </PageShell>
+  );
+}
+
+function TournamentHero({ event, t }: {
+  event: NonNullable<Awaited<ReturnType<typeof getAdminTournamentCards>>["live"]>;
+  t: Dictionary;
+}) {
+  return (
+    <section data-home-live-tournament="" className="flex flex-col gap-3 rounded-hero bg-hero p-5 text-on-hero">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-footnote text-on-dark-muted">
+        <span className="flex items-center gap-2 font-semibold">
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
+          {t.home.liveTournament}
+        </span>
+        {event.courts !== null && <span>{t.common.courts(event.courts)}</span>}
+      </div>
+      <h2 className="text-title2 [overflow-wrap:anywhere]">{event.name}</h2>
+      {event.total > 0 && <div aria-hidden="true" className="h-1 rounded-full bg-on-hero/20">
+        <div className="h-full rounded-full bg-accent" style={{ width: `${event.done / event.total * 100}%` }} />
+      </div>}
+      <p className="text-subhead text-on-dark-muted">{event.phase}{event.total > 0 && ` · ${t.home.matchProgress(event.done, event.total)}`}</p>
+      <Button href={event.href} variant="lime" fullWidth>{t.home.openTournament}</Button>
+    </section>
   );
 }
 
@@ -146,24 +193,26 @@ function Stat({ value, label }: { value: string; label: string }) {
 function UpcomingRow({ session, t, locale }: { session: Session; t: Dictionary; locale: Locale }) {
   const startsAt = new Date(session.starts_at);
   const badge = dateBadge(startsAt, locale);
+  const shortDate = formatShortDate(startsAt, locale);
   return (
-    <li>
+    <li className="@container">
       <Link
         href={`/s/${session.id}`}
-        className="flex min-h-14 items-center gap-3.5 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+        className="flex min-h-15 w-full items-center gap-[12px] px-[16px] py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
       >
-        <span aria-hidden="true" className="flex w-11 shrink-0 flex-col items-center leading-tight">
+        <time dateTime={session.starts_at} aria-hidden="true" className="hidden w-11 shrink-0 flex-col items-center leading-tight @min-[16em]:flex">
           <span className="text-footnote font-semibold text-muted">{badge.month}</span>
           <span className="text-title3 font-semibold">{badge.day}</span>
-        </span>
+        </time>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-medium [overflow-wrap:anywhere]">{session.name}</span>
+          <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{session.name}</span>
           <span className="text-footnote text-muted">
-            <span className="sr-only">{formatShortDate(startsAt, locale)}, </span>
+            <span className="sr-only">{shortDate}, </span>
+            <span aria-hidden="true" className="@min-[16em]:hidden">{shortDate}, </span>
             {formatTimeRange(startsAt, new Date(session.ends_at), locale)} · {t.common.courts(session.courts_count)}
           </span>
         </span>
-        <ChevronRightIcon className="size-4 shrink-0 text-chevron" />
+        <ChevronRightIcon className="size-[16px] shrink-0 text-chevron" />
       </Link>
     </li>
   );

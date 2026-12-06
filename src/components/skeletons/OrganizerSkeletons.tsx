@@ -1,9 +1,7 @@
 "use client";
 
-import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
-import { MainTabBar } from "@/components/nav/MainTabBar";
 import {
   BackLink,
   Button,
@@ -18,8 +16,10 @@ import {
   SkeletonLine,
   SkeletonRegion,
 } from "@/components/ui";
-import { ChevronRightIcon, PlusIcon, RepeatIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, PlusIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
+import { HomeTileGrid } from "@/app/(organizer)/_components/HomeActions";
+import { HomeSection } from "@/app/(organizer)/_components/HomeSection";
 
 /*
  * First-load skeletons for the organizer screens outside a session. The page
@@ -27,51 +27,40 @@ import { useT } from "@/lib/i18n/client";
  * somewhere fixed) is real; only data becomes skeleton blocks.
  */
 
-/**
- * Home (D40 (a)): only what is always there: the title, New session and Repeat
- * last, and the Upcoming and Past groups as neutral rows. No dark live card: a
- * club without a live session would see a card appear and vanish.
- */
+/** D48 Home: placeholders for the date and account, with neutral lists. */
 export function HomeSkeleton() {
   const t = useT();
   return (
     <PageShell
-      top={<Wordmark className="text-title3" />}
       eyebrow={<SkeletonLine size="inherit" width={150} />}
       titleSkeleton="62%"
       width="wide"
-      tabBar={<MainTabBar current="home" />}
+      subtitle={<SkeletonLine size="inherit" width="42%" />}
+      trailing={<SkeletonCircle size={44} />}
     >
       <SkeletonRegion className="flex flex-col gap-6">
-        {/* Phase R: the two buttons stack when both labels don't fit (e.g. Taglish at 320 px). */}
-        <div className="flex flex-wrap gap-2.5">
-          <Button href="/sessions/new" variant="secondary" size="md" className="min-w-fit flex-1">
-            <PlusIcon className="size-4" />
-            {t.home.newSession}
-          </Button>
-          <Button variant="secondary" size="md" className="min-w-fit flex-1" disabled>
-            <RepeatIcon className="size-4" />
-            {t.home.repeatLast}
-          </Button>
-        </div>
+        <HomeTileGrid>
+          {[0, 1].map((index) => (
+            <SkeletonCard key={index} className="flex flex-col gap-2">
+              <Skeleton width={36} height={36} rounded="control" />
+              <SkeletonLine size="headline" width="72%" />
+              {(index === 1 || t.home.newSessionDetail()) && <SkeletonLine size="footnote" width="48%" />}
+            </SkeletonCard>
+          ))}
+        </HomeTileGrid>
 
-        {[
-          { id: "upcoming-loading", label: t.home.upcoming, rows: 1 },
-          { id: "past-loading", label: t.home.past, rows: 2 },
-        ].map((group) => (
-          <Section key={group.id} id={group.id} label={group.label}>
-            <ListGroup className="skeleton-card">
-              {Array.from({ length: group.rows }, (_, i) => (
-                <li key={i} className="flex min-h-14 items-center gap-3 px-4 py-3">
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <SkeletonLine width={`${[56, 58, 46][i]}%`} />
-                    <SkeletonLine size="footnote" width="40%" />
-                  </span>
-                </li>
-              ))}
-            </ListGroup>
-          </Section>
-        ))}
+        <HomeSection id="past-loading" title={t.home.past}>
+          <ListGroup className="skeleton-card">
+            {[56, 58].map((width) => (
+              <li key={width} className="flex min-h-14 items-center gap-3 px-4 py-3">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <SkeletonLine width={`${width}%`} />
+                  <SkeletonLine size="footnote" width="40%" />
+                </span>
+              </li>
+            ))}
+          </ListGroup>
+        </HomeSection>
       </SkeletonRegion>
     </PageShell>
   );
@@ -85,7 +74,7 @@ export function MembersSkeleton() {
       title={t.members.title}
       top={
         <>
-          <span />
+          <BackLink href="/" label={t.nav.home} />
           <Button href="/members/new" size="pill" className="h-10 px-4 font-medium" aria-label={t.members.addMember}>
             <PlusIcon className="size-4" />
             {t.members.add}
@@ -93,7 +82,6 @@ export function MembersSkeleton() {
         </>
       }
       width="wide"
-      tabBar={<MainTabBar current="members" />}
     >
       <SkeletonRegion className="flex flex-col gap-3">
         <SkeletonField labelWidth={52} />
@@ -150,8 +138,15 @@ export function SettingsSkeleton() {
     </span>
   );
   return (
-    <PageShell title={t.settings.title} tabBar={<MainTabBar current="settings" />}>
+    <PageShell title={t.settings.title} top={<BackLink href="/" label={t.nav.home} />}>
       <SkeletonRegion className="flex flex-col gap-6">
+        <SkeletonCard className="flex items-center gap-3">
+          <SkeletonCircle size={44} />
+          <span className="min-w-0 flex-1">
+            <SkeletonLine width="45%" />
+            <SkeletonLine size="subhead" width="62%" />
+          </span>
+        </SkeletonCard>
         <Section id="club-loading" label={t.settings.club}>
           <ListGroup className="skeleton-card">
             <ListRow href="/settings/club" trailing={value(110)}>

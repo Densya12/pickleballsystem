@@ -169,7 +169,13 @@ export async function settled(page: Page): Promise<void> {
  * Every combination is checked; a screenshot of each goes to test-results/v22/<batch>/.
  * Collects every problem first, so one run lists them all.
  */
-export async function checkMatrix(page: Page, batch: string, screen: string, url: string): Promise<string[]> {
+export async function checkMatrix(
+  page: Page,
+  batch: string,
+  screen: string,
+  url: string,
+  verify?: (lang: Lang, text: (typeof TEXT_SIZES)[number]) => Promise<void>,
+): Promise<string[]> {
   const problems: string[] = [];
   if (!page.url().startsWith("http")) await page.goto(url);
   for (const size of PHONE_WIDTHS) {
@@ -182,6 +188,7 @@ export async function checkMatrix(page: Page, batch: string, screen: string, url
           await settled(page);
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           if (text === 200) await doubleText(page);
+          await verify?.(lang, text);
           const name = `${screen}-${size.width}-${lang}-${theme}${text === 200 ? "-200" : ""}`;
           await capturePage(page, shotPath(batch, name));
           for (const issue of await overflowIssues(page)) problems.push(`${name}: ${issue}`);

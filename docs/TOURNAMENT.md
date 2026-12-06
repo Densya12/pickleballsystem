@@ -807,6 +807,24 @@ For a safe component exercise, open `/design-system`, scroll to Chrome, open eit
 its dummy list, then close with ×, Escape or a downward drag on the header. No database is involved.
 Verification screenshots and glass measurements belong in `test-results/v22/v22-2/`.
 
+## v22-3 Home and Settings (D48, UD-1–3)
+
+Signed-in club staff, platform admins and assigned scorers enter the same Home route. A
+clubless admin or scorer can open Settings from their avatar and sign out there. Club actions
+appear for club members. The tournament tile opens the admin list for platform admins, the
+assigned court for a scorer with one event and one court, or My tournaments for other scorers.
+
+Home uses the Manila date, the verified account's first name and the club subtitle. The live
+tournament hero uses the saved desk stage for a drawn event with confirmed rules and a
+pending final. When multiple events qualify, the hero shows the newest one. The tile gives an
+exact event total and a live indicator. Recent sessions shows four rows, with See all
+expanding the existing ten-session history. Repeat appears only on the newest finished
+session in Recent sessions and copies it via the D18 form. Upcoming uses plain session links.
+
+The phone club tab bar is retired. Members and Settings have a Back pill, and the desktop
+sidebar keeps the club links. Settings shows the name and email in a static account row.
+Authorization and event data still come from the existing Supabase membership checks and RPCs.
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { checkMatrix, doubleText, expectNoOverflow, LANGS, PHONE_WIDTHS, setDevice, settled, shotPath, TEXT_SIZES, THEMES } from "./support/layout";
 import { dictionaries } from "../src/lib/i18n/dictionary";
 
-const BATCH = "v22-2";
+const BATCH = process.env.V22_SCREENSHOT_BATCH ?? "v22-2";
 test.describe.configure({ timeout: 8 * 60_000 });
 
 test("chrome reference fits every phone, language, theme and text size", async ({ page }) => {

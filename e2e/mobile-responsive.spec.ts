@@ -47,11 +47,12 @@ test("phones 320–844 px, English and Taglish: no sideways scroll, last items a
 }) => {
   test.setTimeout(180_000);
   await signInWithNewClub(page, "phase-r", "Samahan ng mga Manlalaro ng Pickleball sa Pasig");
-  // A draft (so Home shows Repeat last), then a live session with players waiting (Call next on Courts).
+  // A draft on Home, then a live session with players waiting (Call next on Courts).
   await page.getByRole("link", { name: "New session" }).click();
   await page.getByLabel("Session name").fill("Sabado Smash Draft Session");
   await page.getByRole("button", { name: "Save as draft" }).click();
-  await expect(page.getByRole("link", { name: /^Repeat last:/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Upcoming" }).getByRole("link", { name: /^Sabado Smash Draft Session/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Repeat:/ })).toHaveCount(0);
   await startSession(page, "Biyernes ng Gabi Open Play sa Covered Court", { courts: 2, callMode: "Wait for me" });
   const courtsUrl = page.url();
   for (const name of ["Maria Fernanda Dela Cruz-Santiago", "Juan Miguel Ramos-Villanueva III", "Ben", "Cy"]) await addWalkIn(page, name);

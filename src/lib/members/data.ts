@@ -3,6 +3,17 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Member } from "./members";
 
+/** Count members under the same staff-only RLS as the Members page. */
+export async function countClubMembers(clubId: string): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("members")
+    .select("id", { count: "exact", head: true })
+    .eq("club_id", clubId);
+  if (error) throw new Error(`Could not count members: ${error.message}`);
+  return count ?? 0;
+}
+
 /** The club's members, by name (staff only: RLS). */
 export async function getMembers(clubId: string): Promise<Member[]> {
   const supabase = await createClient();

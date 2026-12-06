@@ -25,8 +25,9 @@ test("the old name 'Open Play Queue' appears nowhere in the rendered UI", async 
     await expectNoOldName(page, path);
   }
 
-  await signInWithNewClub(page, "brand", "Brand Club");
+  await page.goto("/login");
   await expect(page.getByRole("img", { name: "Pilaball" })).toBeVisible();
+  await signInWithNewClub(page, "brand", "Brand Club");
   await expect(page).toHaveTitle("Pilaball");
   for (const path of ["/", "/settings", "/guide", "/members", "/sessions/new", "/settings/qr"]) {
     await expectNoOldName(page, path);

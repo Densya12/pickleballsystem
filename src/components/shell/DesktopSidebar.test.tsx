@@ -69,7 +69,8 @@ describe("DesktopSidebar (D39)", () => {
     expect(within(nav).getByRole("link", { name: "Tournaments" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
     expect(within(nav).queryByRole("link", { name: "Members" })).not.toBeInTheDocument();
-    expect(within(nav).queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
+    expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
   });
 
   it("no session block unless a page registers a session", () => {

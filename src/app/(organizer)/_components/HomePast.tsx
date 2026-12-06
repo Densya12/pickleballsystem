@@ -6,7 +6,7 @@ import { archiveSessionAction, unarchiveSessionAction } from "@/app/(organizer)/
 import { CollapseRow } from "@/components/session/CollapseRow";
 import { FeedbackBanner } from "@/components/session/FeedbackBanner";
 import { FloatingToast } from "@/components/session/FloatingToast";
-import { BottomSheet, Button, EmptyState, ListGroup, Notice, Section } from "@/components/ui";
+import { BottomSheet, Button, EmptyState, ListGroup, Notice } from "@/components/ui";
 import { ArchiveIcon, MoreIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
 import {
@@ -18,10 +18,13 @@ import {
   type PendingMove,
 } from "@/lib/session/archive";
 
+import { RepeatSession } from "./HomeActions";
+import { HomeSection } from "./HomeSection";
+
 type Toast = { kind: "archived"; row: PastRow; deadline: number; ready: boolean } | { kind: "error"; text: string };
 
 /**
- * Home › Past with a More (⋯) button per row to archive it (D35). The row
+ * Home › Recent sessions with a More (⋯) button per row to archive it (D35). The row
  * collapses, and a toast offers Undo and says where to find it later
  * (Settings › Archived sessions). Rows move at once; the server's list
  * follows after the action's refresh.
@@ -36,6 +39,7 @@ export function HomePast({ past }: { past: PastRow[] }) {
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
   // Rows archived from this page, so Undo can bring one back at once.
   const [archivedHere, setArchivedHere] = useState<PastRow[]>([]);
+  const [showAll, setShowAll] = useState(false);
   const [menuFor, setMenuFor] = useState<PastRow | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastRef = useRef<HTMLDivElement>(null);
@@ -95,38 +99,46 @@ export function HomePast({ past }: { past: PastRow[] }) {
 
   return (
     <>
-      <Section id="past" label={t.home.past}>
+      <HomeSection id="past" title={t.home.past} action={rows.length > 4 && (
+        <button type="button" aria-expanded={showAll} aria-controls="past-list" onClick={() => setShowAll(!showAll)}
+          className="min-h-[44px] max-w-[42%] rounded-button px-1 text-right text-subhead font-medium text-tint [overflow-wrap:anywhere] focus-visible:outline-3 focus-visible:outline-focus">
+          {showAll ? t.home.showLess : t.home.seeAll}
+        </button>
+      )}>
         {rows.length > 0 ? (
           // data-busy: an archive or undo is on its way (tests wait for it before reloading).
-          <ListGroup data-busy={busy || undefined}>
-            {rows.map((row) => (
+          <ListGroup id="past-list" data-busy={busy || undefined}>
+            {(showAll ? rows : rows.slice(0, 4)).map((row, index) => (
               <CollapseRow key={row.id} data-past-row={row.id} leaving={leaving.has(row.id)}>
-                <Link
-                  href={`/s/${row.id}`}
-                  className="flex min-h-13 min-w-0 flex-1 items-center gap-3 py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
-                >
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
-                    <span className="text-footnote text-muted">{row.line}</span>
-                  </span>
-                  <span className="shrink-0 font-medium">{row.trailing}</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={t.archive.options(row.name)}
-                  aria-haspopup="dialog"
-                  onClick={() => setMenuFor(row)}
-                  className="mx-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-subtle focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
-                >
-                  <MoreIcon className="size-5" />
-                </button>
+                <div className="flex w-full flex-wrap items-center">
+                  <Link
+                    href={`/s/${row.id}`}
+                    className="flex min-h-13 min-w-0 flex-1 basis-40 items-center gap-2 py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
+                      <span className="text-footnote text-muted">{row.line}</span>
+                    </span>
+                    <span className="max-w-[40%] text-right text-subhead font-medium [overflow-wrap:anywhere]">{row.trailing}</span>
+                  </Link>
+                  {index === 0 && <div className="ml-2 py-1"><RepeatSession session={row} t={t} /></div>}
+                  <button
+                    type="button"
+                    aria-label={t.archive.options(row.name)}
+                    aria-haspopup="dialog"
+                    onClick={() => setMenuFor(row)}
+                    className="mx-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-subtle focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+                  >
+                    <MoreIcon className="size-5" />
+                  </button>
+                </div>
               </CollapseRow>
             ))}
           </ListGroup>
         ) : (
           <EmptyState>{t.home.noPast}</EmptyState>
         )}
-      </Section>
+      </HomeSection>
 
       <BottomSheet open={menuFor !== null} onClose={() => setMenuFor(null)} title={menuFor?.name ?? ""} subtitle={menuFor?.line}>
         {menuFor && (
@@ -146,7 +158,7 @@ export function HomePast({ past }: { past: PastRow[] }) {
       </BottomSheet>
 
       {toast && (
-        <FloatingToast ref={toastRef} kind={toast.kind} aboveTabBar>
+        <FloatingToast ref={toastRef} kind={toast.kind}>
           {toast.kind === "error" ? (
             <Notice kind="error">{toast.text}</Notice>
           ) : (

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addWalkIn, openShowQr, SESSION_URL, startSession } from "./support/live";
-import { signInWithNewClub } from "./support/organizer";
+import { expectHomeClub, signInWithNewClub } from "./support/organizer";
 
 // W1 / D39: the responsive shell. Phones (< 640 px) as before; tablets a wider
 // column with the same bottom tab bar; desktop (>= 1024 px) a left sidebar.
@@ -57,9 +57,9 @@ test("no horizontal scroll at 360–1440 px; the tab bar on phones and tablets, 
   const myPlace = new URL(player.url()).pathname;
 
   const pages = [
-    ["Home", "/", "Main menu"],
-    ["Members", "/members", "Main menu"],
-    ["Settings", "/settings", "Main menu"],
+    ["Home", "/", null],
+    ["Members", "/members", null],
+    ["Settings", "/settings", null],
     ["Courts", sessionUrl, "Session"],
     ["Queue", `${sessionUrl}/queue`, "Session"],
     ["Payments", `${sessionUrl}/payments`, "Session"],
@@ -76,6 +76,7 @@ test("no horizontal scroll at 360–1440 px; the tab bar on phones and tablets, 
         await expect(sidebar(page).filter({ visible: true }), `${label} at ${name}: one visible sidebar`).toHaveCount(1);
         if (bar) await expect(page.locator("nav.fixed").filter({ visible: true })).toHaveCount(0);
       } else {
+        if (!bar) await expect(page.locator("nav.fixed").filter({ visible: true })).toHaveCount(0);
         // Cache Components may retain hidden copies of the sidebar during navigation.
         // Assert that none of them is visible on a phone/tablet.
         await expect(sidebar(page).filter({ visible: true }), `${label} at ${name}: no sidebar`).toHaveCount(0);
@@ -105,7 +106,7 @@ test("desktop sidebar: club items, the live session block, + Add players and N, 
 
   // Home: Home is the active club item; no session block.
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Shell Club" })).toBeVisible();
+  await expectHomeClub(page, "Shell Club");
   const side = sidebar(page);
   // Once loaded, one sidebar (its loading state is gone).
   await expect(side).toHaveCount(1);

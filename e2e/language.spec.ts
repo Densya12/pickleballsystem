@@ -11,7 +11,7 @@ test("organizer: Settings › Language switches to Taglish, survives a reload, a
   await expect(htmlLang(page)).toHaveAttribute("lang", "en");
   await expect(page.getByRole("link", { name: "New session" })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).filter({ visible: true }).click();
   const language = page.getByRole("radiogroup", { name: "Language" });
   await expect(language.getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
   await language.getByRole("radio", { name: "Taglish" }).click();
@@ -27,7 +27,8 @@ test("organizer: Settings › Language switches to Taglish, survives a reload, a
   await expect(wika.getByRole("radio", { name: "Taglish" })).toHaveAttribute("aria-checked", "true");
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Bagong open play" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Mga susunod" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kumusta", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Mga susunod" })).toHaveCount(0);
 
   // Back to English.
   await page.goto("/settings");
