@@ -1,21 +1,22 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Button, Input, Toggle } from "@/components/ui";
+import { Button, Input, RadioGroup, Toggle } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
-import { PRESET, TIEBREAKERS, type AdvancementRules, type StageScoring } from "@/lib/tournament/advancement/rules";
+import { PRESET, TIEBREAKERS, avoidsSamePool, differentPositions, type AdvancementRules, type StageScoring } from "@/lib/tournament/advancement/rules";
 import type { GameRule } from "@/lib/tournament/desk";
 import { cleanGameRules, rulesOutside, wholeIn } from "@/lib/tournament/settings";
 import { GameRulesList } from "../_desk/GameRulesList";
 
-const field = "min-h-11 w-full rounded-control border border-field bg-surface px-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
+/** The native select look (Seeds › Enter a draw uses it too). */
+export const selectClass = "min-h-11 w-full rounded-control border border-field bg-surface px-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
 
 export function SelectField({ label, value, onChange, children, disabled = false }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode; disabled?: boolean }) {
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-secondary">{label}</label>
-      <select id={id} disabled={disabled} className={field} value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
+      <select id={id} disabled={disabled} className={selectClass} value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
     </div>
   );
 }
@@ -26,8 +27,11 @@ export function SelectField({ label, value, onChange, children, disabled = false
  * rules" in step 1; the pairing and third place lock once the bracket exists.
  * T8 (draft D47): a stage's scoring also takes "Game over?" for every game and
  * each game's own rules, and "Copy event scoring" starts from the event's.
+ * T8 batch 3 (RD-8 to RD-12): the first round's pairing options and "Later
+ * rounds: Fixed bracket / Draw each round", locked with the bracket like the
+ * pairing. "Pool winners play runners-up" only shows with 2 per pool.
  */
-export function RulesForm({ rules, locked, onChange, event = null }: { rules: AdvancementRules; locked: boolean; onChange: (rules: AdvancementRules) => void; event?: StageScoring | null }) {
+export function RulesForm({ rules, locked, onChange, event = null, perPool = null }: { rules: AdvancementRules; locked: boolean; onChange: (rules: AdvancementRules) => void; event?: StageScoring | null; perPool?: number | null }) {
   const t = useT();
   const d = t.advancement;
   const g = t.tournamentFlow.gameRules;
@@ -90,6 +94,20 @@ export function RulesForm({ rules, locked, onChange, event = null }: { rules: Ad
         <input type="checkbox" className="size-5 accent-ink" disabled={locked} checked={rules.third_place} onChange={(e) => onChange({ ...rules, third_place: e.target.checked })} />
         {d.third}
       </label>
+      <Toggle label={d.avoidSamePool} description={d.avoidSamePoolHint} disabled={locked} checked={avoidsSamePool(rules)} onCheckedChange={(on) => onChange({ ...rules, avoid_same_pool: on })} />
+      {(perPool === 2 || rules.different_positions) && (
+        <Toggle label={d.differentPositions} description={d.differentPositionsHint} disabled={locked} checked={differentPositions(rules)} onCheckedChange={(on) => onChange({ ...rules, different_positions: on })} />
+      )}
+      <RadioGroup<"fixed" | "each_round">
+        legend={d.laterRounds}
+        hint={d.laterHint}
+        name="knockout-draw"
+        look="segmented"
+        disabled={locked}
+        value={rules.knockout_draw ?? "fixed"}
+        onValueChange={(v) => onChange({ ...rules, knockout_draw: v })}
+        options={[{ value: "fixed", label: d.fixed }, { value: "each_round", label: d.each_round }]}
+      />
       <p className="text-sm text-muted">{d.lockedShape} {d.unequal}</p>
       <details className="rounded-control">
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{d.stages}</summary>

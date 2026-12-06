@@ -9,7 +9,8 @@ export type PublicMatch = {
   outcome: { kind: string; reported_games: PublicGame[] | null } | null;
 };
 export type PublicGameRule = { game: number; name?: string; points?: number };
-export type PublicSource = { seed?: number; bye?: boolean; from?: string; outcome?: string };
+/** draw (T8 batch 3): this side waits for the draw after the round before; no node or team is shown. */
+export type PublicSource = { seed?: number; bye?: boolean; from?: string; outcome?: string; draw?: boolean };
 export type PublicBoard = {
   code: string; version: number; generated_at: string;
   /** qualifiers_per_pool: the draw's setting, once the snapshot carries it (TV stage bar and "Top N of each pool"). */

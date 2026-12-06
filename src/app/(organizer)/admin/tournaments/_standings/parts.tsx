@@ -6,6 +6,7 @@ import { CheckIcon } from "@/components/ui/icons";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
+import { avoidsSamePool, differentPositions, drawsEachRound } from "@/lib/tournament/advancement/rules";
 import type { AdvancementState, BracketNode, StandingPool } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import type { Review } from "./useReview";
@@ -105,10 +106,15 @@ export function BracketView({ state, label }: { state: AdvancementState; label: 
   const s = t.tournamentStandings;
   const names = namesOf(state);
   const name = (id: string | null) => (id ? names.get(id) ?? "—" : "—");
-  const entry = (id: string | null, source: BracketNode["source_a"], bye: boolean) => {
+  const entry = (id: string | null, source: BracketNode["source_a"], bye: boolean, round: number) => {
     if (id) return name(id);
     if (bye || source?.bye) return d.bye;
     if (source?.seed) return `${d.seed} ${source.seed}`;
+    // T8 batch 3: a side that waits for this round's draw.
+    if (source?.draw) {
+      const before = state.nodes.find((n) => n.round_number === round - 1 && n.stage !== "third_place");
+      return d.drawnAfter(d.roundsPlural[before?.stage ?? ""] ?? "");
+    }
     const parent = state.nodes.find((n) => n.id === source?.node);
     return parent ? `${source?.outcome === "loser" ? d.loserOf : d.winnerOf} ${d.labels[parent.stage as keyof typeof d.labels]} ${parent.position}` : "—";
   };
@@ -136,7 +142,7 @@ export function BracketView({ state, label }: { state: AdvancementState; label: 
                     const won = !!team && n.winner === team;
                     return (
                       <p key={side} className={cn("flex items-center justify-between gap-2", won && "font-semibold")}>
-                        <span>{entry(team, side === "a" ? n.source_a : n.source_b, n.bye)}</span>
+                        <span>{entry(team, side === "a" ? n.source_a : n.source_b, n.bye, n.round_number)}</span>
                         {won && <span className={cn(chip, "bg-accent-soft text-on-accent-soft")}><CheckIcon className="size-3" />{s.won}</span>}
                       </p>
                     );
@@ -174,6 +180,15 @@ export function ImpactSummary({ review }: { review: Review }) {
           : d[r[k]];
   for (const [k, label] of [["tiebreakers", d.ties], ["exceptions", d.exceptions], ["replacement", d.replacement], ["pairing", d.pairing], ["third_place", d.third], ["stages", d.stages]] as const) {
     if (!same(before.rules[k], after.rules[k])) ruleRows.push([label, ruleText(before.rules, k), ruleText(after.rules, k)]);
+  }
+  // T8 batch 3: the knockout options, by what they do.
+  const onOff = (on: boolean) => (on ? d.on : d.off);
+  for (const [label, text] of [
+    [d.avoidSamePool, (r: AdvancementState["rules"]) => onOff(avoidsSamePool(r))],
+    [d.differentPositions, (r: AdvancementState["rules"]) => onOff(differentPositions(r))],
+    [d.laterRounds, (r: AdvancementState["rules"]) => (drawsEachRound(r) ? d.each_round : d.fixed)],
+  ] as const) {
+    if (text(before.rules) !== text(after.rules)) ruleRows.push([label, text(before.rules), text(after.rules)]);
   }
   const excluded = after.pools.flatMap((p) => p.rows.filter((r) => !r.eligible && before.pools.some((bp) => bp.rows.some((br) => br.team === r.team && br.eligible))));
   const qualifiersChanged = !same(before.qualifiers.map((q) => q.team), after.qualifiers.map((q) => q.team));

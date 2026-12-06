@@ -11,7 +11,7 @@
 -- (the two semifinal losers) are fixed, as in T4.
 begin;
 
--- The knockout options (body of 20261208120000 with batches 1–3).
+-- The knockout options (body of 20261213120000, which keeps batch 1's t8_valid_scoring and batch 2's 7 tiebreakers, plus the batch 3 keys).
 create or replace function private.t4_validate_rules(r jsonb) returns void language plpgsql set search_path='' as $$
 declare s jsonb;
 begin
@@ -34,7 +34,7 @@ begin
  if exists(select 1 from jsonb_object_keys(r->'stages')k where k not in ('pool','round_64','round_32','round_16','quarterfinal','semifinal','final','third_place')) then raise exception 'invalid_advancement_rules'; end if;
 end $$;
 
--- Bracket options and the round_draw action (body of 20261208120000 plus T8).
+-- Bracket options and the round_draw action (body of 20261208120000, its only definition, plus T8).
 create or replace function private.t4_apply(p_id uuid,p_kind text,p_args jsonb,p_preview boolean) returns void language plpgsql set search_path='' as $$
 declare t public.tournaments;p public.tournament_pools;f public.tournament_fixtures;r jsonb;q jsonb;s jsonb;row jsonb;team uuid;target uuid;ids jsonb;slots jsonb;
  size integer;rounds integer:=0;rn integer;pos integer;count_nodes integer;node uuid;left_node uuid;right_node uuid;src_a jsonb;src_b jsonb;stage text;director text;exception_stage text;
@@ -151,6 +151,14 @@ begin
    update public.tournament_bracket_nodes n0 set source_a=jsonb_build_object('node',row->>0,'outcome','winner'),source_b=jsonb_build_object('node',row->>1,'outcome','winner')
     where n0.tournament_id=p_id and n0.round_number=rn and n0.position=pos and n0.stage<>'third_place';
   end loop;
+  -- A redraw moves teams in this round's unplayed matches, which T4's propagation marks needs_review (blocking Start).
+  -- The draw is itself reviewed and audited, so its own pairings don't need a second review: clear the flag on this
+  -- round's scheduled matches whose two teams are the drawn ones and both still eligible (T4 review_matches, one round).
+  perform private.t4_propagate(p_id,p_preview,director);
+  update public.tournament_fixtures x set needs_review=false from public.tournament_bracket_nodes n0
+   where n0.tournament_id=p_id and n0.round_number=rn and n0.fixture_id=x.id and n0.stage<>'third_place' and not n0.bye
+    and x.started_at is null and x.status='scheduled' and n0.team_a=x.team_a and n0.team_b=x.team_b
+    and private.t4_entry_eligible(p_id,x.team_a,x.stage) and private.t4_entry_eligible(p_id,x.team_b,x.stage);
  elsif p_kind='correct' then
   select * into f from public.tournament_fixtures where id=(p_args->>'match')::uuid and tournament_id=p_id;
   if not found or f.administrative_kind is not null then raise exception 'invalid_correction';end if;
@@ -163,7 +171,7 @@ begin
  update public.tournaments set revision=revision+1,updated_at=clock_timestamp() where id=p_id;
 end $$;
 
--- An undrawn side waits like an unfinished one (body of 20261208120000 plus one branch).
+-- An undrawn side waits like an unfinished one (body of 20261208120000, its only definition, plus one branch).
 create or replace function private.t4_propagate(p_id uuid,p_preview boolean default false,p_director text default null) returns void
 language plpgsql set search_path='' as $$
 declare t public.tournaments;n public.tournament_bracket_nodes;f public.tournament_fixtures;src jsonb;up public.tournament_bracket_nodes;
@@ -255,7 +263,7 @@ begin
  end loop;
 end $$;
 
--- Public bracket: an undrawn side shows as "drawn after the round before" (body of 20261209120000 plus one case).
+-- Public bracket: an undrawn side shows as "drawn after the round before" (body of 20261209120000, its only definition, plus one case).
 create or replace function private.t5_source(p_source jsonb) returns jsonb language sql immutable set search_path='' as $$
  select case when p_source ? 'seed' then jsonb_build_object('seed',(p_source->>'seed')::integer)
  when p_source ? 'bye' then '{"bye":true}'::jsonb

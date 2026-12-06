@@ -750,6 +750,40 @@ pgTAP `47_tournament_game_difference`.
   unchanged. `src/lib/tournament/advancement/rules.ts` keeps `PRESET_TIEBREAKERS` (T4's five) apart
   from `TIEBREAKERS` (all seven).
 
+## T8 batch 3: knockout draws
+
+Draft D47, RD-8 to RD-12. Migration `20261214120000_tournament_knockout_draw` (replaces
+`t4_validate_rules` from 20261213120000, `t4_apply` and `t4_propagate` from 20261208120000 and
+`t5_source` from 20261209120000; only marked lines differ). pgTAP `48_tournament_knockout_draw`.
+
+- **New rule keys** (absent keys keep T4's behaviour, so saved events don't change):
+  - `avoid_same_pool`: "First knockout round: never two teams from the same pool". Absent means on
+    for `cross_pool` and off for `manual`. New rules start with it on (the Confirm knockout form adds
+    it while the rules aren't confirmed yet).
+  - `different_positions`: "Pool winners play runners-up" (shown with 2 going on from each pool).
+  - `knockout_draw`: `fixed` (default) or `each_round` ("Later rounds: Draw each round"). Changing
+    it, or the two pairing keys, after the bracket exists is refused (`bracket_shape_locked`).
+- **Seeds** (step 2 of Confirm knockout): "Seed order" (tap two slots to swap, as before) or "Enter
+  a draw" (Match N: [Team] vs [Team]). Problems show in words under each match: "Same pool (A)",
+  "Both pool winners", "Dummy A1 is in two matches". "Draw for me" makes a valid random draw on the
+  desk's device (`crypto.getRandomValues` with rejection sampling, byes to the best seeds) and shows
+  it before Review; the server checks the same rules again. Code:
+  `src/lib/tournament/advancement/knockout-draw.ts`.
+- **Draw each round**: later rounds except the final and third place start with `{"draw":true}`
+  sources and no match. Once the round before is decided, Standings says "Quarterfinals done. Draw
+  the semifinals." with the draw as its main button (`/standings/draw`, `RoundDrawFlow.tsx`). The
+  desk enters the pairs from the bowl, or taps "Draw for me", then Review (reason, Preview,
+  Confirm). The advancement action is `round_draw` with
+  `{round, pairs:[[node,node]…], method:"physical"|"app", reason}`, audited like the other actions.
+  "Redraw the semifinals" stays on Standings until a match of that round is called
+  (`round_draw_locked` after that).
+- **Redraw and review**: a redraw moves teams in unplayed matches, which T4's propagation flags
+  `needs_review` (blocking Start). The draw is itself reviewed and audited, so `round_draw` clears the
+  flag on that round's scheduled matches whose teams are exactly the drawn ones and still eligible.
+  A later result correction still flags as before.
+- **Public**: until the draw, the phone board and the TV show "Drawn after the quarterfinals" (TL
+  "Bubunutin pagkatapos ng quarterfinals"); the public source is `{"draw":true}` with no team.
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,
