@@ -7,7 +7,7 @@ import { useDesk } from "../_desk/DeskContext";
 import { SyncChip } from "../_desk/SyncChip";
 
 /** A Standings sub-page: "‹ Standings" and the sync chip, its title, no tab bar (Confirm sits at the bottom). */
-export function StandingsSubPage({ titleKey, children }: { titleKey: "knockoutTitle" | "exceptionsTitle"; children: ReactNode }) {
+export function StandingsSubPage({ titleKey, children }: { titleKey: "knockoutTitle" | "exceptionsTitle" | "drawTitle"; children: ReactNode }) {
   const t = useT();
   const { state, online, items } = useDesk();
   if (!state) return null;

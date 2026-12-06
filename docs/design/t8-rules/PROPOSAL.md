@@ -186,21 +186,20 @@ is corrected after the semifinal draw, the corrected winner moves into the semif
 T4's existing propagation. If the semifinal hasn't started, it is flagged for review; if it has,
 it goes to the director. The "draw" is never silently rewritten.
 
-The full drafts are the exact SQL (batch 1's two files and batch 2's now live in `supabase/migrations/`, moved unchanged):
+The full drafts are the exact SQL (all four now live in `supabase/migrations/`; batches 1 and 2 moved unchanged; batch 3 gained one `needs_review` clear in `round_draw`, see `docs/TOURNAMENT.md`):
 [`20261212120000_tournament_game_rules.sql`](../../../supabase/migrations/20261212120000_tournament_game_rules.sql),
 [`20261212120100_tournament_player_categories.sql`](../../../supabase/migrations/20261212120100_tournament_player_categories.sql),
 [`20261213120000_tournament_game_difference.sql`](../../../supabase/migrations/20261213120000_tournament_game_difference.sql),
-[`sql/20261214120000_tournament_knockout_draw.sql`](sql/20261214120000_tournament_knockout_draw.sql).
+[`20261214120000_tournament_knockout_draw.sql`](../../../supabase/migrations/20261214120000_tournament_knockout_draw.sql).
 Each copied function is generated from its current body, and only the marked lines differ. In
 each build batch the file moves to `supabase/migrations/` unchanged, unless your review changes it.
 
-**How to rerun the check yourself** (local only; everything is rolled back). Since batch 2, the
-glob only finds the batch 3 draft; batches 1 and 2 must already be applied locally
-(`npx supabase migration up --local`, or `npx supabase db reset`):
+**How to rerun the check yourself** (local only; everything is rolled back). Since batch 3 every
+draft is a migration: apply them locally (`npx supabase migration up --local`, or
+`npx supabase db reset`), then run the smoke script alone:
 
 ```bash
-{ echo "begin;"; for f in docs/design/t8-rules/sql/2026121*.sql; do grep -vE "^(begin|commit);$" "$f"; done;
-  cat docs/design/t8-rules/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
+{ echo "begin;"; cat docs/design/t8-rules/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
 ```
 
 ### pgTAP tests per role (written in each batch, next to its migration)

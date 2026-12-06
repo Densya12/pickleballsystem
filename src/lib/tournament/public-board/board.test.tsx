@@ -5,6 +5,7 @@ import type { PublicBoard, PublicMatch } from "./types";
 const state = vi.hoisted(() => ({ delayed: false, checkedAt: null as number | null }));
 vi.mock("./useBoard", () => ({ useBoard: (_code: string, initial: unknown) => ({ board: initial, delayed: state.delayed, checkedAt: state.checkedAt, refresh: vi.fn() }) }));
 import { bracketPages, TournamentBoard, tvSlides } from "./Board";
+import { BracketView } from "./views";
 
 const match = (ref: string, a: string, b: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
   ref, a, b, stage: "pool", pool: 1, round: 1, court: null, status: "scheduled", games: [], rules: { points: 11, margin: 2, games: 1 },
@@ -115,6 +116,16 @@ describe("phone board (PD-13)", () => {
     expect(screen.getAllByRole("columnheader", { name: "Game difference" })[0]).toHaveTextContent("G±");
     expect(within(screen.getAllByTestId("public-standing-n")[0]).getAllByRole("cell").at(-1)).toHaveTextContent("+2");
     expect(within(screen.getAllByTestId("public-standing-s")[0]).getAllByRole("cell").at(-1)).toHaveTextContent("-2");
+  });
+
+  it("Drawn after the quarterfinals until the desk draws the semifinals, on the phone and the TV (T8 batch 3)", () => {
+    const drawn = bracket(8).map((n) => (n.stage === "semifinal" ? { ...n, source_a: { draw: true }, source_b: { draw: true } } : n));
+    const { unmount } = render(<TournamentBoard code="c" initial={board({ bracket: drawn })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Bracket" }));
+    expect(screen.getAllByText("Drawn after the quarterfinals")).toHaveLength(4);
+    unmount();
+    render(<BracketView board={board({ bracket: drawn })} tv />);
+    expect(screen.getAllByText("Drawn after the quarterfinals")).toHaveLength(4);
   });
 
   it("'Updates delayed' stays loud", () => {

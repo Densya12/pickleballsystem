@@ -20,8 +20,13 @@ export default function Page(props: Props) {
 }
 async function Content({ params, searchParams }: Props) {
   const [{ id }, { step }, db] = await Promise.all([params, searchParams, requireTournamentAdmin()]);
-  const { data, error } = await db.rpc("admin_tournament_advancement", { p_id: id });
+  const [{ data, error }, { data: draw }] = await Promise.all([
+    db.rpc("admin_tournament_advancement", { p_id: id }),
+    db.rpc("admin_get_tournament_state", { p_id: id }),
+  ]);
   if (error || !data) notFound();
   const n = Number(step);
-  return <KnockoutFlow initial={data as unknown as AdvancementState} step={(n === 2 || n === 3 ? n : 1) as KnockoutStep} />;
+  // T8 batch 3: "Pool winners play runners-up" needs 2 per pool (the draw's setting).
+  const perPool = (draw?.[0]?.draw as { qualifiers_per_pool: number } | null)?.qualifiers_per_pool ?? null;
+  return <KnockoutFlow initial={data as unknown as AdvancementState} step={(n === 2 || n === 3 ? n : 1) as KnockoutStep} perPool={perPool} />;
 }

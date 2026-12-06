@@ -1,8 +1,7 @@
--- T8 proposal: smoke test for the four draft migrations in this folder. Local Supabase only; everything is rolled back.
--- Run from the repo root (applies the drafts and this script inside ONE transaction, then rolls back):
---   { echo "begin;"; for f in docs/design/t8-rules/sql/2026121*.sql; do grep -vE "^(begin|commit);$" "$f"; done;
---     cat docs/design/t8-rules/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
--- Since T8 batch 2, the batch-1 and batch-2 files are in supabase/migrations/ (apply them locally first); the glob finds the rest.
+-- T8 proposal: smoke test for the four T8 migrations (20261212120000, 20261212120100, 20261213120000, 20261214120000).
+-- Local Supabase only; everything is rolled back. Since T8 batch 3 all four are in supabase/migrations/: apply them
+-- locally first (npx supabase migration up --local), then run from the repo root:
+--   { echo "begin;"; cat docs/design/t8-rules/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
 -- Every check prints "ok …"; the first failure stops with "SMOKE FAILED: …". Dummy names and example.com only.
 \set ON_ERROR_STOP on
 set client_min_messages=notice;

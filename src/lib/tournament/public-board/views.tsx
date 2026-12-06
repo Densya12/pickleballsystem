@@ -239,9 +239,11 @@ export const BRACKET_PER_COLUMN = 4;
 export function BracketView({ board, tv = false, nodes: only }: { board: PublicBoard; tv?: boolean; nodes?: string[] }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const { name, stage } = useNames(board);
-  const source = (s: PublicSource) => {
+  const source = (s: PublicSource, round: number) => {
     if (s.bye) return a.bye;
     if (s.seed) return `${a.seed} ${s.seed}`;
+    // T8 batch 3: "Drawn after the quarterfinals" until the desk draws this round.
+    if (s.draw) return a.drawnAfter(a.roundsPlural[board.bracket.find(n => n.round === round - 1 && n.stage !== 'third_place')?.stage ?? ''] ?? '');
     const node = board.bracket.find(n => n.ref === s.from);
     return node ? `${s.outcome === 'loser' ? a.loserOf : a.winnerOf} ${stage(node.stage)} ${node.position}` : p.pending;
   };
@@ -260,7 +262,7 @@ export function BracketView({ board, tv = false, nodes: only }: { board: PublicB
           const team = n[side];
           const won = !!team && n.winner === team;
           return <p key={side} className={cn('flex items-center justify-between gap-2', won && 'font-semibold')}>
-            <span>{team ? name(team) : source(side === 'a' ? n.source_a : n.source_b)}</span>
+            <span>{team ? name(team) : source(side === 'a' ? n.source_a : n.source_b, n.round)}</span>
             {won && <span className={cn(chip, 'bg-accent-soft text-on-accent-soft')}>{p.winner}</span>}
           </p>;
         })}

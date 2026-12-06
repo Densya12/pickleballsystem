@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PRESET } from "@/lib/tournament/advancement/rules";
-import type { AdvancementState, Standing } from "@/lib/tournament/advancement/types";
+import type { AdvancementState, BracketNode, Standing } from "@/lib/tournament/advancement/types";
 import { KnockoutFlow } from "./KnockoutFlow";
-import { PoolTable, ReviewBlock } from "./parts";
+import { BracketView, PoolTable, ReviewBlock } from "./parts";
+import { RoundDrawFlow } from "./RoundDrawFlow";
 import { RulesForm } from "./RulesForm";
 import { useReview } from "./useReview";
 
@@ -199,5 +200,139 @@ describe("Tiebreaker order (T8 batch 2)", () => {
     render(<RulesForm rules={{ ...structuredClone(PRESET), tiebreakers: ["head_to_head_pair", "game_difference", "point_difference"] }} locked={false} onChange={onChange} />);
     fireEvent.change(screen.getByLabelText("Tiebreaker order 1"), { target: { value: "" } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ tiebreakers: ["game_difference", "point_difference"] }));
+  });
+});
+
+/** A bracket node for the knockout-draw tests. */
+const bnode = (id: string, round: number, position: number, stage: string, extra: Partial<BracketNode> = {}): BracketNode => ({
+  id, round_number: round, position, stage, team_a: null, team_b: null, winner: null, loser: null, bye: false, settled: false, fixture_id: null, director_override: null, match: null, ...extra,
+});
+/** 4 quarterfinals (won by North, East, South, West when `settled`), 2 semifinals (`sf`), the final. */
+function drawEach(settled: boolean, sf?: BracketNode[]): AdvancementState {
+  const winners = ["North", "East", "South", "West"];
+  const qfs = winners.map((w, i) => bnode(`qf${i + 1}`, 1, i + 1, "quarterfinal", { settled, winner: settled ? w : null }));
+  const undrawn = [1, 2].map((p) => bnode(`sf${p}`, 2, p, "semifinal", { source_a: { draw: true }, source_b: { draw: true } }));
+  return model({ bracket_confirmed: true, rules: { ...structuredClone(PRESET), knockout_draw: "each_round" }, nodes: [...qfs, ...(sf ?? undrawn), bnode("f", 3, 1, "final", { source_a: { node: "sf1" }, source_b: { node: "sf2" } })] });
+}
+
+describe("Knockout pairing options (T8 batch 3, RD-8/RD-9)", () => {
+  it("the same-pool rule, winners v runners-up (2 from each pool only) and Later rounds", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={onChange} />);
+    const samePool = screen.getByRole("switch", { name: /never two teams from the same pool/ });
+    expect(samePool).toBeChecked(); // cross_pool without the key: T4 already refuses same-pool pairs.
+    expect(screen.queryByRole("switch", { name: /Pool winners play runners-up/ })).not.toBeInTheDocument();
+    fireEvent.click(samePool);
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ avoid_same_pool: false }));
+    fireEvent.click(screen.getByRole("radio", { name: "Draw each round" }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ knockout_draw: "each_round" }));
+
+    rerender(<RulesForm rules={{ ...structuredClone(PRESET), pairing: "manual" }} locked={false} perPool={2} onChange={onChange} />);
+    expect(screen.getByRole("switch", { name: /never two teams from the same pool/ })).not.toBeChecked(); // legacy manual
+    fireEvent.click(screen.getByRole("switch", { name: /Pool winners play runners-up/ }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ different_positions: true }));
+
+    rerender(<RulesForm rules={structuredClone(PRESET)} locked perPool={2} onChange={onChange} />);
+    expect(screen.getByRole("switch", { name: /never two teams from the same pool/ })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: /Pool winners play runners-up/ })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Draw each round" })).toBeDisabled();
+  });
+  it("new rules start with the same-pool rule on", () => {
+    render(<KnockoutFlow initial={model({ rules_confirmed: false, rules: { ...structuredClone(PRESET), pairing: "manual" } })} step={1} />);
+    fireEvent.click(screen.getByRole("button", { name: "Change rules" }));
+    expect(screen.getByRole("switch", { name: /never two teams from the same pool/ })).toBeChecked();
+  });
+});
+
+describe("Enter a draw / Draw for me (T8 batch 3, RD-10)", () => {
+  it("Match N: [Team] vs [Team] with the conflicts in words; Review waits until they're fixed", () => {
+    sessionStorage.clear();
+    render(<KnockoutFlow initial={model()} step={2} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Enter a draw" }));
+    const pick = (label: string, team: string) => fireEvent.change(screen.getByLabelText(label), { target: { value: team } });
+    pick("Match 1, first team", "North");
+    pick("Match 1, second team", "South");
+    expect(screen.getByText("Same pool (A)")).toBeInTheDocument();
+    pick("Match 2, first team", "North");
+    expect(screen.getByText("North is in two matches")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review bracket" }));
+    expect(screen.getByText("Choose a team or Bye for every place.")).toBeInTheDocument();
+    pick("Match 2, second team", "West");
+    fireEvent.click(screen.getByRole("button", { name: "Review bracket" }));
+    expect(push).not.toHaveBeenCalled();
+    pick("Match 1, second team", "West");
+    pick("Match 2, first team", "East");
+    pick("Match 2, second team", "South");
+    expect(screen.queryByText(/Same pool|two matches/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review bracket" }));
+    expect(push).toHaveBeenCalledWith("/admin/tournaments/event/standings/knockout?step=3");
+    expect(JSON.parse(sessionStorage.getItem("t7-knockout-slots:event")!)).toEqual(["North", "West", "East", "South"]);
+  });
+  it("Draw for me fills a valid draw on this device and says so", () => {
+    sessionStorage.clear();
+    render(<KnockoutFlow initial={model()} step={2} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Enter a draw" }));
+    const spy = vi.spyOn(crypto, "getRandomValues");
+    fireEvent.click(screen.getByRole("button", { name: "Draw for me" }));
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+    const chosen = ["Match 1, first team", "Match 1, second team", "Match 2, first team", "Match 2, second team"].map((l) => (screen.getByLabelText(l) as HTMLSelectElement).value);
+    expect([...chosen].sort()).toEqual(["East", "North", "South", "West"]);
+    expect(screen.queryByText(/Same pool|two matches/)).not.toBeInTheDocument();
+    expect(screen.getByText("The app made this draw on this device. Check it, then review.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Match 1, first team"), { target: { value: chosen[1] } });
+    expect(screen.queryByText("The app made this draw on this device. Check it, then review.")).not.toBeInTheDocument();
+  });
+});
+
+describe("Draw each round (T8 batch 3, RD-11/RD-12)", () => {
+  it("draws the semifinals from the quarterfinal winners, physical first, and reviews the pairs with the method", async () => {
+    rpc.mockResolvedValue({ data: { before: drawEach(true), after: drawEach(true), token: "fingerprint" }, error: null });
+    render(<RoundDrawFlow initial={drawEach(true)} />);
+    expect(screen.getByRole("heading", { name: "Draw the semifinals" })).toBeInTheDocument();
+    const winners = screen.getByRole("region", { name: "Winners of the quarterfinals" });
+    expect(within(winners).getAllByRole("listitem").map((li) => li.textContent)).toEqual([1, 2, 3, 4].map((n) => `${["North", "East", "South", "West"][n - 1]} · Winner of Quarterfinal ${n}`));
+    const pick = (label: string, node: string) => fireEvent.change(screen.getByLabelText(label), { target: { value: node } });
+    pick("Match 1, first team", "qf1");
+    pick("Match 1, second team", "qf1");
+    expect(screen.getByText("North is in two matches")).toBeInTheDocument();
+    pick("Match 1, second team", "qf4");
+    pick("Match 2, first team", "qf2");
+    pick("Match 2, second team", "qf3");
+    fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "Bowl draw at the desk" } });
+    fireEvent.click(screen.getByRole("button", { name: "Preview the draw" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("admin_preview_tournament_advancement", {
+      p_id: "event", p_kind: "round_draw", p_args: { round: 2, pairs: [["qf1", "qf4"], ["qf2", "qf3"]], method: "physical", reason: "Bowl draw at the desk" },
+    }));
+
+    rpc.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Draw for me" }));
+    expect(screen.getByText("The app made this draw on this device. Check it, then review.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "App draw" } });
+    fireEvent.click(screen.getByRole("button", { name: "Preview the draw" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("admin_preview_tournament_advancement", expect.objectContaining({ p_kind: "round_draw", p_args: expect.objectContaining({ method: "app", round: 2 }) })));
+  });
+  it("a missing team stops Review in words", () => {
+    render(<RoundDrawFlow initial={drawEach(true)} />);
+    fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "Bowl" } });
+    fireEvent.click(screen.getByRole("button", { name: "Preview the draw" }));
+    expect(screen.getByText("Choose a team for every place.")).toBeInTheDocument();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("waits for the quarterfinals; a drawn round with no match called can be redrawn", () => {
+    const { unmount } = render(<RoundDrawFlow initial={drawEach(false)} />);
+    expect(screen.getByText("Finish the quarterfinals first.")).toBeInTheDocument();
+    unmount();
+    const scheduled = { status: "scheduled", started_at: null } as BracketNode["match"];
+    render(<RoundDrawFlow initial={drawEach(true, [
+      bnode("sf1", 2, 1, "semifinal", { source_a: { node: "qf1" }, source_b: { node: "qf3" }, match: scheduled }),
+      bnode("sf2", 2, 2, "semifinal", { source_a: { node: "qf2" }, source_b: { node: "qf4" }, match: scheduled }),
+    ])} />);
+    expect(screen.getByRole("heading", { name: "Redraw the semifinals" })).toBeInTheDocument();
+    expect((screen.getByLabelText("Match 1, second team") as HTMLSelectElement).value).toBe("qf3");
+  });
+  it("the desk bracket says Drawn after the quarterfinals until the draw", () => {
+    render(<BracketView state={drawEach(false)} label="Bracket" />);
+    expect(screen.getAllByText("Drawn after the quarterfinals")).toHaveLength(4);
   });
 });
