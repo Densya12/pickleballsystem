@@ -10,6 +10,7 @@ import { differences, suggestSlots, validSlots, type AdvancementRules } from "@/
 import type { AdvancementState } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import { ReviewBlock } from "./parts";
+import { useOptionalDesk } from "../_desk/DeskContext";
 import { RulesForm } from "./RulesForm";
 import { useAdvancement } from "./useAdvancement";
 import { useReview } from "./useReview";
@@ -64,6 +65,12 @@ export function KnockoutFlow({ initial, step }: { initial: AdvancementState; ste
   const [toast, setToast] = useState<number | null>(null);
   const reviewRef = useRef<HTMLDivElement>(null);
   const go = (next: KnockoutStep) => router.push(`${base}/standings/knockout?step=${next}`);
+  // T8: "Copy event scoring" in the stage form; the per-game rules come from the desk's state.
+  const desk = useOptionalDesk()?.state;
+  const ev = state.event_scoring;
+  const eventScoring = ev && ev.points !== null && ev.margin !== null && ev.games !== null
+    ? { points: ev.points, margin: ev.margin, games: ev.games, format: ev.format === "rally" ? ("rally" as const) : ("side_out" as const), confirm_end: !!desk?.confirm_end, per_game: desk?.per_game ?? [] }
+    : null;
 
   const review = useReview(state.id, (after, kind) => {
     setState(after);
@@ -131,7 +138,7 @@ export function KnockoutFlow({ initial, step }: { initial: AdvancementState; ste
           <a className="text-sm underline underline-offset-2" href={rules.source} target="_blank" rel="noreferrer">{d.source}</a>
         </div>
         <Button variant="outline" size="md" className="self-start" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? s.hideRules : s.changeRules}</Button>
-        {editing && <RulesForm rules={rules} locked={state.bracket_confirmed} onChange={(next) => { setRules(next); setEdited(true); review.reset(); }} />}
+        {editing && <RulesForm rules={rules} locked={state.bracket_confirmed} event={eventScoring} onChange={(next) => { setRules(next); setEdited(true); review.reset(); }} />}
         {state.rules_confirmed && !edited ? <>
           <Notice kind="success">{s.rulesConfirmed}</Notice>
           <Button size="lg" fullWidth onClick={() => go(2)}>{s.continueSeeds}</Button>

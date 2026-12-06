@@ -103,6 +103,8 @@ const en = {
   addPoint: (name: string, now: number) => `Add a point for ${name}, now ${now}`,
   tapToAdd: "Tap to add a point",
   notSent: (n: number) => `${points(n)} not sent yet`,
+  /** T8: waiting actions that aren't points (Game over, Reopen, next game, final result). */
+  changesNotSent: (n: number) => (n === 1 ? "1 change not sent yet" : `${n} changes not sent yet`),
   sendingFirst: "Sending points first…",
   undo: "Undo last point",
   fixScore: "Fix score",
@@ -122,6 +124,18 @@ const en = {
     `${points(n)} from this phone ${n === 1 ? "wasn’t" : "weren’t"} saved because the desk changed the score. The score shown is the saved one. Check it and add the points again if they’re missing.`,
   showSaved: "Show the saved score",
   noCourts: "No court in this event is assigned to you.",
+
+  // T8 (draft D47): game names, a game's own target, "Game over?"
+  gameTo: (n: number) => `to ${n}`,
+  gameNamed: (i: number, name: string) => `Game ${i} · ${name}`,
+  gameOverTitle: "Game over?",
+  gameOverLine: (a: number, b: number, name: string, i: number) => `${a}–${b} · ${name} wins game ${i}?`,
+  gameOverBody: "Tap Game over when the referee ends the game. If play goes on, tap Keep playing; you’ll be asked again after the next point.",
+  gameOver: "Game over",
+  keepPlaying: "Keep playing",
+  reopen: "Not over? Reopen game",
+  confirmHint: "This game ends when you confirm it.",
+  pastTarget: "can end past the target",
 };
 
 const andTl = (names: string[]) => and(names, "at");
@@ -217,6 +231,7 @@ const fil: typeof en = {
   addPoint: (name, now) => `Dagdag puntos sa ${name}, ngayon ${now}`,
   tapToAdd: "I-tap para magdagdag ng puntos",
   notSent: (n) => `${n} puntos na hindi pa na-send`,
+  changesNotSent: (n) => `${n} pagbabago na hindi pa na-send`,
   sendingFirst: "Sine-send muna ang puntos…",
   undo: "I-undo ang huling puntos",
   fixScore: "Itama ang score",
@@ -236,6 +251,17 @@ const fil: typeof en = {
     `Hindi na-save ang ${n} puntos mula sa phone na ito dahil binago ng desk ang score. Ang nakikita mo ay ang naka-save na score. I-check ito at idagdag ulit ang puntos kung kulang.`,
   showSaved: "Ipakita ang naka-save na score",
   noCourts: "Walang court sa event na ito na naka-assign sa iyo.",
+
+  gameTo: (n) => `hanggang ${n}`,
+  gameNamed: (i, name) => `Game ${i} · ${name}`,
+  gameOverTitle: "Tapos na ang game?",
+  gameOverLine: (a, b, name, i) => `${a}–${b} · Panalo ba ang ${name} sa game ${i}?`,
+  gameOverBody: "I-tap ang Tapos na kapag tinapos ng referee ang game. Kung tuloy pa ang laro, i-tap ang Tuloy ang laro; itatanong ulit pagkatapos ng susunod na punto.",
+  gameOver: "Tapos na",
+  keepPlaying: "Tuloy ang laro",
+  reopen: "Hindi pa tapos? Buksan ulit ang game",
+  confirmHint: "Matatapos ang game na ito kapag kinumpirma mo.",
+  pastTarget: "puwedeng matapos lampas sa target",
 };
 
 export const tournamentCourts = { en, fil };

@@ -1,14 +1,16 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { BackLink, Button, FormFooter, Input, PageShell, RadioGroup, SaveButton, SavedToast, Stepper } from "@/components/ui";
+import { BackLink, Button, FormFooter, Input, PageShell, RadioGroup, SaveButton, SavedToast, Stepper, Toggle } from "@/components/ui";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import {
   MAX_REST_MINUTES,
   REST_PRESETS,
   SCORING_PRESETS,
+  cleanGameRules,
   presetOf,
+  rulesOutside,
   restChoiceOf,
   wholeIn,
   type RestChoice,
@@ -16,6 +18,7 @@ import {
   type ScoringPreset,
 } from "@/lib/tournament/settings";
 import { useDesk } from "./DeskContext";
+import { GameRulesList } from "./GameRulesList";
 import { useSettingsSave } from "./useSettingsSave";
 
 /** A Setup sub-page: "‹ Setup", its title, a form with Save at the bottom (no tab bar under a sticky Save). */
@@ -44,7 +47,10 @@ function SettingsFooter({ flow, toast }: { flow: ReturnType<typeof useSettingsSa
 
 const PRESET_KEYS = Object.keys(SCORING_PRESETS) as (keyof typeof SCORING_PRESETS)[];
 
-/** Setup › Scoring rules (PD-4): presets and Custom; rally or side-out under More options; "Organizers confirmed" still required to start play. */
+/**
+ * Setup › Scoring rules (PD-4): presets and Custom; rally or side-out under More options; "Organizers confirmed" still required to start play.
+ * T8 (draft D47): the "Games" list (names, a game's own scoring, "Game over?") and "Game over?" for every game under More options.
+ */
 export function ScoringForm() {
   const t = useT();
   const f = t.tournamentFlow;
@@ -58,7 +64,13 @@ export function ScoringForm() {
   const [needed, setNeeded] = useState(String(base.needed));
   const [format, setFormat] = useState<ScoringFormat>(base.format);
   const [confirmed, setConfirmed] = useState(base.confirmed);
-  const [errors, setErrors] = useState<{ points?: string; margin?: string; needed?: string }>({});
+  const [everyGame, setEveryGame] = useState(base.confirm_end);
+  const [perGame, setPerGame] = useState(base.per_game);
+  const [errors, setErrors] = useState<{ points?: string; margin?: string; needed?: string; games?: string }>({});
+  // The rows follow the games needed as typed (the saved value while the field is not a valid number).
+  const shown = preset === "custom"
+    ? { points: wholeIn(points, 1, 99) ?? base.points, margin: wholeIn(margin, 1, 10) ?? base.margin, needed: wholeIn(needed, 1, 5) ?? base.needed }
+    : SCORING_PRESETS[preset];
   const [attempt, setAttempt] = useState(0);
   useFocusFirstError(formRef, attempt, Object.keys(errors).length > 0);
 
@@ -75,7 +87,12 @@ export function ScoringForm() {
       setErrors({});
       rules = SCORING_PRESETS[preset];
     }
-    void flow.save({ ...rules, format, confirmed });
+    if (rulesOutside(perGame, rules.needed).length) {
+      setErrors((e) => ({ ...e, games: t.tournamentFlow.gameRules.outsideError }));
+      flow.clearError();
+      return;
+    }
+    void flow.save({ ...rules, format, confirmed, confirm_end: everyGame, per_game: cleanGameRules(perGame) });
   }
 
   return (
@@ -98,7 +115,14 @@ export function ScoringForm() {
             <Input label={f.needed} name="needed" inputMode="numeric" value={needed} onChange={(e) => setNeeded(e.target.value)} error={errors.needed} />
           </div>
         )}
-        <details className="rounded-card bg-surface px-4 py-2" open={base.format === "rally" || undefined}>
+        <GameRulesList
+          id="game-rules"
+          base={{ ...shown, format, confirm_end: everyGame }}
+          value={perGame}
+          onChange={(next) => { setPerGame(next); setErrors((e) => ({ ...e, games: undefined })); }}
+          error={errors.games}
+        />
+        <details className="rounded-card bg-surface px-4 py-2" open={base.format === "rally" || base.confirm_end || undefined}>
           <summary className="min-h-11 cursor-pointer content-center font-semibold">{f.moreOptions}</summary>
           <RadioGroup<ScoringFormat>
             className="pt-2 pb-3"
@@ -109,6 +133,7 @@ export function ScoringForm() {
             onValueChange={setFormat}
             options={[{ value: "side_out", label: d.side_out }, { value: "rally", label: d.rally }]}
           />
+          <Toggle className="pb-3" label={f.gameRules.everyGame} description={f.gameRules.everyGameHint} checked={everyGame} onCheckedChange={setEveryGame} />
         </details>
         <label className="flex items-start gap-3">
           <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />

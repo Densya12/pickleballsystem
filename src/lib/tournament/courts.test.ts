@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OutboxItem } from "@/lib/outbox/rules";
 import { blocker, callOrder, gameState, gamesWon, maxGames, shownScore, suggestions, validResult } from "./courts";
-import type { DeskMatch, DeskState } from "./desk";
+import type { DeskMatch, DeskState, Rules } from "./desk";
 
 const rules = { points: 11, margin: 2, games: 2, format: "side_out" };
 let n = 0;
@@ -20,6 +20,8 @@ function desk(fixtures: DeskMatch[], extra: Partial<DeskState> = {}): DeskState 
     assignments: [], fixtures, audit: [], ...extra,
   };
 }
+const action = (matchId: string, kind: string): OutboxItem =>
+  ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: kind, args: { match: matchId, revision: "1", kind, payload: "{}" } }) as OutboxItem;
 const point = (matchId: string, side: "a" | "b", delta = 1, blocked?: string): OutboxItem =>
   ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: "point", args: { match: matchId, revision: "1", kind: "point", payload: JSON.stringify({ side, delta }), ...(blocked ? { blocked } : {}) } }) as OutboxItem;
 
@@ -84,6 +86,12 @@ describe("shownScore (PD-6)", () => {
     expect(shown.games).toEqual([{ a: 3, b: 2 }]);
     expect(shown.blocked).toBe(1);
   });
+  it("T8: applies unsent Game over / Reopen taps to the game being played", () => {
+    const m = match("n", "s", { status: "playing", court_number: 1, games: [{ a: 11, b: 9 }], scoring_rules: { ...rules, confirm_end: true } });
+    expect(shownScore(m, [action(m.id, "end_game")]).games).toEqual([{ a: 11, b: 9, end: true }]);
+    expect(shownScore(m, [action(m.id, "end_game"), action(m.id, "reopen_game"), point(m.id, "a")]).games).toEqual([{ a: 12, b: 9 }]);
+    expect(shownScore(m, [action(m.id, "end_game"), action(m.id, "next")]).games).toEqual([{ a: 11, b: 9, end: true }, { a: 0, b: 0 }]);
+  });
   it("ignores other matches' actions", () => {
     const m = playing();
     expect(shownScore(m, [point("other", "a")]).waiting).toBe(0);
@@ -106,5 +114,26 @@ describe("games, game state and a valid final result", () => {
     expect(validResult([{ a: 11, b: 3 }, { a: 11, b: 5 }, { a: 11, b: 0 }], rules)).toBe(false);
     expect(validResult([{ a: 11, b: 10 }, { a: 11, b: 5 }], rules)).toBe(false);
     expect(validResult([{ a: 11, b: 3 }], rules)).toBe(false);
+    expect(validResult([{ a: 13, b: 3 }, { a: 11, b: 5 }], rules)).toBe(false);
+  });
+});
+
+describe("T8: per-game rules and Game over?", () => {
+  const bo3: Rules = { points: 11, margin: 2, games: 2, format: "side_out", per_game: [{ game: 2, name: "Mixed" }, { game: 3, name: "Deciding game", points: 21, confirm_end: true }] };
+  it("names the game and waits for the scorer once a Game over? game reaches its target", () => {
+    expect(gameState([{ a: 11, b: 3 }, { a: 3, b: 11 }], bo3)).toMatchObject({ name: "Mixed", gameWon: "b", confirmEnd: false, reached: null });
+    const third = [{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 21, b: 19 }];
+    expect(gameState(third, bo3)).toMatchObject({ name: "Deciding game", gameWon: null, matchWon: null, confirmEnd: true, reached: "a", ended: false });
+    expect(gameState([...third.slice(0, 2), { a: 22, b: 19, end: true }], bo3)).toMatchObject({ gameWon: "a", matchWon: "a", ended: true, reached: null });
+    expect(gameState([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 11, b: 3 }], bo3)).toMatchObject({ reached: null, gameWon: null });
+  });
+  it("counts games with their own target", () => {
+    expect(gamesWon([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 21, b: 3, end: true }], bo3)).toEqual({ a: 2, b: 1 });
+  });
+  it("a correction may go past the target in a Game over? game, never in an auto-end one", () => {
+    expect(validResult([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 24, b: 21 }], bo3)).toBe(true);
+    expect(validResult([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 20, b: 18 }], bo3)).toBe(false);
+    expect(validResult([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 11, b: 3 }], bo3)).toBe(false);
+    expect(validResult([{ a: 11, b: 3 }, { a: 5, b: 14 }, { a: 21, b: 3 }], bo3)).toBe(false);
   });
 });

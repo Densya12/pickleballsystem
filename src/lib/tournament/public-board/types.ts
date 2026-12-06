@@ -2,10 +2,13 @@ export type PublicGame = { a: number; b: number };
 export type PublicMatch = {
   ref: string; a: string; b: string; stage: string; pool: number | null; round: number;
   court: number | null; status: 'scheduled' | 'called' | 'playing' | 'finished';
-  games: PublicGame[]; rules: { points: number; margin: number; games: number } | null;
+  games: PublicGame[];
+  /** per_game (T8): each named game or game with its own target; only game, name and points are public. */
+  rules: { points: number; margin: number; games: number; per_game?: PublicGameRule[] } | null;
   winner: string | null; finished_at: string | null; needs_review: boolean;
   outcome: { kind: string; reported_games: PublicGame[] | null } | null;
 };
+export type PublicGameRule = { game: number; name?: string; points?: number };
 export type PublicSource = { seed?: number; bye?: boolean; from?: string; outcome?: string };
 export type PublicBoard = {
   code: string; version: number; generated_at: string;
@@ -29,12 +32,24 @@ export type PublicBoard = {
 export type BoardResponse = { kind: 'snapshot'; code: string; version: number; board: PublicBoard }
   | { kind: 'unchanged'; code: string; version: number };
 export const validBoardCode = (code: string) => /^[a-f0-9]{32}$/.test(code);
+/** Games won by each side: finished games only (T8: per-game targets). */
 export function gamesWon(match: PublicMatch): [number, number] {
   const wins: [number, number] = [0, 0];
   if (!match.rules) return wins;
-  for (const game of match.games) {
-    if (Math.max(game.a, game.b) >= match.rules.points && Math.abs(game.a - game.b) >= match.rules.margin)
+  // While a match is played, the game on court isn't counted yet (as on the desk): a "Game over?" game may
+  // pass its target before the scorer confirms it, and the snapshot doesn't say whether it was confirmed (T8).
+  const counted = match.status === 'playing' || match.status === 'called' ? match.games.slice(0, -1) : match.games;
+  counted.forEach((game, i) => {
+    if (Math.max(game.a, game.b) >= gameTarget(match, i + 1) && Math.abs(game.a - game.b) >= match.rules!.margin)
       wins[game.a > game.b ? 0 : 1]++;
-  }
+  });
   return wins;
+}
+/** T8: the points to win game n (1-based): the game's own target, else the match's. */
+export const gameTarget = (match: PublicMatch, n: number) =>
+  match.rules?.per_game?.find((g) => g.game === n)?.points ?? match.rules?.points ?? 0;
+/** T8: what a board says about game n: its name, and its target when it differs from the match's. */
+export function gameInfo(match: PublicMatch, n: number): { name: string | null; to: number | null } {
+  const own = match.rules?.per_game?.find((g) => g.game === n);
+  return { name: own?.name ?? null, to: own?.points !== undefined && own.points !== match.rules?.points ? own.points : null };
 }

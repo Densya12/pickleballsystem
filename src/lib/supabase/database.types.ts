@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-
+  
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -75,7 +75,7 @@ isOneToOne: false
                     "cash_accepted"?: boolean,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_call_mode"?: string,"default_fee"?: number,"default_matchmaking"?: string,"default_points"?: number,"default_rotation"?: string,"entry_code"?: string,"gcash_name"?: string | null,"gcash_number"?: string | null,"id"?: string,"name"?: string,"payment_method"?: string,"payment_method_other"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"courts": {
                   Row: {
@@ -547,14 +547,14 @@ isOneToOne: true
                   ]
                 },"tournament_teams": {
                   Row: {
-                    "arrived_at": string | null,"created_at": string,"id": string,"name": string,"players": (string)[],"tournament_id": string
+                    "arrived_at": string | null,"created_at": string,"id": string,"name": string,"player_categories": (string)[] | null,"players": (string)[],"tournament_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"players": (string)[],"tournament_id": string
+                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"player_categories"?: (string)[] | null,"players": (string)[],"tournament_id": string
                   }
                   Update: {
-                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"players"?: (string)[],"tournament_id"?: string
+                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"player_categories"?: (string)[] | null,"players"?: (string)[],"tournament_id"?: string
                   }
                   Relationships: [
                     {
@@ -567,17 +567,17 @@ isOneToOne: false
                   ]
                 },"tournaments": {
                   Row: {
-                    "advancement_rules": Json | null,"bracket_qualifiers": Json | null,"bracket_slots": Json | null,"court_count": number | null,"created_at": string,"created_by": string | null,"draw_payload": Json | null,"draw_request_id": string | null,"draw_source_revision": number | null,"event_date": string | null,"games_to_win": number | null,"id": string,"minimum_rest_seconds": number,"name": string,"points_to_win": number | null,"pool_count": number | null,"qualification_overrides": NonNullable<Json>,"qualification_pending": boolean,"qualification_resolution": Json | null,"qualifiers_per_pool": number | null,"revision": number,"rules_confirmed": boolean,"scoring_format": string | null,"status": string,"updated_at": string,"winning_margin": number | null
+                    "advancement_rules": Json | null,"bracket_qualifiers": Json | null,"bracket_slots": Json | null,"confirm_game_end": boolean,"court_count": number | null,"created_at": string,"created_by": string | null,"draw_payload": Json | null,"draw_request_id": string | null,"draw_source_revision": number | null,"event_date": string | null,"game_rules": NonNullable<Json>,"games_to_win": number | null,"id": string,"minimum_rest_seconds": number,"name": string,"player_categories": NonNullable<Json>,"points_to_win": number | null,"pool_count": number | null,"qualification_overrides": NonNullable<Json>,"qualification_pending": boolean,"qualification_resolution": Json | null,"qualifiers_per_pool": number | null,"revision": number,"rules_confirmed": boolean,"scoring_format": string | null,"status": string,"team_composition": Json | null,"updated_at": string,"winning_margin": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "advancement_rules"?: Json | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name": string,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"updated_at"?: string,"winning_margin"?: number | null
+                    "advancement_rules"?: Json | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"confirm_game_end"?: boolean,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"game_rules"?: NonNullable<Json>,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name": string,"player_categories"?: NonNullable<Json>,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"team_composition"?: Json | null,"updated_at"?: string,"winning_margin"?: number | null
                   }
                   Update: {
-                    "advancement_rules"?: Json | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name"?: string,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"updated_at"?: string,"winning_margin"?: number | null
+                    "advancement_rules"?: Json | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"confirm_game_end"?: boolean,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"game_rules"?: NonNullable<Json>,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name"?: string,"player_categories"?: NonNullable<Json>,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"team_composition"?: Json | null,"updated_at"?: string,"winning_margin"?: number | null
                   }
                   Relationships: [
-
+                    
                   ]
                 }
           }
@@ -642,6 +642,7 @@ isOneToOne: false
               "advancement_rules": Json | null,
 "bracket_qualifiers": Json | null,
 "bracket_slots": Json | null,
+"confirm_game_end": boolean,
 "court_count": number | null,
 "created_at": string,
 "created_by": string | null,
@@ -649,10 +650,12 @@ isOneToOne: false
 "draw_request_id": string | null,
 "draw_source_revision": number | null,
 "event_date": string | null,
+"game_rules": NonNullable<Json>,
 "games_to_win": number | null,
 "id": string,
 "minimum_rest_seconds": number,
 "name": string,
+"player_categories": NonNullable<Json>,
 "points_to_win": number | null,
 "pool_count": number | null,
 "qualification_overrides": NonNullable<Json>,
@@ -663,6 +666,7 @@ isOneToOne: false
 "rules_confirmed": boolean,
 "scoring_format": string | null,
 "status": string,
+"team_composition": Json | null,
 "updated_at": string,
 "winning_margin": number | null
             }[]
@@ -1004,11 +1008,11 @@ export type CompositeTypes<
 export const Constants = {
   "graphql_public": {
           Enums: {
-
+            
           }
         },"public": {
           Enums: {
-
+            
           }
         }
 } as const

@@ -39,6 +39,9 @@ export function useDesk(): Desk {
   return desk;
 }
 
+/** The desk, where a screen can also render without it (the knockout rules form in tests). */
+export const useOptionalDesk = (): Desk | null => useContext(DeskContext);
+
 /** A desk error code in words (T3 codes, then offline / anything else). */
 export function useDeskMessage() {
   const t = useT();

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BoardPoller, type BoardFetch } from './poller';
-import { gamesWon, type PublicBoard, type PublicMatch, type BoardResponse } from './types';
+import { gameInfo, gamesWon, type PublicBoard, type PublicMatch, type BoardResponse } from './types';
 const code = 'a'.repeat(32);
 const board = (version: number) => ({ code, version } as PublicBoard);
 const snapshot = (version: number): BoardResponse => ({ kind: 'snapshot', code, version, board: board(version) });
@@ -51,4 +51,14 @@ describe('public board polling', () => {
 it('counts completed games under saved rules, separately from current points and administrative winner', () => {
   const m = { games: [{ a: 11, b: 9 }, { a: 12, b: 13 }, { a: 4, b: 2 }], rules: { points: 11, margin: 2, games: 2 }, winner: 'administrative-winner' } as PublicMatch;
   expect(gamesWon(m)).toEqual([1, 0]); expect(gamesWon({ ...m, rules: null })).toEqual([0, 0]);
+});
+it('T8: counts each game under its own target and names it', () => {
+  const m = { games: [{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 15, b: 11 }], rules: { points: 11, margin: 2, games: 2, per_game: [{ game: 1, name: 'Open Doubles' }, { game: 3, name: 'Deciding game', points: 21 }] } } as PublicMatch;
+  expect(gamesWon(m)).toEqual([1, 1]);
+  expect(gamesWon({ ...m, games: [...m.games.slice(0, 2), { a: 21, b: 15 }] })).toEqual([2, 1]);
+  // In play, the game on court doesn't count yet (it may be a Game over? game past its target).
+  expect(gamesWon({ ...m, status: 'playing', games: [...m.games.slice(0, 2), { a: 23, b: 21 }] })).toEqual([1, 1]);
+  expect(gameInfo(m, 1)).toEqual({ name: 'Open Doubles', to: null });
+  expect(gameInfo(m, 2)).toEqual({ name: null, to: null });
+  expect(gameInfo(m, 3)).toEqual({ name: 'Deciding game', to: 21 });
 });

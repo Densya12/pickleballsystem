@@ -1,4 +1,4 @@
-import type { DeskState } from "./desk";
+import type { DeskState, GameRule } from "./desk";
 
 /*
  * T7 Setup (D46, PD-3, PD-4): the desk's settings as the forms see them.
@@ -15,10 +15,14 @@ export type DeskSettings = {
   needed: number;
   format: ScoringFormat;
   confirmed: boolean;
+  /** T8: ask the scorer "Game over?" for every game. */
+  confirm_end: boolean;
+  /** T8: each game's own name and settings (only the keys it overrides). */
+  per_game: GameRule[];
 };
 
 /** The saved settings, with the T3 defaults for anything never set (as the T3 form showed them). */
-export function settingsOf(s: Pick<DeskState, "court_count" | "rest" | "points" | "margin" | "needed" | "format" | "confirmed">): DeskSettings {
+export function settingsOf(s: Pick<DeskState, "court_count" | "rest" | "points" | "margin" | "needed" | "format" | "confirmed" | "confirm_end" | "per_game">): DeskSettings {
   return {
     courts: s.court_count ?? 1,
     rest: s.rest,
@@ -27,11 +31,15 @@ export function settingsOf(s: Pick<DeskState, "court_count" | "rest" | "points" 
     needed: s.needed ?? 2,
     format: s.format === "rally" ? "rally" : "side_out",
     confirmed: s.confirmed,
+    confirm_end: !!s.confirm_end,
+    per_game: s.per_game ?? [],
   };
 }
 
 export function sameSettings(a: DeskSettings, b: DeskSettings): boolean {
-  return (Object.keys(a) as (keyof DeskSettings)[]).every((key) => a[key] === b[key]);
+  return (Object.keys(a) as (keyof DeskSettings)[]).every((key) =>
+    key === "per_game" ? JSON.stringify(a.per_game) === JSON.stringify(b.per_game) : a[key] === b[key],
+  );
 }
 
 /**
@@ -52,6 +60,7 @@ export function settingsSave(
 
 export const SCORING_PRESETS = {
   bo3_11: { points: 11, margin: 2, needed: 2 },
+  bo5_11: { points: 11, margin: 2, needed: 3 },
   g11: { points: 11, margin: 2, needed: 1 },
   g15: { points: 15, margin: 2, needed: 1 },
   g21: { points: 21, margin: 2, needed: 1 },
@@ -82,3 +91,38 @@ export function restChoiceOf(seconds: number): { choice: RestChoice; minutes: st
   const preset = REST_PRESETS.find((p) => Number(p) * 60 === seconds);
   return preset ? { choice: preset, minutes: preset } : { choice: "other", minutes: Number.isInteger(minutes) ? String(minutes) : String(Math.round(minutes)) };
 }
+
+/*
+ * T8 (draft D47): each game's own rules, as the Setup › Scoring "Games" list
+ * and the stage override form edit them. Same limits as private.t8_valid_scoring.
+ */
+
+/** The games a match can take: best of 2n−1. */
+export const gameCount = (needed: number) => Math.max(1, needed * 2 - 1);
+
+/** Game rules for games the match can no longer reach (after "games needed" went down). They block Save. */
+export const rulesOutside = (perGame: GameRule[], needed: number) => perGame.filter((g) => g.game > gameCount(needed));
+
+/** Keeps only the keys that say something, in game order; an entry that says nothing is dropped. */
+export function cleanGameRules(perGame: GameRule[]): GameRule[] {
+  return perGame
+    .map((g) => {
+      const out: GameRule = { game: g.game };
+      const name = g.name?.trim();
+      if (name) out.name = name;
+      if (g.points !== undefined) out.points = g.points;
+      if (g.margin !== undefined) out.margin = g.margin;
+      if (g.format !== undefined) out.format = g.format;
+      if (g.confirm_end !== undefined) out.confirm_end = g.confirm_end;
+      return out;
+    })
+    .filter((g) => Object.keys(g).length > 1)
+    .sort((a, b) => a.game - b.game);
+}
+
+/** One game's entry replaced (or removed when it says nothing). */
+export function withGameRule(perGame: GameRule[], rule: GameRule): GameRule[] {
+  return cleanGameRules([...perGame.filter((g) => g.game !== rule.game), rule]);
+}
+
+export const GAME_NAME_MAX = 40;
