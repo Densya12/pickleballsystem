@@ -186,16 +186,16 @@ is corrected after the semifinal draw, the corrected winner moves into the semif
 T4's existing propagation. If the semifinal hasn't started, it is flagged for review; if it has,
 it goes to the director. The "draw" is never silently rewritten.
 
-The full drafts are the exact SQL (batch 1's two files now live in `supabase/migrations/`, moved unchanged):
+The full drafts are the exact SQL (batch 1's two files and batch 2's now live in `supabase/migrations/`, moved unchanged):
 [`20261212120000_tournament_game_rules.sql`](../../../supabase/migrations/20261212120000_tournament_game_rules.sql),
 [`20261212120100_tournament_player_categories.sql`](../../../supabase/migrations/20261212120100_tournament_player_categories.sql),
-[`sql/20261213120000_tournament_game_difference.sql`](sql/20261213120000_tournament_game_difference.sql),
+[`20261213120000_tournament_game_difference.sql`](../../../supabase/migrations/20261213120000_tournament_game_difference.sql),
 [`sql/20261214120000_tournament_knockout_draw.sql`](sql/20261214120000_tournament_knockout_draw.sql).
 Each copied function is generated from its current body, and only the marked lines differ. In
 each build batch the file moves to `supabase/migrations/` unchanged, unless your review changes it.
 
-**How to rerun the check yourself** (local only; everything is rolled back). Since batch 1, the
-glob only finds the batch 2 and 3 drafts; batch 1 must already be applied locally
+**How to rerun the check yourself** (local only; everything is rolled back). Since batch 2, the
+glob only finds the batch 3 draft; batches 1 and 2 must already be applied locally
 (`npx supabase migration up --local`, or `npx supabase db reset`):
 
 ```bash

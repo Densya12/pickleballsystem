@@ -13,7 +13,8 @@ vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ rpc }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }) }));
 
 const row = (team: string, rank: number, extra: Partial<Standing> = {}): Standing => ({
-  team, name: team, played: 3, wins: 3 - rank + 1, losses: rank - 1, scored: 30, conceded: 20, difference: 10 - rank, eligible: true, rank,
+  team, name: team, played: 3, wins: 3 - rank + 1, losses: rank - 1, scored: 30, conceded: 20, difference: 10 - rank,
+  games_won: 7 - rank, games_lost: rank + 1, game_difference: 6 - 2 * rank, eligible: true, rank,
   metrics: [1, 2, 3, 4, 5], unresolved: false, decided_by: "wins", director_position: null, ...extra,
 });
 function model(extra: Partial<AdvancementState> = {}): AdvancementState {
@@ -152,5 +153,51 @@ describe("Pool table", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tiebreak detail for North" }));
     expect(screen.getByRole("button", { name: "Tiebreak detail for North" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Head-to-head wins in original tied group")).toBeInTheDocument();
+  });
+  it("shows no G± and no games line when the event doesn't rank by games (T4 preset)", () => {
+    const state = model();
+    render(<PoolTable pool={state.pools[0]} state={state} />);
+    expect(screen.queryByRole("columnheader", { name: "Game difference" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tiebreak detail for North" }));
+    expect(screen.queryByText("Games")).not.toBeInTheDocument();
+  });
+  it("with game difference in the order: a G± column, Games 6–2 in the detail and the new Separated by labels (T8 batch 2)", () => {
+    const state = model({ rules: { ...structuredClone(PRESET), tiebreakers: ["head_to_head_pair", "game_difference", "point_difference"] } });
+    state.pools[0].rows[0] = row("North", 1, { decided_by: "game_difference", metrics: [0, 4, 9] });
+    state.pools[0].rows[1] = row("South", 2, { decided_by: "head_to_head_pair", metrics: [1, 2, 8] });
+    const { container } = render(<PoolTable pool={state.pools[0]} state={state} />);
+    expect(screen.getByRole("columnheader", { name: "Game difference" })).toHaveTextContent("G±");
+    expect(within(screen.getByTestId("standing-North")).getAllByRole("cell").at(-1)).toHaveTextContent("+4");
+    expect(within(screen.getByTestId("standing-South")).getAllByRole("cell").at(-1)).toHaveTextContent("+2");
+    fireEvent.click(screen.getByRole("button", { name: "Tiebreak detail for North" }));
+    const detail = container.querySelector("dl")!;
+    const pairs = [...detail.querySelectorAll("dt")].map((dt) => `${dt.textContent}: ${dt.nextElementSibling?.textContent}`);
+    expect(pairs).toEqual(expect.arrayContaining(["Games: 6–2", "Separated by: Game difference", "Head-to-head (2 teams): 0", "Game difference: 4"]));
+    fireEvent.click(screen.getByRole("button", { name: "Tiebreak detail for South" }));
+    expect(screen.getByText("Separated by").nextElementSibling).toHaveTextContent("Head-to-head (2 teams)");
+  });
+});
+
+describe("Tiebreaker order (T8 batch 2)", () => {
+  it("offers 7 slots with the new labels, each tiebreaker once", () => {
+    const onChange = vi.fn();
+    render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={onChange} />);
+    const slots = [1, 2, 3, 4, 5, 6, 7].map((n) => screen.getByLabelText(`Tiebreaker order ${n}`));
+    expect(screen.queryByLabelText("Tiebreaker order 8")).not.toBeInTheDocument();
+    const options = (el: HTMLElement) => within(el).getAllByRole("option").map((o) => o.textContent);
+    // The preset fills 1–5: slot 6 offers only the two new ones (and "Do not use").
+    expect(options(slots[5])).toEqual(["Do not use", "Game difference", "Head-to-head (2 teams)"]);
+    // A slot keeps its own choice and leaves out the others' choices.
+    expect(options(slots[0])).toEqual(["Do not use", "Head-to-head wins in original tied group", "Game difference", "Head-to-head (2 teams)"]);
+    fireEvent.change(slots[5], { target: { value: "game_difference" } });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+      tiebreakers: ["head_to_head", "point_difference", "tied_point_difference", "next_highest_difference", "points_scored", "game_difference"],
+    }));
+  });
+  it("Do not use removes a tiebreaker and moves the later ones up", () => {
+    const onChange = vi.fn();
+    render(<RulesForm rules={{ ...structuredClone(PRESET), tiebreakers: ["head_to_head_pair", "game_difference", "point_difference"] }} locked={false} onChange={onChange} />);
+    fireEvent.change(screen.getByLabelText("Tiebreaker order 1"), { target: { value: "" } });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ tiebreakers: ["game_difference", "point_difference"] }));
   });
 });
