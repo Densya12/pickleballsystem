@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { addWalkIn, openShowQr, SESSION_URL, startSession } from "./support/live";
 import { signInWithNewClub } from "./support/organizer";
 
-// W1 / D38: the responsive shell. Phones (< 640 px) as before; tablets a wider
+// W1 / D39: the responsive shell. Phones (< 640 px) as before; tablets a wider
 // column with the same bottom tab bar; desktop (>= 1024 px) a left sidebar.
 // Screenshots (light and dark, 390x844, 768x1024, 1440x900) go to test-results/qa-img/d38-*.png.
 

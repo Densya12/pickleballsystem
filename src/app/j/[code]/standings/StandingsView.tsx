@@ -36,7 +36,7 @@ export function StandingsView({
     >
       <div className="flex flex-col gap-2" data-live-sync={sync}>
         {sync === "lost" && <Notice kind="error">{t.live.connectionLost}</Notice>}
-        <p className="mx-1 text-sm text-muted">{t.games.standingsHint}</p>
+        <p className="mx-1 text-footnote text-muted">{t.games.standingsHint}</p>
         <StandingsTable rows={rows} meId={meId} />
       </div>
     </PageShell>

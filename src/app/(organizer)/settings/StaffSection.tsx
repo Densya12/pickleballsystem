@@ -55,9 +55,9 @@ export function StaffSection({ isOwner, staff, invites }: { isOwner: boolean; st
                     {label}
                     {member.isMe && <span className="font-normal text-muted"> {t.settings.you}</span>}
                   </p>
-                  {member.name && member.email && <p className="text-sm break-all text-muted">{member.email}</p>}
+                  {member.name && member.email && <p className="text-footnote break-all text-muted">{member.email}</p>}
                 </div>
-                <span className="shrink-0 rounded-full bg-chip px-2.5 py-[3px] text-xs font-medium text-secondary">
+                <span className="shrink-0 rounded-full bg-chip px-2.5 py-[3px] text-footnote font-medium text-secondary">
                   {member.role === "owner" ? t.settings.owner : t.settings.organizer}
                 </span>
               </div>
@@ -68,7 +68,7 @@ export function StaffSection({ isOwner, staff, invites }: { isOwner: boolean; st
               )}
               {confirming && (
                 <div className="flex flex-col gap-2 rounded-control bg-info p-3">
-                  <p className="text-sm font-medium">{t.settings.removeQuestion(label)}</p>
+                  <p className="text-footnote font-medium">{t.settings.removeQuestion(label)}</p>
                   <div className="flex gap-2">
                     <Button variant="ghost" size="pill" className="flex-1" onClick={() => setConfirmingId(null)}>
                       {t.common.cancel}
@@ -94,9 +94,9 @@ export function StaffSection({ isOwner, staff, invites }: { isOwner: boolean; st
         <>
           {invites.map((invite) => (
             <div key={invite.id} className="flex flex-col gap-2 rounded-group bg-surface p-4">
-              <p className="text-sm font-semibold text-muted">{t.settings.inviteLink}</p>
+              <p className="text-footnote font-semibold text-muted">{t.settings.inviteLink}</p>
               <p className="break-all">{invite.url}</p>
-              <p className="text-sm text-muted">{invite.expiryText}</p>
+              <p className="text-footnote text-muted">{invite.expiryText}</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="pill" className="flex-1" onClick={() => void copy(invite)}>
                   {copiedId === invite.id ? t.common.copied : t.common.copy}
@@ -113,7 +113,7 @@ export function StaffSection({ isOwner, staff, invites }: { isOwner: boolean; st
           <Button size="lg" fullWidth disabled={busy} onClick={() => run(createInviteAction)}>
             {busy ? t.settings.creatingInvite : t.settings.createInvite}
           </Button>
-          <p className="px-1 text-sm text-muted">{t.settings.inviteHint}</p>
+          <p className="px-1 text-footnote text-muted">{t.settings.inviteHint}</p>
         </>
       )}
     </div>

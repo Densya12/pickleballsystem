@@ -132,7 +132,7 @@ export function WalkInForm({
           (picked ? (
             <div className="flex items-center justify-between gap-3 rounded-control bg-accent-faint px-3.5 py-2.5">
               <span className="min-w-0">
-                <span className="block text-sm text-muted">{t.live.pickedMember}</span>
+                <span className="block text-footnote text-muted">{t.live.pickedMember}</span>
                 <span className="font-medium [overflow-wrap:anywhere]">{picked.name}</span>
               </span>
               <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
@@ -173,7 +173,7 @@ export function WalkInForm({
                     ))}
                   </ListGroup>
                 ) : (
-                  <p className="text-sm text-muted">{t.live.noMatch}</p>
+                  <p className="text-footnote text-muted">{t.live.noMatch}</p>
                 ))}
             </div>
           ))}

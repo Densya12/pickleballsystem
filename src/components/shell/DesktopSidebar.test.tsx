@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("DesktopSidebar (D38)", () => {
+describe("DesktopSidebar (D39)", () => {
   it("is desktop only: hidden below 1024 px (lg:flex), not printed", () => {
     const { container } = renderSidebar();
     const aside = container.querySelector("aside")!;

@@ -57,10 +57,10 @@ export function ArchivedList({ rows, total }: { rows: PastRow[]; total: number }
             <CollapseRow key={row.id} data-archived-row={row.id} leaving={leaving.has(row.id)} className="pr-3">
               <Link
                 href={`/s/${row.id}`}
-                className="flex min-h-12 min-w-0 flex-1 flex-col py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+                className="flex min-h-13 min-w-0 flex-1 flex-col py-3 pl-4 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
               >
                 <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
-                <span className="text-sm text-muted">
+                <span className="text-footnote text-muted">
                   {row.line} · {row.trailing}
                 </span>
               </Link>
@@ -80,7 +80,7 @@ export function ArchivedList({ rows, total }: { rows: PastRow[]; total: number }
         <EmptyState>{t.archive.empty}</EmptyState>
       )}
       {archived.length < archivedCount && (
-        <p className="mx-1 text-sm text-muted" data-testid="archived-more">
+        <p className="mx-1 text-footnote text-muted" data-testid="archived-more">
           {t.archive.archivedMore(archived.length, archivedCount)}
         </p>
       )}

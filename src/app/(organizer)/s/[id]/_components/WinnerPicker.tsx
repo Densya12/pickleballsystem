@@ -36,7 +36,7 @@ export function WinnerPicker({ players, format, allowSkip, busy, onPick, onCance
         <p id={`${id}-q`} className="font-semibold">
           {t.live.whoWon}
         </p>
-        <p id={`${id}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-footnote text-muted">
           {t.live.whoWonHint}
         </p>
       </div>
@@ -50,7 +50,7 @@ export function WinnerPicker({ players, format, allowSkip, busy, onPick, onCance
             onClick={() => onPick(side.map((p) => p.id))}
             className="flex min-h-12 flex-col items-start justify-center rounded-control border border-quiet bg-surface px-3 py-2 text-left hover:bg-accent-faint focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
           >
-            <span className="text-xs text-muted">{index === 0 ? t.live.leftSide : t.live.rightSide}</span>
+            <span className="text-footnote text-muted">{index === 0 ? t.live.leftSide : t.live.rightSide}</span>
             <span className="font-semibold [overflow-wrap:anywhere]">{t.live.sideWon(side.map((p) => p.label))}</span>
           </button>
         ))}

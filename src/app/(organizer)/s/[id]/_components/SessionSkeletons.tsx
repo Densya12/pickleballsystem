@@ -94,8 +94,8 @@ export function CourtsSkeleton({ sessionName }: { sessionName?: string }) {
           <SkeletonCard key={i} padding="p-3.5" className="flex flex-col gap-2.5">
             {/* Centred, not baseline: two placeholder lines would add ~2px to the row. */}
             <div className="flex items-center justify-between gap-3">
-              <SkeletonLine size="lg" width={68} />
-              <SkeletonLine size="xs" width={96} />
+              <SkeletonLine size="headline" width={68} />
+              <SkeletonLine size="footnote" width={96} />
             </div>
             <SkeletonCourt />
             <div className="flex justify-end">
@@ -103,7 +103,7 @@ export function CourtsSkeleton({ sessionName }: { sessionName?: string }) {
             </div>
           </SkeletonCard>
         ))}
-        <p className="flex items-baseline gap-x-2.5 px-1.5 pt-1 text-sm">
+        <p className="flex items-baseline gap-x-2.5 px-1.5 pt-1 text-footnote">
           <span className="text-muted">{t.live.upNext}</span>
           <SkeletonLine size="inherit" width={170} />
         </p>
@@ -120,14 +120,14 @@ export function CourtsSkeleton({ sessionName }: { sessionName?: string }) {
 function NeutralRows({ count }: { count: number }) {
   return (
     <div className="flex flex-col gap-2">
-      <SkeletonLine size="sm" width={90} className="mx-1" />
+      <SkeletonLine size="footnote" width={90} className="mx-1" />
       <ListGroup className="skeleton-card">
         {Array.from({ length: count }, (_, i) => (
-          <li key={i} className="flex min-h-12 items-center gap-3 px-4 py-3">
+          <li key={i} className="flex min-h-13 items-center gap-3 px-4 py-3">
             <span className="min-w-0 flex-1">
               <SkeletonLine width={`${[62, 48, 70, 55, 66, 50][i % 6]}%`} />
             </span>
-            <SkeletonLine size="sm" width={64} />
+            <SkeletonLine size="footnote" width={64} />
           </li>
         ))}
       </ListGroup>
@@ -153,16 +153,16 @@ export function PaymentsSkeleton() {
       <div className="flex flex-col gap-5">
         <SkeletonCard>
           <div className="flex items-baseline gap-1.5">
-            <SkeletonLine size="3xl" width={140} />
-            <SkeletonLine size="sm" width={70} />
+            <SkeletonLine size="title1" width={140} />
+            <SkeletonLine size="footnote" width={70} />
           </div>
           <Skeleton height={6} rounded="full" className="mt-3 w-full" />
-          <SkeletonLine size="sm" width="78%" className="mt-2.5" />
+          <SkeletonLine size="footnote" width="78%" className="mt-2.5" />
         </SkeletonCard>
         <NeutralRows count={4} />
-        <div className="skeleton-card flex min-h-12 items-center justify-between rounded-group bg-surface px-4 py-3.5">
+        <div className="skeleton-card flex min-h-13 items-center justify-between rounded-group bg-surface px-4 py-3.5">
           <span className="font-medium">{t.payments.paid}</span>
-          <SkeletonLine size="sm" width={28} />
+          <SkeletonLine size="footnote" width={28} />
         </div>
       </div>
     </SessionTabSkeleton>
@@ -180,7 +180,7 @@ export function WalkInSkeleton() {
           <SkeletonField labelWidth={100} />
           <SkeletonField labelWidth={48} />
           <div className="flex flex-col gap-1.5">
-            <SkeletonLine size="sm" width={40} />
+            <SkeletonLine size="footnote" width={40} />
             <div className="flex flex-wrap gap-1.5">
               {[78, 104, 88, 80].map((w) => (
                 <Skeleton key={w} width={w} height={34} rounded="full" />
@@ -189,7 +189,7 @@ export function WalkInSkeleton() {
           </div>
         </SkeletonCard>
         <SkeletonCard className="flex flex-col gap-3">
-          <SkeletonLine size="sm" width={110} />
+          <SkeletonLine size="footnote" width={110} />
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center gap-3 py-2">
               <SkeletonCircle size={20} />
@@ -223,17 +223,17 @@ export function SessionQrSkeleton() {
         <SkeletonCard padding="p-5" className="flex flex-col items-center gap-3">
           <Skeleton rounded="control" className="aspect-square w-full max-w-64" />
           <div className="flex flex-col items-center">
-            <SkeletonLine size="sm" width={64} />
-            <SkeletonLine size="3xl" width={150} />
+            <SkeletonLine size="footnote" width={64} />
+            <SkeletonLine size="large-title" width={150} />
           </div>
         </SkeletonCard>
         <div className="flex flex-col gap-1 px-1">
           {[70, 55, 85].map((w) => (
-            <SkeletonLine key={w} size="sm" width={`${w}%`} />
+            <SkeletonLine key={w} size="footnote" width={`${w}%`} />
           ))}
         </div>
         <SkeletonCard rounded="group" padding="px-4 py-3">
-          <SkeletonLine size="sm" width={60} />
+          <SkeletonLine size="footnote" width={60} />
           <SkeletonLine width="80%" />
         </SkeletonCard>
       </SkeletonRegion>
@@ -253,9 +253,9 @@ export function GamesSkeleton() {
             {[0, 1, 2].map((i) => (
               <li key={i} className="flex items-center gap-3 px-4 py-3">
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <SkeletonLine size="sm" width="55%" />
+                  <SkeletonLine size="footnote" width="55%" />
                   <SkeletonLine width="80%" />
-                  <SkeletonLine size="sm" width="40%" />
+                  <SkeletonLine size="footnote" width="40%" />
                 </span>
                 <Skeleton width={76} height={36} rounded="full" />
               </li>
@@ -263,7 +263,7 @@ export function GamesSkeleton() {
           </ListGroup>
         </Section>
         <Section id="standings-loading" label={t.games.standingsTitle}>
-          <SkeletonLine size="sm" width="85%" className="mx-1 mb-2" />
+          <SkeletonLine size="footnote" width="85%" className="mx-1 mb-2" />
           <ListGroup className="skeleton-card">
             {[60, 48, 66, 52].map((w) => (
               <li key={w} className="flex items-center gap-3 px-4 py-3">

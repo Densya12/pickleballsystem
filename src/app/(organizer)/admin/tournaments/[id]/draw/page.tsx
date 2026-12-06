@@ -28,7 +28,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     top={<BackLink href={`/admin/tournaments/${id}`} label={state.name} />}>
     {draw ? <div className="flex flex-col gap-4">
       <Notice kind="success">{t.tournament.locked}</Notice>
-      <p className="text-sm font-semibold">{t.tournament.drawSummary(draw.fixtures.length, draw.pool_count * draw.qualifiers_per_pool)}</p>
+      <p className="text-footnote font-semibold">{t.tournament.drawSummary(draw.fixtures.length, draw.pool_count * draw.qualifiers_per_pool)}</p>
       <DrawView pools={draw.pools} fixtures={draw.fixtures} teams={teams} />
     </div> : <DrawEditor key={state.revision} id={id} revision={state.revision} teams={teams} />}
   </PageShell>;

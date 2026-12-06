@@ -120,8 +120,8 @@ export function CheckInForm({ code, payment, lastProfile = null }: { code: strin
       <Card className="flex flex-col gap-4">
         {remembered ? (
           <div className="flex flex-col">
-            <p className="text-sm text-muted">{t.player.rememberedAs}</p>
-            <p className="text-lg font-semibold [overflow-wrap:anywhere]">{remembered.name}</p>
+            <p className="text-footnote text-muted">{t.player.rememberedAs}</p>
+            <p className="text-headline font-semibold [overflow-wrap:anywhere]">{remembered.name}</p>
             <LevelBadge level={remembered.level} className="mt-0.5" />
           </div>
         ) : (
@@ -148,7 +148,7 @@ export function CheckInForm({ code, payment, lastProfile = null }: { code: strin
             </h2>
             <p className="font-semibold">{formatPeso(payment.fee)}</p>
           </div>
-          {payment.payFirst && <p className="text-sm font-medium text-warn">{t.player.payFirstNote}</p>}
+          {payment.payFirst && <p className="text-footnote font-medium text-warn">{t.player.payFirstNote}</p>}
           {cashAccepted && (
             <RadioGroup
               legend={t.player.paymentMethod}
@@ -171,7 +171,7 @@ export function CheckInForm({ code, payment, lastProfile = null }: { code: strin
               {payment.payTo.accountNumber ? (
                 <div className="flex items-center justify-between gap-3 rounded-control bg-info px-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="text-sm text-muted [overflow-wrap:anywhere]">
+                    <p className="text-footnote text-muted [overflow-wrap:anywhere]">
                       {payToName} · {t.player.sendTo(payment.payTo.accountName)}
                     </p>
                     <p className="font-medium tracking-[0.3px]">{formatAccountNumber(payment.payTo.accountNumber)}</p>
@@ -179,7 +179,7 @@ export function CheckInForm({ code, payment, lastProfile = null }: { code: strin
                   <CopyButton text={payment.payTo.accountNumber} label={t.player.copyNumber} />
                 </div>
               ) : (
-                <p className="text-sm text-muted">{t.player.noAccount(payToName, cashAccepted)}</p>
+                <p className="text-footnote text-muted">{t.player.noAccount(payToName, cashAccepted)}</p>
               )}
               <Input
                 label={t.player.reference}
@@ -192,7 +192,7 @@ export function CheckInForm({ code, payment, lastProfile = null }: { code: strin
               />
             </>
           ) : (
-            <p className="text-sm text-muted">{t.player.cashNote}</p>
+            <p className="text-footnote text-muted">{t.player.cashNote}</p>
           )}
         </section>
       )}
@@ -214,7 +214,7 @@ export function CheckInForm({ code, payment, lastProfile = null }: { code: strin
             {t.player.notMe(remembered.name)}
           </Button>
         )}
-        <p className="px-4 text-center text-xs text-muted">{t.player.privacy}</p>
+        <p className="px-4 text-center text-footnote text-muted">{t.player.privacy}</p>
       </div>
     </form>
   );

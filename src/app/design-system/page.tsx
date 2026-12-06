@@ -27,7 +27,7 @@ import {
   SkeletonLine,
   SkeletonRegion,
 } from "@/components/ui";
-import { BellIcon, PlusIcon, QrIcon } from "@/components/ui/icons";
+import { BellIcon, GearIcon, PlusIcon, QrIcon, UsersIcon } from "@/components/ui/icons";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { Wordmark } from "@/components/brand/Wordmark";
 
@@ -35,12 +35,24 @@ export const metadata: Metadata = {
   title: "Design System",
 };
 
-/** Developer reference for the v5 "Clean 2026" components (D19). Not linked from the app. */
+/** The v22 type roles (D48), largest first: class, size / line height, what it is for. */
+const TYPE_ROLES = [
+  ["text-large-title", "34 / 41 bold", "Page title"],
+  ["text-title1", "28 / 34 bold", "Stat values"],
+  ["text-title2", "22 / 28 bold", "Hero and card titles"],
+  ["text-title3", "20 / 25 semibold", "Content sections"],
+  ["text-headline", "17 / 22 semibold", "Emphasised rows, buttons"],
+  ["text-body", "17 / 22", "Rows, fields, main text"],
+  ["text-subhead", "15 / 20", "Row subtitles, status, segmented"],
+  ["text-footnote", "13 / 18", "Meta lines, section headers"],
+] as const;
+
+/** Developer reference for the v22 "Apple feel" foundations (D48) on the v5 colours (D19, D34). Not linked from the app. */
 export default function DesignSystemPage() {
   return (
     <PageShell
       top={<BackLink href="/" label="Home" />}
-      eyebrow="Ink & Lime · v5"
+      eyebrow="Ink & Lime · v22"
       title="Design System"
       footer={<Button fullWidth>Main button</Button>}
     >
@@ -66,7 +78,24 @@ export default function DesignSystemPage() {
           </Card>
         </Section>
 
-        <Section id="buttons" label="Buttons">
+        <Section id="type" label="Type scale" footer="Caption 11 is for tab bar labels only. Display sizes are for big tabular numbers.">
+          <ListGroup>
+            {TYPE_ROLES.map(([role, size, use]) => (
+              <li key={role} className="flex flex-col gap-0.5 px-4 py-3">
+                <span className={role}>{use}</span>
+                <span className="text-footnote text-muted">
+                  {role} · {size}
+                </span>
+              </li>
+            ))}
+            <li className="flex items-baseline gap-4 px-4 py-3 tabular-nums">
+              <span className="text-display-score">11</span>
+              <span className="text-footnote text-muted">text-display-score · 34 bold</span>
+            </li>
+          </ListGroup>
+        </Section>
+
+        <Section id="buttons" label="Buttons" footer="Every button is a capsule. The main button and md buttons may wrap; compact capsules keep one line.">
           <Card className="flex flex-wrap items-center gap-2">
             <Button size="pill">Ink pill</Button>
             <Button variant="lime" size="pill">
@@ -92,13 +121,28 @@ export default function DesignSystemPage() {
               <BellIcon className="size-4" />
             </IconButton>
           </Card>
+          <div className="mt-3 grid max-w-[360px] grid-cols-2 gap-2" data-testid="wrapping-buttons">
+            <Button variant="secondary" size="md">
+              Choose another match
+            </Button>
+            <Button variant="lime" size="md">
+              Send the final result
+            </Button>
+          </div>
         </Section>
 
-        <Section id="status" label="Status">
-          <Card className="flex flex-wrap gap-2">
-            {(["unpaid", "resting", "notReady", "toCheck", "paid", "playing", "live", "draft", "ended"] as const).map((kind) => (
-              <StatusChip key={kind} kind={kind} />
-            ))}
+        <Section id="status" label="Status" footer="A word every time; the colour only helps. Chips for open play, a dot and a word for lists and court cards.">
+          <Card className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-2">
+              {(["unpaid", "resting", "notReady", "toCheck", "paid", "playing", "live", "draft", "ended"] as const).map((kind) => (
+                <StatusChip key={kind} kind={kind} />
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-2" data-testid="status-dots">
+              {(["live", "ready", "finished", "free", "playing", "called", "draft"] as const).map((kind) => (
+                <StatusChip key={kind} kind={kind} look="dot" />
+              ))}
+            </div>
           </Card>
         </Section>
 
@@ -111,7 +155,7 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="lists" label="Grouped list">
+        <Section id="lists" label="Grouped list" footer="Rows are 52 px, 60 with a subtitle. The separator starts at the text, not under the icon.">
           <ListGroup>
             <ListRow href="/design-system">
               <RowText title="Club details" detail="Pasig Pickleball" />
@@ -119,8 +163,21 @@ export default function DesignSystemPage() {
             <ListRow trailing={<StatusChip kind="unpaid" />}>
               <RowText title="Mika Torres" detail="Must pay before being called" detailTone="warn" />
             </ListRow>
+            <ListRow trailing={<StatusChip kind="live" look="dot" />}>
+              <RowText title="Kapatid Cup 2026" detail="Dec 12 · 6 courts" />
+            </ListRow>
           </ListGroup>
-          <EmptyState>Nothing scheduled. Tap New session to plan one.</EmptyState>
+          <ListGroup className="mt-4" data-testid="icon-list">
+            <ListRow href="/design-system" icon={<UsersIcon />} value="32">
+              Teams
+            </ListRow>
+            <ListRow href="/design-system" icon={<GearIcon />} iconTone="ink" value="6 of 6">
+              Scorers
+            </ListRow>
+          </ListGroup>
+          <div className="mt-4">
+            <EmptyState>Nothing scheduled. Tap New session to plan one.</EmptyState>
+          </div>
         </Section>
 
         <Section id="forms" label="Forms">
@@ -163,14 +220,14 @@ export default function DesignSystemPage() {
               <SkeletonCircle size={26} />
               <span className="flex-1">
                 <SkeletonLine width="55%" />
-                <SkeletonLine size="sm" width="35%" />
+                <SkeletonLine size="footnote" width="35%" />
               </span>
               <Skeleton width={86} height={40} rounded="full" />
             </div>
             <SkeletonCard padding="p-3.5" className="flex flex-col gap-2.5">
               <div className="flex items-baseline justify-between">
-                <SkeletonLine size="lg" width={68} />
-                <SkeletonLine size="xs" width={96} />
+                <SkeletonLine size="headline" width={68} />
+                <SkeletonLine size="footnote" width={96} />
               </div>
               <SkeletonCourt />
             </SkeletonCard>

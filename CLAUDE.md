@@ -58,41 +58,82 @@ Kenji wants to learn how each change works. End every phase report with a sectio
 - One new concept used (e.g. RLS, SECURITY DEFINER, Suspense), explained simply.
 - One small exercise Kenji can try himself (a safe change to read or tweak locally).
 
-## UI rules (v5 "Clean 2026", D19)
+## UI rules (v22 "Apple feel", D48)
 
-Source of truth for the look: `docs/design/v5/`.
+Source of truth for the look: **`docs/design/v22-apple/`** (README + img; build plan in its
+PROPOSAL.md). Its rules win over older design folders. The colours are still v5's (Ink & Lime,
+`docs/design/v5/`). v22 is built in batches: v22-1 (foundations) is in; items marked *(v22-2)* come
+with the chrome batch, and until then today's `TopBar`, `TabBar` and `BottomSheet` stay.
 
-- Type: one scale, as tokens in `src/app/globals.css`. Inter for text: `text-body` 15px (body),
-  `text-sm` 13px (secondary lines, chips), `text-xs` 12px (captions, tab labels); `text-lg` 17,
-  `text-xl` 20. Space Grotesk (`font-display`) for titles: `text-2xl` 28, `text-3xl` 30. Display
-  sizes only for big numbers: `text-display-court` (court on You're up), `text-display-number`
-  (place in line). Tailwind's default sizes are switched off, so no other size exists; don't add
-  one-off `text-[..px]` sizes.
-- Buttons: compact buttons 36–40px tall with a 44×44 touch area (`touch-target`); the main button
-  50–54px, and only **one main button per screen**. Icon-only buttons are round, 36–40px, with an
-  `aria-label`.
-- Cards: radius 18–20px, no borders and no boxes inside boxes; separate rows with hairline dividers.
-- Navigation: floating pill tab bars: **Home · Members · Settings**, and inside a live session
-  **Courts · Queue · Payments · More** (More is a sheet). Sub-pages use the `BackLink` with the
-  parent's name, e.g. **"‹ Home"**.
-- Status words, one per state, everywhere (chip with words, never color alone): **Unpaid, Resting,
-  Not ready, To check, Paid, Received** (Taglish: Bayad muna, Pahinga, Hindi pa handa, I-check,
-  Bayad na, Natanggap).
-- Every icon is paired with words (icons are `aria-hidden`); never color alone for status.
-- Contrast: text ≥4.5:1; form-field borders and other UI boundaries ≥3:1 (`border-field`).
+- **Type:** one scale, as role tokens in `src/app/globals.css` (iOS Dynamic Type sizes, in rem):
+  - `text-large-title` 34 for page titles (PageShell only; a few full-bleed screens are listed in
+    `src/app/type-tokens.test.ts`);
+  - `text-title1` 28 (stats, totals), `text-title2` 22 (hero and card titles), `text-title3` 20
+    (content sections);
+  - `text-headline` 17 semibold (emphasised rows, button labels), `text-body` 17 (rows, fields,
+    main text);
+  - `text-subhead` 15 (row subtitles, status words, segmented controls, dense tables),
+    `text-footnote` 13 (meta lines, uppercase section headers, chips), `text-caption` 11 (tab bar
+    labels only, capped at 15 px);
+  - display sizes only for big tabular numbers: `text-display-score` 34, `text-display-scorer` 128,
+    `text-display-court` 64, `text-display-number` 88.
+
+  The font is the system stack (SF Pro on Apple, Inter elsewhere). Space Grotesk is for the
+  wordmark only (`font-wordmark`). Changing numbers use `tabular-nums`. Tailwind's default sizes are
+  switched off: no other size exists, no `text-[..px]`, no `font-display`; `type-tokens.test.ts`
+  fails on any of them.
+- **Buttons:** capsules (`rounded-button`). The main button is 50–54 px (`size="lg"`), lime or ink,
+  and **one per screen**. Compact capsules are 36–44 px with a 44×44 touch area (`touch-target`).
+  Icon-only buttons are round with an `aria-label` (44 glass circles *(v22-2)*). Labels may wrap;
+  nothing is cut or leaves the screen.
+- **Lists:** inset grouped lists (`ListGroup`, radius 22), rows 52 px (60 with a subtitle),
+  separators inset to the row's text, optional 30×30 icon squares (`ListRow icon`), trailing values
+  (`ListRow value`). `RowText`: title Body 17, subtitle Subhead 15. Settings-style headers
+  (`SectionLabel`, `section-label`) are 13 uppercase muted, with an optional footer (`Section
+  footer`). Cards are radius 22 (hero 26). No borders and no boxes inside boxes.
+- **Status:** one word per state, everywhere, never colour alone. Open play keeps its chips
+  (`StatusChip`): **Unpaid, Resting, Not ready, To check, Paid, Received** (Taglish: Bayad muna,
+  Pahinga, Hindi pa handa, I-check, Bayad na, Natanggap). Lists and court cards use a dot and a word
+  (`StatusChip look="dot"`): **Live, Ready, Finished, Free, Playing, Called**.
+- **Switches** are 51×31 (`Toggle`), live colour when on. **Segmented controls** are capsules: a
+  radio group for settings (`RadioGroup look="segmented"`); a `tablist` for views and filters
+  (`SegmentedTabs` *(v22-2)*).
+- **Navigation:** sub-pages use the `BackLink` naming the destination, e.g. **"‹ Home"**. Today's
+  floating tab bars stay (**Home · Members · Settings**; in a live session **Courts · Queue · [+] ·
+  Payments · More**, More is a sheet); they never leave the screen (tabs shrink, labels wrap).
+  *(v22-2 onwards:)* the nav bar is 52 px with a glass back pill and actions as glass circles in the
+  top corners, never in the tab bar; one floating glass tab bar per context (inside an event
+  **Overview · Courts · Arrivals · Standings · Setup**); Home has no tab bar and the avatar opens
+  Settings; the selected tab is ink on the `selected` fill with `aria-current="page"`.
+- **Glass** *(v22-2)*: the `glass` utility only on floating chrome (tab bars, back pill, toolbar
+  circles, bottom toolbar), never on data, forms or cards. It falls back to opaque without
+  `backdrop-filter` and with reduced transparency or more contrast. On glass, text is ink or
+  secondary, never muted, and no `text-tint` links.
+- **Sheets:** `BottomSheet` (native dialog, Escape closes, the × is always there). *(v22-2:)* the
+  medium detent floats (radius 36) and swipe down closes it.
+- **Swipe** is only ever a shortcut: every action has a visible button or ⋯ menu item. Tap only
+  otherwise.
+- Every icon is paired with words (icons are `aria-hidden`).
+- **Contrast:** text ≥4.5:1; form-field borders and other UI boundaries ≥3:1 (`border-field`).
+- **Fit:** every screen works at 360, 390 and 430 px, at 200 % text, in English and Taglish, light
+  and dark (`e2e/v22-foundations.spec.ts`, `e2e/support/layout.ts › checkMatrix`). Tables may scroll
+  sideways on purpose; nothing else does. Screenshots go to `test-results/`, never `docs/qa/img/`.
 - First loads show a skeleton, never a spinner: the page's `<Suspense>` fallback is the real shell
-  with `Skeleton*` blocks from `src/components/ui/Skeleton.tsx` mirroring the screen's layout (see
-  `src/components/skeletons/`). Refetches keep the current content.
-- Tap only: no swipe-only actions. Every action needs a visible button.
+  with `Skeleton*` blocks from `src/components/ui/Skeleton.tsx` (sizes named by role, e.g.
+  `size="footnote"`) mirroring the screen's layout (see `src/components/skeletons/`). Refetches keep
+  the current content.
 - Use the tokens in `src/app/globals.css` and the components in `src/components/ui/` before adding
   new ones. No extra UI libraries.
-- Dark theme (D34): every color comes from a token, which `[data-theme="dark"]` re-lights; no
+- Dark theme (D34): every colour comes from a token, which `[data-theme="dark"]` re-lights; no
   hard-coded hex in components. Surfaces dark on purpose (Live card, You're up, sign-in) use
   `bg-hero border-hero text-on-hero`, not `bg-primary` (light in dark mode). QR codes sit on `bg-qr`.
-- Responsive shell (D38): phones (< 640 px) never change. Organizer routes live in `src/app/(organizer)/`,
-  whose layout renders the desktop sidebar (>= 1024 px; tab bars are `lg:hidden`). Pick a `PageShell`
-  `width`: `readable` (forms, default), `wide` (lists), `narrow` (player, sign-in, guide, legal). Session
-  pages register with the sidebar via `useSidebarSession` / `<SidebarSession>`.
+  v22 adds `text-tint` (links), `border-separator` (list separators), `bg-selected` (selected tab or
+  sidebar item) and `bg-dot-quiet`.
+- Responsive shell (**D39**): phones (< 640 px) never change. Organizer routes live in
+  `src/app/(organizer)/`, whose layout renders the desktop sidebar (>= 1024 px; tab bars are
+  `lg:hidden`). Pick a `PageShell` `width`: `readable` (forms, default), `wide` (lists), `narrow`
+  (player, sign-in, guide, legal). Session pages register with the sidebar via `useSidebarSession` /
+  `<SidebarSession>`. *(v22-5:)* inside an event the sidebar shows only the event.
 
 ## Language (D20)
 

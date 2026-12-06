@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /*
- * "Ink & Lime" v5 ("Clean 2026", spec D19). Source of truth: docs/design/v5/.
+ * "Ink & Lime", v22 "Apple feel" (D48, amends D19 and D34). Source of truth:
+ * docs/design/v22-apple/ (the colours are still v5's, docs/design/v5/).
  *
  * Colors use Tailwind v4's per-utility namespaces so each token only creates
  * the utility it is meant for:
@@ -36,6 +37,8 @@
   --background-color-badge: #b45309;
   /* Warning dot (non-text). */
   --background-color-warn-dot: #d9822b;
+  /* v22 status dot for quiet states (Ready is live green; Finished, Draft, Resting are this). Next to its word. */
+  --background-color-dot-quiet: #9aa09c;
   --background-color-danger-soft: #fdeceb;
   /* Skeleton blocks (loading): quiet but visible. On the page (#F4F4F1) and inside white cards. */
   --background-color-skeleton: #e9e9e4;
@@ -69,8 +72,16 @@
   --text-color-warn: #8a4b08; /* 5.99:1 on warn, 6.79:1 on white */
   --text-color-danger: #b42318; /* 6.57:1 on white */
 
+  /* v22: text buttons and links ("See all", "Replace", "Fix"). 5.24:1 on white, 4.76:1 on page.
+     Never on glass (UD-5). */
+  --text-color-tint: #3f7a12;
+  /* v22: the selected tab capsule and the selected sidebar item (ink on it: 16.1:1 over white; 10.0:1 in dark over surface). */
+  --background-color-selected: rgb(17 20 18 / 0.07);
+
   /* Borders */
   --border-color-hairline: #eeeeea;
+  /* v22: inset list separators (start at the row's text, not under its icon). */
+  --border-color-separator: rgb(17 20 18 / 0.12);
   /* Form fields (text inputs, radios, chips, switch off): WCAG 1.4.11 needs >= 3:1.
      3.42:1 on white, 3.19:1 on info #F7F7F4, 3.11:1 on page, 3.02:1 on subtle.
      (#8C918D was 2.99:1 on #F7F7F4, so one step darker.) */
@@ -86,37 +97,70 @@
   /* Focus ring */
   --outline-color-focus: #111412;
 
-  /* Shape */
-  --radius-card: 20px;
-  --radius-group: 18px;
-  --radius-button: 16px;
+  /* Shape (v22): cards and grouped lists 22, hero 26, floating sheet 36, buttons are capsules,
+     icon squares in lists 8. Form fields keep 12. */
+  --radius-card: 22px;
+  --radius-group: 22px;
+  --radius-hero: 26px;
+  --radius-sheet: 36px;
+  --radius-button: 9999px;
   --radius-control: 12px;
+  --radius-icon: 8px;
   --shadow-float: 0 8px 24px rgba(17, 20, 18, 0.1);
   --shadow-chip: 0 1px 3px rgba(0, 0, 0, 0.18);
 
   /* Layout */
   --container-app: 430px;
 
-  /* Type (D19): one scale. Tailwind's default sizes are switched off, so any
-     size outside this list doesn't exist (no text-base, text-4xl, ...). */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Type (v22, D48): one scale, iOS Dynamic Type roles. Tailwind's default sizes are switched
+     off, so any size outside this list doesn't exist (no text-base, text-sm, text-4xl, ...);
+     src/app/type-tokens.test.ts checks it. Sizes are in rem, so the browser's text size scales
+     them. The system font: SF Pro on Apple devices (it switches to its Display cut at large
+     sizes by itself), Inter (next/font) elsewhere. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  /* Space Grotesk is for the wordmark only (UD-4). */
+  --font-wordmark: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --text-*: initial;
-  --text-xs: 0.75rem; /* 12px: captions, tab bar labels, badges */
-  --text-xs--line-height: 1rem;
-  --text-sm: 0.8125rem; /* 13px: secondary lines, chips, segmented controls */
-  --text-sm--line-height: 1.15rem;
-  --text-body: 0.9375rem; /* 15px: body, compact buttons */
-  --text-body--line-height: 1.4;
-  --text-lg: 1.0625rem; /* 17px: court and card titles, main button */
-  --text-lg--line-height: 1.35;
-  --text-xl: 1.25rem; /* 20px: section titles, card names */
-  --text-xl--line-height: 1.3;
-  --text-2xl: 1.75rem; /* 28px: page titles (Space Grotesk), stats */
-  --text-2xl--line-height: 1.15;
-  --text-3xl: 1.875rem; /* 30px: Home title, money totals, You're up name */
-  --text-3xl--line-height: 1.1;
-  /* Display: big numbers only. */
+  /* 34/41 bold: the page title (PageShell only). */
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 2.5625rem;
+  --text-large-title--font-weight: 700;
+  /* 28/34 bold: stat tile values, big totals. */
+  --text-title1: 1.75rem;
+  --text-title1--line-height: 2.125rem;
+  --text-title1--font-weight: 700;
+  /* 22/28 bold: hero and card titles. */
+  --text-title2: 1.375rem;
+  --text-title2--line-height: 1.75rem;
+  --text-title2--font-weight: 700;
+  /* 20/25 semibold: content section headers ("Recent sessions"), sheet stats. */
+  --text-title3: 1.25rem;
+  --text-title3--line-height: 1.5625rem;
+  --text-title3--font-weight: 600;
+  /* 17/22 semibold: emphasised rows, button labels. */
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.375rem;
+  --text-headline--font-weight: 600;
+  /* 17/22: rows, fields, main text (the body's size). No weight here: it inherits. */
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.375rem;
+  /* 15/20: row subtitles, status words, segmented controls, dense tables. */
+  --text-subhead: 0.9375rem;
+  --text-subhead--line-height: 1.25rem;
+  /* 13/18: meta lines, captions, settings-style section headers (uppercase). */
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  /* 11/13: tab bar labels only (components/nav). Capped at 15 px, as iOS caps its tab bar labels:
+     at 200 % text, five tabs on a 360 px phone would otherwise break their words letter by letter. */
+  --text-caption: min(0.6875rem, 15px);
+  --text-caption--line-height: min(0.8125rem, 18px);
+  /* Display: big tabular numbers only (add tabular-nums). */
+  --text-display-score: 2.125rem; /* 34px: court-card and board scores */
+  --text-display-score--line-height: 1;
+  --text-display-score--font-weight: 700;
+  --text-display-scorer: 8rem; /* 128px: the scorer's two buttons (v22-8) */
+  --text-display-scorer--line-height: 1;
+  --text-display-scorer--font-weight: 700;
   --text-display-court: 4rem; /* 64px: the court on You're up */
   --text-display-court--line-height: 1;
   --text-display-number: 5.5rem; /* 88px: place in line */
@@ -160,6 +204,7 @@
     --background-color-live: #7cc23e; /* 7.89:1 on surface */
     --background-color-badge: #e08a3c;
     --background-color-warn-dot: #d9822b;
+    --background-color-dot-quiet: #6e756f;
     --background-color-danger-soft: #3a1d1a;
     --background-color-skeleton: #202421;
     --background-color-skeleton-card: #262a27;
@@ -183,6 +228,9 @@
     --text-color-chevron: #6e756f;
 
     --border-color-hairline: #262a27;
+    --border-color-separator: rgb(236 238 234 / 0.13);
+    --text-color-tint: #c9f26b; /* 13.4:1 on surface, 14.8:1 on page */
+    --background-color-selected: rgb(236 238 234 / 0.14);
     --border-color-field: #727a74; /* 3.89:1 on surface, 4.29:1 on page, 3.56:1 on subtle */
     --border-color-quiet: #363b37;
     --border-color-tabbar: #2a2f2b;
@@ -254,18 +302,13 @@
   }
 }
 
-/* Large titles and big numbers. */
-@utility title-large {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl); /* 28px */
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  line-height: 1.15;
-}
-
+/* v22 settings-style section header: Footnote 13, uppercase, muted (4.53:1 on page). */
 @utility section-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-footnote);
+  line-height: var(--text-footnote--line-height);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--text-color-muted);
 }
 

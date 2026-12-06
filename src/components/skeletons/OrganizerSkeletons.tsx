@@ -36,10 +36,9 @@ export function HomeSkeleton() {
   const t = useT();
   return (
     <PageShell
-      top={<Wordmark className="text-xl" />}
+      top={<Wordmark className="text-title3" />}
       eyebrow={<SkeletonLine size="inherit" width={150} />}
       titleSkeleton="62%"
-      titleSize="xl"
       width="wide"
       tabBar={<MainTabBar current="home" />}
     >
@@ -66,7 +65,7 @@ export function HomeSkeleton() {
                 <li key={i} className="flex min-h-14 items-center gap-3 px-4 py-3">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <SkeletonLine width={`${[56, 58, 46][i]}%`} />
-                    <SkeletonLine size="sm" width="40%" />
+                    <SkeletonLine size="footnote" width="40%" />
                   </span>
                 </li>
               ))}
@@ -84,7 +83,6 @@ export function MembersSkeleton() {
   return (
     <PageShell
       title={t.members.title}
-      titleSize="xl"
       top={
         <>
           <span />
@@ -101,10 +99,10 @@ export function MembersSkeleton() {
         <SkeletonField labelWidth={52} />
         <ListGroup className="skeleton-card">
           {[60, 48, 66, 52, 58, 44].map((w, i) => (
-            <li key={i} className="flex min-h-12 items-center gap-3 px-4 py-3">
+            <li key={i} className="flex min-h-13 items-center gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col">
                 <SkeletonLine width={`${w}%`} />
-                <SkeletonLine size="sm" width="44%" />
+                <SkeletonLine size="footnote" width="44%" />
               </span>
               <ChevronRightIcon className="size-4 shrink-0 text-chevron" />
             </li>
@@ -124,7 +122,7 @@ export function MemberFormSkeleton({ edit }: { edit: boolean }) {
         <SkeletonCard className="flex flex-col gap-4">
           <SkeletonField labelWidth={48} />
           <div className="flex flex-col gap-1.5">
-            <SkeletonLine size="sm" width={40} />
+            <SkeletonLine size="footnote" width={40} />
             <div className="flex flex-wrap gap-1.5">
               {[78, 104, 88, 80].map((w) => (
                 <Skeleton key={w} width={w} height={34} rounded="full" />
@@ -132,7 +130,7 @@ export function MemberFormSkeleton({ edit }: { edit: boolean }) {
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <SkeletonLine size="sm" width={40} />
+            <SkeletonLine size="footnote" width={40} />
             <Skeleton height={42} className="w-full" />
           </div>
           <SkeletonField labelWidth={110} />
@@ -148,11 +146,11 @@ export function SettingsSkeleton() {
   const t = useT();
   const value = (width: number) => (
     <span className="max-w-[45%]">
-      <SkeletonLine size="sm" width={width} />
+      <SkeletonLine size="footnote" width={width} />
     </span>
   );
   return (
-    <PageShell title={t.settings.title} titleSize="xl" tabBar={<MainTabBar current="settings" />}>
+    <PageShell title={t.settings.title} tabBar={<MainTabBar current="settings" />}>
       <SkeletonRegion className="flex flex-col gap-6">
         <Section id="club-loading" label={t.settings.club}>
           <ListGroup className="skeleton-card">
@@ -175,12 +173,12 @@ export function SettingsSkeleton() {
             <li className="flex flex-col gap-2.5 px-4 py-3">
               <span>{t.appearance.title}</span>
               <ThemeSwitch />
-              <span className="text-sm text-muted">{t.appearance.systemHint}</span>
+              <span className="text-footnote text-muted">{t.appearance.systemHint}</span>
             </li>
             <li className="flex min-h-[72px] items-center gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col">
                 <SkeletonLine width="44%" />
-                <SkeletonLine size="sm" width="70%" />
+                <SkeletonLine size="footnote" width="70%" />
               </span>
               <Skeleton width={50} height={30} rounded="full" />
             </li>
@@ -233,34 +231,34 @@ export function NewSessionSkeleton() {
         </SkeletonCard>
         <SkeletonCard className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <SkeletonLine size="sm" width={50} />
+            <SkeletonLine size="footnote" width={50} />
             <div className="flex items-center justify-between">
               <SkeletonCircle size={44} />
-              <SkeletonLine size="xl" width={90} />
+              <SkeletonLine size="title3" width={90} />
               <SkeletonCircle size={44} />
             </div>
           </div>
           <div className="flex flex-col gap-2.5">
-            <SkeletonLine size="sm" width={120} />
+            <SkeletonLine size="footnote" width={120} />
             {[0, 1].map((i) => (
               <div key={i} className="flex flex-col gap-1.5">
-                <SkeletonLine size="sm" width={54} />
+                <SkeletonLine size="footnote" width={54} />
                 {segmented(i)}
               </div>
             ))}
           </div>
           <div className="flex flex-col gap-1.5">
-            <SkeletonLine size="sm" width={64} />
+            <SkeletonLine size="footnote" width={64} />
             {segmented("points")}
           </div>
           <div className="flex flex-col gap-1.5">
-            <SkeletonLine size="sm" width={100} />
+            <SkeletonLine size="footnote" width={100} />
             {[0, 1].map((i) => (
               <div key={i} className="flex items-center gap-3 py-2.5">
                 <SkeletonCircle size={20} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <SkeletonLine width="36%" />
-                  <SkeletonLine size="sm" width="62%" />
+                  <SkeletonLine size="footnote" width="62%" />
                 </span>
               </div>
             ))}
@@ -270,7 +268,7 @@ export function NewSessionSkeleton() {
           <div className="flex items-center gap-3">
             <span className="flex min-w-0 flex-1 flex-col">
               <SkeletonLine width="48%" />
-              <SkeletonLine size="sm" width="56%" />
+              <SkeletonLine size="footnote" width="56%" />
             </span>
             <Skeleton width={50} height={30} rounded="full" />
           </div>
@@ -294,7 +292,7 @@ export function GuideSkeleton() {
       <SkeletonRegion className="flex flex-col gap-5">
         {[0, 1, 2, 3].map((i) => (
           <SkeletonCard key={i} className="flex flex-col gap-2">
-            <SkeletonLine size="lg" width="46%" className="font-display" />
+            <SkeletonLine size="headline" width="46%" className="" />
             {[92, 80, 86].map((w) => (
               <SkeletonLine key={w} width={`${w}%`} />
             ))}
@@ -309,7 +307,7 @@ export function GuideSkeleton() {
 export function AdminSkeleton() {
   const t = useT();
   return (
-    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.admin.title} titleSize="xl">
+    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.admin.title}>
       <SkeletonRegion className="flex flex-col gap-6">
         <Section id="new-link-loading" label={t.admin.newLinkTitle}>
           <SkeletonCard className="flex flex-col gap-4">
@@ -323,7 +321,7 @@ export function AdminSkeleton() {
               {[62, 48, 56].map((w) => (
                 <li key={w} className="flex flex-col gap-1.5 px-4 py-3">
                   <SkeletonLine width={`${w}%`} />
-                  <SkeletonLine size="sm" width="40%" />
+                  <SkeletonLine size="footnote" width="40%" />
                 </li>
               ))}
             </ListGroup>
@@ -338,14 +336,14 @@ export function AdminSkeleton() {
 export function ArchivedSessionsSkeleton() {
   const t = useT();
   return (
-    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.archive.pageTitle} titleSize="xl">
+    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.archive.pageTitle}>
       <SkeletonRegion>
         <ListGroup className="skeleton-card">
           {[58, 46, 64].map((w) => (
             <li key={w} className="flex items-center gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <SkeletonLine width={`${w}%`} />
-                <SkeletonLine size="sm" width="70%" />
+                <SkeletonLine size="footnote" width="70%" />
               </span>
               <Skeleton width={84} height={44} rounded="full" />
             </li>

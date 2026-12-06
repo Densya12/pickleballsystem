@@ -15,10 +15,10 @@ export function StartStatusScreen({ status, withTitle = false }: { status: Exclu
   return (
     <div className="flex flex-col gap-4" data-start-status={status}>
       {/* The page's own title is the status's; shown here only when it replaces Continue on a valid link's page. */}
-      {withTitle && <h2 className="font-display text-2xl font-semibold [overflow-wrap:anywhere]">{title}</h2>}
+      {withTitle && <h2 className="text-title1 font-semibold [overflow-wrap:anywhere]">{title}</h2>}
       <Card className="flex flex-col gap-2">
         <p className="text-body text-secondary">{body}</p>
-        {!already && <p className="text-sm text-muted">{t.start.askNewLink}</p>}
+        {!already && <p className="text-footnote text-muted">{t.start.askNewLink}</p>}
       </Card>
       <Button href="/" variant={already ? "primary" : "secondary"} size="lg" fullWidth>
         {already ? t.start.goHome : t.start.backHome}

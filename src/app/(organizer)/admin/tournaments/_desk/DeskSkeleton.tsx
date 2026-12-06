@@ -39,7 +39,7 @@ export function DeskSkeleton() {
       <SkeletonRegion className="grid gap-4 lg:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
           <SkeletonCard key={i} className="flex flex-col gap-3">
-            <SkeletonLine size="lg" width={96} />
+            <SkeletonLine size="headline" width={96} />
             <SkeletonLine width="70%" />
             <SkeletonLine width="45%" />
           </SkeletonCard>

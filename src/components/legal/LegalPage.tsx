@@ -36,18 +36,18 @@ async function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
       top={
         <>
           <BackLink href="/login" label={t.auth.pageTitle} />
-          <Wordmark className="text-xl" />
+          <Wordmark className="text-title3" />
         </>
       }
       eyebrow={t.legal.draftLine}
       title={kind === "terms" ? t.legal.termsTitle : t.legal.privacyTitle}
     >
       <div className="flex flex-col gap-3">
-        {t.legal.englishNote.show && <p className="px-1 text-sm text-muted">{t.legal.englishNote.text}</p>}
+        {t.legal.englishNote.show && <p className="px-1 text-footnote text-muted">{t.legal.englishNote.text}</p>}
         <Card className="flex flex-col gap-5">
           {sections.map((section) => (
             <section key={section.title} className="flex flex-col gap-2">
-              <h2 className="text-lg">{section.title}</h2>
+              <h2 className="text-headline">{section.title}</h2>
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="text-secondary">
                   {paragraph}
@@ -57,7 +57,7 @@ async function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
           ))}
         </Card>
         {contact && (
-          <p className="px-1 text-sm text-secondary" data-legal-contact="">
+          <p className="px-1 text-footnote text-secondary" data-legal-contact="">
             {t.legal.contact(contact)}
           </p>
         )}

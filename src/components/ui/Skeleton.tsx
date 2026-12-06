@@ -60,16 +60,19 @@ export function Skeleton({
   );
 }
 
+/** v22 type roles (D48): a skeleton line takes the line box of the text it stands for. */
 const lineSizes = {
-  xs: "text-xs",
-  sm: "text-sm",
+  footnote: "text-footnote",
+  subhead: "text-subhead",
   body: "text-body",
-  lg: "text-lg",
-  xl: "text-xl",
-  "2xl": "text-2xl",
-  "3xl": "text-3xl",
-  "display-court": "font-display text-display-court",
-  "display-number": "font-display text-display-number",
+  headline: "text-headline",
+  title3: "text-title3",
+  title2: "text-title2",
+  title1: "text-title1",
+  "large-title": "text-large-title",
+  "display-score": "text-display-score",
+  "display-court": "text-display-court",
+  "display-number": "text-display-number",
   /** Inherit the font size and line height (e.g. inside a title). */
   inherit: "",
 } as const;
@@ -136,7 +139,7 @@ export function SkeletonCard({
 export function SkeletonField({ labelWidth = 96, className }: { labelWidth?: Size; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <SkeletonLine size="sm" width={labelWidth} />
+      <SkeletonLine size="footnote" width={labelWidth} />
       <Skeleton height={46} className="w-full" />
     </div>
   );

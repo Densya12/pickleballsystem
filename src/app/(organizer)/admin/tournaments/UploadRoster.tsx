@@ -78,24 +78,24 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved }: { tourn
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{m.uploadHelp}</p>
+      <p className="text-footnote text-muted">{m.uploadHelp}</p>
       <Input label={u.file} type="file" accept=".xlsx,.csv,.docx,.pdf" hint={u.limits} onChange={(e) => choose(e.target.files?.[0] ?? null)} />
-      <p className="text-xs text-muted">{u.privacy}</p>
-      {file && sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" download={file.name.toLowerCase().endsWith(".pdf") ? undefined : file.name} className="min-h-11 break-all py-2 text-sm underline">{u.original}: {file.name}</a>}
-      {reading && <p role="status" className="text-sm font-medium text-secondary">{m.reading}</p>}
+      <p className="text-footnote text-muted">{u.privacy}</p>
+      {file && sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" download={file.name.toLowerCase().endsWith(".pdf") ? undefined : file.name} className="min-h-11 break-all py-2 text-footnote underline">{u.original}: {file.name}</a>}
+      {reading && <p role="status" className="text-footnote font-medium text-secondary">{m.reading}</p>}
       {error && <Notice kind="error">{error}</Notice>}
       {(error === t.stale || error === t.locked) && <Button variant="outline" onClick={() => router.refresh()}>{t.reload}</Button>}
 
       {found && found.grids.length > 0 && (
         <section aria-label={m.columnsTitle} className="flex flex-col gap-4 rounded-group bg-surface p-4">
           <div className="flex flex-col gap-1">
-            <h3 className="font-display text-xl">{m.columnsTitle}</h3>
-            <p className="text-sm text-muted">{m.columnsHint}</p>
+            <h3 className="text-title3">{m.columnsTitle}</h3>
+            <p className="text-footnote text-muted">{m.columnsHint}</p>
           </div>
           {found.grids.map((grid, i) => (
             <MappingFields key={i} grid={grid} mapping={mappings[i]} detected={detected[i] ?? null} title={found.grids.length > 1 ? u.source(grid.source) || m.theList : null} onChange={(next) => remap(i, next)} />
           ))}
-          {found.loose.length > 0 && <p className="text-sm text-secondary">{m.looseText(found.loose.length)}</p>}
+          {found.loose.length > 0 && <p className="text-footnote text-secondary">{m.looseText(found.loose.length)}</p>}
           {mappingError && <Notice kind="error">{mappingError}</Notice>}
           <Button variant="outline" size="md" className="self-start" onClick={showPreview}>{m.previewTeams}</Button>
         </section>
@@ -131,13 +131,13 @@ function MappingFields({ grid, mapping, detected, title, onChange }: { grid: Gri
         onCheckedChange={(on) => onChange(withHeader(grid, mapping, on, detected))} />
       {/* When no headings were found, show the row in question so the organizer sees what would become a team. */}
       {detected === null && first !== null && (
-        <p className="text-sm text-secondary [overflow-wrap:anywhere]">
+        <p className="text-footnote text-secondary [overflow-wrap:anywhere]">
           {mapping.header === null ? m.firstRowTeam(first + 1, firstValues) : m.firstRowHeadings(first + 1, firstValues)}
         </p>
       )}
-      {mapping.header === null && <p className="text-sm text-secondary">{m.noHeader}</p>}
+      {mapping.header === null && <p className="text-footnote text-secondary">{m.noHeader}</p>}
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-secondary">{m.rowIs}</legend>
+        <legend className="mb-1 text-footnote font-medium text-secondary">{m.rowIs}</legend>
         {(["teams", "players"] as Layout[]).map((layout) => (
           <label key={layout} className="flex min-h-11 items-center gap-3">
             <input type="radio" name={`${id}-layout`} className="size-5 shrink-0 accent-ink" checked={mapping.layout === layout}
@@ -147,7 +147,7 @@ function MappingFields({ grid, mapping, detected, title, onChange }: { grid: Gri
         ))}
       </fieldset>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-team`} className="text-sm font-medium text-secondary">{m.teamColumn}</label>
+        <label htmlFor={`${id}-team`} className="text-footnote font-medium text-secondary">{m.teamColumn}</label>
         <select id={`${id}-team`} className={select} value={mapping.team ?? ""} onChange={(e) => {
           const team = e.target.value === "" ? null : Number(e.target.value);
           onChange({ ...mapping, team, players: mapping.players.filter((p) => p !== team), layout: team === null ? "teams" : mapping.layout });
@@ -157,7 +157,7 @@ function MappingFields({ grid, mapping, detected, title, onChange }: { grid: Gri
         </select>
       </div>
       <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium text-secondary">{mapping.layout === "players" ? m.nameColumns : m.playerColumns}</legend>
+        <legend className="mb-1 text-footnote font-medium text-secondary">{mapping.layout === "players" ? m.nameColumns : m.playerColumns}</legend>
         {cols.filter((c) => c.index !== mapping.team).map((c) => (
           <label key={c.index} className="flex min-h-11 items-center gap-3 [overflow-wrap:anywhere]">
             <input type="checkbox" className="size-5 shrink-0 accent-ink" checked={mapping.players.includes(c.index)} onChange={(e) => togglePlayer(c.index, e.target.checked)} />
@@ -165,7 +165,7 @@ function MappingFields({ grid, mapping, detected, title, onChange }: { grid: Gri
           </label>
         ))}
       </fieldset>
-      {unused.length > 0 && <p className="text-sm text-muted">{m.notUsed(unused)}</p>}
+      {unused.length > 0 && <p className="text-footnote text-muted">{m.notUsed(unused)}</p>}
     </div>
   );
 }

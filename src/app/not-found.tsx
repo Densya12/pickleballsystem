@@ -20,7 +20,7 @@ export default function NotFound() {
 async function Content() {
   const t = await getT();
   return (
-    <PageShell title={t.system.notFoundTitle} titleSize="xl" subtitle={t.system.notFoundBody} footer={<Button href="/" fullWidth>{t.system.goHome}</Button>}>
+    <PageShell title={t.system.notFoundTitle} subtitle={t.system.notFoundBody} footer={<Button href="/" fullWidth>{t.system.goHome}</Button>}>
       {null}
     </PageShell>
   );

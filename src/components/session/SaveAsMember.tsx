@@ -39,7 +39,7 @@ export function SaveAsMember({ sessionId, playerId, playerName, isMember, compac
 
   if (isMember || state.kind === "saved") {
     return (
-      <p className="inline-flex items-center gap-1 text-sm font-medium text-success">
+      <p className="inline-flex items-center gap-1 text-footnote font-medium text-success">
         <CheckIcon className="size-4 shrink-0" />
         {t.members.isMember}
       </p>
@@ -51,7 +51,7 @@ export function SaveAsMember({ sessionId, playerId, playerName, isMember, compac
       {error && <Notice kind="error">{error}</Notice>}
       {state.kind === "exists" ? (
         <div role="group" aria-label={t.members.existsGroup(state.member.name)} className="flex flex-col gap-2 rounded-control bg-info p-3">
-          <p className="text-sm font-medium">{t.members.existsQuestion(state.member.name, playerName)}</p>
+          <p className="text-footnote font-medium">{t.members.existsQuestion(state.member.name, playerName)}</p>
           <Button size="md" fullWidth disabled={busy} onClick={() => save({ linkTo: state.member.id })}>
             {t.members.link}
           </Button>

@@ -15,7 +15,7 @@ export function SelectField({ label, value, onChange, children, disabled = false
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-secondary">{label}</label>
+      <label htmlFor={id} className="text-footnote font-medium text-secondary">{label}</label>
       <select id={id} disabled={disabled} className={selectClass} value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
     </div>
   );
@@ -66,7 +66,7 @@ export function RulesForm({ rules, locked, onChange, event = null, perPool = nul
 
   return (
     <div className="flex flex-col gap-4 rounded-group bg-surface p-4">
-      <p className="text-sm text-muted">{d.subset} {d.tieHint}</p>
+      <p className="text-footnote text-muted">{d.subset} {d.tieHint}</p>
       <Button variant="outline" size="md" className="self-start" onClick={() => onChange(structuredClone(PRESET))}>{d.reset}</Button>
       <div className="grid gap-3 sm:grid-cols-2">
         {/* T8 batch 2: up to 7 slots, one per tiebreaker; a key chosen in another slot isn't offered again. */}
@@ -108,11 +108,11 @@ export function RulesForm({ rules, locked, onChange, event = null, perPool = nul
         onValueChange={(v) => onChange({ ...rules, knockout_draw: v })}
         options={[{ value: "fixed", label: d.fixed }, { value: "each_round", label: d.each_round }]}
       />
-      <p className="text-sm text-muted">{d.lockedShape} {d.unequal}</p>
+      <p className="text-footnote text-muted">{d.lockedShape} {d.unequal}</p>
       <details className="rounded-control">
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{d.stages}</summary>
         <div className="flex flex-col gap-3 pt-2">
-          <p className="text-sm text-muted">{d.snapshot}</p>
+          <p className="text-footnote text-muted">{d.snapshot}</p>
           {event && <Button variant="outline" size="md" className="self-start" onClick={copyEvent}>{d.copyEvent}</Button>}
           <SelectField label={d.stage} value={stage} onChange={setStage}>{Object.entries(d.labels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SelectField>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -134,7 +134,7 @@ export function RulesForm({ rules, locked, onChange, event = null, perPool = nul
           />
           <Button variant="outline" size="md" className="self-start" onClick={addStage}>{d.addStage}</Button>
           {Object.entries(rules.stages).map(([k, r]) => (
-            <div key={k} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div key={k} className="flex flex-wrap items-center justify-between gap-2 text-footnote">
               <span>
                 {d.labels[k as keyof typeof d.labels]}: {r.points} · {r.margin} · {r.games} · {d[r.format]}
                 {r.confirm_end && <> · {g.askEnd}</>}

@@ -33,7 +33,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 
   if (status === "valid" && preview?.already_staff) {
     return (
-      <PageShell width="narrow" title={t.club.inviteAlready(preview.club_name)} titleSize="xl" footer={<Button href="/" fullWidth>{t.club.inviteGoHome}</Button>}>
+      <PageShell width="narrow" title={t.club.inviteAlready(preview.club_name)} footer={<Button href="/" fullWidth>{t.club.inviteGoHome}</Button>}>
         {null}
       </PageShell>
     );
@@ -41,7 +41,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 
   if (status === "valid" && preview) {
     return (
-      <PageShell width="narrow" title={t.club.inviteJoinTitle(preview.club_name)} titleSize="xl" footer={<JoinForm token={token} />}>
+      <PageShell width="narrow" title={t.club.inviteJoinTitle(preview.club_name)} footer={<JoinForm token={token} />}>
         <Card>
           <p>{t.club.inviteJoinBody}</p>
         </Card>
@@ -52,7 +52,6 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
   return (
     <PageShell width="narrow"
       title={t.club.inviteUnusable}
-      titleSize="xl"
       footer={
         <Button href="/" variant="secondary" fullWidth>
           {t.system.backHome}

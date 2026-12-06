@@ -100,8 +100,8 @@ export function TournamentBoard({ code, initial, tv = false, link, qr }: { code:
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 bg-page p-4 text-body text-ink [overflow-wrap:anywhere]">
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-display text-2xl">{board?.event.name ?? p.title}</h1>
-          {board?.event.date && <p className="text-sm text-muted">{board.event.date}</p>}
+          <h1 className="text-title1">{board?.event.name ?? p.title}</h1>
+          {board?.event.date && <p className="text-footnote text-muted">{board.event.date}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
       </header>
@@ -111,7 +111,7 @@ export function TournamentBoard({ code, initial, tv = false, link, qr }: { code:
         <div role="group" aria-label={p.title} className="flex gap-1 self-start rounded-full bg-chip p-1">
           {VIEWS.map(v => (
             <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)}
-              className={cn('touch-target min-h-9 rounded-full px-4 text-sm font-medium focus-visible:outline-3 focus-visible:outline-focus', v === view ? 'bg-surface text-ink shadow-sm' : 'text-secondary')}>
+              className={cn('touch-target min-h-9 rounded-full px-4 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-focus', v === view ? 'bg-surface text-ink shadow-sm' : 'text-secondary')}>
               {p[v]}
             </button>
           ))}
@@ -127,13 +127,13 @@ export function TournamentBoard({ code, initial, tv = false, link, qr }: { code:
 
 function Unavailable() {
   const p = useT().publicBoard;
-  return <section className="rounded-card bg-surface p-4"><h2 className="font-display text-2xl">{p.unavailable}</h2><p>{p.unavailableHint}</p></section>;
+  return <section className="rounded-card bg-surface p-4"><h2 className="text-title1">{p.unavailable}</h2><p>{p.unavailableHint}</p></section>;
 }
 function Champion({ board, tv = false }: { board: PublicBoard; tv?: boolean }) {
   const p = useT().publicBoard;
   const { name } = useNames(board);
   if (!board.champion) return null;
-  return <p className={cn('bg-hero font-display text-on-hero', tv ? 'rounded-full px-5 py-1 text-xl' : 'rounded-card px-4 py-3 text-xl')}>{p.champion(name(board.champion))}</p>;
+  return <p className={cn('bg-hero text-on-hero', tv ? 'rounded-full px-5 py-1 text-title3' : 'rounded-card px-4 py-3 text-title3')}>{p.champion(name(board.champion))}</p>;
 }
 
 /** PD-13: "● Live · updated 7:45 PM"; a tap shows how updates work, the last check and Check now. */
@@ -147,12 +147,12 @@ function LiveStatus({ code, delayed, checkedAt, refresh, tv = false }: { code: s
     <div className="flex flex-col gap-2">
       <button type="button" aria-expanded={open} aria-label={`${text}. ${p.statusDetails}`} onClick={() => setOpen(!open)}
         className={cn('touch-target flex items-center gap-2 self-start rounded-full font-medium focus-visible:outline-3 focus-visible:outline-focus',
-          delayed ? 'bg-danger-soft px-3 py-1.5 text-danger' : 'text-secondary', tv ? 'text-xl' : 'text-sm')}>
+          delayed ? 'bg-danger-soft px-3 py-1.5 text-danger' : 'text-secondary', tv ? 'text-title3' : 'text-footnote')}>
         <span aria-hidden className={cn('size-2 shrink-0 rounded-full', delayed ? 'bg-warn-dot' : time ? 'bg-live' : 'bg-switch-off')} />
         <span role="status">{text}</span>
       </button>
       {open && (
-        <div className="flex flex-col gap-2 rounded-card bg-surface p-3 text-sm">
+        <div className="flex flex-col gap-2 rounded-card bg-surface p-3 text-footnote">
           <p>{p.polling}</p>
           <p>{p.checked}: {checkedAt ? new Date(checkedAt).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila' }) : '–'}</p>
           <div className="flex flex-wrap gap-2">
@@ -240,15 +240,15 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr }: { code:
   const viewName: Record<TvView, string> = { courts: p.courts, pools: p.pools, qr: p.follow, bracket: p.bracket };
 
   return (
-    <main className="flex flex-col overflow-hidden bg-page px-8 py-6 text-xl text-ink [overflow-wrap:anywhere]" data-slide={slide?.view ?? 'none'}
+    <main className="flex flex-col overflow-hidden bg-page px-8 py-6 text-title3 text-ink [overflow-wrap:anywhere]" data-slide={slide?.view ?? 'none'}
       style={{ zoom, height: `calc(100dvh / ${zoom})` }}>
       <header className="mb-4 flex shrink-0 items-center justify-between gap-8">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <h1 className="font-display text-3xl">{board?.event.name ?? p.title}</h1>
+            <h1 className="text-large-title">{board?.event.name ?? p.title}</h1>
             {board && <Champion board={board} tv />}
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 text-lg text-secondary">
+          <div className="flex flex-wrap items-center gap-x-3 text-headline text-secondary">
             <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tv />
             {board && <><span aria-hidden>·</span><StageLine board={board} /></>}
             {/* A retained champion never hides a pending qualification review (T5). */}
@@ -295,10 +295,10 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr }: { code:
         <ThemeToggle />
         <LanguageSwitch />
         <Button size="md" variant="ghost" href={`/t/${code}`}>{p.phone}</Button>
-        {fullError && <p className="w-full text-right text-sm text-danger">{p.fullscreenError}</p>}
+        {fullError && <p className="w-full text-right text-footnote text-danger">{p.fullscreenError}</p>}
       </div>
 
-      <footer className="mt-4 flex shrink-0 items-center justify-between gap-6 text-lg text-secondary">
+      <footer className="mt-4 flex shrink-0 items-center justify-between gap-6 text-headline text-secondary">
         <p className="min-w-0 flex-1 truncate">{board && <FooterLine board={board} view={slide?.view} />}</p>
         {slides.length > 1 && (
           <div className="flex shrink-0 items-center gap-4">

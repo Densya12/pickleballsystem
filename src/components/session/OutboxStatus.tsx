@@ -18,13 +18,13 @@ export function OutboxStatus({ online, pending, failed, onDiscard }: Props) {
   return (
     <>
       {!online && (
-        <div role="status" className="flex items-center gap-2 rounded-control bg-warn px-3.5 py-2.5 text-sm font-semibold text-warn">
+        <div role="status" className="flex items-center gap-2 rounded-control bg-warn px-3.5 py-2.5 text-footnote font-semibold text-warn">
           <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warn-dot" />
           {t.live.offline}
         </div>
       )}
       {failed && (
-        <div role="alert" className="flex flex-col gap-2 rounded-control bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">
+        <div role="alert" className="flex flex-col gap-2 rounded-control bg-danger-soft px-3.5 py-2.5 text-footnote font-medium text-danger">
           <span className="flex items-start gap-2">
             <AlertIcon className="mt-px size-4 shrink-0" />
             {t.live.failedAction(failed.item.label, failed.message)}
@@ -35,7 +35,7 @@ export function OutboxStatus({ online, pending, failed, onDiscard }: Props) {
         </div>
       )}
       {pending.length > 0 && (
-        <section aria-label={t.live.waitingForSignal(pending.length).replace(/\s*\(\d+\)$/, "")} className="rounded-control bg-surface px-3.5 py-2.5 text-sm">
+        <section aria-label={t.live.waitingForSignal(pending.length).replace(/\s*\(\d+\)$/, "")} className="rounded-control bg-surface px-3.5 py-2.5 text-footnote">
           <p className="flex items-center gap-2 font-semibold">
             <ClockIcon className="size-4" />
             {t.live.waitingForSignal(pending.length)}

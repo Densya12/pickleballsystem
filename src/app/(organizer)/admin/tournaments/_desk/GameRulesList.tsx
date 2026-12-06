@@ -41,7 +41,7 @@ export function GameRulesList({ id, base, value, onChange, error }: { id: string
   return (
     <section aria-labelledby={`${id}-label`} className="flex flex-col">
       <SectionLabel id={`${id}-label`}>{g.title}</SectionLabel>
-      <p className="mx-1 mb-2 text-sm text-muted">{g.hint}</p>
+      <p className="mx-1 mb-2 text-footnote text-muted">{g.hint}</p>
       <ListGroup>
         {games.map((n) => {
           const rule = value.find((r) => r.game === n);
@@ -57,7 +57,7 @@ export function GameRulesList({ id, base, value, onChange, error }: { id: string
           </ListRow>
         ))}
       </ListGroup>
-      {error && <p data-form-error tabIndex={-1} role="alert" className="mx-1 mt-2 text-sm text-danger">{error}</p>}
+      {error && <p data-form-error tabIndex={-1} role="alert" className="mx-1 mt-2 text-footnote text-danger">{error}</p>}
       {count > 1 && !last?.name && (
         <Button variant="outline" size="sm" className="mt-3 self-start whitespace-normal" onClick={() => onChange(withGameRule(value, { ...last, game: count, name: g.decidingName }))}>
           {g.decidingShortcut(count)}

@@ -49,8 +49,8 @@ export function PaymentsView({ session, players }: Props) {
     <div className="flex flex-col gap-5">
       <div className="rounded-card bg-surface p-4">
         <p className="flex items-baseline gap-1.5">
-          <span className="font-display text-3xl leading-none font-semibold">{formatPeso(summary.confirmedTotal)}</span>
-          <span className="text-sm text-muted">{t.payments.ofTotal(formatPeso(summary.expectedTotal))}</span>
+          <span className="text-title1 leading-none font-semibold">{formatPeso(summary.confirmedTotal)}</span>
+          <span className="text-footnote text-muted">{t.payments.ofTotal(formatPeso(summary.expectedTotal))}</span>
         </p>
         <div
           role="img"
@@ -60,7 +60,7 @@ export function PaymentsView({ session, players }: Props) {
           <div className="bg-live" style={{ width: `${paidShare}%` }} />
           <div className="bg-accent" style={{ width: `${checkShare}%` }} />
         </div>
-        <p className="mt-2.5 text-sm text-muted" data-testid="payment-counts">
+        <p className="mt-2.5 text-footnote text-muted" data-testid="payment-counts">
           {t.payments.summaryLine(summary.confirmed.length, summary.pending.length, summary.unpaid.length, formatPeso(session.fee))}
         </p>
       </div>
@@ -80,7 +80,7 @@ export function PaymentsView({ session, players }: Props) {
                   <span className="font-medium [overflow-wrap:anywhere]">{player.name}</span>
                   {player.referenceDigits && <Reference name={player.name} digits={player.referenceDigits} />}
                   {duplicates.has(player.id) && (
-                    <span className="flex items-start gap-1 text-sm font-medium text-warn">
+                    <span className="flex items-start gap-1 text-footnote font-medium text-warn">
                       <AlertIcon className="mt-0.5 size-3.5 shrink-0" />
                       {t.payments.sameRef(duplicates.get(player.id)!.join(", "))}
                     </span>
@@ -98,7 +98,7 @@ export function PaymentsView({ session, players }: Props) {
               </li>
             ))}
           </ListGroup>
-          <p className="mx-1 mt-2 text-xs text-muted">{t.payments.checkHint(methodApp(t, session.payTo))}</p>
+          <p className="mx-1 mt-2 text-footnote text-muted">{t.payments.checkHint(methodApp(t, session.payTo))}</p>
         </Section>
       )}
 
@@ -109,7 +109,7 @@ export function PaymentsView({ session, players }: Props) {
               <li key={player.id} role="group" aria-label={player.name} className="flex items-center gap-2 px-4 py-3">
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium [overflow-wrap:anywhere]">{player.name}</span>
-                  <span className={cn("text-sm", session.payFirst && session.status !== "ended" ? "text-warn" : "text-muted")}>
+                  <span className={cn("text-footnote", session.payFirst && session.status !== "ended" ? "text-warn" : "text-muted")}>
                     {player.method === "cash"
                       ? t.payments.payingCash
                       : session.payFirst && session.status !== "ended"
@@ -155,7 +155,7 @@ function Reference({ name, digits }: { name: string; digits: string }) {
       aria-expanded={shown}
       aria-label={shown ? t.payments.hideRef(name) : t.payments.showRef(name)}
       onClick={() => setShown((v) => !v)}
-      className="touch-target self-start text-sm text-muted tabular-nums underline-offset-2 hover:underline"
+      className="touch-target self-start text-footnote text-muted tabular-nums underline-offset-2 hover:underline"
     >
       {t.payments.ref(shown ? digits : maskReference(digits))}
     </button>
@@ -176,9 +176,9 @@ function PaidList({
   const t = useT();
   return (
     <details className="group overflow-hidden rounded-group bg-surface">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 py-3.5 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus">
+      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between px-4 py-3.5 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus">
         <span className="font-medium">{t.payments.paidList(players.length).replace(/\s*\(\d+\)$/, "")}</span>
-        <span className="flex items-center gap-1 text-sm text-muted">
+        <span className="flex items-center gap-1 text-footnote text-muted">
           {players.length}
           <ChevronRightIcon className="size-4 text-chevron transition-transform group-open:rotate-90" />
         </span>
@@ -205,7 +205,7 @@ function PaidRow({ player, method, busy, onUndo }: { player: PayingPlayer; metho
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-medium [overflow-wrap:anywhere]">{player.name}</span>
-          <span className="text-sm text-muted">
+          <span className="text-footnote text-muted">
             {player.method === "gcash"
               ? `${method}${player.referenceDigits ? ` · ${maskReference(player.referenceDigits)}` : ""}`
               : t.payments.cash}
@@ -220,7 +220,7 @@ function PaidRow({ player, method, busy, onUndo }: { player: PayingPlayer; metho
       </div>
       {confirming && (
         <div role="group" aria-label={t.payments.markUnpaidQuestion(player.name)} className="flex flex-col gap-2 rounded-control bg-info p-3">
-          <p className="text-sm font-medium">{t.payments.markUnpaidQuestion(player.name)}</p>
+          <p className="text-footnote font-medium">{t.payments.markUnpaidQuestion(player.name)}</p>
           <div className="flex gap-2">
             <Button variant="ghost" size="pill" className="flex-1" disabled={busy} onClick={() => setConfirming(false)}>
               {t.common.cancel}

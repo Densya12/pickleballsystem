@@ -43,7 +43,7 @@ export function LanguageSwitch({ look = "compact", label, onHero = false }: { lo
             onClick={() => choose(option.value)}
             className={cn(
               "touch-target flex flex-1 items-center justify-center rounded-[10px] font-medium",
-              look === "compact" ? "h-8 min-w-10 px-2.5 text-xs" : "h-[34px] text-sm",
+              look === "compact" ? "h-8 min-w-10 px-2.5 text-footnote" : "h-[34px] text-footnote",
               checked
                 ? onHero
                   ? "bg-accent text-on-accent"

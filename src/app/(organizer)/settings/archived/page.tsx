@@ -30,7 +30,7 @@ async function Content() {
   const [{ club }, t, locale] = await Promise.all([requireClub("/settings/archived"), getT(), getLocale()]);
   const { sessions, count, stats } = await getArchivedSessions(club.id);
   return (
-    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.archive.pageTitle} titleSize="xl">
+    <PageShell top={<BackLink href="/settings" label={t.settings.title} />} title={t.archive.pageTitle}>
       <ArchivedList rows={sessions.map((session) => toPastRow(session, stats.get(session.id), t, locale))} total={count} />
     </PageShell>
   );

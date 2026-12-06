@@ -1,4 +1,4 @@
-/** What the desktop sidebar shows about the organizer and the club (D38). */
+/** What the desktop sidebar shows about the organizer and the club (D39). */
 export type ShellData = {
   clubName: string;
   /** The organizer's name, or the email when there is no name. */
@@ -7,7 +7,7 @@ export type ShellData = {
   isAdmin: boolean;
 };
 
-/** The session block (D38): live sessions get Add players and the tabs; ended ones the summary. */
+/** The session block (D39): live sessions get Add players and the tabs; ended ones the summary. */
 export type SidebarSessionInfo = {
   id: string;
   name: string;

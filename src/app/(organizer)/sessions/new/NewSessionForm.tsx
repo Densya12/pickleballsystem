@@ -127,12 +127,12 @@ export function NewSessionForm({ defaults, payTo, liveSession = null }: Props) {
         <Toggle label={t.session.payFirst} description={t.session.payFirstDescription} name="pay_first" defaultChecked={value("pay_first") === "on"} />
         <Input label={t.session.fee} name="fee" inputMode="numeric" pattern="[0-9]*" defaultValue={value("fee")} error={errors.fee} />
         <div className="rounded-control bg-info px-3.5 py-2.5" data-testid="session-payment">
-          <p className="text-sm text-muted">{t.session.clubPayment}</p>
+          <p className="text-footnote text-muted">{t.session.clubPayment}</p>
           <p className="font-medium [overflow-wrap:anywhere]">
             {methodName(t, payTo)} · {accountLine(payTo) ?? t.session.noAccount}
           </p>
-          <p className="text-sm text-muted">{payTo.cashAccepted ? t.session.cashAccepted : t.session.cashNotAccepted}</p>
-          <p className="text-xs text-muted">{t.session.paymentFromSettings}</p>
+          <p className="text-footnote text-muted">{payTo.cashAccepted ? t.session.cashAccepted : t.session.cashNotAccepted}</p>
+          <p className="text-footnote text-muted">{t.session.paymentFromSettings}</p>
         </div>
       </Card>
 

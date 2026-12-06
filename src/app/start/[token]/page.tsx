@@ -35,7 +35,7 @@ async function StartContent({ params }: Pick<PageProps<"/start/[token]">, "param
   if (status === "valid") {
     const { title, body } = startScreen(status, t);
     return (
-      <PageShell width="narrow" title={title} titleSize="xl" footer={<ContinueForm token={token} />}>
+      <PageShell width="narrow" title={title} footer={<ContinueForm token={token} />}>
         <Card>
           <p className="text-body text-secondary">{body}</p>
         </Card>
@@ -43,7 +43,7 @@ async function StartContent({ params }: Pick<PageProps<"/start/[token]">, "param
     );
   }
   return (
-    <PageShell width="narrow" title={startScreen(status, t).title} titleSize="xl">
+    <PageShell width="narrow" title={startScreen(status, t).title}>
       <StartStatusScreen status={status} />
     </PageShell>
   );

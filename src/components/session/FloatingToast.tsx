@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * A toast over the bottom of the screen (D35): above the floating tab bar on
- * Home, near the bottom edge on pages without one. D38: up to 560 px wide from
+ * Home, near the bottom edge on pages without one. D39: up to 560 px wide from
  * tablets; on desktop it is centered in the content area, right of the
  * sidebar (and there is no tab bar to clear). Focusable (tabIndex -1) so
  * focus can move to it when the row it replaces is gone. T7 pattern C:

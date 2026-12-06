@@ -45,7 +45,7 @@ export function SetupPanel() {
     <DeskFrame tab="setup">
       <div className="flex flex-col gap-6">
         <ListGroup>
-          <ListRow href={`${base}/setup/scoring`} trailing={<span className={state.confirmed ? "text-sm text-muted" : "text-sm font-medium text-warn"}>{state.confirmed ? f.confirmed : f.notConfirmed}</span>}>
+          <ListRow href={`${base}/setup/scoring`} trailing={<span className={state.confirmed ? "text-footnote text-muted" : "text-footnote font-medium text-warn"}>{state.confirmed ? f.confirmed : f.notConfirmed}</span>}>
             <RowText title={f.setupRows.scoring} detail={rules(state)} />
           </ListRow>
           <ListRow href={`${base}/setup/rest`}><RowText title={f.setupRows.rest} detail={restText} /></ListRow>
@@ -95,7 +95,7 @@ function ScorerRow({ court, email, assigned, onSaved }: { court: number; email: 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-medium">{f.court(court)}</span>
-          <span className="text-sm text-muted [overflow-wrap:anywhere]">{assigned ? email ?? f.scorerAccount : f.noScorer}</span>
+          <span className="text-footnote text-muted [overflow-wrap:anywhere]">{assigned ? email ?? f.scorerAccount : f.noScorer}</span>
         </span>
         {!editing && <>
           <Button size="sm" variant="outline" onClick={() => { setEditing(true); setValue(""); setFieldError(undefined); setError(null); }}>
@@ -135,7 +135,7 @@ export function ScorersPanel() {
   return (
     <SetupPage title={f.setupRows.scorers}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">{f.scorersHint}</p>
+        <p className="text-footnote text-muted">{f.scorersHint}</p>
         {courts.length ? (
           <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
             {courts.map((court) => {
@@ -169,7 +169,7 @@ export function ScoreLog() {
           {state.audit.map((a) => {
             const match = state.fixtures.find((m) => m.id === a.fixture_id);
             return (
-              <li key={a.request_id} className="flex flex-col gap-0.5 px-4 py-3 text-sm [overflow-wrap:anywhere]">
+              <li key={a.request_id} className="flex flex-col gap-0.5 px-4 py-3 text-footnote [overflow-wrap:anywhere]">
                 <p className="font-medium text-ink">{d.actions[a.payload.kind as keyof typeof d.actions] ?? a.payload.kind}{match ? ` · ${match.name_a} vs ${match.name_b}` : ""}</p>
                 <p className="text-muted">{when.format(new Date(a.created_at))} · {who(a.actor)}</p>
                 <p>{d.before}: {games(a.before_value.games)} → {d.after}: {games(a.after_value.games)}</p>

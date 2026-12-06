@@ -12,7 +12,7 @@ const en = {
   addPlayers: "Add players",
   addWalkInLine: "Add someone by name. They join the end of the line.",
   addQrLine: "Players scan it to check in on their own phone.",
-  // D38: desktop only.
+  // D39: desktop only.
   addShortcut: "Shortcut: press N to open Add players.",
   sessionSettings: "Session settings",
   /** "Live · All off · 10 playing · 8 in queue" */

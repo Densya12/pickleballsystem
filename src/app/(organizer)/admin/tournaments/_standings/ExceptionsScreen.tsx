@@ -40,7 +40,7 @@ export function ExceptionsScreen({ initial, qualifiersPerPool }: { initial: Adva
       {toReview.length > 0 && <ReviewMatchesSection state={state} onDone={onDone} />}
 
       <Section id="tie-order" label={s.tieOrder}>
-        <p className="mb-3 text-sm text-muted">{s.tieHint}</p>
+        <p className="mb-3 text-footnote text-muted">{s.tieHint}</p>
         <div className="flex flex-col gap-3">
           {state.pools.map((p) => <TieOrder key={`${p.id}:${p.basis}`} pool={p} state={state} onDone={onDone} />)}
         </div>
@@ -48,7 +48,7 @@ export function ExceptionsScreen({ initial, qualifiersPerPool }: { initial: Adva
 
       {state.rules.replacement === "director" && (
         <Section id="replacement" label={s.replacement}>
-          <p className="mb-3 text-sm text-muted">{d.replaceHint}</p>
+          <p className="mb-3 text-footnote text-muted">{d.replaceHint}</p>
           <div className="flex flex-col gap-3">
             {state.pools.map((p) => <Replacement key={`${p.id}:${p.basis}`} pool={p} q={qualifiersPerPool} state={state} onDone={onDone} />)}
           </div>
@@ -57,7 +57,7 @@ export function ExceptionsScreen({ initial, qualifiersPerPool }: { initial: Adva
 
       <Section id="recorded" label={s.recorded}>
         {state.exceptions.length || state.matches.some((m) => m.administrative_kind) ? (
-          <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface text-sm">
+          <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface text-footnote">
             {state.exceptions.map((e) => <li key={e.id} className="px-4 py-3">{name(e.team_id)} · {d[e.kind as "withdrawal"]} · {e.reason}</li>)}
             {state.matches.filter((m) => m.administrative_kind).map((m) => (
               <li key={m.id} className="px-4 py-3">
@@ -71,7 +71,7 @@ export function ExceptionsScreen({ initial, qualifiersPerPool }: { initial: Adva
 
       <Section id="decisions-log" label={s.log}>
         {state.audit.length ? (
-          <ol className="divide-y divide-hairline overflow-hidden rounded-group bg-surface text-sm">
+          <ol className="divide-y divide-hairline overflow-hidden rounded-group bg-surface text-footnote">
             {state.audit.map((a) => (
               <li key={a.request_id} className="flex flex-col gap-0.5 px-4 py-3">
                 <p className="font-medium">{d.actions[a.payload.kind as keyof typeof d.actions] ?? a.payload.kind} · {a.payload.args.reason}</p>
@@ -104,7 +104,7 @@ function OutcomeSection({ state, onDone }: Shared) {
   return (
     <Section id="outcome" label={s.outcome}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">{s.outcomeHint}</p>
+        <p className="text-footnote text-muted">{s.outcomeHint}</p>
         <SelectField label={d.team} value={team} onChange={edit(setTeam)}>
           {[...names].map(([id, n]) => <option key={id} value={id}>{n}</option>)}
         </SelectField>
@@ -143,8 +143,8 @@ function ReviewMatchesSection({ state, onDone }: Shared) {
   return (
     <Section id="review-matches" label={s.reviewMatches}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted">{s.reviewHint}</p>
-        <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface text-sm">
+        <p className="text-footnote text-muted">{s.reviewHint}</p>
+        <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface text-footnote">
           {state.matches.filter((m) => m.needs_review).map((m) => (
             <li key={m.id} className="px-4 py-3">{names.get(m.team_a) ?? "—"} vs {names.get(m.team_b) ?? "—"} · {t.advancement.labels[m.stage ?? "pool"]}</li>
           ))}
@@ -167,7 +167,7 @@ function TieOrder({ pool, state, onDone }: Shared & { pool: StandingPool }) {
     <details className="rounded-group bg-surface px-4 py-2">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{title} · {s.tieOrder}</summary>
       <div className="flex flex-col gap-3 pb-3">
-        {!pool.complete && <p className="text-sm text-muted">{s.poolIncomplete}</p>}
+        {!pool.complete && <p className="text-footnote text-muted">{s.poolIncomplete}</p>}
         {order.map((id, i) => (
           <SelectField key={i} label={s.position(i + 1)} value={id} onChange={(next) => {
             const swapped = [...order];
@@ -203,7 +203,7 @@ function Replacement({ pool, q, state, onDone }: Shared & { pool: StandingPool; 
             {eligible.map((r) => <option key={r.team} value={r.team}>{r.name}</option>)}
           </SelectField>
         ))}
-        {pool.complete ? <ReviewBlock review={review} kind="replace" args={{ pool: pool.number, teams }} previewLabel={s.previewReplacement} confirmLabel={s.confirmReplacement} currentToken={state.token} /> : <p className="text-sm text-muted">{s.poolIncomplete}</p>}
+        {pool.complete ? <ReviewBlock review={review} kind="replace" args={{ pool: pool.number, teams }} previewLabel={s.previewReplacement} confirmLabel={s.confirmReplacement} currentToken={state.token} /> : <p className="text-footnote text-muted">{s.poolIncomplete}</p>}
       </div>
     </details>
   );

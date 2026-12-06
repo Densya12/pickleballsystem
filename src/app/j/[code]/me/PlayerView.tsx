@@ -85,7 +85,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
     <li>
       <Link
         href={`/j/${code}/courts`}
-        className="flex min-h-12 items-center gap-3 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+        className="flex min-h-13 items-center gap-3 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
       >
         <GridIcon className="size-5 text-muted" />
         <span className="flex-1 font-medium">{t.player.viewCourts}</span>
@@ -98,7 +98,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
     <li>
       <Link
         href={`/j/${code}/standings`}
-        className="flex min-h-12 items-center gap-3 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+        className="flex min-h-13 items-center gap-3 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
       >
         <ListIcon className="size-5 text-muted" />
         <span className="flex-1 font-medium">{t.games.playerLink}</span>
@@ -107,7 +107,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
     </li>
   );
   const keepOpen = (
-    <p className="px-6 text-center text-xs text-muted">{wakeLock.supported ? t.player.keepOpen : t.player.keepScreenOn}</p>
+    <p className="px-6 text-center text-footnote text-muted">{wakeLock.supported ? t.player.keepOpen : t.player.keepScreenOn}</p>
   );
   const leave = (
     <Confirmable
@@ -129,21 +129,21 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
       <div className="flex min-h-dvh flex-col bg-hero text-on-hero" data-live-sync={sync} data-state="playing">
         <div className="mx-auto flex w-full max-w-app flex-1 flex-col px-6 sm:max-w-[480px] pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex min-h-11 items-center justify-between">
-            <span className="text-sm text-on-dark-muted">{view.session.name}</span>
+            <span className="text-footnote text-on-dark-muted">{view.session.name}</span>
             <PlayerSwitches onHero />
           </div>
           <div role="alert" className="mt-6 flex flex-col">
-            <p className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent">
+            <p className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-3 py-1.5 text-footnote font-semibold text-on-accent">
               <BellIcon className="size-3.5" />
               {t.player.youreUp}
             </p>
-            <h1 className="mt-4 font-display text-3xl leading-[1.1] font-semibold tracking-[-0.8px] [overflow-wrap:anywhere]">
+            <h1 className="mt-4 text-large-title leading-[1.1] font-semibold tracking-[-0.8px] [overflow-wrap:anywhere]">
               {t.player.yourTurn(firstName)}
             </h1>
             <p className="mt-4 text-body text-on-dark-muted">{t.player.headTo}</p>
-            <p className="font-display text-display-court leading-none font-semibold tracking-[-2px] text-accent">{state.courtLabel}</p>
+            <p className="text-display-court leading-none font-semibold tracking-[-2px] text-accent">{state.courtLabel}</p>
           </div>
-          <p className="mt-4 text-sm text-on-dark-muted">{t.player.highlighted(courtFormatLabel(state.format, t))}</p>
+          <p className="mt-4 text-footnote text-on-dark-muted">{t.player.highlighted(courtFormatLabel(state.format, t))}</p>
           <p className="mt-1 text-body font-semibold" data-testid="my-side">
             {t.player.yourSide(state.side, state.partnerName)}
           </p>
@@ -160,7 +160,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
           )}
           {notices}
           {state.notReady && (
-            <p role="status" className="mt-4 rounded-control bg-white/10 px-3.5 py-2.5 text-sm">
+            <p role="status" className="mt-4 rounded-control bg-white/10 px-3.5 py-2.5 text-footnote">
               {t.player.notReadyNoted}
             </p>
           )}
@@ -171,7 +171,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
             {!state.notReady &&
               (confirming === "not_ready" ? (
                 <div className="flex w-full flex-col gap-2 rounded-control bg-white/10 p-3">
-                  <p className="text-sm">{t.player.notReadyQuestion}</p>
+                  <p className="text-footnote">{t.player.notReadyQuestion}</p>
                   <Button variant="secondary" size="md" fullWidth disabled={busy} onClick={() => void act("player_not_ready")}>
                     {busy ? t.player.notifying : t.player.yesNotReady}
                   </Button>
@@ -180,7 +180,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
                   </Button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirming("not_ready")} className="touch-target min-h-10 text-sm font-medium text-on-hero">
+                <button type="button" onClick={() => setConfirming("not_ready")} className="touch-target min-h-10 text-footnote font-medium text-on-hero">
                   {t.player.notReadyYet}
                 </button>
               ))}
@@ -199,22 +199,22 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
     body = (
       <>
         <div className="flex flex-col items-center rounded-[24px] bg-surface px-5 pt-6 pb-5 text-center">
-          <p className="text-sm text-muted">{t.player.yourPlace}</p>
-          <p className="mt-0.5 font-display text-display-number leading-none font-semibold tracking-[-2px]" data-testid="position">
+          <p className="text-footnote text-muted">{t.player.yourPlace}</p>
+          <p className="mt-0.5 text-display-number leading-none font-semibold tracking-[-2px]" data-testid="position">
             {state.position}
           </p>
           {state.nextUp && (
-            <p className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-medium text-on-accent-soft">
+            <p className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-footnote font-medium text-on-accent-soft">
               <CheckIcon className="size-3.5" />
               {t.player.nextGroup}
             </p>
           )}
-          <p className="mt-4 text-sm text-muted" data-testid="ahead">
+          <p className="mt-4 text-footnote text-muted" data-testid="ahead">
             {state.ahead.length > 0 ? t.player.aheadOfYou(state.ahead.join(", ")) : t.player.firstInLine}
           </p>
           {state.passedOver && (
             // D25: passed over for the next group: their true place, and the level group they wait for.
-            <p className="mt-2 text-sm text-secondary" data-testid="wait-band">
+            <p className="mt-2 text-footnote text-secondary" data-testid="wait-band">
               {(() => {
                 const band = playerBand(view.matchmaking, view.mySkill);
                 const place = t.player.ordinal(state.position);
@@ -303,7 +303,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
       <>
         {game && (
           <div className="flex flex-col gap-2 rounded-card bg-surface p-3.5">
-            <p className="text-xs text-muted">
+            <p className="text-footnote text-muted">
               {courtFormatLabel(state.format, t)} · {t.player.yourSide(state.side, state.partnerName)}
             </p>
             <MiniCourt

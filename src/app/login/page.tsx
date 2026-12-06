@@ -50,7 +50,7 @@ async function LoginContent({ searchParams }: Pick<PageProps<"/login">, "searchP
       hero={
         <>
           <DecorativeCourt you={t.player.you} />
-          <h1 className="mt-9 font-display text-3xl tracking-[-0.8px] [@media(max-height:779px)]:mt-6">
+          <h1 className="mt-9 text-large-title tracking-[-0.8px] [@media(max-height:779px)]:mt-6">
             {t.auth.headline}
             <span className="block text-accent">{t.auth.headlineAccent}</span>
           </h1>
@@ -73,7 +73,7 @@ function LoginShell({ hero, sheet }: { hero: ReactNode; sheet: ReactNode }) {
     <div className="flex min-h-dvh flex-col items-center bg-hero text-on-hero">
       <div className="flex w-full max-w-app flex-1 flex-col sm:max-w-[480px]">
         <div className="overflow-x-clip px-6 pt-[max(3.5rem,calc(env(safe-area-inset-top)+1rem))] pb-6 [@media(max-height:699px)]:pt-[max(2rem,env(safe-area-inset-top))] [@media(max-height:699px)]:pb-5 [@media(max-height:599px)]:pt-[max(1rem,env(safe-area-inset-top))] [@media(max-height:599px)]:pb-4">
-          <Wordmark tone="dark" className="text-3xl" />
+          <Wordmark tone="dark" className="text-large-title" />
           {hero}
         </div>
         <div className="mt-auto rounded-t-[28px] bg-page px-5 pt-6 pb-[max(1.875rem,calc(env(safe-area-inset-bottom)+1rem))] text-ink [@media(max-height:599px)]:pt-4 [@media(max-height:599px)]:pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -115,7 +115,7 @@ function SheetSkeleton() {
   return (
     <div className="flex flex-col gap-3">
       <SkeletonLine size="body" width="60%" />
-      <SkeletonLine size="sm" width="85%" />
+      <SkeletonLine size="footnote" width="85%" />
       <div className="h-[52px] rounded-button bg-skeleton" />
     </div>
   );

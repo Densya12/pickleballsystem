@@ -26,7 +26,7 @@ describe("PageShell", () => {
   });
 });
 
-describe("PageShell widths (D38)", () => {
+describe("PageShell widths (D39)", () => {
   const mainClass = (width?: "readable" | "wide" | "narrow") => {
     const { unmount } = render(
       <PageShell width={width}>

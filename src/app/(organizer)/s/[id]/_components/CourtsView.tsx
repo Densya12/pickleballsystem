@@ -40,7 +40,7 @@ export function CourtsView({ state, rotation, rules }: { state: LiveState; rotat
   const [initialGames] = useState(() => new Set(state.courts.flatMap((c) => (c.game ? [c.game.id] : []))));
 
   return (
-    // D38: two columns of court cards on desktop (the wide content area).
+    // D39: two columns of court cards on desktop (the wide content area).
     <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
       {state.courts.map((court) => (
         <CourtCard
@@ -70,7 +70,7 @@ export function CourtsView({ state, rotation, rules }: { state: LiveState; rotat
           }
         />
       ))}
-      <p className="flex flex-wrap items-baseline gap-x-2.5 px-1.5 pt-1 text-sm lg:col-span-2">
+      <p className="flex flex-wrap items-baseline gap-x-2.5 px-1.5 pt-1 text-footnote lg:col-span-2">
         <span className="text-muted">{t.live.upNext}</span>
         <span className="font-medium">
           {nextGroup.length > 0

@@ -54,21 +54,21 @@ export function CourtCard({ court, match, suggestion, onChoose }: {
     <Card className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
       <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3" data-court={court} data-state={kind}>
         <div className="flex items-center justify-between gap-2">
-          <h2 id={titleId} className="font-display text-xl">{c.court(court)}</h2>
-          <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-[3px] text-xs font-medium", STATE_CHIP[kind])}>{c.status[kind]}</span>
+          <h2 id={titleId} className="text-title3">{c.court(court)}</h2>
+          <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-[3px] text-footnote font-medium", STATE_CHIP[kind])}>{c.status[kind]}</span>
         </div>
 
         {/* PD-9: the scorer by email, never a user ID. */}
-        <p className="text-sm text-muted">
+        <p className="text-footnote text-muted">
           {c.scorer(scorer ? scorer.email ?? c.scorerAccount : c.scorerNone)}
           {!scorer && <> · <Link href={`${base}/setup/scorers`} className="font-medium text-ink underline underline-offset-2" aria-label={c.assignScorer(court)}>{c.assign}</Link></>}
         </p>
 
         {kind === "free" && (suggestion ? (
           <div className="flex flex-col gap-1">
-            <p className="text-sm font-medium text-secondary">{c.upNext}</p>
+            <p className="text-footnote font-medium text-secondary">{c.upNext}</p>
             <p className="font-semibold">{c.vs(suggestion.name_a, suggestion.name_b)}</p>
-            <p className="text-sm text-muted">{place(suggestion)}</p>
+            <p className="text-footnote text-muted">{place(suggestion)}</p>
           </div>
         ) : (
           <p className="text-body">{why ?? c.noneLeft}</p>
@@ -128,7 +128,7 @@ function MatchLines({ match, now }: { match: DeskMatch; now: number }) {
     return (
       <div className="flex flex-col gap-1">
         <p className="font-semibold">{c.vs(match.name_a, match.name_b)}</p>
-        <p className="text-sm text-muted">{place(match)} · {c.calledAgo(min)}</p>
+        <p className="text-footnote text-muted">{place(match)} · {c.calledAgo(min)}</p>
       </div>
     );
   }
@@ -141,12 +141,12 @@ function MatchLines({ match, now }: { match: DeskMatch; now: number }) {
         {(["a", "b"] as const).map((side) => (
           <div key={side} className="flex items-baseline justify-between gap-3">
             <dt className="min-w-0 font-semibold">{side === "a" ? match.name_a : match.name_b}</dt>
-            <dd className="font-display text-2xl font-semibold tabular-nums">{current?.[side] ?? 0}</dd>
+            <dd className="text-display-score font-semibold tabular-nums">{current?.[side] ?? 0}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-sm text-muted">{place(match)} · {c.gameOf(index, maxGames(match.scoring_rules))}{gameName && <> · {gameName}</>} · {c.games(won.a, won.b)}</p>
-      {shown.waiting > 0 && !shown.blocked && <p className="text-sm font-medium text-secondary">{shown.unsent.a + shown.unsent.b ? c.notSent(shown.unsent.a + shown.unsent.b) : c.changesNotSent(shown.waiting)}</p>}
+      <p className="text-footnote text-muted">{place(match)} · {c.gameOf(index, maxGames(match.scoring_rules))}{gameName && <> · {gameName}</>} · {c.games(won.a, won.b)}</p>
+      {shown.waiting > 0 && !shown.blocked && <p className="text-footnote font-medium text-secondary">{shown.unsent.a + shown.unsent.b ? c.notSent(shown.unsent.a + shown.unsent.b) : c.changesNotSent(shown.waiting)}</p>}
     </div>
   );
 }

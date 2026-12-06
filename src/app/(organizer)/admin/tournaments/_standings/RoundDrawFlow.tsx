@@ -51,17 +51,17 @@ export function RoundDrawFlow({ initial }: { initial: AdvancementState }) {
 
   return (
     <div className="flex flex-col gap-5 [overflow-wrap:anywhere]">
-      <h2 className="font-display text-2xl">{draw.mode === "redraw" ? s.redrawRound(round) : s.drawRound(round)}</h2>
-      {draw.mode === "redraw" && <p className="text-sm text-muted">{s.redrawHint}</p>}
+      <h2 className="text-title1">{draw.mode === "redraw" ? s.redrawRound(round) : s.drawRound(round)}</h2>
+      {draw.mode === "redraw" && <p className="text-footnote text-muted">{s.redrawHint}</p>}
       <section aria-label={s.winnersOf(previous)} className="flex flex-col gap-2">
         <h3 className="font-semibold">{s.winnersOf(previous)}</h3>
         <ol className="flex flex-col divide-y divide-hairline overflow-hidden rounded-group bg-surface">
-          {draw.entries.map((e) => <li key={e.node} className="px-4 py-2.5 text-sm">{label(e.node)}</li>)}
+          {draw.entries.map((e) => <li key={e.node} className="px-4 py-2.5 text-footnote">{label(e.node)}</li>)}
         </ol>
       </section>
       <section aria-label={s.enterDraw} className="flex flex-col gap-3">
         <h3 className="font-semibold">{s.enterDraw}</h3>
-        <p className="text-sm text-muted">{s.enterDrawHint}</p>
+        <p className="text-footnote text-muted">{s.enterDrawHint}</p>
         <ol className="flex flex-col gap-3">
           {pairs.map((_, m) => (
             <li key={m} className="flex flex-col gap-2 rounded-group bg-surface p-3" data-draw-match={m + 1}>
@@ -81,10 +81,10 @@ export function RoundDrawFlow({ initial }: { initial: AdvancementState }) {
                       {draw.entries.map((e) => <option key={e.node} value={e.node}>{label(e.node)}</option>)}
                     </select>
                   );
-                  return k === 0 ? select : [<span key="vs" className="text-sm text-muted">{s.vs}</span>, select];
+                  return k === 0 ? select : [<span key="vs" className="text-footnote text-muted">{s.vs}</span>, select];
                 })}
               </div>
-              {problem(m).length > 0 && <p className="text-sm font-medium text-danger">{[...new Set(problem(m))].join(" · ")}</p>}
+              {problem(m).length > 0 && <p className="text-footnote font-medium text-danger">{[...new Set(problem(m))].join(" · ")}</p>}
             </li>
           ))}
         </ol>

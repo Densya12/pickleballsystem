@@ -47,10 +47,9 @@ async function HomeContent() {
 
   return (
     <PageShell
-      top={<Wordmark className="text-xl" />}
+      top={<Wordmark className="text-title3" />}
       eyebrow={t.home.greetingName(t.home.greeting[dayPart(new Date())], firstName)}
       title={club.name}
-      titleSize="xl"
       width="wide"
       tabBar={<MainTabBar current="home" />}
     >
@@ -116,13 +115,13 @@ function LiveCard({
       className="block rounded-[22px] border border-hero bg-hero p-[18px] text-on-hero focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-footnote font-semibold text-on-accent">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
           {t.home.live}
         </span>
-        <span className="text-sm text-on-dark-muted">{t.home.startedAt(formatTime(started, locale))}</span>
+        <span className="text-footnote text-on-dark-muted">{t.home.startedAt(formatTime(started, locale))}</span>
       </div>
-      <p className="mt-3.5 font-display text-xl font-semibold [overflow-wrap:anywhere]">{session.name}</p>
+      <p className="mt-3.5 text-title3 font-semibold [overflow-wrap:anywhere]">{session.name}</p>
       <div className="mt-3.5 flex items-end gap-5">
         <Stat value={String(session.courts_count)} label={t.home.courtsLabel} />
         <Stat value={String(state.queue.length)} label={t.home.queueLabel} />
@@ -138,8 +137,8 @@ function LiveCard({
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <span className="flex flex-col">
-      <span className="text-xl font-semibold">{value}</span>
-      <span className="text-xs text-on-dark-muted">{label}</span>
+      <span className="text-title3 font-semibold">{value}</span>
+      <span className="text-footnote text-on-dark-muted">{label}</span>
     </span>
   );
 }
@@ -154,12 +153,12 @@ function UpcomingRow({ session, t, locale }: { session: Session; t: Dictionary; 
         className="flex min-h-14 items-center gap-3.5 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
       >
         <span aria-hidden="true" className="flex w-11 shrink-0 flex-col items-center leading-tight">
-          <span className="text-xs font-semibold text-muted">{badge.month}</span>
-          <span className="text-xl font-semibold">{badge.day}</span>
+          <span className="text-footnote font-semibold text-muted">{badge.month}</span>
+          <span className="text-title3 font-semibold">{badge.day}</span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-medium [overflow-wrap:anywhere]">{session.name}</span>
-          <span className="text-sm text-muted">
+          <span className="text-footnote text-muted">
             <span className="sr-only">{formatShortDate(startsAt, locale)}, </span>
             {formatTimeRange(startsAt, new Date(session.ends_at), locale)} · {t.common.courts(session.courts_count)}
           </span>

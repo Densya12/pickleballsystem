@@ -78,20 +78,20 @@ export function RadioGroup<V extends string>({
       aria-invalid={error ? true : undefined}
       disabled={disabled}
     >
-      <legend className={cn("mb-1.5 text-sm font-medium text-secondary", legendHidden && "sr-only")}>{legend}</legend>
+      <legend className={cn("mb-1.5 text-footnote font-medium text-secondary", legendHidden && "sr-only")}>{legend}</legend>
       {hint && (
-        <p id={hintId} className="-mt-1 text-xs text-muted">
+        <p id={hintId} className="-mt-1 text-footnote text-muted">
           {hint}
         </p>
       )}
 
       {look === "segmented" && (
-        <div className={cn("flex rounded-control bg-subtle p-[3px]", error && "outline outline-1 outline-danger")}>
+        <div className={cn("flex rounded-full bg-subtle p-[3px]", error && "outline outline-1 outline-danger")}>
           {options.map((option) => (
             <label
               key={option.value}
               className={cn(
-                "touch-target relative flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-[10px] px-2 text-center text-sm font-medium text-secondary",
+                "touch-target relative flex min-h-9 flex-1 cursor-pointer items-center justify-center min-w-0 rounded-full px-2 py-1 text-center text-subhead font-medium text-secondary [overflow-wrap:anywhere]",
                 "has-[:checked]:bg-segment has-[:checked]:text-ink has-[:checked]:shadow-[0_1px_2px_rgba(17,20,18,0.08)]",
                 "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus",
                 "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
@@ -111,7 +111,7 @@ export function RadioGroup<V extends string>({
             <label
               key={option.value}
               className={cn(
-                "touch-target relative flex h-[34px] cursor-pointer items-center rounded-full border bg-surface px-3 text-sm text-ink",
+                "touch-target relative flex h-[34px] cursor-pointer items-center rounded-full border bg-surface px-3 text-footnote text-ink",
                 error ? "border-danger" : "border-field",
                 "has-[:checked]:border-ink has-[:checked]:bg-primary has-[:checked]:text-on-primary",
                 "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
@@ -130,7 +130,7 @@ export function RadioGroup<V extends string>({
             <label
               key={option.value}
               className={cn(
-                "relative flex min-h-12 cursor-pointer items-center gap-3 py-2.5",
+                "relative flex min-h-13 cursor-pointer items-center gap-3 py-2.5",
                 "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus",
                 "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
               )}
@@ -144,8 +144,8 @@ export function RadioGroup<V extends string>({
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="text-body font-medium text-ink">{option.label}</span>
-                {option.description && <span className="text-sm text-muted">{option.description}</span>}
-                {option.note && <span className="mt-0.5 text-xs text-muted">{option.note}</span>}
+                {option.description && <span className="text-subhead text-muted">{option.description}</span>}
+                {option.note && <span className="mt-0.5 text-footnote text-muted">{option.note}</span>}
               </span>
             </label>
           ))}
@@ -153,7 +153,7 @@ export function RadioGroup<V extends string>({
       )}
 
       {error && (
-        <p id={errorId} className="flex items-start gap-1.5 text-sm font-medium text-danger">
+        <p id={errorId} className="flex items-start gap-1.5 text-footnote font-medium text-danger">
           <AlertIcon className="mt-px size-4 shrink-0" />
           <span>{error}</span>
         </p>

@@ -58,11 +58,11 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{d.arrivalHint}</p>
+      <p className="text-footnote text-muted">{d.arrivalHint}</p>
       <Input id={searchId} type="search" label={c.search} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-semibold" aria-live="polite">{c.hereCount(here, state.teams.length)}</p>
-        <div role="group" aria-label={c.filter} className="flex gap-1 rounded-full bg-chip p-1">
+        <div role="group" aria-label={c.filter} className="flex max-w-full min-w-0 gap-1 rounded-full bg-chip p-1">
           {(["all", "notHere", "here"] as const).map((key) => (
             <button
               key={key}
@@ -70,7 +70,7 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
               className={cn(
-                "touch-target min-h-8 rounded-full px-3 text-sm font-medium focus-visible:outline-3 focus-visible:outline-focus",
+                "touch-target min-h-8 min-w-0 rounded-full px-3 py-1 text-footnote leading-tight font-medium [overflow-wrap:anywhere] focus-visible:outline-3 focus-visible:outline-focus",
                 filter === key ? "bg-surface text-ink shadow-sm" : "text-secondary",
               )}
             >
@@ -83,7 +83,7 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
       {shown.length === 0 && <p className="text-muted">{c.noMatch}</p>}
       {pools.map((pool) => (
         <section key={pool ?? "none"} aria-labelledby={`arrivals-pool-${pool ?? "none"}`} className="flex flex-col">
-          <h2 id={`arrivals-pool-${pool ?? "none"}`} className="section-label mx-1 mb-2">{pool ? t.tournament.pool(poolLabel(pool - 1)) : c.noPool}</h2>
+          <h2 id={`arrivals-pool-${pool ?? "none"}`} className="section-label mx-4 mb-2">{pool ? t.tournament.pool(poolLabel(pool - 1)) : c.noPool}</h2>
           <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
             {shown.filter((team) => (info.get(team.id)?.pool ?? null) === pool).map((team) => {
               const onCourt = state.fixtures.find((f) => isActive(f) && (f.team_a === team.id || f.team_b === team.id));
@@ -94,16 +94,16 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
                   {/* QA-01: a long team name wraps instead of widening the page. */}
                   <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
                     <span className="font-medium">{team.name}</span>
-                    {players.length > 0 && <span className="text-sm text-muted">{players.join(" · ")}</span>}
+                    {players.length > 0 && <span className="text-footnote text-muted">{players.join(" · ")}</span>}
                     {onCourt && (
-                      <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-secondary">
+                      <span className="mt-1 flex flex-wrap items-center gap-2 text-footnote text-secondary">
                         <StatusChip kind="playing" />
                         {c.onCourt(onCourt.court_number)} · {c.busyHint}
                       </span>
                     )}
                   </div>
                   <label className="flex shrink-0 cursor-pointer items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
-                    <span className={cn("text-sm font-medium", on ? "text-ink" : "text-muted")}>{on ? c.here : c.notHere}</span>
+                    <span className={cn("text-footnote font-medium", on ? "text-ink" : "text-muted")}>{on ? c.here : c.notHere}</span>
                     <input
                       type="checkbox"
                       role="switch"

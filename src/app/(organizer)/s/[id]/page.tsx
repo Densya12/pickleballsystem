@@ -66,7 +66,7 @@ async function SessionContent({ params }: Pick<PageProps<"/s/[id]">, "params">) 
     // The session is known: the summary's header and details are real while its numbers load.
     return (
       <>
-        {/* D38: the desktop sidebar shows this ended session with its summary link. */}
+        {/* D39: the desktop sidebar shows this ended session with its summary link. */}
         <SidebarSession info={{ id: session.id, name: session.name, status: "ended", queueCount: null, paymentsBadge: 0, showPayments: session.fee > 0 }} />
         <Suspense fallback={<SummarySkeleton session={session} t={t} locale={locale} />}>
           <Summary session={session} />
@@ -100,17 +100,17 @@ function SummarySkeleton({ session, t, locale }: { session: Session; t: Dictiona
         <dl className="skeleton-card grid grid-cols-2 overflow-hidden rounded-card bg-surface">
           {[t.session.duration, t.session.detailCourts, t.session.playersStat, t.session.gamesStat].map((label, index) => (
             <div key={label} className={`flex flex-col px-4 py-3 ${index % 2 === 0 ? "border-r border-hairline" : ""} ${index < 2 ? "border-b border-hairline" : ""}`}>
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd>{index === 1 ? <span className="font-display text-2xl font-semibold">{session.courts_count}</span> : <SkeletonLine size="2xl" width={56} />}</dd>
+              <dt className="text-footnote text-muted">{label}</dt>
+              <dd>{index === 1 ? <span className="text-title1 font-semibold">{session.courts_count}</span> : <SkeletonLine size="title1" width={56} />}</dd>
             </div>
           ))}
         </dl>
         {session.fee > 0 && (
           <Section id="summary-payments-loading" label={t.payments.title}>
             <SkeletonCard>
-              <SkeletonLine size="2xl" width={130} />
+              <SkeletonLine size="title1" width={130} />
               <Skeleton height={6} rounded="full" className="mt-3 w-full" />
-              <SkeletonLine size="sm" width="78%" className="mt-2.5" />
+              <SkeletonLine size="footnote" width="78%" className="mt-2.5" />
             </SkeletonCard>
           </Section>
         )}
@@ -120,7 +120,7 @@ function SummarySkeleton({ session, t, locale }: { session: Session; t: Dictiona
               <li key={w} className="flex flex-col gap-1.5 px-4 py-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <SkeletonLine width={`${w}%`} />
-                  <SkeletonLine size="sm" width={56} />
+                  <SkeletonLine size="footnote" width={56} />
                 </div>
                 <Skeleton width={128} height={36} rounded="full" />
               </li>
@@ -202,8 +202,8 @@ async function Summary({ session }: { session: Session }) {
             [t.session.gamesStat, String(summary.totalGames)],
           ].map(([label, value], index) => (
             <div key={label} className={`flex flex-col px-4 py-3 ${index % 2 === 0 ? "border-r border-hairline" : ""} ${index < 2 ? "border-b border-hairline" : ""}`}>
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd className="font-display text-2xl font-semibold">{value}</dd>
+              <dt className="text-footnote text-muted">{label}</dt>
+              <dd className="text-title1 font-semibold">{value}</dd>
             </div>
           ))}
         </dl>
@@ -212,14 +212,14 @@ async function Summary({ session }: { session: Session }) {
           <Section id="summary-payments" label={t.payments.title}>
             <div className="rounded-card bg-surface p-4">
               <p className="flex items-baseline gap-1.5">
-                <span className="font-display text-2xl leading-none font-semibold">{formatPeso(payments.confirmedTotal)}</span>
-                <span className="text-sm text-muted">{t.payments.ofTotal(formatPeso(payments.expectedTotal))}</span>
+                <span className="text-title1 leading-none font-semibold">{formatPeso(payments.confirmedTotal)}</span>
+                <span className="text-footnote text-muted">{t.payments.ofTotal(formatPeso(payments.expectedTotal))}</span>
               </p>
               <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-chip" aria-hidden="true">
                 <div className="bg-live" style={{ width: `${(payments.confirmed.length / counted) * 100}%` }} />
                 <div className="bg-accent" style={{ width: `${(payments.pending.length / counted) * 100}%` }} />
               </div>
-              <p className="mt-2.5 text-sm text-muted" data-testid="summary-payment-counts">
+              <p className="mt-2.5 text-footnote text-muted" data-testid="summary-payment-counts">
                 {t.payments.summaryLine(payments.confirmed.length, payments.pending.length, payments.unpaid.length, formatPeso(session.fee))}
               </p>
             </div>
@@ -251,7 +251,7 @@ async function Summary({ session }: { session: Session }) {
                 <li key={player.id} aria-label={player.name} className="flex flex-col gap-1.5 px-4 py-3">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{player.name}</span>
-                    <span className="shrink-0 text-sm text-muted" data-testid="games-played">
+                    <span className="shrink-0 text-footnote text-muted" data-testid="games-played">
                       {t.session.gamesCount(player.gamesPlayed)}
                     </span>
                   </div>

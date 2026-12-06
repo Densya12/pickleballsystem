@@ -14,7 +14,7 @@ describe("Skeleton shapes", () => {
     const { container } = render(
       <SkeletonCard>
         <Skeleton width={86} height={40} rounded="full" />
-        <SkeletonLine size="lg" width={68} />
+        <SkeletonLine size="headline" width={68} />
         <SkeletonCircle size={26} />
         <SkeletonCourt />
         <SkeletonField />
@@ -42,8 +42,8 @@ describe("Skeleton shapes", () => {
   });
 
   it("a line takes the line box of its text size", () => {
-    const { container } = render(<SkeletonLine size="3xl" width={140} />);
-    expect(container.firstElementChild).toHaveClass("text-3xl");
+    const { container } = render(<SkeletonLine size="large-title" width={140} />);
+    expect(container.firstElementChild).toHaveClass("text-large-title");
     expect(container.querySelector<HTMLElement>(".skeleton")!.style.width).toBe("140px");
   });
 });
@@ -98,7 +98,7 @@ describe("loading shell", () => {
   it("PageShell: a title skeleton keeps the title's line box without an empty heading", () => {
     const { container } = render(<PageShell titleSkeleton="60%">{null}</PageShell>);
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
-    expect(container.querySelector(".title-large .skeleton")).not.toBeNull();
+    expect(container.querySelector(".text-large-title .skeleton")).not.toBeNull();
   });
 
   it("session tab bar while loading: Queue without a count, More disabled, links work", () => {

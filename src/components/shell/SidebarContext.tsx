@@ -12,7 +12,7 @@ type EventEntry = { token: symbol; info: SidebarEventInfo } | null;
 const SetEvent = createContext<Dispatch<SetStateAction<EventEntry>> | null>(null);
 const EventValue = createContext<SidebarEventInfo | null>(null);
 
-/** Wraps the organizer pages and the desktop sidebar (D38). */
+/** Wraps the organizer pages and the desktop sidebar (D39). */
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [entry, setEntry] = useState<Entry>(null);
   const [event, setEvent] = useState<EventEntry>(null);

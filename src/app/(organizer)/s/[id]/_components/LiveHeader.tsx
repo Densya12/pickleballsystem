@@ -12,7 +12,7 @@ export function GamesStandingsLink({ sessionId, t }: { sessionId: string; t: Dic
   return (
     <Link
       href={`/s/${sessionId}/games`}
-      className="-mr-1 inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-sm font-medium text-ink hover:bg-subtle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="-mr-1 inline-flex min-h-11 items-center gap-0.5 rounded-control px-2 text-footnote font-medium text-ink hover:bg-subtle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       {t.games.link}
       <ChevronRightIcon className="size-4 text-chevron" />

@@ -22,12 +22,12 @@ export function CopyButton({ text, label, className }: { text: string; label?: s
       <button
         type="button"
         onClick={() => void copy()}
-        className="touch-target min-h-8 rounded-control px-2 text-sm font-semibold text-ink hover:bg-surface"
+        className="touch-target min-h-8 rounded-control px-2 text-footnote font-semibold text-ink hover:bg-surface"
       >
         {state === "copied" ? t.common.copied : (label ?? t.common.copy)}
       </button>
       {state === "failed" && (
-        <p role="alert" className="mt-1 text-xs text-danger">
+        <p role="alert" className="mt-1 text-footnote text-danger">
           {t.common.copyFailed}
         </p>
       )}

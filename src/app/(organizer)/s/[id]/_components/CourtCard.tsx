@@ -87,12 +87,12 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
       )}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={headingId} className="text-lg font-semibold">
+        <h2 id={headingId} className="text-headline font-semibold">
           {court.label}
         </h2>
-        <span className="flex items-center gap-2 text-xs text-muted">
+        <span className="flex items-center gap-2 text-footnote text-muted">
           {ready && (
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent" data-testid="ready-to-call">
+            <span className="rounded-full bg-accent px-2 py-0.5 text-footnote font-semibold text-on-accent" data-testid="ready-to-call">
               {t.live.readyToCall}
             </span>
           )}
@@ -142,7 +142,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
         {swapFrom && game ? t.live.swapWith(game.players.find((p) => p.id === swapFrom)?.name ?? "") : ""}
       </p>
       {swapFrom && game && (
-        <p className="text-xs text-muted" aria-hidden="true">
+        <p className="text-footnote text-muted" aria-hidden="true">
           {t.live.swapWith(game.players.find((p) => p.id === swapFrom)?.name ?? "")}
         </p>
       )}
@@ -163,7 +163,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
       )}
       {!game && (staying.length > 0 || nextGroup) && (
         // D26: who stays on, and who Call would add (the same selection as the call).
-        <p className="text-sm text-secondary" data-testid="court-next">
+        <p className="text-footnote text-secondary" data-testid="court-next">
           {[
             staying.length > 0
               ? (released ? t.live.stayersOff : t.live.stayingOn)(chipLabels(staying.map((p) => p.name)))
@@ -178,7 +178,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
         </p>
       )}
 
-      {waiting && <p className="rounded-control bg-info px-3 py-2 text-sm font-medium">{t.live.waitingForSignal(1).replace(/\s*\(\d+\)$/, "")}</p>}
+      {waiting && <p className="rounded-control bg-info px-3 py-2 text-footnote font-medium">{t.live.waitingForSignal(1).replace(/\s*\(\d+\)$/, "")}</p>}
 
       {game ? (
         picking ? (
@@ -202,7 +202,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
                   type="button"
                   disabled={busy}
                   onClick={() => onSwap(court.id, player.id)}
-                  className="touch-target min-h-10 text-left text-sm font-medium text-warn disabled:opacity-50"
+                  className="touch-target min-h-10 text-left text-footnote font-medium text-warn disabled:opacity-50"
                 >
                   {t.live.notReadySwap(player.name.split(/\s+/)[0] ?? player.name)}
                 </button>
@@ -226,7 +226,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
         )
       ) : stayer && onSendToLine ? (
         <div role="group" aria-label={t.live.sendToLineQuestion(stayer.name)} className="flex flex-col gap-2 rounded-control bg-info p-3">
-          <p className="text-sm font-medium">{t.live.sendToLineQuestion(stayer.name)}</p>
+          <p className="text-footnote font-medium">{t.live.sendToLineQuestion(stayer.name)}</p>
           <div className="flex gap-2">
             <Button variant="ghost" size="pill" className="flex-1" disabled={busy} onClick={() => setStayerId(null)}>
               {t.common.cancel}
@@ -246,7 +246,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
         </div>
       ) : confirmFormat ? (
         <div role="group" aria-label={t.live.makeFormatQuestion(court.label, otherLabel)} className="flex flex-col gap-2 rounded-control bg-info p-3">
-          <p className="text-sm font-medium">{t.live.makeFormatQuestion(court.label, otherLabel)}</p>
+          <p className="text-footnote font-medium">{t.live.makeFormatQuestion(court.label, otherLabel)}</p>
           <div className="flex gap-2">
             <Button variant="ghost" size="pill" className="flex-1" disabled={busy} onClick={() => setConfirmFormat(false)}>
               {t.common.cancel}
@@ -277,7 +277,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
           {eligibleCount >= callSize && preview?.status === "no_group" && onCallMixed ? (
             // D25 (f): no group fits the levels; the organizer can play queue order once.
             <div className="ml-auto flex flex-col items-end gap-1">
-              <p className="text-sm text-warn" data-no-level-group="">
+              <p className="text-footnote text-warn" data-no-level-group="">
                 {noGroupText(t, preview)}
               </p>
               <Button variant="lime" size="pill" disabled={busy} aria-label={t.live.callMixedOn(court.label)} onClick={() => onCallMixed(court.id)}>

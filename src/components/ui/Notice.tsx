@@ -34,7 +34,7 @@ export function Notice({ kind, children, className, live = true, tabIndex, "data
       tabIndex={tabIndex}
       data-form-error={formError || undefined}
       className={cn(
-        "flex items-start gap-2 rounded-control px-3.5 py-2.5 text-sm font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "flex items-start gap-2 rounded-control px-3.5 py-2.5 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
         kindClassName,
         className,
       )}

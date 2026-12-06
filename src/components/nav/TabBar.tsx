@@ -31,12 +31,13 @@ export type TabCenterAction = {
 };
 
 const item =
-  "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full py-[7px] text-xs font-medium whitespace-nowrap " +
+  // v22: a tab may shrink and its label wrap (200 % text, Taglish), so the bar never leaves the screen.
+  "relative flex min-h-12 min-w-0 shrink flex-col items-center justify-center gap-0.5 rounded-full px-1 py-[7px] text-center text-caption leading-tight font-medium [overflow-wrap:break-word] " +
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
  * A floating pill tab bar at the bottom (D19), above the home indicator, on
- * phones and tablets; from 1024 px the desktop sidebar replaces it (D38).
+ * phones and tablets; from 1024 px the desktop sidebar replaces it (D39).
  * With `center`, a raised round button sits after the first `centerAfter`
  * tabs (D36); it rises about 14 px above the bar, which the pages' bottom
  * padding (PageShell) and the offline guard's position already leave room for.
@@ -64,10 +65,10 @@ export function TabBar({
     const content = (
       <>
         {tab.icon}
-        <span>{tab.label}</span>
+        <span className="max-w-full">{tab.label}</span>
         {tab.badge ? (
           // At the icon's top right, whatever the tab's width.
-          <span className="absolute top-[3px] right-[calc(50%-21px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-badge px-1 text-xs leading-none font-semibold text-on-badge">
+          <span className="absolute top-[3px] right-[calc(50%-21px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-badge px-1 text-caption leading-none font-semibold text-on-badge">
             <span aria-hidden="true">{tab.badge}</span>
           </span>
         ) : null}
@@ -118,7 +119,7 @@ export function TabBar({
   return (
     <nav
       aria-label={label}
-      className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] left-1/2 z-30 flex -translate-x-1/2 gap-0.5 rounded-full border border-tabbar bg-surface/95 p-1.5 shadow-float backdrop-blur lg:hidden print:hidden"
+      className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 gap-0.5 rounded-full border border-tabbar bg-surface/95 p-1.5 shadow-float backdrop-blur lg:hidden print:hidden"
     >
       {tabs}
     </nav>

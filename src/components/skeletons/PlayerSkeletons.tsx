@@ -39,7 +39,7 @@ export function CheckInSkeleton() {
         <SkeletonCard className="flex flex-col gap-4">
           <SkeletonField labelWidth={48} />
           <div className="flex flex-col gap-1.5">
-            <SkeletonLine size="sm" width={100} />
+            <SkeletonLine size="footnote" width={100} />
             <div className="flex flex-wrap gap-1.5">
               {[78, 104, 88].map((w) => (
                 <Skeleton key={w} width={w} height={34} rounded="full" />
@@ -52,7 +52,7 @@ export function CheckInSkeleton() {
             <SkeletonLine width={80} />
             <SkeletonLine width={48} />
           </div>
-          <SkeletonLine size="sm" width="62%" />
+          <SkeletonLine size="footnote" width="62%" />
           <Skeleton height={42} className="w-full" />
           <Skeleton height={60} className="w-full" />
           <SkeletonField labelWidth={130} />
@@ -82,18 +82,18 @@ export function PlaceInLineSkeleton() {
     >
       <SkeletonRegion className="flex flex-col gap-3">
         <div className="skeleton-card flex flex-col items-center rounded-[24px] bg-surface px-5 pt-6 pb-5 text-center">
-          <SkeletonLine size="sm" width={72} />
+          <SkeletonLine size="footnote" width={72} />
           <SkeletonLine size="display-number" width={64} className="mt-0.5" />
           <Skeleton width={190} height={30} rounded="full" className="mt-3.5" />
-          <SkeletonLine size="sm" width="60%" className="mt-4 w-full" />
+          <SkeletonLine size="footnote" width="60%" className="mt-4 w-full" />
         </div>
         <ListGroup className="skeleton-card">
           {[0, 1].map((i) => (
-            <li key={i} className="flex min-h-12 items-center gap-3 px-4 py-3">
+            <li key={i} className="flex min-h-13 items-center gap-3 px-4 py-3">
               <SkeletonCircle size={20} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <SkeletonLine width={i ? "34%" : "42%"} />
-                {i === 0 && <SkeletonLine size="sm" width="64%" />}
+                {i === 0 && <SkeletonLine size="footnote" width="64%" />}
               </span>
             </li>
           ))}
@@ -123,8 +123,8 @@ export function PlayerCourtsSkeleton() {
           {[0, 1].map((i) => (
             <SkeletonCard key={i} padding="p-3.5" className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-3">
-                <SkeletonLine size="lg" width={68} />
-                <SkeletonLine size="xs" width={80} />
+                <SkeletonLine size="headline" width={68} />
+                <SkeletonLine size="footnote" width={80} />
               </div>
               <SkeletonCourt />
             </SkeletonCard>
@@ -161,7 +161,7 @@ export function PlayerStandingsSkeleton() {
       title={t.games.standingsTitle}
     >
       <SkeletonRegion className="flex flex-col gap-2">
-        <SkeletonLine size="sm" width="85%" className="mx-1" />
+        <SkeletonLine size="footnote" width="85%" className="mx-1" />
         <ListGroup className="skeleton-card">
           {[60, 48, 66, 52, 44].map((w) => (
             <li key={w} className="flex items-center gap-3 px-4 py-3">

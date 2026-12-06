@@ -20,7 +20,7 @@ export function InviteOnly({ t, contactEmail }: { t: Dictionary; contactEmail?: 
             </a>
           </p>
         )}
-        <p className="text-sm text-muted">{t.club.inviteOnlyInvite}</p>
+        <p className="text-footnote text-muted">{t.club.inviteOnlyInvite}</p>
       </Card>
       <form action={signOutAction}>
         <Button type="submit" variant="secondary" size="lg" fullWidth>

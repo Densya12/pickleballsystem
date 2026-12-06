@@ -7,7 +7,7 @@ import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * The organizer app (D38): Home, Members, Settings, Admin, new sessions and a
+ * The organizer app (D39): Home, Members, Settings, Admin, new sessions and a
  * session's pages. From 1024 px a sidebar on the left replaces the bottom tab
  * bars and the content moves right of it; below 1024 px nothing changes (the
  * sidebar is hidden). The pages still check auth themselves; the sidebar only

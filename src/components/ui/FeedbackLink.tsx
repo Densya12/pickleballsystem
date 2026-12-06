@@ -16,7 +16,7 @@ export function FeedbackRow({ label }: { label: string }) {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-12 items-center gap-3 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+        className="flex min-h-13 items-center gap-3 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
       >
         <span className="flex-1">{label}</span>
         <ExternalIcon className="size-4 shrink-0 text-chevron" />

@@ -33,7 +33,24 @@ describe("Button", () => {
         Done
       </Button>,
     );
-    expect(screen.getByRole("button", { name: "Done" })).toHaveClass("bg-accent", "min-h-10", "rounded-full");
+    expect(screen.getByRole("button", { name: "Done" })).toHaveClass("bg-accent", "min-h-10", "rounded-button");
+  });
+
+  it("v22: every size is a capsule, and no label is kept on one line by force (it wraps instead of leaving the screen)", () => {
+    render(
+      <>
+        <Button fullWidth>Send final result</Button>
+        <Button size="md">Choose another match</Button>
+        <Button size="sm">Call</Button>
+      </>,
+    );
+    const main = screen.getByRole("button", { name: "Send final result" });
+    const md = screen.getByRole("button", { name: "Choose another match" });
+    const sm = screen.getByRole("button", { name: "Call" });
+    for (const el of [main, md, sm]) expect(el).toHaveClass("rounded-button");
+    for (const el of [main, md, sm]) expect(el).not.toHaveClass("whitespace-nowrap");
+    expect(main).toHaveClass("text-headline");
+    expect(sm).toHaveClass("text-subhead");
   });
 
   it("36px buttons keep a 44px touch area", () => {

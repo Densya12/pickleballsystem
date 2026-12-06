@@ -40,7 +40,7 @@ async function ClubEntryContent({ params }: Pick<PageProps<"/c/[code]">, "params
         </>
       }
       eyebrow={t.system.clubEntryEyebrow}
-      title={entry.status === "none" ? entry.clubName : <Wordmark className="text-3xl" />}
+      title={entry.status === "none" ? entry.clubName : <Wordmark />}
     >
       {entry.status === "none" ? (
         <Notice kind="info">{t.system.clubEntryNone}</Notice>

@@ -26,11 +26,11 @@ export function StageSteps({ stage, t }: { stage: TournamentStage; t: Dictionary
             >
               {done ? <CheckIcon className="size-4" /> : current ? <span aria-hidden="true" className="size-2.5 rounded-full bg-ink" /> : null}
             </span>
-            <span className={cn("text-xs leading-tight [overflow-wrap:anywhere]", done || current ? "font-semibold text-ink" : "text-muted")}>
+            <span className={cn("text-footnote leading-tight [overflow-wrap:anywhere]", done || current ? "font-semibold text-ink" : "text-muted")}>
               {f.steps[step]}
               {done && <span className="sr-only">, {f.stepDone}</span>}
             </span>
-            {current && <span className="text-xs text-secondary">{f.stepNow}</span>}
+            {current && <span className="text-footnote text-secondary">{f.stepNow}</span>}
           </li>
         );
       })}

@@ -54,11 +54,11 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
 
         {state.kind === "playing" && !acked && (
           <div role="alert" className="flex flex-col gap-3 rounded-card border border-hero bg-hero p-4 text-on-hero">
-            <p className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent">
+            <p className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-3 py-1.5 text-footnote font-semibold text-on-accent">
               <BellIcon className="size-3.5" />
               {t.player.youreUp}
             </p>
-            <p className="font-display text-xl font-semibold">
+            <p className="text-title3 font-semibold">
               {t.player.yourTurn(view.me?.name.split(/\s+/)[0] ?? "")} {t.player.headTo} <span className="text-accent">{state.courtLabel}</span>
             </p>
             <Button variant="lime" size="lg" fullWidth onClick={acknowledge}>
@@ -71,10 +71,10 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
           {cards.map((card) => (
             <section key={card.id} aria-labelledby={`court-${card.id}`} className="flex flex-col gap-2.5 rounded-card bg-surface p-3.5">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id={`court-${card.id}`} className="text-lg font-semibold">
+                <h2 id={`court-${card.id}`} className="text-headline font-semibold">
                   {card.label}
                 </h2>
-                <span className="text-xs text-muted">
+                <span className="text-footnote text-muted">
                   {courtFormatLabel(card.format, t)}
                   {card.game ? ` · #${card.game.number}` : card.staying.length > 0 ? ` · ${t.live.waitingForCall}` : ` · ${t.live.empty}`}
                 </span>
@@ -108,7 +108,7 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
 
         <Section id="get-ready" label={t.player.getReady}>
           {lineup.ready.length > 0 ? <NameList players={lineup.ready} meId={meId} /> : <EmptyState>{t.player.nobodyWaiting}</EmptyState>}
-          <p className="mx-1 mt-2 text-xs text-muted">{t.player.getReadyHint}</p>
+          <p className="mx-1 mt-2 text-footnote text-muted">{t.player.getReadyHint}</p>
         </Section>
 
         {lineup.after.length > 0 && (
@@ -131,7 +131,7 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
         )}
 
         {!wakeLock.supported && (state.kind === "queued" || state.kind === "playing" || state.kind === "staying") && (
-          <p className="px-6 text-center text-xs text-muted">{t.player.keepScreenOn}</p>
+          <p className="px-6 text-center text-footnote text-muted">{t.player.keepScreenOn}</p>
         )}
       </div>
     </PageShell>
@@ -145,7 +145,7 @@ function PlayerName({ player, meId }: { player: LineupPlayer; meId: string | nul
   return (
     <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-medium" data-me={isMe || undefined}>
       <span className="[overflow-wrap:anywhere]">{player.name}</span>
-      {isMe && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{t.player.you}</span>}
+      {isMe && <span className="rounded-full bg-accent px-2 py-0.5 text-footnote font-semibold text-on-accent">{t.player.you}</span>}
     </span>
   );
 }
@@ -157,13 +157,13 @@ function NameList({ players, meId }: { players: LinePlayer[]; meId: string | nul
     <ol className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
       {players.map((player) => (
         <li key={player.id} className={cn("flex items-center gap-3 px-4 py-[11px]", player.id === meId && "bg-accent-faint")}>
-          <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-subtle text-sm font-semibold">
+          <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-subtle text-footnote font-semibold">
             <span className="sr-only">#</span>
             {player.place}
           </span>
           <PlayerName player={player} meId={meId} />
           {player.next && (
-            <span className="ml-auto shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent" data-testid="next-tag">
+            <span className="ml-auto shrink-0 rounded-full bg-accent px-2 py-0.5 text-footnote font-semibold text-on-accent" data-testid="next-tag">
               {t.player.nextTag}
             </span>
           )}
