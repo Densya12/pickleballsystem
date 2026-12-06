@@ -176,7 +176,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(latest.getByText(`Match winner: ${m.name_a}`, { exact: true })).toBeVisible();
     await expect(tv.getByTestId(`public-match-${ref(m.id)}`)).toHaveCount(0);
     await phone.reload(); await expect(latest.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 2 – 0');
-    for (const width of [320, 360, 390, 430]) { await phone.setViewportSize({ width, height: 844 }); for (const label of ['Courts', 'Pools', 'Bracket']) { await phone.getByRole('button', { name: label, exact: true }).click(); await expect(phone.getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true'); expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width); } }
+    for (const width of [320, 360, 390, 430]) { await phone.setViewportSize({ width, height: 844 }); for (const label of ['Courts', 'Pools', 'Bracket']) { await phone.getByRole('tab', { name: label, exact: true }).click(); await expect(phone.getByRole('tab', { name: label, exact: true })).toHaveAttribute('aria-selected', 'true'); expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width); } }
     await tv.mouse.move(500, 300); await tv.getByRole('button', { name: 'Pools', exact: true }).click(); await expect(tv.locator('main')).toHaveAttribute('data-slide', 'pools');
     await expect(tv.getByRole('region', { name: 'Pool A', exact: true }).or(tv.getByRole('region', { name: 'Pool B', exact: true })).getByText('1–0', { exact: true }).first()).toBeVisible();
     await tv.getByRole('button', { name: 'Courts', exact: true }).click(); expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
@@ -200,8 +200,8 @@ test('T5: T4 qualifiers, knockout bye, third place, champion and administrative 
   await advance(email, id, 'bracket', { slots: suggestSlots((await model()).qualifiers) });
   const context = await browser.newContext({ viewport: { width: 320, height: 844 } }); const phone = await context.newPage();
   try {
-    await phone.goto(path); await phone.getByRole('button', { name: 'Pools', exact: true }).click(); await expect(phone.getByText('Qualifies', { exact: true })).toHaveCount(3);
-    await phone.getByRole('button', { name: 'Bracket', exact: true }).click(); await expect(phone.getByText('Bye — advances without a played score', { exact: true })).toBeVisible();
+    await phone.goto(path); await phone.getByRole('tab', { name: 'Pools', exact: true }).click(); await expect(phone.getByText('Qualifies', { exact: true })).toHaveCount(3);
+    await phone.getByRole('tab', { name: 'Bracket', exact: true }).click(); await expect(phone.getByText('Bye — advances without a played score', { exact: true })).toBeVisible();
     for (let round = 0; round < 3; round++) {
       const fixtures = (await state(email, id)).fixtures.filter(m => m.stage !== 'pool' && m.status === 'scheduled');
       for (const m of fixtures) { await desk(email, id, 'call', { match: m.id, court: 1 }); await score(email, id, m.id, 'start'); for (let i = 0; i < 2; i++) await score(email, id, m.id, 'point', { side: 'a', delta: 1 }); await score(email, id, m.id, 'finalize'); }
@@ -209,9 +209,9 @@ test('T5: T4 qualifiers, knockout bye, third place, champion and administrative 
     const s = await model(), final = s.matches.find(m => m.stage === 'final')!;
     await expect(phone.getByText(`Champion: ${s.pools.flatMap(p => p.rows).find(r => r.team === s.champion)!.name}`, { exact: true })).toBeVisible();
     // Rounds sit side by side (a sideways scroll on a phone); the third-place match is its own card.
-    await phone.getByRole('button', { name: 'Bracket', exact: true }).click(); await expect(phone.getByRole('region', { name: 'Bracket', exact: true }).getByText('Third place · 2', { exact: true })).toBeVisible();
+    await phone.getByRole('tab', { name: 'Bracket', exact: true }).click(); await expect(phone.getByRole('region', { name: 'Bracket', exact: true }).getByText('Third place · 2', { exact: true })).toBeVisible();
     await advance(email, id, 'exception', { team: final.team_a, match: final.id, kind: 'forfeit' });
-    await phone.getByRole('button', { name: 'Courts', exact: true }).click();
+    await phone.getByRole('tab', { name: 'Courts', exact: true }).click();
     await expect(phone.getByRole('region', { name: 'Latest results', exact: true }).getByText('Administrative outcome: Forfeit', { exact: true })).toBeVisible();
     await expect(phone.getByText('Actual played scores: 2–0', { exact: true })).toBeVisible();
     await expect(phone.getByText('Administrative reported scores: 0–2', { exact: true })).toBeVisible();

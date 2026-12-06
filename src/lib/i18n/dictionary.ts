@@ -1,3 +1,4 @@
+import { chrome } from "./dict/chrome";
 import { publicBoard } from "./dict/public-board";
 import { advancement } from "./dict/advancement";
 import { tournamentDesk } from "./dict/tournament-desk";
@@ -33,6 +34,7 @@ import type { Locale } from "./locale";
 
 export const en = {
   common: common.en,
+  chrome: chrome.en,
   nav: nav.en,
   status: status.en,
   levels: levels.en,
@@ -70,6 +72,7 @@ export type Dictionary = typeof en;
 
 export const fil: Dictionary = {
   common: common.fil,
+  chrome: chrome.fil,
   nav: nav.fil,
   status: status.fil,
   levels: levels.fil,

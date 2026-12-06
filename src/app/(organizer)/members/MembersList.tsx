@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EmptyState, Input, ListGroup, ListRow, RowText } from "@/components/ui";
-import { SearchIcon } from "@/components/ui/icons";
+import { EmptyState, SearchField, ListGroup, ListRow, RowText } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { duesLabel, matchesMember, type Member } from "@/lib/members/members";
 import { LevelBadge } from "@/components/level/LevelBadge";
@@ -15,12 +14,10 @@ export function MembersList({ members }: { members: Member[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Input
+      <SearchField
         label={t.members.search}
-        type="search"
         autoComplete="off"
         placeholder={t.members.searchPlaceholder}
-        leading={<SearchIcon className="size-4" />}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />

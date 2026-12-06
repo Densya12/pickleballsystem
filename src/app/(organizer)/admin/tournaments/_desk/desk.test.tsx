@@ -103,9 +103,9 @@ describe("Arrivals (step 10)", () => {
     render(inDesk(<ArrivalsPanel roster={roster} />));
     expect(screen.getByText("3 of 4 here")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Pool A" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Not here" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Not here" }));
     expect(screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"))).toEqual(["West"]);
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.click(screen.getByRole("tab", { name: "All" }));
     fireEvent.change(screen.getByLabelText("Search teams"), { target: { value: "pena" } });
     expect(screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"))).toEqual(["North"]);
   });

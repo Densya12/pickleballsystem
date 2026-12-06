@@ -45,6 +45,8 @@ test("organizer corrects a game in Games & standings; a player sees the standing
   await court(page, "Court 1").getByRole("button", { name: "Call next 4" }).click();
   await expect(onCourt(page, "Court 1")).toHaveText(["Pia", "Ana", "Ben", "Cy"]);
   await finishGame(page, "Court 1", ["Pia", "Ana"]);
+  // The same four are called again: a count of four alone can still be game 1 awaiting its save.
+  await expect(court(page, "Court 1").getByText(/^Game 2 ·/)).toBeVisible();
   await expect(onCourt(page, "Court 1")).toHaveCount(4);
   const onCourtBefore = await onCourt(page, "Court 1").allTextContents();
 

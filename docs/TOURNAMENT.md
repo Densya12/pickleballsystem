@@ -784,6 +784,29 @@ Draft D47, RD-8 to RD-12. Migration `20261214120000_tournament_knockout_draw` (r
 - **Public**: until the draw, the phone board and the TV show "Drawn after the quarterfinals" (TL
   "Bubunutin pagkatapos ng quarterfinals"); the public source is `{"draw":true}` with no team.
 
+## v22-2 shared chrome (D48)
+
+Open play and tournament screens now share the v22 chrome: a 52 px transparent TopBar with a
+named glass Back pill and 44 px icon circles, ink-on-selected-fill tab bars, an opaque sync pill,
+and glass bottom toolbars. Glass is .78 in light and .86 in dark, with an opaque fallback when
+filters are unavailable or the device requests reduced transparency/more contrast. Glass is
+restricted to floating controls, not match data or forms.
+
+`BottomSheet` keeps its native modal dialog and adds a floating medium detent, a full-height large
+phone detent, a persistent ×, keyboard focus wrapping, and a swipe-down shortcut on its header.
+Its body scrolls independently of the header. `ActionMenu` reuses this sheet on phones and a
+compact dialog on desktop. Court menus keep the same Match and Cancel call actions.
+
+The current routes, tab counts, centre Add players action, event data and RPCs are unchanged.
+The later v22 batches own Home's navigation changes, the five-tab event shell and screen layouts.
+Teams' add-method picker, Arrivals' filters and public phone-board views use `SegmentedTabs`
+(tablist/tab with arrow-key navigation). Settings choices remain radio groups. Members, walk-in
+member lookup and Arrivals use the shared capsule `SearchField`.
+
+For a safe component exercise, open `/design-system`, scroll to Chrome, open either sheet, scroll
+its dummy list, then close with ×, Escape or a downward drag on the header. No database is involved.
+Verification screenshots and glass measurements belong in `test-results/v22/v22-2/`.
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

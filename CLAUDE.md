@@ -62,8 +62,8 @@ Kenji wants to learn how each change works. End every phase report with a sectio
 
 Source of truth for the look: **`docs/design/v22-apple/`** (README + img; build plan in its
 PROPOSAL.md). Its rules win over older design folders. The colours are still v5's (Ink & Lime,
-`docs/design/v5/`). v22 is built in batches: v22-1 (foundations) is in; items marked *(v22-2)* come
-with the chrome batch, and until then today's `TopBar`, `TabBar` and `BottomSheet` stay.
+`docs/design/v5/`). v22 is built in batches: v22-1 (foundations) and v22-2 (shared chrome) are in. Screen layouts
+and navigation destinations change only in their later batches; shared chrome does not change them.
 
 - **Type:** one scale, as role tokens in `src/app/globals.css` (iOS Dynamic Type sizes, in rem):
   - `text-large-title` 34 for page titles (PageShell only; a few full-bleed screens are listed in
@@ -84,7 +84,7 @@ with the chrome batch, and until then today's `TopBar`, `TabBar` and `BottomShee
   fails on any of them.
 - **Buttons:** capsules (`rounded-button`). The main button is 50–54 px (`size="lg"`), lime or ink,
   and **one per screen**. Compact capsules are 36–44 px with a 44×44 touch area (`touch-target`).
-  Icon-only buttons are round with an `aria-label` (44 glass circles *(v22-2)*). Labels may wrap;
+  Icon-only buttons are round with an `aria-label` (44 px glass circles). Labels may wrap;
   nothing is cut or leaves the screen.
 - **Lists:** inset grouped lists (`ListGroup`, radius 22), rows 52 px (60 with a subtitle),
   separators inset to the row's text, optional 30×30 icon squares (`ListRow icon`), trailing values
@@ -97,20 +97,22 @@ with the chrome batch, and until then today's `TopBar`, `TabBar` and `BottomShee
   (`StatusChip look="dot"`): **Live, Ready, Finished, Free, Playing, Called**.
 - **Switches** are 51×31 (`Toggle`), live colour when on. **Segmented controls** are capsules: a
   radio group for settings (`RadioGroup look="segmented"`); a `tablist` for views and filters
-  (`SegmentedTabs` *(v22-2)*).
+  (`SegmentedTabs`).
 - **Navigation:** sub-pages use the `BackLink` naming the destination, e.g. **"‹ Home"**. Today's
   floating tab bars stay (**Home · Members · Settings**; in a live session **Courts · Queue · [+] ·
   Payments · More**, More is a sheet); they never leave the screen (tabs shrink, labels wrap).
-  *(v22-2 onwards:)* the nav bar is 52 px with a glass back pill and actions as glass circles in the
-  top corners, never in the tab bar; one floating glass tab bar per context (inside an event
-  **Overview · Courts · Arrivals · Standings · Setup**); Home has no tab bar and the avatar opens
-  Settings; the selected tab is ink on the `selected` fill with `aria-current="page"`.
-- **Glass** *(v22-2)*: the `glass` utility only on floating chrome (tab bars, back pill, toolbar
+  The nav bar is 52 px with a glass back pill and actions as glass circles in the top corners.
+  The selected tab is ink on the `selected` fill with `aria-current="page"`.
+  **Later batches:** v22-3 retires the Home tab bar and adds the Settings avatar; v22-5 adds
+  **Overview · Courts · Arrivals · Standings · Setup**. Until those batches keep the current
+  tab counts, destinations and session centre action (UD-15).
+- **Glass**: the `glass` utility only on floating chrome (tab bars, back pill, toolbar
   circles, bottom toolbar), never on data, forms or cards. It falls back to opaque without
   `backdrop-filter` and with reduced transparency or more contrast. On glass, text is ink or
   secondary, never muted, and no `text-tint` links.
-- **Sheets:** `BottomSheet` (native dialog, Escape closes, the × is always there). *(v22-2:)* the
-  medium detent floats (radius 36) and swipe down closes it.
+- **Sheets:** `BottomSheet` (native dialog, focus trap, Escape closes, the × is always there).
+  Medium floats (radius 36); large is edge-to-edge on phones. Swipe down on the header is a
+  shortcut for the visible ×. The body scrolls independently so × stays within reach.
 - **Swipe** is only ever a shortcut: every action has a visible button or ⋯ menu item. Tap only
   otherwise.
 - Every icon is paired with words (icons are `aria-hidden`).

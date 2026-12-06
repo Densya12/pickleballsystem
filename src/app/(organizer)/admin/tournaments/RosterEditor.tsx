@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Input, Notice, SavedToast, Section } from "@/components/ui";
+import { Button, Input, Notice, SavedToast, Section, SegmentedTabs } from "@/components/ui";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
@@ -85,14 +85,8 @@ function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId
 
     {full ? <Notice kind="info">{t.limit}</Notice> : (
       <Section id="add-teams" label={m.addTitle}>
-        <div role="group" aria-label={m.addTitle} className="mb-4 flex flex-wrap gap-1 self-start rounded-full bg-chip p-1">
-          {(["upload", "paste", "one"] as const).map((key) => (
-            <button key={key} type="button" aria-pressed={way === key} onClick={() => setWay(key)}
-              className={cn("touch-target min-h-9 rounded-full px-3.5 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-focus", way === key ? "bg-surface text-ink shadow-sm" : "text-secondary")}>
-              {m.ways[key]}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs label={m.addTitle} value={way} onValueChange={setWay} className="mb-4"
+          options={(["upload", "paste", "one"] as const).map(value => ({ value, label: m.ways[value] }))} />
         {way === "upload" && <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(n) => onSaved(m.savedTeams(n))} />}
         {way === "paste" && <PastePanel tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(n) => onSaved(m.savedTeams(n))} />}
         {way === "one" && <div className="rounded-group bg-surface p-4"><TeamForm tournamentId={tournamentId} revision={revision} teams={teams} onSaved={() => onSaved(m.teamSaved)} /></div>}

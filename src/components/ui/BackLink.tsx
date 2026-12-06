@@ -13,8 +13,8 @@ export function BackLink({ label, className, ...props }: BackLinkProps) {
   return (
     <Link
       className={cn(
-        "-ml-1.5 inline-flex min-h-11 min-w-0 max-w-full items-center gap-0.5 self-start rounded-control pr-2 pl-0.5 text-body text-ink",
-        "hover:bg-surface focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "glass inline-flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-full px-3 text-body text-ink",
+        "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
         className,
       )}
       {...props}

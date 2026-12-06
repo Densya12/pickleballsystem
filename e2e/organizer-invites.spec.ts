@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { makePlatformAdmin } from "./support/db";
 import { signInFrom, signInWithNewClub, uniqueEmail } from "./support/organizer";
+import { capturePage, shotPath } from "./support/layout";
 
 // D32: organizer invite links and /admin. The admin makes a link, sends it; whoever
 // opens it and signs in can create a club. Screenshots at 390x844 and 360x640 go to
@@ -11,7 +12,7 @@ test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 // Invite links are shared by every admin: give each run's links their own notes.
 const RUN = Date.now().toString(36).slice(-5);
 
-const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/qa-img/d32-${name}.png`, fullPage: true });
+const shot = (page: Page, name: string) => capturePage(page, shotPath(process.env.V22_SCREENSHOT_BATCH ?? "v22-2", `d32-${name}`));
 
 async function newPhone(browser: Browser, size = { width: 390, height: 844 }) {
   return (await browser.newContext({ viewport: size })).newPage();

@@ -4,8 +4,8 @@ import { LevelBadge } from "@/components/level/LevelBadge";
 import { LevelPicker } from "@/components/level/LevelPicker";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { Button, Card, Input, ListGroup, Notice, RadioGroup } from "@/components/ui";
-import { PlusIcon, SearchIcon } from "@/components/ui/icons";
+import { Button, Card, Input, SearchField, ListGroup, Notice, RadioGroup } from "@/components/ui";
+import { PlusIcon } from "@/components/ui/icons";
 import { formatPeso } from "@/lib/format";
 import type { PayTo } from "@/lib/payments/method";
 import { useT } from "@/lib/i18n/client";
@@ -141,12 +141,10 @@ export function WalkInForm({
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              <Input
+              <SearchField
                 label={t.live.fromMembers}
-                type="search"
                 autoComplete="off"
                 placeholder={t.live.searchMembers}
-                leading={<SearchIcon className="size-4" />}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {

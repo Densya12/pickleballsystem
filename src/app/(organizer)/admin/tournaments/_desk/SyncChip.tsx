@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertIcon, CheckIcon, DotIcon } from "@/components/ui/icons";
+import { AlertIcon, DotIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import type { OutboxItem } from "@/lib/outbox/rules";
@@ -26,7 +26,7 @@ export function stoppedCount(items: OutboxItem[]): number {
 }
 
 const STYLE: Record<SyncState, string> = {
-  saved: "bg-chip text-secondary",
+  saved: "bg-accent-soft text-on-accent-soft",
   sending: "bg-accent-soft text-on-accent-soft",
   offline: "bg-warn text-warn",
   blocked: "bg-warn text-warn",
@@ -43,9 +43,9 @@ export function SyncChip({ online, items, className }: { online: boolean; items:
   const text =
     state === "blocked" ? s.notSent(stoppedCount(items)) : state === "offline" ? (items.length ? s.waiting(items.length) : s.offline) : state === "sending" ? s.sending : s.saved;
   return (
-    <span role="status" aria-live="polite" data-sync={state} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-footnote font-medium", STYLE[state], className)}>
+    <span role="status" aria-live="polite" data-sync={state} className={cn("inline-flex shrink-0 items-center gap-1.5 min-h-8 rounded-full px-3 py-1.5 text-footnote font-medium", STYLE[state], className)}>
       {state === "saved" ? (
-        <CheckIcon className="size-3.5" />
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-live" />
       ) : state === "sending" ? (
         <DotIcon className="size-3.5 motion-safe:animate-pulse" />
       ) : (

@@ -180,7 +180,7 @@ test("desktop sidebar: club items, the live session block, + Add players and N, 
   await expect(page.locator("nav.fixed").filter({ visible: true })).toHaveCount(0);
 });
 
-test("tablet: the + sheet stays a bottom sheet, at most 560 px wide and centered", async ({ page }) => {
+test("tablet: the + sheet floats 8 px above the bottom, at most 560 px wide and centered", async ({ page }) => {
   test.setTimeout(90_000);
   const { sessionUrl } = await seed(page, "d38-tablet");
   await page.setViewportSize(VIEWPORTS.tablet);
@@ -191,7 +191,8 @@ test("tablet: the + sheet stays a bottom sheet, at most 560 px wide and centered
   const box = (await dialog.boundingBox())!;
   expect(box.width).toBeLessThanOrEqual(560);
   expect(Math.abs(box.x + box.width / 2 - 384)).toBeLessThanOrEqual(2);
-  expect(Math.round(box.y + box.height)).toBe(1024);
+  expect(Math.round(box.y + box.height)).toBe(1016);
+  await expect(dialog.locator("[data-sheet-handle]").getByRole("button", { name: "Close", exact: true })).toBeInViewport();
   await expect(dialog.getByTestId("add-shortcut")).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

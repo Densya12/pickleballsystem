@@ -18,6 +18,8 @@ export type PageShellProps = {
   titleSkeleton?: number | string;
   /** Subhead (15) muted line under the title, e.g. "4 playing · 1 called". */
   subtitle?: ReactNode;
+  /** A title-block action, without changing the page's content layout. */
+  trailing?: ReactNode;
   children: ReactNode;
   /** The screen's one main button, kept at the bottom. */
   footer?: ReactNode;
@@ -57,6 +59,7 @@ export function PageShell({
   smallTitle,
   titleSkeleton,
   subtitle,
+  trailing,
   children,
   footer,
   tabBar,
@@ -78,7 +81,7 @@ export function PageShell({
         {(eyebrow || title || titleSkeleton !== undefined || subtitle) && (
           <div className={cn("px-1", top ? "pt-2" : "pt-8")}>
             {eyebrow && <div className="text-footnote font-semibold tracking-[0.02em] text-muted uppercase [overflow-wrap:anywhere]">{eyebrow}</div>}
-            {title ? (
+            <div className="flex items-start justify-between gap-3"><div className="min-w-0 flex-1">{title ? (
               <h1 data-page-title="" className={titleClass}>
                 {title}
               </h1>
@@ -88,6 +91,7 @@ export function PageShell({
               </div>
             ) : null}
             {subtitle && <div className="mt-1 text-subhead text-muted [overflow-wrap:anywhere]">{subtitle}</div>}
+            </div>{trailing && <div className="shrink-0">{trailing}</div>}</div>
           </div>
         )}
       </header>
@@ -102,7 +106,7 @@ export function PageShell({
         {children}
       </main>
       {footer && (
-        <footer className="sticky bottom-0 bg-page/95 backdrop-blur-sm print:hidden">
+        <footer className="glass sticky bottom-0 z-20 print:hidden">
           <div className={cn(column, "pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]")}>{footer}</div>
         </footer>
       )}

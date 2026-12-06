@@ -18,8 +18,8 @@ export function AddPlayersSheet({ open, onClose, sessionId }: { open: boolean; o
   return (
     <BottomSheet open={open} onClose={onClose} title={t.live.addPlayers}>
       <ListGroup>
-        <Option href={`/s/${sessionId}/walk-in`} icon={<UserPlusIcon className="size-6" />} title={t.live.walkIn} line={t.live.addWalkInLine} />
-        <Option href={`/s/${sessionId}/qr`} icon={<QrIcon className="size-6" />} title={t.live.showQr} line={t.live.addQrLine} />
+        <Option href={`/s/${sessionId}/walk-in`} onNavigate={onClose} icon={<UserPlusIcon className="size-6" />} title={t.live.walkIn} line={t.live.addWalkInLine} />
+        <Option href={`/s/${sessionId}/qr`} onNavigate={onClose} icon={<QrIcon className="size-6" />} title={t.live.showQr} line={t.live.addQrLine} />
       </ListGroup>
       <p className="hidden px-1 text-footnote text-muted lg:block" data-testid="add-shortcut">
         {t.live.addShortcut}
@@ -31,11 +31,13 @@ export function AddPlayersSheet({ open, onClose, sessionId }: { open: boolean; o
   );
 }
 
-function Option({ href, icon, title, line }: { href: string; icon: ReactNode; title: string; line: string }) {
+function Option({ href, onNavigate, icon, title, line }: { href: string; onNavigate: () => void; icon: ReactNode; title: string; line: string }) {
   return (
     <li>
       <Link
         href={href}
+        // The desktop sidebar persists across routes; close only when navigation is accepted.
+        onNavigate={onNavigate}
         // Offline, the guard names the tap by this ("Needs signal to open Walk-in").
         data-nav-label={title}
         className="flex min-h-[72px] items-center gap-3.5 px-4 py-3 hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"

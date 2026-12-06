@@ -2,14 +2,14 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Look = "surface" | "outline";
+type Look = "surface" | "outline" | "glass";
 
 type Common = {
   /** Required: an icon button has no visible text. */
   label: string;
   look?: Look;
-  /** 40px (default) or 36px; both keep a 44px touch area. */
-  size?: "md" | "sm";
+  /** 44px glass circle by default; compact sizes retain a 44px touch area. */
+  size?: "lg" | "md" | "sm";
   className?: string;
   children: ReactNode;
 };
@@ -17,13 +17,14 @@ type Common = {
 const looks: Record<Look, string> = {
   surface: "bg-surface text-ink hover:bg-subtle",
   outline: "border border-quiet bg-surface text-ink hover:bg-subtle",
+  glass: "glass text-ink",
 };
 
-function classes({ look = "surface", size = "md", className }: Pick<Common, "look" | "size" | "className">) {
+function classes({ look = "glass", size = "lg", className }: Pick<Common, "look" | "size" | "className">) {
   return cn(
     "touch-target inline-flex shrink-0 items-center justify-center rounded-full",
     "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50",
-    size === "md" ? "size-10" : "size-9",
+    size === "lg" ? "size-[44px]" : size === "md" ? "size-10" : "size-9",
     looks[look],
     className,
   );

@@ -52,6 +52,14 @@ export async function overflowIssues(page: Page): Promise<string[]> {
       }
       return false;
     };
+    // A sheet keeps its header outside a deliberately scrollable body. Offscreen rows
+    // there are reachable by scrolling; hidden/clip alone (e.g. a broken TV) is not an exemption.
+    const inVerticalScroller = (el: Element) => {
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (["auto", "scroll"].includes(getComputedStyle(a).overflowY) && a.scrollHeight > a.clientHeight + 1) return true;
+      }
+      return false;
+    };
     const cutsOnPurpose = (el: Element) => {
       const s = getComputedStyle(el);
       return s.textOverflow === "ellipsis" || (s.webkitLineClamp !== "none" && s.webkitLineClamp !== "");
@@ -104,7 +112,7 @@ export async function overflowIssues(page: Page): Promise<string[]> {
         const clipsY = s.overflowY === "hidden" || s.overflowY === "clip";
         if (!clipsX && !clipsY) continue;
         const box = a.getBoundingClientRect();
-        if ((clipsX && (right > box.right + 1 || left < box.left - 1)) || (clipsY && bottom > box.bottom + 1)) {
+        if ((clipsX && (right > box.right + 1 || left < box.left - 1)) || (clipsY && !inVerticalScroller(parent) && bottom > box.bottom + 1)) {
           seen.add(parent);
           issues.push(`text cut by ${describe(a)}: ${describe(parent)}`);
           break;
@@ -144,7 +152,7 @@ export function shotPath(batch: string, name: string): string {
  * e2e run's tournaments, so the admin list grows to tens of thousands of px; Chromium can't capture
  * that). The overflow check still reads the whole page.
  */
-async function screenshot(page: Page, path: string): Promise<void> {
+export async function capturePage(page: Page, path: string): Promise<void> {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.screenshot({ path, fullPage: height <= 12_000 });
 }
@@ -175,7 +183,7 @@ export async function checkMatrix(page: Page, batch: string, screen: string, url
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           if (text === 200) await doubleText(page);
           const name = `${screen}-${size.width}-${lang}-${theme}${text === 200 ? "-200" : ""}`;
-          await screenshot(page, shotPath(batch, name));
+          await capturePage(page, shotPath(batch, name));
           for (const issue of await overflowIssues(page)) problems.push(`${name}: ${issue}`);
         }
       }

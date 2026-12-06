@@ -77,6 +77,10 @@
   --text-color-tint: #3f7a12;
   /* v22: the selected tab capsule and the selected sidebar item (ink on it: 16.1:1 over white; 10.0:1 in dark over surface). */
   --background-color-selected: rgb(17 20 18 / 0.07);
+  /* D48 / UD-5: secondary labels retain AA over the hero and lime. */
+  --background-color-glass: rgb(255 255 255 / 0.78);
+  --background-color-glass-solid: var(--background-color-surface);
+  --border-color-glass: rgb(255 255 255 / 0.85);
 
   /* Borders */
   --border-color-hairline: #eeeeea;
@@ -231,6 +235,9 @@
     --border-color-separator: rgb(236 238 234 / 0.13);
     --text-color-tint: #c9f26b; /* 13.4:1 on surface, 14.8:1 on page */
     --background-color-selected: rgb(236 238 234 / 0.14);
+    --background-color-glass: rgb(40 44 41 / 0.86);
+    --background-color-glass-solid: var(--background-color-subtle);
+    --border-color-glass: rgb(255 255 255 / 0.10);
     --border-color-field: #727a74; /* 3.89:1 on surface, 4.29:1 on page, 3.56:1 on subtle */
     --border-color-quiet: #363b37;
     --border-color-tabbar: #2a2f2b;
@@ -246,6 +253,23 @@
   :root[data-theme="dark"] .shadow-float,
   :root[data-theme="dark"] .shadow-chip {
     --tw-shadow-color: rgb(0 0 0 / 0.25);
+  }
+}
+
+/* Floating chrome only. Opaque first also covers browsers without either filter. */
+@utility glass {
+  background-color: var(--background-color-glass-solid);
+  color: var(--text-color-ink);
+  box-shadow: inset 0 0 0 0.5px var(--border-color-glass), var(--shadow-float);
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--background-color-glass);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--background-color-glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -364,10 +388,10 @@
 
 /*
  * T7 pattern B: keep focused fields, error targets and #jump targets clear of
- * the sticky top bar (WCAG 2.4.11): its safe-area padding, the 44 px row and 8 px.
+ * the sticky top bar (WCAG 2.4.11): its safe-area padding, the 52 px row and 8 px.
  */
 html:has([data-top-bar]) {
-  scroll-padding-top: calc(max(1rem, env(safe-area-inset-top)) + 3.25rem);
+  scroll-padding-top: calc(env(safe-area-inset-top) + 60px);
 }
 
 /* Printing (e.g. the QR pages): plain white paper, no app background. */

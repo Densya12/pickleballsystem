@@ -1,3 +1,4 @@
+import { ChromeDemo } from "@/components/ui/ChromeDemo";
 import type { Metadata } from "next";
 import { MiniCourt } from "@/components/court/MiniCourt";
 import {
@@ -94,6 +95,8 @@ export default function DesignSystemPage() {
             </li>
           </ListGroup>
         </Section>
+
+        <ChromeDemo />
 
         <Section id="buttons" label="Buttons" footer="Every button is a capsule. The main button and md buttons may wrap; compact capsules keep one line.">
           <Card className="flex flex-wrap items-center gap-2">

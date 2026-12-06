@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { Button } from '@/components/ui';
+import { Button, SegmentedTabs } from '@/components/ui';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import type { PublicBoard } from './types';
@@ -108,14 +108,8 @@ export function TournamentBoard({ code, initial, tv = false, link, qr }: { code:
       <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} />
       {!board ? <Unavailable /> : <>
         <Champion board={board} />
-        <div role="group" aria-label={p.title} className="flex gap-1 self-start rounded-full bg-chip p-1">
-          {VIEWS.map(v => (
-            <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)}
-              className={cn('touch-target min-h-9 rounded-full px-4 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-focus', v === view ? 'bg-surface text-ink shadow-sm' : 'text-secondary')}>
-              {p[v]}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs label={p.title} value={view} onValueChange={setView}
+          options={VIEWS.map(value => ({ value, label: p[value] }))} />
         {board.qualification_pending && <p className="text-danger">{p.review}</p>}
         {view === 'courts' && <CourtsView board={board} />}
         {view === 'pools' && <PoolsView board={board} />}

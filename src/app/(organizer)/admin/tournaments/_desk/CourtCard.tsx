@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { BottomSheet, Button, Card, IconButton, ListGroup, ListRow, RowText } from "@/components/ui";
+import { ActionMenu, Button, Card, IconButton } from "@/components/ui";
 import { MoreIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
@@ -93,7 +93,7 @@ export function CourtCard({ court, match, suggestion, onChoose }: {
             <Button variant="outline" size="md" href={`/tournaments/${state.id}?court=${court}`} aria-label={c.scoreCourt(court)}>{c.score}</Button>
           )}
           {match && (
-            <IconButton label={c.more(court)} look="outline" className="ml-auto" onClick={() => setMore(true)}>
+            <IconButton label={c.more(court)} look="glass" className="ml-auto" onClick={() => setMore(true)}>
               <MoreIcon className="size-5" />
             </IconButton>
           )}
@@ -101,17 +101,10 @@ export function CourtCard({ court, match, suggestion, onChoose }: {
       </section>
 
       {match && (
-        <BottomSheet open={more} onClose={() => setMore(false)} title={c.court(court)} subtitle={c.vs(match.name_a, match.name_b)}>
-          <ListGroup>
-            <ListRow href={`${base}/matches/${match.id}`}><RowText title={c.openMatch} /></ListRow>
-            {match.status === "called" && (
-              <ListRow onClick={() => { setMore(false); void act("cancel", { match: match.id }); }}>
-                <span className="font-medium text-danger">{c.cancelCall}</span>
-              </ListRow>
-            )}
-          </ListGroup>
-          <Button variant="ghost" size="md" onClick={() => setMore(false)}>{c.close}</Button>
-        </BottomSheet>
+        <ActionMenu open={more} onClose={() => setMore(false)} title={c.court(court)} subtitle={c.vs(match.name_a, match.name_b)} actions={[
+          { key: "match", label: c.openMatch, href: `${base}/matches/${match.id}` },
+          ...(match.status === "called" ? [{ key: "cancel", label: c.cancelCall, destructive: true, onSelect: () => { void act("cancel", { match: match.id }); } }] : []),
+        ]} />
       )}
     </Card>
   );

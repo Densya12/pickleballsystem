@@ -59,12 +59,12 @@ export function TabBar({
 }) {
   const tabs = items.map((tab) => {
     const active = tab.key === current;
-    const className = cn(item, width, active ? "bg-primary text-on-primary" : "text-muted hover:text-ink");
+    const className = cn(item, width, active ? "bg-selected text-ink font-semibold" : "text-secondary hover:text-ink");
     // "Payments, 4 to act on": the badge is read as part of the tab's name.
     const name = tab.badge && tab.badgeLabel ? `${tab.label}, ${tab.badgeLabel}` : undefined;
     const content = (
       <>
-        {tab.icon}
+        <span className={cn("[&_svg]:size-[22px]", active && "[&_svg]:stroke-[2]")}>{tab.icon}</span>
         <span className="max-w-full">{tab.label}</span>
         {tab.badge ? (
           // At the icon's top right, whatever the tab's width.
@@ -105,7 +105,7 @@ export function TabBar({
           aria-haspopup="dialog"
           aria-expanded={center.expanded}
           className={cn(
-            "flex size-14 -translate-y-3.5 items-center justify-center rounded-full bg-primary text-on-primary shadow-float",
+            "flex size-[56px] -translate-y-[14px] items-center justify-center rounded-full bg-primary text-on-primary shadow-float",
             "transition-transform active:scale-95 hover:bg-primary/90 disabled:opacity-50",
             "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
           )}
@@ -119,7 +119,7 @@ export function TabBar({
   return (
     <nav
       aria-label={label}
-      className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 gap-0.5 rounded-full border border-tabbar bg-surface/95 p-1.5 shadow-float backdrop-blur lg:hidden print:hidden"
+      className="glass fixed bottom-[max(26px,env(safe-area-inset-bottom))] left-1/2 z-30 flex min-h-[64px] max-w-[calc(100vw-32px)] -translate-x-1/2 items-stretch gap-0.5 rounded-full p-1.5 lg:hidden print:hidden"
     >
       {tabs}
     </nav>

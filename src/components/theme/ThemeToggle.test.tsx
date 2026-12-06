@@ -21,7 +21,7 @@ describe("ThemeToggle (players, D34)", () => {
     mockSystem(false);
     render(<ThemeToggle />);
     const button = screen.getByRole("button", { name: "Switch to dark theme" });
-    expect(button.className).toContain("size-10");
+    expect(button.className).toContain("size-[44px]");
     expect(button.className).toContain("touch-target");
     act(() => fireEvent.click(button));
     expect(window.localStorage.getItem("pilaball-theme")).toBe("dark");

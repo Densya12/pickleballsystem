@@ -23,7 +23,7 @@ async function setup(page:Page) {
   // T7: adding teams happens on Teams, from the home's Next card; Upload a list is the default way.
   await page.getByRole("link",{name:"Add teams",exact:true}).click();
   await expect(page.getByRole("heading",{level:1,name:"Teams",exact:true})).toBeVisible();
-  await expect(page.getByRole("button",{name:"Upload a list",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("tab",{name:"Upload a list",exact:true})).toHaveAttribute("aria-selected","true");
   return {email,id:new URL(page.url()).pathname.split("/").at(-2)!};
 }
 /** Choosing a file reads it at once. */
