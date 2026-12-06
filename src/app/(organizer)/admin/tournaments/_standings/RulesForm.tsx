@@ -1,9 +1,12 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, Toggle } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
-import { PRESET, TIEBREAKERS, type AdvancementRules } from "@/lib/tournament/advancement/rules";
+import { PRESET, TIEBREAKERS, type AdvancementRules, type StageScoring } from "@/lib/tournament/advancement/rules";
+import type { GameRule } from "@/lib/tournament/desk";
+import { cleanGameRules, rulesOutside, wholeIn } from "@/lib/tournament/settings";
+import { GameRulesList } from "../_desk/GameRulesList";
 
 const field = "min-h-11 w-full rounded-control border border-field bg-surface px-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
 
@@ -21,14 +24,42 @@ export function SelectField({ label, value, onChange, children, disabled = false
  * The knockout rules (T4, unchanged): tiebreak order, how exceptions count,
  * replacements, pairing, third place and scoring by stage. Behind "Change
  * rules" in step 1; the pairing and third place lock once the bracket exists.
+ * T8 (draft D47): a stage's scoring also takes "Game over?" for every game and
+ * each game's own rules, and "Copy event scoring" starts from the event's.
  */
-export function RulesForm({ rules, locked, onChange }: { rules: AdvancementRules; locked: boolean; onChange: (rules: AdvancementRules) => void }) {
-  const d = useT().advancement;
+export function RulesForm({ rules, locked, onChange, event = null }: { rules: AdvancementRules; locked: boolean; onChange: (rules: AdvancementRules) => void; event?: StageScoring | null }) {
+  const t = useT();
+  const d = t.advancement;
+  const g = t.tournamentFlow.gameRules;
   const [stage, setStage] = useState("final");
   const [points, setPoints] = useState("11");
   const [margin, setMargin] = useState("2");
   const [games, setGames] = useState("2");
   const [format, setFormat] = useState<"side_out" | "rally">("side_out");
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [perGame, setPerGame] = useState<GameRule[]>([]);
+  const [gamesError, setGamesError] = useState<string | undefined>();
+  const needed = wholeIn(games, 1, 5) ?? 1;
+
+  function copyEvent() {
+    if (!event) return;
+    setPoints(String(event.points));
+    setMargin(String(event.margin));
+    setGames(String(event.games));
+    setFormat(event.format);
+    setConfirmEnd(!!event.confirm_end);
+    setPerGame(event.per_game ?? []);
+    setGamesError(undefined);
+  }
+
+  function addStage() {
+    if (rulesOutside(perGame, needed).length) { setGamesError(g.outsideError); return; }
+    setGamesError(undefined);
+    const own = cleanGameRules(perGame);
+    const scoring: StageScoring = { points: Number(points), margin: Number(margin), games: Number(games), format, ...(confirmEnd && { confirm_end: true }), ...(own.length && { per_game: own }) };
+    onChange({ ...rules, stages: { ...rules.stages, [stage]: scoring } });
+  }
+
   return (
     <div className="flex flex-col gap-4 rounded-group bg-surface p-4">
       <p className="text-sm text-muted">{d.subset} {d.tieHint}</p>
@@ -63,6 +94,7 @@ export function RulesForm({ rules, locked, onChange }: { rules: AdvancementRules
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{d.stages}</summary>
         <div className="flex flex-col gap-3 pt-2">
           <p className="text-sm text-muted">{d.snapshot}</p>
+          {event && <Button variant="outline" size="md" className="self-start" onClick={copyEvent}>{d.copyEvent}</Button>}
           <SelectField label={d.stage} value={stage} onChange={setStage}>{Object.entries(d.labels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SelectField>
           <div className="grid gap-3 sm:grid-cols-3">
             <Input type="number" inputMode="numeric" min={1} max={99} label={d.points} value={points} onChange={(e) => setPoints(e.target.value)} />
@@ -73,10 +105,22 @@ export function RulesForm({ rules, locked, onChange }: { rules: AdvancementRules
             <option value="side_out">{d.side_out}</option>
             <option value="rally">{d.rally}</option>
           </SelectField>
-          <Button variant="outline" size="md" className="self-start" onClick={() => onChange({ ...rules, stages: { ...rules.stages, [stage]: { points: Number(points), margin: Number(margin), games: Number(games), format } } })}>{d.addStage}</Button>
+          <Toggle label={g.everyGame} description={g.everyGameHint} checked={confirmEnd} onCheckedChange={setConfirmEnd} />
+          <GameRulesList
+            id="stage-game-rules"
+            base={{ points: wholeIn(points, 1, 99) ?? 11, margin: wholeIn(margin, 1, 10) ?? 2, needed, format, confirm_end: confirmEnd }}
+            value={perGame}
+            onChange={(next) => { setPerGame(next); setGamesError(undefined); }}
+            error={gamesError}
+          />
+          <Button variant="outline" size="md" className="self-start" onClick={addStage}>{d.addStage}</Button>
           {Object.entries(rules.stages).map(([k, r]) => (
             <div key={k} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span>{d.labels[k as keyof typeof d.labels]}: {r.points} · {r.margin} · {r.games} · {d[r.format]}</span>
+              <span>
+                {d.labels[k as keyof typeof d.labels]}: {r.points} · {r.margin} · {r.games} · {d[r.format]}
+                {r.confirm_end && <> · {g.askEnd}</>}
+                {r.per_game?.filter((x) => x.name).map((x) => <span key={x.game}> · {g.game(x.game)}: {x.name}</span>)}
+              </span>
               <Button variant="danger" size="sm" onClick={() => { const next = { ...rules.stages }; delete next[k]; onChange({ ...rules, stages: next }); }}>{d.removeStage}</Button>
             </div>
           ))}

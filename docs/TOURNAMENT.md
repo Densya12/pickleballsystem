@@ -572,6 +572,7 @@ pgTAP tests for every RPC, Realtime on the tables the public board reads.
 | T5 | Public live phone board and fullscreen TV view for one event, with automatic per-point updates, finalized results and reconnect | Final TV layout and public name policy |
 | T6 | Rehearse two scorers adding points on different courts, competing edits to one match, finalization and TV recovery after disconnect. Load test spectators | — |
 | T7 | Tournament UI/UX audit, navigation redesign and implementation, followed by task-based usability checks | Kenji's review of the proposed flow |
+| T8 | Tournament rules flexibility (draft D47, `docs/design/t8-rules/PROPOSAL.md`, RD-1–RD-15 approved): per-game rules and "Game over?" (batch 1), game difference (2), knockout draws (3), rehearsal (4), player categories (5) | RD-5, RD-10, RD-11, RD-12 are settings, confirmed with the organizers later |
 
 ## T7 usability and navigation
 
@@ -696,6 +697,35 @@ bracket pages, QR column), T7-QA-02 (headings switch), T7-QA-03 (the sync chip c
 conflict stopped, as the scorer screen's explanation does), the Teams toast now sits above the
 sticky Save footer, the T6 rehearsal (`qa/tournament/rehearsal.spec.ts`) runs on the T7 screens, and
 flake F-01 (Standings stage card locator scoped to the visible page).
+
+## T8 batch 1: per-game rules, game names and "Game over?"
+
+Draft D47, RD-1 to RD-15 (`docs/design/t8-rules/PROPOSAL.md`). Migrations
+`20261212120000_tournament_game_rules` and `20261212120100_tournament_player_categories` (the
+categories columns only; nothing reads them until batch 5). pgTAP `45_tournament_game_rules` and
+`46_tournament_player_categories`.
+
+- **Rules JSON v2.** Event settings, a stage override and each match's `scoring_rules` snapshot may
+  carry `confirm_end` (every game) and `per_game` (`[{game, name?, points?, margin?, format?,
+  confirm_end?}]`, only the keys a game changes). They are added to a snapshot only when used, so a
+  match without them follows T3 exactly. `private.t8_game_rules` / `t8_game_winner` decide each
+  game; their TS twins are `gameRules` / `gameWinner(game, rules, n)` in `src/lib/tournament/desk.ts`.
+- **"Game over?"** A confirm-end game doesn't end at its target: the scorer's sheet asks ("Game over"
+  or "Keep playing", asked again after each new score). `end_game` sets `"end": true` on the game,
+  `reopen_game` removes it ("Not over? Reopen game"); both are `tournament_score` kinds, so they queue
+  offline like points. A confirmed game takes no point changes until reopened.
+- **Setup › Scoring.** Presets gain Best of 5 to 11. The Games list has one row per possible game
+  (name, its own scoring, Game over?) and a "Deciding game" shortcut; rules for games a shorter match
+  can't reach block Save with words. "Ask the scorer 'Game over?' for every game" is under More
+  options. Every Setup save now sends `confirm_end` and `per_game` too (an older tab that leaves them
+  out keeps the saved values). The knockout rules' Scoring by stage has the same list and "Copy event
+  scoring" (the event's per-game rules come from the desk state).
+- **Desk and boards.** Court cards, the scorer header ("Game 5 of 5 · Deciding game · to 21 · games
+  2–2"), the final-result summary and the match screen name the games. The correction form shows each
+  game's own target and accepts a Game over? game past it (24–21); the log says "Game over" and
+  "Reopened". The phone board and TV show "Game 5 · Deciding game · to 21". The public snapshot has no
+  `end` flag, so the boards count games won from finished games only while a match is played (as the
+  desk does).
 
 ## Open questions (asked to the organizers)
 

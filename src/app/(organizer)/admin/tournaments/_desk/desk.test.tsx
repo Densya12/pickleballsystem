@@ -128,7 +128,7 @@ describe("Arrivals (step 10)", () => {
 });
 
 describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
-  const scorer = (games: { a: number; b: number }[], extra: Partial<DeskMatch> = {}) => {
+  const scorer = (games: { a: number; b: number; end?: boolean }[], extra: Partial<DeskMatch> = {}) => {
     mock.state = state(false, [fixture("m", "North", "South", { status: "playing", court_number: 1, games, scoring_rules: rules, ...extra })]);
     return render(<ScorerScreen initial={mock.state} userId="scorer" />);
   };
@@ -188,6 +188,41 @@ describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
     confirm.mockRestore();
   });
 
+  describe("T8 (draft D47): game names and Game over?", () => {
+    const t8 = { ...rules, per_game: [{ game: 1, name: "Open Doubles" }, { game: 3, name: "Deciding game", points: 21, confirm_end: true }] };
+    it("the header names the game and its own target; a reached score asks Game over? instead of ending the game", () => {
+      scorer([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 21, b: 19 }], { scoring_rules: t8 });
+      expect(screen.getByText(/Game 3 of 3 · Deciding game · to 21 · games 1–1/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Add a point for North, now 21" })).toBeEnabled();
+      const sheet = sheetTitled("Game over?");
+      expect(within(sheet).getByText("21–19 · North wins game 3?")).toBeInTheDocument();
+      fireEvent.click(within(sheet).getByRole("button", { name: "Keep playing", hidden: true }));
+      expect(mock.score).not.toHaveBeenCalled();
+      // The sheet is gone until the score changes; a visible button asks again.
+      fireEvent.click(screen.getByRole("button", { name: "Game over?" }));
+      fireEvent.click(within(sheetTitled("Game over?")).getByRole("button", { name: "Game over", hidden: true }));
+      expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), "end_game");
+    });
+    it("below the target it only says the scorer will confirm the end", () => {
+      scorer([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 20, b: 19 }], { scoring_rules: t8 });
+      expect(screen.getByText("This game ends when you confirm it.")).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Game over?", hidden: true })).not.toBeInTheDocument();
+    });
+    it("a confirmed game offers Send final result and a quiet Not over? Reopen game; points and Undo stop", () => {
+      scorer([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 23, b: 21, end: true }], { scoring_rules: t8 });
+      expect(screen.getByText("Match to North, games 2–1")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Add a point for North, now 23" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("button", { name: "Not over? Reopen game" }));
+      expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), "reopen_game");
+    });
+    it("an unsent Game over tap already shows the game as ended (offline)", () => {
+      mock.items = [{ ...item("m", {}), label: "end_game", args: { match: "m", revision: "3", kind: "end_game", payload: "{}" } } as OutboxItem];
+      scorer([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 21, b: 19 }], { scoring_rules: t8 });
+      expect(screen.getByText("Match to North, games 2–1")).toBeInTheDocument();
+      expect(screen.getByText("1 change not sent yet")).toBeInTheDocument();
+    });
+  });
+
   it("nothing on court: waits for the desk to call", () => {
     mock.state = state(false, []);
     render(<ScorerScreen initial={mock.state} userId="scorer" />);
@@ -220,7 +255,7 @@ describe("Setup forms (pattern C, PD-4)", () => {
     rerender(inDesk(<ScoringForm />));
     fireEvent.click(screen.getByRole("radio", { name: /1 game to 15/ }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("settings", { courts: 2, rest: 0, points: 15, margin: 2, needed: 1, format: "side_out", confirmed: true }, 9));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("settings", { courts: 2, rest: 0, points: 15, margin: 2, needed: 1, format: "side_out", confirmed: true, confirm_end: false, per_game: [] }, 9));
   });
 
   it("refuses to overwrite settings another screen changed, and says so above Save", async () => {
@@ -240,6 +275,40 @@ describe("Setup forms (pattern C, PD-4)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByText("Enter a whole number from 1 to 99.")).toBeInTheDocument();
     expect(mock.desk).not.toHaveBeenCalled();
+  });
+
+  it("T8: Best of 5, the Deciding game shortcut and a game's own scoring are saved with the rules", async () => {
+    render(inDesk(<ScoringForm />));
+    fireEvent.click(screen.getByRole("radio", { name: /Best of 5 to 11/ }));
+    expect(screen.getAllByRole("button", { name: /^Game \d/ })).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: "Name game 5 “Deciding game”" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Game 5 · Deciding game/ }));
+    const sheet = sheetTitled("Game 5");
+    expect(within(sheet).getByLabelText("Name (optional)")).toHaveValue("Deciding game");
+    fireEvent.click(within(sheet).getByRole("switch", { name: /Use different scoring/, hidden: true }));
+    fireEvent.change(within(sheet).getByLabelText("Points to win a game"), { target: { value: "21" } });
+    fireEvent.click(within(sheet).getByRole("radio", { name: "Rally", hidden: true }));
+    fireEvent.click(within(sheet).getByRole("switch", { name: /confirm the end of this game/, hidden: true }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Done", hidden: true }));
+    expect(screen.getByRole("button", { name: /^Game 5 · Deciding game/ })).toHaveTextContent("to 21 · win by 2 · Rally · Game over? asked");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("settings", expect.objectContaining({
+      points: 11, needed: 3, confirm_end: false,
+      per_game: [{ game: 5, name: "Deciding game", points: 21, margin: 2, format: "rally", confirm_end: true }],
+    }), 4));
+  });
+
+  it("T8: rules for a game the match no longer has block Save with words, and can be removed", async () => {
+    mock.state = { ...state(), needed: 3, per_game: [{ game: 5, name: "Deciding game" }] };
+    render(inDesk(<ScoringForm />));
+    fireEvent.click(screen.getByRole("radio", { name: /Best of 3 to 11/ }));
+    expect(screen.getByText("Not in this match")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Some games have their own rules, but the match is now shorter.");
+    expect(mock.desk).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Remove game 5 rules" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("settings", expect.objectContaining({ needed: 2, per_game: [] }), 4));
   });
 
   it("Scorers: each court has its own row, and Assign sends that court (T7-04)", async () => {

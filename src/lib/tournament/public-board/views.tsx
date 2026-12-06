@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { poolLabel } from '@/lib/tournament/draw';
 import { active } from './tv-model';
-import { gamesWon, type PublicBoard, type PublicMatch, type PublicSource } from './types';
+import { gameInfo, gamesWon, type PublicBoard, type PublicMatch, type PublicSource } from './types';
 
 /**
  * T7 step 14 (D46, PD-12): what the phone board and the TV show. Courts
@@ -69,6 +69,7 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
               </div>
             ))}
             <p data-testid={`public-score-${m.ref}`} className="text-sm font-medium">{current ? p.gameLine(m.games.length, current.a, current.b) : p.notStarted}</p>
+            {current && (() => { const g = gameInfo(m, m.games.length); return (g.name || g.to !== null) && <p className="text-sm text-muted">{p.gameTag(m.games.length, g.name, g.to)}</p>; })()}
             <p className="text-sm text-muted">{place(m)} · {p.gamesWon}: {wins[0]} – {wins[1]}</p>
             {m.needs_review && <p className="text-danger">{p.review}</p>}
           </div>
@@ -89,7 +90,7 @@ function ResultRow({ board, m }: { board: PublicBoard; m: PublicMatch }) {
       <p className="font-semibold">{name(m.a)} {p.versus} {name(m.b)}</p>
       <p className="text-sm text-muted">{place(m)} · {p.gamesWon}: {wins[0]} – {wins[1]}</p>
       <p data-testid={`public-score-${m.ref}`} className="text-sm">{last ? p.gameLine(m.games.length, last.a, last.b) : p.noResult}</p>
-      {m.games.length > 1 && <p className="text-sm text-muted">{p.actual}: {m.games.map((g, i) => `${p.game} ${i + 1}: ${g.a}–${g.b}`).join(' · ')}</p>}
+      {m.games.length > 1 && <p className="text-sm text-muted">{p.actual}: {m.games.map((g, i) => `${p.game} ${i + 1}${gameInfo(m, i + 1).name ? ` (${gameInfo(m, i + 1).name})` : ''}: ${g.a}–${g.b}`).join(' · ')}</p>}
       {m.winner && <p className="text-sm font-semibold">{p.winner}: {name(m.winner)}</p>}
       {m.outcome && <div className="mt-1 rounded-control bg-subtle p-2 text-sm">
         <p>{a.administrative}: {a[m.outcome.kind as 'forfeit' | 'retirement' | 'withdrawal'] ?? m.outcome.kind}</p>

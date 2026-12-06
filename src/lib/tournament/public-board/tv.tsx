@@ -4,7 +4,7 @@ import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { courtList, useNames } from './views';
 import { active, advanceLine, currentStage, nextHere, stageProgress, type Call, type Stage } from './tv-model';
-import { gamesWon, type PublicBoard, type PublicMatch } from './types';
+import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types';
 
 /**
  * T7 TV board (design "v15 · TV board"): the parts only the TV shows. The
@@ -57,6 +57,7 @@ export function TvCourt({ board, court, next, compact = false }: { board: Public
   const current = m?.games.at(-1);
   const wins = m ? gamesWon(m) : [0, 0];
   const lead = current && current.a !== current.b ? (current.a > current.b ? 0 : 1) : null;
+  const info = m && current ? gameInfo(m, m.games.length) : null;
   return (
     <article data-court={court} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className="flex min-h-0 min-w-0 flex-col gap-2 rounded-card bg-surface p-4 [overflow-wrap:anywhere]">
@@ -89,9 +90,9 @@ export function TvCourt({ board, court, next, compact = false }: { board: Public
           </> : <span className="text-lg text-muted">{p.available}</span>}
         </div>
       )}
-      {/* One meta line: "Game 2 · Games 1–0" once play has a score, else where the match is from. */}
+      {/* One meta line: "Game 2 · Games 1–0" once play has a score ("Game 5 · Deciding game · to 21 · Games 2–2" for a named game, T8), else where the match is from. */}
       <p data-testid={m ? `public-score-${m.ref}` : undefined} className="line-clamp-1 min-h-[1lh] text-lg text-secondary">
-        {m && (current ? p.tvGame(m.games.length, wins[0], wins[1]) : place(m))}
+        {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1])) : place(m))}
         {m?.needs_review && <span className="text-danger"> · {p.review}</span>}
       </p>
     </article>

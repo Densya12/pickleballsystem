@@ -133,7 +133,7 @@ function MatchLines({ match, now }: { match: DeskMatch; now: number }) {
     );
   }
   const shown = shownScore(match, items);
-  const { current, index } = gameState(shown.games, match.scoring_rules);
+  const { current, index, name: gameName } = gameState(shown.games, match.scoring_rules);
   const won = gamesWon(shown.games.slice(0, -1), match.scoring_rules);
   return (
     <div className="flex flex-col gap-2">
@@ -145,8 +145,8 @@ function MatchLines({ match, now }: { match: DeskMatch; now: number }) {
           </div>
         ))}
       </dl>
-      <p className="text-sm text-muted">{place(match)} · {c.gameOf(index, maxGames(match.scoring_rules))} · {c.games(won.a, won.b)}</p>
-      {shown.waiting > 0 && !shown.blocked && <p className="text-sm font-medium text-secondary">{c.notSent(shown.unsent.a + shown.unsent.b || shown.waiting)}</p>}
+      <p className="text-sm text-muted">{place(match)} · {c.gameOf(index, maxGames(match.scoring_rules))}{gameName && <> · {gameName}</>} · {c.games(won.a, won.b)}</p>
+      {shown.waiting > 0 && !shown.blocked && <p className="text-sm font-medium text-secondary">{shown.unsent.a + shown.unsent.b ? c.notSent(shown.unsent.a + shown.unsent.b) : c.changesNotSent(shown.waiting)}</p>}
     </div>
   );
 }

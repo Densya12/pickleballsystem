@@ -1,5 +1,5 @@
 import type { OutboxItem } from "@/lib/outbox/rules";
-import { gameWinner, matchWinner, type DeskMatch, type DeskState, type Game, type Rules } from "./desk";
+import { gameName, gameRules, gameWinner, matchWinner, scoreWinner, type DeskMatch, type DeskState, type Game, type Rules } from "./desk";
 
 /*
  * T7 (D46) step 9–11: what the Courts tab and the scorer screen show, worked
@@ -97,10 +97,10 @@ export const latestResults = (state: Pick<DeskState, "fixtures">) =>
 export function gamesWon(games: Game[], rules: Rules | null): { a: number; b: number } {
   const won = { a: 0, b: 0 };
   if (!rules) return won;
-  for (const g of games) {
-    const w = gameWinner(g, rules);
+  games.forEach((g, i) => {
+    const w = gameWinner(g, rules, i + 1);
     if (w) won[w] += 1;
-  }
+  });
   return won;
 }
 
@@ -140,6 +140,9 @@ export function shownScore(match: DeskMatch, items: OutboxItem[]): ShownScore {
       args = {};
     }
     if (kind === "start" && !games.length) games.push({ a: 0, b: 0 });
+    // T8 "Game over?": the scorer confirmed (or reopened) the game being played.
+    else if (kind === "end_game" && games.length) games[games.length - 1].end = true;
+    else if (kind === "reopen_game" && games.length) delete games[games.length - 1].end;
     else if (kind === "next") {
       games.push({ a: 0, b: 0 });
       unsent.a = 0;
@@ -156,18 +159,46 @@ export function shownScore(match: DeskMatch, items: OutboxItem[]): ShownScore {
 /** The state of the game being played, from the shown score. */
 export function gameState(games: Game[], rules: Rules | null) {
   const current = games.at(-1) ?? null;
-  const gameWon = current && rules ? gameWinner(current, rules) : null;
+  const index = Math.max(games.length, 1);
+  const own = rules ? gameRules(rules, index) : null;
+  const gameWon = current && rules ? gameWinner(current, rules, index) : null;
   const matchWon = rules ? matchWinner(games, rules) : null;
-  return { current, gameWon, matchWon, index: Math.max(games.length, 1) };
+  /** T8: a "Game over?" game whose score reached its target, not confirmed yet. */
+  const reached = current && own?.confirm_end && !current.end ? scoreWinner(current, own) : null;
+  return {
+    current,
+    gameWon,
+    matchWon,
+    index,
+    reached,
+    /** This game ends only when the scorer confirms it (T8). */
+    confirmEnd: !!own?.confirm_end,
+    /** The scorer confirmed this game's end; it can still be reopened while the match is open. */
+    ended: !!(current?.end && own?.confirm_end),
+    name: gameName(rules, index),
+  };
 }
 
-/** A finished result the database accepts: every game won under the rules, the match decided by the last one (T3). */
+/**
+ * A finished result the database accepts (T3, per game since T8): every game
+ * won under its own rules, the match decided by the last one. An auto-end game
+ * stops at its first winning point; a "Game over?" game may go past it and,
+ * in a correction, counts as confirmed.
+ */
 export function validResult(games: Game[], rules: Rules | null): boolean {
-  if (!rules || !games.length) return false;
+  if (!rules || !games.length || games.length > maxGames(rules)) return false;
   for (let i = 0; i < games.length; i++) {
-    if (!gameWinner(games[i], rules)) return false;
-    const decided = matchWinner(games.slice(0, i + 1), rules);
+    const gr = gameRules(rules, i + 1);
+    const g = games[i];
+    const w = scoreWinner(g, gr);
+    if (!w) return false;
+    if (!gr.confirm_end && scoreWinner({ a: g.a - (w === "a" ? 1 : 0), b: g.b - (w === "b" ? 1 : 0) }, gr)) return false;
+    const decided = matchWinner(confirmed(games.slice(0, i + 1), rules), rules);
     if (decided && i < games.length - 1) return false;
   }
-  return !!matchWinner(games, rules);
+  return !!matchWinner(confirmed(games, rules), rules);
 }
+
+/** A correction is a complete record: its "Game over?" games count as confirmed (as the database stores them). */
+export const confirmed = (games: Game[], rules: Rules) =>
+  games.map((g, i) => (gameRules(rules, i + 1).confirm_end ? { ...g, end: true } : g));

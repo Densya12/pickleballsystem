@@ -5,7 +5,7 @@ import { BackLink, Button, FormFooter, Input, Notice, PageShell, SaveButton, Sav
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { shownScore, validResult } from "@/lib/tournament/courts";
-import type { DeskMatch, Game } from "@/lib/tournament/desk";
+import { gameRules, type DeskMatch, type Game, type Rules } from "@/lib/tournament/desk";
 import { ReviewBlock } from "../_standings/parts";
 import { useReview } from "../_standings/useReview";
 import { useDesk } from "./DeskContext";
@@ -42,7 +42,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
       <div className="flex flex-col gap-6 [overflow-wrap:anywhere]">
         <Section id="match-score" label={c.scoreTitle}>
           <div className="flex flex-col gap-1 rounded-group bg-surface px-4 py-3">
-            {shown.games.length ? shown.games.map((g, i) => <p key={i} data-testid={`score-${m.id}-${i}`} className="tabular-nums">{c.gameLine(i + 1, g.a, g.b)}</p>) : <p className="text-muted">{c.noGames}</p>}
+            {shown.games.length ? shown.games.map((g, i) => <p key={i} data-testid={`score-${m.id}-${i}`} className="tabular-nums">{c.gameLine(i + 1, g.a, g.b)}{named(m.scoring_rules, i + 1)}</p>) : <p className="text-muted">{c.noGames}</p>}
             {m.winner && <p className="font-semibold">{c.winner(m.winner === m.team_a ? m.name_a : m.name_b)}</p>}
             {m.administrative_kind && <p>{t.advancement.administrative}: {t.advancement[m.administrative_kind]} · {t.advancement.awarded}: {(m.administrative_scores ?? []).map((g) => `${g.a}–${g.b}`).join(" · ")}</p>}
           </div>
@@ -81,7 +81,17 @@ export function MatchScreen({ matchId }: { matchId: string }) {
   );
 }
 
-/** Number steppers per game, with a game added or removed at the end. */
+/** T8: " · Deciding game" after a game line, when the game has a name. */
+function named(rules: Rules | null, game: number) {
+  const name = rules ? gameRules(rules, game).name : undefined;
+  return name ? <span className="text-muted"> · {name}</span> : null;
+}
+
+/**
+ * Number steppers per game, with a game added or removed at the end. T8: each
+ * game shows its name, its own target when it differs, and whether it may end
+ * past the target ("Game over?" games); validResult checks each game by its own rules.
+ */
 function GameSteppers({ match, games, onChange }: { match: DeskMatch; games: Game[]; onChange: (games: Game[]) => void }) {
   const c = useT().tournamentCourts;
   const rules = match.scoring_rules;
@@ -90,8 +100,11 @@ function GameSteppers({ match, games, onChange }: { match: DeskMatch; games: Gam
     <div className="flex flex-col gap-4">
       {games.map((g, i) => (
         <fieldset key={`${games.length}-${i}`} className="flex min-w-0 flex-col gap-3 rounded-group bg-surface p-4">
-          <legend className="sr-only">{c.gameN(i + 1)}</legend>
-          <p aria-hidden="true" className="font-semibold">{c.gameN(i + 1)}</p>
+          <legend className="sr-only">{c.gameN(i + 1)}{rules && gameRules(rules, i + 1).name ? ` · ${gameRules(rules, i + 1).name}` : ""}</legend>
+          <div aria-hidden="true">
+            <p className="font-semibold">{c.gameN(i + 1)}{named(rules, i + 1)}</p>
+            {rules && <GameTarget rules={rules} game={i + 1} />}
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {(["a", "b"] as const).map((side) => {
               const name = side === "a" ? match.name_a : match.name_b;
@@ -118,6 +131,13 @@ function GameSteppers({ match, games, onChange }: { match: DeskMatch; games: Gam
       </div>
     </div>
   );
+}
+
+function GameTarget({ rules, game }: { rules: Rules; game: number }) {
+  const c = useT().tournamentCourts;
+  const own = gameRules(rules, game);
+  const parts = [own.points !== rules.points && c.gameTo(own.points), own.confirm_end && c.pastTarget].filter(Boolean);
+  return parts.length ? <p className="text-sm text-muted">{parts.join(" · ")}</p> : null;
 }
 
 /** Before the knockout: the T3 correction, sent like any score action (and kept on this device when offline). */

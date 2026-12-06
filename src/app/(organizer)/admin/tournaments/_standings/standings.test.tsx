@@ -4,6 +4,7 @@ import { PRESET } from "@/lib/tournament/advancement/rules";
 import type { AdvancementState, Standing } from "@/lib/tournament/advancement/types";
 import { KnockoutFlow } from "./KnockoutFlow";
 import { PoolTable, ReviewBlock } from "./parts";
+import { RulesForm } from "./RulesForm";
 import { useReview } from "./useReview";
 
 const rpc = vi.hoisted(() => vi.fn());
@@ -118,6 +119,27 @@ describe("Confirm knockout (PD-11)", () => {
   it("is done once the bracket exists", () => {
     render(<KnockoutFlow initial={model({ bracket_confirmed: true })} step={2} />);
     expect(screen.getByText("The knockout is confirmed.")).toBeInTheDocument();
+  });
+});
+
+describe("Scoring by stage (T8, draft D47)", () => {
+  it("Copy event scoring fills the stage form with the event's rules and its games; Set stage scoring keeps them", () => {
+    const onChange = vi.fn();
+    const event = { points: 11, margin: 2, games: 3, format: "side_out" as const, confirm_end: false, per_game: [{ game: 5, name: "Deciding game", points: 21, confirm_end: true }] };
+    render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={onChange} event={event} />);
+    fireEvent.click(screen.getByText("Scoring by stage"));
+    fireEvent.click(screen.getByRole("button", { name: "Copy event scoring" }));
+    expect(screen.getByLabelText("Games needed to win")).toHaveValue(3);
+    expect(screen.getAllByRole("button", { name: /^Game \d/ })).toHaveLength(5);
+    expect(screen.getByRole("button", { name: /^Game 5 · Deciding game/ })).toHaveTextContent("to 21 · win by 2 · Side-out · Game over? asked");
+    fireEvent.click(screen.getByRole("button", { name: "Set stage scoring" }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
+      stages: { final: { points: 11, margin: 2, games: 3, format: "side_out", per_game: [{ game: 5, name: "Deciding game", points: 21, confirm_end: true }] } },
+    }));
+  });
+  it("without event scoring there is nothing to copy", () => {
+    render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Copy event scoring" })).not.toBeInTheDocument();
   });
 });
 

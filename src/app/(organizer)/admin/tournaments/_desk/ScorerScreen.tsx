@@ -7,7 +7,7 @@ import { UndoIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 import { courtNumbers, gameState, gamesWon, matchOnCourt, maxGames, shownScore, suggestions } from "@/lib/tournament/courts";
-import type { DeskMatch, DeskState } from "@/lib/tournament/desk";
+import { gameRules, type DeskMatch, type DeskState } from "@/lib/tournament/desk";
 import { useTournamentDesk } from "@/lib/tournament/useTournamentDesk";
 import { SyncChip } from "./SyncChip";
 import { usePlace } from "./labels";
@@ -89,9 +89,12 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
   const [taps, setTaps] = useState<{ game: number; side: "a" | "b" }[]>([]);
   const [fixing, setFixing] = useState(false);
   const [finalOpen, setFinalOpen] = useState(false);
+  /** T8: the score at which the scorer said "Keep playing" (the sheet asks again once the score changes). */
+  const [keptAt, setKeptAt] = useState<string | null>(null);
   const shown = shownScore(m, flow.items);
   const rules = m.scoring_rules;
-  const { current, gameWon, matchWon, index } = gameState(shown.games, rules);
+  const { current, gameWon, matchWon, index, reached, ended, confirmEnd, name: gameName } = gameState(shown.games, rules);
+  const own = rules ? gameRules(rules, index) : null;
   const won = gamesWon(shown.games, rules);
   const before = gamesWon(shown.games.slice(0, -1), rules);
   const blocked = shown.blocked > 0;
@@ -99,10 +102,19 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
   const sending = shown.waiting > 0 && !blocked;
   const name = (side: "a" | "b") => (side === "a" ? m.name_a : m.name_b);
   const mine = taps.filter((x) => x.game === index);
+  // T8 "Game over?": asked when a confirm-end game reaches a winning score, again after each new score.
+  const scoreKey = current ? `${index}:${current.a}-${current.b}` : null;
+  const asking = !!reached && !blocked && keptAt !== scoreKey;
 
   const header = (
     <p className="text-sm font-medium text-secondary">
-      {place(m)}{m.status === "playing" && <> · {c.gameOf(index, maxGames(rules))} · {c.games(before.a, before.b)}</>}
+      {place(m)}
+      {m.status === "playing" && <>
+        {" · "}{c.gameOf(index, maxGames(rules))}
+        {gameName && <> · {gameName}</>}
+        {own && rules && own.points !== rules.points && <> · {c.gameTo(own.points)}</>}
+        {" · "}{c.games(before.a, before.b)}
+      </>}
     </p>
   );
 
@@ -174,11 +186,11 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
       </div>
 
       {(unsent > 0 || sending) && (
-        <p role="status" className="text-sm font-medium text-secondary">{c.notSent(unsent || shown.waiting)}</p>
+        <p role="status" className="text-sm font-medium text-secondary">{unsent ? c.notSent(unsent) : c.changesNotSent(shown.waiting)}</p>
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="md" disabled={!mine.length || blocked} onClick={undo}>
+        <Button variant="outline" size="md" disabled={!mine.length || blocked || ended} onClick={undo}>
           <UndoIcon className="size-4" />{c.undo}
         </Button>
         <Button variant="ghost" size="md" aria-expanded={fixing} onClick={() => setFixing(!fixing)}>{fixing ? c.doneFixing : c.fixScore}</Button>
@@ -186,18 +198,24 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
       {fixing && (
         <div className="grid grid-cols-2 gap-2">
           {(["a", "b"] as const).map((side) => (
-            <Button key={side} variant="outline" size="md" className="whitespace-normal" aria-label={c.minusPoint(name(side))} disabled={blocked || (current?.[side] ?? 0) === 0} onClick={() => flow.score(m, "point", { side, delta: -1 })}>
+            <Button key={side} variant="outline" size="md" className="whitespace-normal" aria-label={c.minusPoint(name(side))} disabled={blocked || ended || (current?.[side] ?? 0) === 0} onClick={() => flow.score(m, "point", { side, delta: -1 })}>
               −1 · {name(side)}
             </Button>
           ))}
         </div>
       )}
 
+      {confirmEnd && !ended && !matchWon && (
+        reached && !asking
+          ? <Button variant="outline" size="md" className="self-start" disabled={blocked} onClick={() => setKeptAt(null)}>{c.gameOverTitle}</Button>
+          : <p className="text-sm text-muted">{c.confirmHint}</p>
+      )}
       {gameWon && !matchWon && current && (
         <div className="flex flex-col gap-3">
           <Notice kind="success">{c.gameWon(index, name(gameWon), current.a, current.b)}</Notice>
           {sending && <p className="text-sm text-secondary">{c.sendingFirst}</p>}
           <Button size="lg" fullWidth disabled={blocked || sending} onClick={() => { flow.score(m, "next"); setTaps([]); }}>{c.startGame(index + 1)}</Button>
+          {ended && <Button variant="ghost" size="md" disabled={blocked} onClick={() => { setKeptAt(scoreKey); flow.score(m, "reopen_game"); }}>{c.reopen}</Button>}
         </div>
       )}
       {matchWon && (
@@ -205,12 +223,24 @@ function ScorePad({ match: m, flow }: { match: DeskMatch; flow: Flow }) {
           <Notice kind="success">{c.matchWon(name(matchWon), won[matchWon], won[matchWon === "a" ? "b" : "a"])}</Notice>
           {sending && <p className="text-sm text-secondary">{c.sendingFirst}</p>}
           <Button size="lg" fullWidth disabled={blocked || sending} onClick={() => setFinalOpen(true)}>{c.sendFinal}</Button>
+          {ended && <Button variant="ghost" size="md" disabled={blocked} onClick={() => { setKeptAt(scoreKey); flow.score(m, "reopen_game"); }}>{c.reopen}</Button>}
         </div>
       )}
 
+      <BottomSheet
+        open={asking}
+        onClose={() => setKeptAt(scoreKey)}
+        title={c.gameOverTitle}
+        subtitle={reached && current ? c.gameOverLine(current.a, current.b, name(reached), index) : undefined}
+      >
+        <p className="text-sm text-muted">{c.gameOverBody}</p>
+        <Button size="lg" fullWidth onClick={() => { setKeptAt(null); flow.score(m, "end_game"); }}>{c.gameOver}</Button>
+        <Button variant="outline" size="md" onClick={() => setKeptAt(scoreKey)}>{c.keepPlaying}</Button>
+      </BottomSheet>
+
       <BottomSheet open={finalOpen} onClose={() => setFinalOpen(false)} title={c.finalTitle} subtitle={matchWon ? c.winner(name(matchWon)) : undefined}>
         <ul className="flex flex-col gap-1 rounded-group bg-surface px-4 py-3 tabular-nums">
-          {shown.games.map((g, i) => <li key={i}>{c.gameLine(i + 1, g.a, g.b)}</li>)}
+          {shown.games.map((g, i) => <li key={i}>{c.gameLine(i + 1, g.a, g.b)}{rules && gameRules(rules, i + 1).name && <span className="text-muted"> · {gameRules(rules, i + 1).name}</span>}</li>)}
         </ul>
         <p className="text-sm text-muted">{c.finalBody}</p>
         <Button size="lg" fullWidth onClick={() => { setFinalOpen(false); flow.score(m, "finalize"); }}>{c.sendFinal}</Button>
