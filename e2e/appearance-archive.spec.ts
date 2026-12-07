@@ -377,7 +377,8 @@ test("archive from Home with Undo; restore from Settings › Archived sessions; 
   await page.getByRole("button", { name: "Options for Monday Smash" }).click();
   await page.getByRole("dialog", { name: "Monday Smash" }).getByRole("button", { name: "Archive", exact: true }).click();
   await expect(past.getByText("No finished sessions yet.")).toBeVisible();
-  await expect(page.locator("[data-busy]")).toHaveCount(0);
+  // The empty list removes data-busy before the archive RPC can finish.
+  await expect(toast.getByRole("button", { name: /^Undo \(\d+s\)$/ })).toBeEnabled();
   await page.reload();
   await expect(past.getByText("No finished sessions yet.")).toBeVisible();
   await expect(page.getByRole("link", { name: /^Repeat:/ })).toHaveCount(0);

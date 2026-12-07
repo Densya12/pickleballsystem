@@ -155,7 +155,11 @@ test("v22-4 Overview menu archives a finished pools-only event without an unfini
           from jsonb_array_elements(public.tournament_desk_state(${q(id)})->'fixtures') where value->>'id'=${q(match)};
         f := public.tournament_score(${q(match)},rev,gen_random_uuid(),'start','{}');
         for n in 1..2 loop
-          f := public.tournament_score(${q(match)},(f->>'score_revision')::integer,gen_random_uuid(),'point','{"side":"a","delta":1}');
+          f := public.tournament_score(${q(match)},(f->>'score_revision')::integer,gen_random_uuid(),'point',
+            jsonb_build_object('side',case when f->>'team_a'=(
+              select value->>'id' from public.admin_get_tournament_state(${q(id)}) s,jsonb_array_elements(s.teams)
+              where value->>'id' in (f->>'team_a', f->>'team_b') order by value->>'name' limit 1
+            ) then 'a' else 'b' end,'delta',1));
         end loop;
         perform public.tournament_score(${q(match)},(f->>'score_revision')::integer,gen_random_uuid(),'finalize','{}');
       end $$;
@@ -163,6 +167,12 @@ test("v22-4 Overview menu archives a finished pools-only event without an unfini
   }
   expect(matches).toHaveLength(6);
   await page.goto(`${LIST}/${id}`);
+  await expect(page.locator("[data-next]")).toContainText("Done");
+  await expect(page.locator("[data-next]")).toContainText("Champion: Team 1");
+  await page.getByRole("navigation", { name: "Desk" }).getByRole("link", { name: "Standings" }).click();
+  await expect(page.locator("[data-stage=champion]")).toContainText("Champion: Team 1");
+  await expect(page.getByRole("link", { name: "Confirm knockout" })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Desk" }).getByRole("link", { name: "Overview" }).click();
   await pressMenu(page, name, "Archive");
   const confirm = dialog(page, "Archive tournament");
   await expect(confirm.getByText(/isn't finished/)).toHaveCount(0);

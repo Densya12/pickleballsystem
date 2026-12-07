@@ -29,6 +29,7 @@ export type StageInput = {
   /** The knockout bracket is saved (bracket_slots). */
   advancementConfirmed?: boolean;
   fixtures?: StageMatch[];
+  poolResult?: { winner: string | null };
 };
 
 export type NextAction =
@@ -39,6 +40,7 @@ export type NextAction =
   | { kind: "confirm_knockout" }
   | { kind: "knockout"; round: KnockoutRound | null; onCourt: number }
   | { kind: "champion"; name: string }
+  | { kind: "pool_results" }
   | { kind: "review" };
 
 export type TournamentStage = {
@@ -64,7 +66,7 @@ export function currentKnockoutRound(matches: StageMatch[]): KnockoutRound | nul
   return last?.stage ?? null;
 }
 
-export function tournamentStage({ status, teamCount, rulesConfirmed = false, advancementConfirmed = false, fixtures = [] }: StageInput): TournamentStage {
+export function tournamentStage({ status, teamCount, rulesConfirmed = false, advancementConfirmed = false, fixtures = [], poolResult }: StageInput): TournamentStage {
   const at = (step: StageStep, next: NextAction): TournamentStage => {
     const index = STAGE_STEPS.indexOf(step);
     return { step, next, done: [...STAGE_STEPS.slice(0, index), ...(step === "results" ? (["results"] as const) : [])] };
@@ -81,6 +83,8 @@ export function tournamentStage({ status, teamCount, rulesConfirmed = false, adv
   let stage: TournamentStage;
   if (final) {
     stage = at("results", { kind: "champion", name: final.winner === final.team_a ? final.name_a : final.name_b });
+  } else if (poolResult) {
+    stage = at("results", poolResult.winner ? { kind: "champion", name: poolResult.winner } : { kind: "pool_results" });
   } else if (advancementConfirmed) {
     stage = at("knockout", { kind: "knockout", round: currentKnockoutRound(knockout), onCourt: onCourt(knockout) });
   } else if (!rulesConfirmed) {

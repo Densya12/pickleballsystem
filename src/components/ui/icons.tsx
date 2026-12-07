@@ -350,3 +350,38 @@ export function UserPlusIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function UsersGroupIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="7" r="3" />
+      <path d="M7 20v-2a5 5 0 0 1 10 0v2M5 6a2.5 2.5 0 0 0 0 5M19 6a2.5 2.5 0 0 1 0 5M2 18v-1a4 4 0 0 1 3-3.9M22 18v-1a4 4 0 0 0-3-3.9" />
+    </Icon>
+  );
+}
+
+export function ShuffleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c1.5 0 3-1.8 4.5-4m3-4c1.5-2.2 3-4 4.5-4h3m-4-4 4 4-4 4" />
+    </Icon>
+  );
+}
+
+export function MonitorIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M12 17v4m-5 0h10" />
+    </Icon>
+  );
+}
+
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M7 3v4m10-4v4M3 10h18" />
+    </Icon>
+  );
+}

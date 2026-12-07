@@ -32,4 +32,5 @@ export type SidebarEventInfo = {
   name: string;
   /** The stage chip's words, e.g. "Pool play". */
   stageLabel: string;
+  drawn: boolean;
 };

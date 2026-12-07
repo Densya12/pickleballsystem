@@ -62,13 +62,13 @@ export function useSidebarEventValue(): SidebarEventInfo | null {
 /** A tournament page tells the sidebar which event it shows (same rules as useSidebarSession). */
 export function useSidebarEvent(info: SidebarEventInfo | null): void {
   const set = useContext(SetEvent);
-  const { id, name, stageLabel } = info ?? ({} as Partial<SidebarEventInfo>);
+  const { id, name, stageLabel, drawn } = info ?? ({} as Partial<SidebarEventInfo>);
   useEffect(() => {
     if (!set || !id || !name || !stageLabel) return;
     const token = Symbol(id);
-    set({ token, info: { id, name, stageLabel } });
+    set({ token, info: { id, name, stageLabel, drawn: !!drawn } });
     return () => set((current) => (current?.token === token ? null : current));
-  }, [set, id, name, stageLabel]);
+  }, [set, id, name, stageLabel, drawn]);
 }
 
 /** For server pages (tournament home, board): registers the event and renders nothing. */

@@ -3,52 +3,26 @@
 import { useEffect, type ReactNode } from "react";
 import { TabBar, type TabItem } from "@/components/nav/TabBar";
 import { FloatingToast } from "@/components/session/FloatingToast";
-import { useSidebarEvent } from "@/components/shell/SidebarContext";
 import { BackLink, Notice, PageShell } from "@/components/ui";
-import { GearIcon, GridIcon, ListIcon, UsersIcon } from "@/components/ui/icons";
+import { EventIcon } from "@/components/nav/EventIcon";
 import { useT } from "@/lib/i18n/client";
-import type { DeskState } from "@/lib/tournament/desk";
-import { tournamentStage } from "@/lib/tournament/stage";
 import { useDesk, useDeskMessage } from "./DeskContext";
 import { SyncChip } from "./SyncChip";
 
 export type DeskTab = "courts" | "arrivals" | "standings" | "setup";
 
-/** T7 (D46, PD-1): Courts · Arrivals · Standings · Setup, as routes (Back, reload and links work). */
-export function DeskTabBar({ id, current }: { id: string; current: DeskTab }) {
+/** D48: five event links share a fixed bar across Overview and the four desk routes. */
+export function DeskTabBar({ id, current }: { id: string; current: DeskTab | "overview" }) {
   const f = useT().tournamentFlow;
   const base = `/admin/tournaments/${id}`;
   const items: TabItem[] = [
-    { key: "courts", label: f.tabs.courts, href: `${base}/desk`, icon: <GridIcon /> },
-    { key: "arrivals", label: f.tabs.arrivals, href: `${base}/desk/arrivals`, icon: <UsersIcon /> },
-    { key: "standings", label: f.tabs.standings, href: `${base}/standings`, icon: <ListIcon /> },
-    { key: "setup", label: f.tabs.setup, href: `${base}/setup`, icon: <GearIcon /> },
+    { key: "overview", label: f.tabs.overview, href: base, icon: <EventIcon destination="overview" /> },
+    { key: "courts", label: f.tabs.courts, href: `${base}/desk`, icon: <EventIcon destination="courts" /> },
+    { key: "arrivals", label: f.tabs.arrivals, href: `${base}/desk/arrivals`, icon: <EventIcon destination="arrivals" /> },
+    { key: "standings", label: f.tabs.standings, href: `${base}/standings`, icon: <EventIcon destination="standings" /> },
+    { key: "setup", label: f.tabs.setup, href: `${base}/setup`, icon: <EventIcon destination="setup" /> },
   ];
-  return <TabBar label={f.deskMenu} current={current} items={items} width="w-[78px] min-[390px]:w-[84px]" />;
-}
-
-/** The stage chip's words for a desk snapshot (the sidebar's event block). */
-export function useStageLabel(state: DeskState | null): string | null {
-  const f = useT().tournamentFlow;
-  if (!state) return null;
-  const stage = tournamentStage({
-    status: "drawn",
-    teamCount: state.teams.length,
-    rulesConfirmed: state.confirmed,
-    advancementConfirmed: state.advancement_confirmed,
-    fixtures: state.fixtures,
-  });
-  return f.chip[stage.step];
-}
-
-/** Registers the event with the desktop sidebar. */
-export function DeskSidebar() {
-  const { state, archived } = useDesk();
-  const t = useT();
-  const stage = useStageLabel(state);
-  const stageLabel = archived ? t.tournament.management.tabs.archived : stage;
-  useSidebarEvent(state && stageLabel ? { id: state.id, name: state.name, stageLabel } : null);
-  return null;
+  return <TabBar label={f.deskMenu} current={current} items={items} fluid />;
 }
 
 const ACTION_ERROR_MS = 6_000;

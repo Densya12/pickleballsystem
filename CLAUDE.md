@@ -62,7 +62,7 @@ Kenji wants to learn how each change works. End every phase report with a sectio
 
 Source of truth for the look: **`docs/design/v22-apple/`** (README + img; build plan in its
 PROPOSAL.md). Its rules win over older design folders. The colours are still v5's (Ink & Lime,
-`docs/design/v5/`). v22 is built in batches: v22-1 (foundations), v22-2 (shared chrome), and v22-3 (Home and Settings) are in. Screen layouts
+`docs/design/v5/`). v22 is built in batches: v22-1 (foundations), v22-2 (shared chrome), v22-3 (Home and Settings), v22-4 (Tournaments list), and v22-5 (Overview and event shell) are in. Screen layouts
 and navigation destinations change only in their later batches; shared chrome does not change them.
 
 - **Type:** one scale, as role tokens in `src/app/globals.css` (iOS Dynamic Type sizes, in rem):
@@ -104,8 +104,8 @@ and navigation destinations change only in their later batches; shared chrome do
   have a Back pill to Home.
   The nav bar is 52 px with a glass back pill and actions as glass circles in the top corners.
   The selected tab is ink on the `selected` fill with `aria-current="page"`.
-  **Later batch v22-5** adds **Overview · Courts · Arrivals · Standings · Setup**. Keep the
-  current event tab count and the open-play session centre action (UD-15).
+  Drawn tournaments use **Overview · Courts · Arrivals · Standings · Setup**. Keep the
+  open-play session centre action (UD-15).
 - **Glass**: the `glass` utility only on floating chrome (tab bars, back pill, toolbar
   circles, bottom toolbar), never on data, forms or cards. It falls back to opaque without
   `backdrop-filter` and with reduced transparency or more contrast. On glass, text is ink or
@@ -135,7 +135,7 @@ and navigation destinations change only in their later batches; shared chrome do
   `src/app/(organizer)/`, whose layout renders the desktop sidebar (>= 1024 px; tab bars are
   `lg:hidden`). Pick a `PageShell` `width`: `readable` (forms, default), `wide` (lists), `narrow`
   (player, sign-in, guide, legal). Session pages register with the sidebar via `useSidebarSession` /
-  `<SidebarSession>`. *(v22-5:)* inside an event the sidebar shows only the event.
+  `<SidebarSession>`. Inside an event the sidebar shows only the event.
 
 ## Language (D20)
 

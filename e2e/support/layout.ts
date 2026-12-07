@@ -175,10 +175,11 @@ export async function checkMatrix(
   screen: string,
   url: string,
   verify?: (lang: Lang, text: (typeof TEXT_SIZES)[number]) => Promise<void>,
+  sizes: readonly { width: number; height: number }[] = PHONE_WIDTHS,
 ): Promise<string[]> {
   const problems: string[] = [];
   if (!page.url().startsWith("http")) await page.goto(url);
-  for (const size of PHONE_WIDTHS) {
+  for (const size of sizes) {
     await page.setViewportSize(size);
     for (const lang of LANGS) {
       for (const theme of THEMES) {

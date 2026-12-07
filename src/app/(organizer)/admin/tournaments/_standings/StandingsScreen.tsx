@@ -5,7 +5,7 @@ import { Button, ListGroup, ListRow, RowText, SavedToast, Section } from "@/comp
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 import { roundDraw } from "@/lib/tournament/advancement/knockout-draw";
-import type { AdvancementState } from "@/lib/tournament/advancement/types";
+import { poolsOnlyResult, type AdvancementState } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import { tournamentStage } from "@/lib/tournament/stage";
 import { useDesk } from "../_desk/DeskContext";
@@ -21,7 +21,7 @@ import { useAdvancement } from "./useAdvancement";
  * "Quarterfinals done. Draw the semifinals." with the draw as its button, and
  * offers "Redraw the semifinals" until one of their matches is called.
  */
-export function StandingsScreen({ initial, done }: { initial: AdvancementState; done?: string }) {
+export function StandingsScreen({ initial, done, poolsOnly }: { initial: AdvancementState; done?: string; poolsOnly?: boolean }) {
   const t = useT();
   const s = t.tournamentStandings;
   const f = t.tournamentFlow;
@@ -38,6 +38,7 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
     rulesConfirmed: desk?.confirmed ?? true,
     advancementConfirmed: state.bracket_confirmed,
     fixtures: state.matches,
+    poolResult: poolsOnlyResult(state, !!poolsOnly),
   });
   const draw = stage.next.kind === "knockout" ? roundDraw(state) : null;
   const plural = (k: string) => t.advancement.roundsPlural[k] ?? k;
@@ -51,6 +52,7 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
       case "knockout": return s.stage.knockout(next.round ? t.advancement.labels[next.round] : f.steps.knockout);
       // Advancement matches carry team IDs, not names: name the champion from the standings (after any forfeit).
       case "champion": return s.stage.champion((state.champion && namesOf(state).get(state.champion)) || next.name);
+      case "pool_results": return f.nextText.pool_results;
       case "review": return s.stage.review;
       default: return null;
     }
@@ -67,7 +69,8 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
     <div className="flex flex-col gap-6">
       {!archived && text && (
         <div className="flex flex-col gap-3 rounded-group bg-surface p-4" data-stage={draw?.mode === "ready" ? "draw_round" : next.kind}>
-          <p className="text-headline font-semibold">{text}</p>
+          {poolsOnly && stage.step === "results" && <p className="text-footnote font-semibold text-secondary">{f.chip.results}</p>}
+          <p className="text-headline font-semibold [overflow-wrap:anywhere]">{text}</p>
           {action && <Button href={action.href} size="lg" fullWidth>{action.label}</Button>}
           {draw?.mode === "redraw" && <Button href={`${base}/standings/draw`} variant="outline" size="md" className="self-start">{s.redrawRound(plural(draw.stage))}</Button>}
         </div>
@@ -94,9 +97,9 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
         </div>
       </Section>
 
-      <Section id="bracket" label={s.bracket}>
+      {!poolsOnly && <Section id="bracket" label={s.bracket}>
         <BracketView state={state} label={s.bracketRounds} />
-      </Section>
+      </Section>}
 
       {!archived && <ListGroup>
         <ListRow href={`${base}/standings/exceptions`}>
