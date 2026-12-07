@@ -1,34 +1,46 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { BackLink, ListGroup, ListRow, PageShell, RowText } from "@/components/ui";
+import { BackLink, PageShell, Skeleton, SkeletonCard, SkeletonLine, SkeletonRegion } from "@/components/ui";
 import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import { NewTournament } from "./NewTournament";
-import { TournamentSkeleton } from "./Skeleton";
+import { TournamentList, type TournamentListEvent } from "./TournamentList";
 
 export const metadata: Metadata = { title: en.tournament.title };
 export default function TournamentsPage() {
-  return <Suspense fallback={<TournamentSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<TournamentListSkeleton />}><Content /></Suspense>;
 }
+
 async function Content() {
   const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
-  const { data, error } = await db.rpc("admin_list_tournaments");
-  if (error) throw new Error(t.tournament.loadError);
-  const f = t.tournamentFlow;
-  // T7 (PD-20): a coarse stage chip from the list's own columns (one query for the whole list).
-  // The exact stage, including Done, is on each event's home.
-  const rows = (data ?? []).map((event) => ({
-    event,
-    chip: event.status === "draft" ? f.chip.teams : event.bracket_slots ? f.chip.knockout : f.chip.pool,
-  }));
-  return <PageShell title={t.tournament.title} top={<><BackLink href="/admin" label={t.admin.title} /><NewTournament /></>} subtitle={t.tournament.privacy}>
-    <div className="flex flex-col gap-6">
-      {rows.length ? <ListGroup>{rows.map(({ event, chip }) => (
-        <ListRow key={event.id} href={`/admin/tournaments/${event.id}`} trailing={<span className="inline-flex shrink-0 items-center rounded-full bg-chip px-2.5 py-[3px] text-footnote font-medium text-secondary">{chip}</span>}>
-          <RowText title={event.name} detail={event.event_date ?? undefined} />
-        </ListRow>
-      ))}</ListGroup> : <p className="text-muted">{t.tournament.empty}</p>}
-    </div>
+  const events = new Map<string, TournamentListEvent>();
+  // PostgREST caps responses at 1,000 rows. Archived rows sort last, so load
+  // every page before applying the list's client-side tabs and search.
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await db.rpc("admin_tournament_list", {}, { get: true }).range(offset, offset + pageSize - 1);
+    if (error) throw new Error(t.tournament.loadError);
+    for (const event of data ?? []) events.set(event.id, event);
+    if (!data || data.length < pageSize) break;
+  }
+  return <PageShell className="@container" smallTitle={t.tournament.title}
+    title={<span data-tournament-list-title="" className="@max-[19em]:text-title2">{t.tournament.title}</span>}
+    top={<><BackLink href="/" label={t.nav.home} /><NewTournament /></>}>
+    <TournamentList events={[...events.values()]} />
+  </PageShell>;
+}
+
+function TournamentListSkeleton() {
+  return <PageShell titleSkeleton={180} top={<><Skeleton width={92} height={44} rounded="full" /><Skeleton width={44} height={44} rounded="full" /></>}>
+    <SkeletonRegion className="flex flex-col gap-3">
+      <Skeleton height={44} rounded="full" />
+      <Skeleton height={52} rounded="full" />
+      <SkeletonCard className="mt-3 flex flex-col gap-4">
+        {[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1">
+          <SkeletonLine width={150} /><SkeletonLine size="subhead" width={104} />
+        </div>)}
+      </SkeletonCard>
+    </SkeletonRegion>
   </PageShell>;
 }

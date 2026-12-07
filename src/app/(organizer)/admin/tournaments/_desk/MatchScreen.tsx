@@ -22,7 +22,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
   const c = t.tournamentCourts;
   const d = t.tournamentDesk;
   const locale = useLocale();
-  const { state, online, items, busy, act, discard } = useDesk();
+  const { state, online, items, busy, act, discard, archived } = useDesk();
   const place = usePlace();
   const actor = useActor();
   const [cancelled, setCancelled] = useState<number | null>(null);
@@ -40,6 +40,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
   return (
     <PageShell title={c.vs(m.name_a, m.name_b)} subtitle={`${place(m)} · ${c.status[m.status]}${m.court_number ? ` · ${c.court(m.court_number)}` : ""}`} top={back} width="readable">
       <div className="flex flex-col gap-6 [overflow-wrap:anywhere]">
+        {archived && <Notice kind="info">{t.tournament.management.readOnly}</Notice>}
         <Section id="match-score" label={c.scoreTitle}>
           <div className="flex flex-col gap-1 rounded-group bg-surface px-4 py-3">
             {shown.games.length ? shown.games.map((g, i) => <p key={i} data-testid={`score-${m.id}-${i}`} className="tabular-nums">{c.gameLine(i + 1, g.a, g.b)}{named(m.scoring_rules, i + 1)}</p>) : <p className="text-muted">{c.noGames}</p>}
@@ -54,13 +55,13 @@ export function MatchScreen({ matchId }: { matchId: string }) {
           )}
         </Section>
 
-        {m.status === "called" && (
+        {!archived && m.status === "called" && (
           <Button variant="danger-outline" size="md" disabled={busy || !online} onClick={() => void act("cancel", { match: m.id }).then((error) => { if (!error) setCancelled(Date.now()); })}>
             {c.cancelCall}
           </Button>
         )}
 
-        {fixable && (state.advancement_confirmed ? <KnockoutFix match={m} /> : <DirectFix match={m} />)}
+        {!archived && fixable && (state.advancement_confirmed ? <KnockoutFix match={m} /> : <DirectFix match={m} />)}
 
         <Section id="match-history" label={c.history}>
           <p className="mb-2 text-footnote text-muted">{c.historyHint}</p>

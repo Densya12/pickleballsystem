@@ -20,7 +20,7 @@ const PREVIEW = 5;
 export function CourtsPanel() {
   const t = useT();
   const c = t.tournamentCourts;
-  const { state } = useDesk();
+  const { state, archived } = useDesk();
   const place = usePlace();
   const reason = useReason();
   const [choosing, setChoosing] = useState<number | null>(null);
@@ -36,7 +36,7 @@ export function CourtsPanel() {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="grid content-start gap-4 sm:grid-cols-2">
         {courts.length ? courts.map((court) => (
-          <CourtCard key={court} court={court} match={matchOnCourt(state, court)} suggestion={suggested.get(court) ?? null} onChoose={() => setChoosing(court)} />
+          <CourtCard key={court} court={court} match={matchOnCourt(state, court)} suggestion={archived ? null : suggested.get(court) ?? null} onChoose={() => setChoosing(court)} />
         )) : (
           <div className="flex flex-col items-start gap-3 sm:col-span-2">
             <p>{t.tournamentFlow.notSet}</p>
@@ -80,7 +80,7 @@ export function CourtsPanel() {
         </Section>
       </div>
 
-      <ChooseMatchSheet court={choosing} onClose={() => setChoosing(null)} />
+      <ChooseMatchSheet court={archived ? null : choosing} onClose={() => setChoosing(null)} />
     </div>
   );
 }

@@ -43,8 +43,10 @@ export function useStageLabel(state: DeskState | null): string | null {
 
 /** Registers the event with the desktop sidebar. */
 export function DeskSidebar() {
-  const { state } = useDesk();
-  const stageLabel = useStageLabel(state);
+  const { state, archived } = useDesk();
+  const t = useT();
+  const stage = useStageLabel(state);
+  const stageLabel = archived ? t.tournament.management.tabs.archived : stage;
   useSidebarEvent(state && stageLabel ? { id: state.id, name: state.name, stageLabel } : null);
   return null;
 }
@@ -77,7 +79,7 @@ function ActionErrorToast() {
  */
 export function DeskFrame({ tab, children }: { tab: DeskTab; children: ReactNode }) {
   const t = useT();
-  const { state, online, items } = useDesk();
+  const { state, online, items, archived } = useDesk();
   if (!state) {
     return (
       <PageShell title={t.tournamentDesk.title}>
@@ -97,6 +99,7 @@ export function DeskFrame({ tab, children }: { tab: DeskTab; children: ReactNode
       }
       tabBar={<DeskTabBar id={state.id} current={tab} />}
     >
+      {archived && <div className="mb-4"><Notice kind="info">{t.tournament.management.readOnly}</Notice></div>}
       {children}
       <ActionErrorToast />
     </PageShell>

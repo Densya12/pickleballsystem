@@ -19,10 +19,14 @@ export default function DeskLayout({ children, params }: { children: ReactNode; 
 async function Desk({ children, params }: { children: ReactNode; params: Promise<{ id: string }> }) {
   const [{ id }, db] = await Promise.all([params, requireTournamentAdmin()]);
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) notFound();
-  const [user, { data, error }] = await Promise.all([requireUser(`/admin/tournaments/${id}/desk`), db.rpc("tournament_desk_state", { p_id: id })]);
-  if (error || !data) notFound();
+  const [user, { data, error }, summary] = await Promise.all([
+    requireUser(`/admin/tournaments/${id}/desk`),
+    db.rpc("tournament_desk_state", { p_id: id }),
+    db.rpc("admin_tournament_list", {}, { get: true }).eq("id", id).maybeSingle(),
+  ]);
+  if (error || !data || summary.error || !summary.data) notFound();
   return (
-    <DeskProvider initial={data as unknown as DeskState} userId={user.id}>
+    <DeskProvider initial={data as unknown as DeskState} userId={user.id} management={summary.data}>
       <DeskSidebar />
       {children}
     </DeskProvider>

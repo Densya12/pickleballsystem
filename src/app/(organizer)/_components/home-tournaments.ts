@@ -19,6 +19,7 @@ async function getLiveTournament(db: Awaited<ReturnType<typeof createClient>>, t
     const { data: candidates } = await db.rpc("admin_list_tournaments", {}, { get: true })
       .select("id, name, status, created_at, rules_confirmed")
       .eq("status", "drawn")
+      .is("archived_at", null)
       .eq("rules_confirmed", true)
       .order("created_at", { ascending: false })
       .order("id")

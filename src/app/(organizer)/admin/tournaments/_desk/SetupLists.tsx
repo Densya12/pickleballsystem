@@ -2,10 +2,12 @@
 
 import { useEffect, useId, useState } from "react";
 import { Button, Input, ListGroup, ListRow, Notice, RowText, SaveButton, SavedToast, Section, SkeletonLine } from "@/components/ui";
+import { ArchiveIcon } from "@/components/ui/icons";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { createClient } from "@/lib/supabase/client";
 import type { DeskState } from "@/lib/tournament/desk";
 import { restChoiceOf } from "@/lib/tournament/settings";
+import { TournamentActionSheet, type ManageEvent } from "../TournamentActions";
 import { useDesk, useDeskMessage } from "./DeskContext";
 import { DeskFrame } from "./DeskFrame";
 import { SetupPage } from "./SetupForms";
@@ -24,7 +26,9 @@ function useRulesText() {
 export function SetupPanel() {
   const t = useT();
   const f = t.tournamentFlow;
-  const { state } = useDesk();
+  const { state, management, archived } = useDesk();
+  const [archive, setArchive] = useState<ManageEvent | null>(null);
+  const m = t.tournament.management;
   const rules = useRulesText();
   const [published, setPublished] = useState<boolean | null>(null);
   const id = state?.id;
@@ -45,12 +49,12 @@ export function SetupPanel() {
     <DeskFrame tab="setup">
       <div className="flex flex-col gap-6">
         <ListGroup>
-          <ListRow href={`${base}/setup/scoring`} trailing={<span className={state.confirmed ? "text-footnote text-muted" : "text-footnote font-medium text-warn"}>{state.confirmed ? f.confirmed : f.notConfirmed}</span>}>
+          <ListRow href={archived ? undefined : `${base}/setup/scoring`} trailing={<span className={state.confirmed ? "text-footnote text-muted" : "text-footnote font-medium text-warn"}>{state.confirmed ? f.confirmed : f.notConfirmed}</span>}>
             <RowText title={f.setupRows.scoring} detail={rules(state)} />
           </ListRow>
-          <ListRow href={`${base}/setup/rest`}><RowText title={f.setupRows.rest} detail={restText} /></ListRow>
-          <ListRow href={`${base}/setup/courts`}><RowText title={f.setupRows.courts} detail={state.court_count ? f.courtsCount(courts) : f.notSet} /></ListRow>
-          <ListRow href={`${base}/setup/scorers`}><RowText title={f.setupRows.scorers} detail={f.scorersValue(state.assignments.length, courts)} /></ListRow>
+          <ListRow href={archived ? undefined : `${base}/setup/rest`}><RowText title={f.setupRows.rest} detail={restText} /></ListRow>
+          <ListRow href={archived ? undefined : `${base}/setup/courts`}><RowText title={f.setupRows.courts} detail={state.court_count ? f.courtsCount(courts) : f.notSet} /></ListRow>
+          <ListRow href={archived ? undefined : `${base}/setup/scorers`}><RowText title={f.setupRows.scorers} detail={f.scorersValue(state.assignments.length, courts)} /></ListRow>
           <ListRow href={`${base}/board`}>
             <RowText title={f.setupRows.board} detail={published === null ? <SkeletonLine width={96} /> : published ? f.published : f.notPublished} />
           </ListRow>
@@ -61,6 +65,17 @@ export function SetupPanel() {
         <Section id="rules-to-decide" label={f.setupRows.toDecide}>
           <Notice kind="info">{t.tournamentDesk.unresolved}</Notice>
         </Section>
+        {management && !archived && (
+          <div>
+            <ListGroup>
+              <ListRow icon={<ArchiveIcon />} iconTone="danger" onClick={() => setArchive({ ...management, revision: state.revision })}>
+                <span className="text-body text-danger [overflow-wrap:anywhere]">{m.archiveTitle}</span>
+              </ListRow>
+            </ListGroup>
+            <p className="mx-4 mt-1.5 text-footnote text-muted">{m.archiveFooter}</p>
+          </div>
+        )}
+        {archive && <TournamentActionSheet event={archive} kind="archive" onClose={() => setArchive(null)} />}
       </div>
     </DeskFrame>
   );

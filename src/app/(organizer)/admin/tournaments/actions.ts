@@ -103,3 +103,28 @@ export async function importUploadedRosterAction(id: string, revision: number, r
   if (problem === "duplicates") return {error:t.rosterUpload.duplicatesRequired};
   return importRosterAction(id,revision,rows.map((r) => r.entry));
 }
+
+/** D48, UD-6 and UD-7. Database RPCs recheck admin, revision and current tournament state. */
+export async function manageTournamentAction(
+  kind: "delete" | "archive" | "restore",
+  id: string,
+  revision: number,
+): Promise<TournamentResult> {
+  const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
+  const m = t.tournament.management;
+  const args = { p_id: id, p_revision: revision };
+  if (kind !== "delete" && kind !== "archive" && kind !== "restore") return { error: t.tournament.error };
+  const { error } = kind === "delete"
+    ? await db.rpc("admin_delete_tournament", args)
+    : await db.rpc("admin_archive_tournament", { ...args, p_archive: kind === "archive" });
+  refresh();
+  if (!error) return {};
+  switch (error.message) {
+    case "tournament_stale": return { error: m.stale };
+    case "tournament_busy": return { error: m.busy };
+    case "tournament_not_drawn": return { error: m.needsDraw };
+    case "tournament_not_found": return { error: m.missing };
+    case "tournament_archived": return { error: m.readOnly };
+    default: return { error: errorMessage(error.message, t) };
+  }
+}

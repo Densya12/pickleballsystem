@@ -124,7 +124,7 @@ test('"+ New" on the tournaments list opens a short sheet; its error appears by 
   await signInFrom(page, "/admin/tournaments", email);
   await expect(page.getByRole("heading", { level: 1, name: "Tournaments" })).toBeVisible();
   await expect(page.getByLabel("Tournament name")).toHaveCount(0);
-  await page.getByRole("button", { name: "New", exact: true }).click();
+  await page.getByRole("button", { name: "New tournament", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "New tournament draft" });
   await expect(sheet.getByText("Enter a name of 1–120 characters.")).toHaveCount(0);
   await sheet.getByRole("button", { name: "Create draft" }).click();

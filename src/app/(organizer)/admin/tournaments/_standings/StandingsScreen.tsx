@@ -26,7 +26,7 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
   const s = t.tournamentStandings;
   const f = t.tournamentFlow;
   const { state } = useAdvancement(initial);
-  const desk = useDesk().state;
+  const { state: desk, archived } = useDesk();
   const [pool, setPool] = useState<number | null>(null);
   // A confirmed knockout (?done=knockout) says so once.
   const toastKey = done ? done : null;
@@ -65,7 +65,7 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
 
   return (
     <div className="flex flex-col gap-6">
-      {text && (
+      {!archived && text && (
         <div className="flex flex-col gap-3 rounded-group bg-surface p-4" data-stage={draw?.mode === "ready" ? "draw_round" : next.kind}>
           <p className="text-headline font-semibold">{text}</p>
           {action && <Button href={action.href} size="lg" fullWidth>{action.label}</Button>}
@@ -98,11 +98,11 @@ export function StandingsScreen({ initial, done }: { initial: AdvancementState; 
         <BracketView state={state} label={s.bracketRounds} />
       </Section>
 
-      <ListGroup>
+      {!archived && <ListGroup>
         <ListRow href={`${base}/standings/exceptions`}>
           <RowText title={s.exceptionsRow} detail={s.exceptionsDetail} />
         </ListRow>
-      </ListGroup>
+      </ListGroup>}
       <SavedToast message={done === "knockout" ? s.knockoutDone : done === "draw" ? s.drawDone : s.saved} showKey={toastKey} aboveTabBar />
     </div>
   );

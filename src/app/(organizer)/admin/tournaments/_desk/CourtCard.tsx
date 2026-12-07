@@ -31,7 +31,7 @@ export function CourtCard({ court, match, suggestion, onChoose }: {
 }) {
   const t = useT();
   const c = t.tournamentCourts;
-  const { state, items, busy, online, act, score } = useDesk();
+  const { state, items, busy, online, act, score, archived } = useDesk();
   const titleId = useId();
   const place = usePlace();
   const reasonText = useBlockerText();
@@ -61,10 +61,10 @@ export function CourtCard({ court, match, suggestion, onChoose }: {
         {/* PD-9: the scorer by email, never a user ID. */}
         <p className="text-footnote text-muted">
           {c.scorer(scorer ? scorer.email ?? c.scorerAccount : c.scorerNone)}
-          {!scorer && <> · <Link href={`${base}/setup/scorers`} className="font-medium text-ink underline underline-offset-2" aria-label={c.assignScorer(court)}>{c.assign}</Link></>}
+          {!archived && !scorer && <> · <Link href={`${base}/setup/scorers`} className="font-medium text-ink underline underline-offset-2" aria-label={c.assignScorer(court)}>{c.assign}</Link></>}
         </p>
 
-        {kind === "free" && (suggestion ? (
+        {!archived && kind === "free" && (suggestion ? (
           <div className="flex flex-col gap-1">
             <p className="text-footnote font-medium text-secondary">{c.upNext}</p>
             <p className="font-semibold">{c.vs(suggestion.name_a, suggestion.name_b)}</p>
@@ -82,7 +82,7 @@ export function CourtCard({ court, match, suggestion, onChoose }: {
               {c.callTo(court)}
             </Button>
           )}
-          {kind === "free" && callOrder(state).length > 0 && (
+          {!archived && kind === "free" && callOrder(state).length > 0 && (
             <Button variant="ghost" size="md" className="whitespace-normal" onClick={onChoose}>{c.chooseAnother}</Button>
           )}
           {match?.status === "called" && <>

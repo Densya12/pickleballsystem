@@ -15,7 +15,7 @@ async function setup(page:Page) {
   const email=uniqueEmail("t1b-admin"); makePlatformAdmin(email);
   await signInFrom(page,"/admin/tournaments",email);
   const name=`Upload dummy ${Date.now()}`;
-  await page.getByRole("button",{name:"New",exact:true}).click();
+  await page.getByRole("button",{name:"New tournament",exact:true}).click();
   const sheet=page.getByRole("dialog",{name:"New tournament draft"});
   await sheet.getByRole("textbox",{name:"Tournament name",exact:true}).fill(name);
   await sheet.getByRole("button",{name:"Create draft",exact:true}).click();

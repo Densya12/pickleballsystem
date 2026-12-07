@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BottomSheet, Button, Input, Notice } from "@/components/ui";
+import { BottomSheet, Button, IconButton, Input, Notice } from "@/components/ui";
 import { PlusIcon } from "@/components/ui/icons";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
@@ -32,9 +32,9 @@ export function NewTournament() {
 
   return (
     <>
-      <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
-        <PlusIcon className="size-4" />{t.tournamentFlow.newEvent}
-      </Button>
+      <IconButton label={d.management.newEvent} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <PlusIcon className="size-5" />
+      </IconButton>
       <BottomSheet open={open} onClose={() => setOpen(false)} title={d.newDraft}>
         <form ref={formRef} noValidate className="flex flex-col gap-4 px-1" onSubmit={(e) => {
           e.preventDefault();
