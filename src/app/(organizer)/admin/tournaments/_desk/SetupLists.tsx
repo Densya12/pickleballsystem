@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { Button, Input, ListGroup, ListRow, Notice, RowText, SaveButton, SavedToast, Section, SkeletonLine } from "@/components/ui";
+import { useId, useState } from "react";
+import { Button, Input, ListGroup, ListRow, Notice, RowText, SaveButton, SavedToast, Section } from "@/components/ui";
 import { ArchiveIcon } from "@/components/ui/icons";
 import { useLocale, useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
 import type { DeskState } from "@/lib/tournament/desk";
 import { restChoiceOf } from "@/lib/tournament/settings";
 import { TournamentActionSheet, type ManageEvent } from "../TournamentActions";
@@ -30,16 +29,6 @@ export function SetupPanel() {
   const [archive, setArchive] = useState<ManageEvent | null>(null);
   const m = t.tournament.management;
   const rules = useRulesText();
-  const [published, setPublished] = useState<boolean | null>(null);
-  const id = state?.id;
-  useEffect(() => {
-    if (!id) return;
-    let live = true;
-    void createClient().rpc("admin_get_tournament_publication", { p_id: id }).then(({ data }) => {
-      if (live && data) setPublished((data as { enabled: boolean }).enabled);
-    });
-    return () => { live = false; };
-  }, [id]);
   if (!state) return <DeskFrame tab="setup">{null}</DeskFrame>;
   const base = `/admin/tournaments/${state.id}`;
   const courts = state.court_count ?? 0;
@@ -55,9 +44,6 @@ export function SetupPanel() {
           <ListRow href={archived ? undefined : `${base}/setup/rest`}><RowText title={f.setupRows.rest} detail={restText} /></ListRow>
           <ListRow href={archived ? undefined : `${base}/setup/courts`}><RowText title={f.setupRows.courts} detail={state.court_count ? f.courtsCount(courts) : f.notSet} /></ListRow>
           <ListRow href={archived ? undefined : `${base}/setup/scorers`}><RowText title={f.setupRows.scorers} detail={f.scorersValue(state.assignments.length, courts)} /></ListRow>
-          <ListRow href={`${base}/board`}>
-            <RowText title={f.setupRows.board} detail={published === null ? <SkeletonLine width={96} /> : published ? f.published : f.notPublished} />
-          </ListRow>
           <ListRow href={`${base}/details`}><RowText title={f.setupRows.details} detail={state.name} /></ListRow>
           <ListRow href={`${base}/setup/log`}><RowText title={f.setupRows.log} detail={f.setupRows.logValue} /></ListRow>
         </ListGroup>

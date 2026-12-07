@@ -853,6 +853,38 @@ The archive guards allow two auth-cleanup exemptions only in nested triggers
 - The tournament guard lets foreign-key cleanup clear `archived_by` and `created_by`.
 - The related-row guard lets cleanup remove the deleted user's scorer assignment and clear audit `actor` references while preserving the audit rows.
 
+## v22-5 Overview and event navigation (D48, UD-8, UD-13, UD-14)
+
+Once a draw is confirmed, the same five phone tabs link to Overview, Courts, Arrivals, Standings
+and Setup. The bar stays visible while scrolling those screens. On desktop, the event sidebar
+replaces club navigation and stays in place on Teams, Draw, Public board and Event details.
+
+Overview shows the event name, date and configured courts, a single next action, progress and
+arrivals. Each event destination uses the same unique icon across the phone bar, sidebar
+and Overview rows. Captions show the current match stage and how many teams still need to
+arrive. The desktop layout shows courts currently playing and assigned scorers, along with
+the matches on court. Public
+board settings are linked from Overview. Scorers are in Setup. Archived Overview shows the
+read-only notice and offers Move back to Active in the event menu.
+
+A pools-only event has one pool and one qualifier. Overview and Standings show Done after its
+eligible fixtures finish. A confirmed qualifier supplies the champion. Until advancement rules
+are confirmed, a sole leader by wins can also be shown without applying a tiebreaker. A tie
+without a resolved winner points admins to Standings. This batch uses the existing read RPCs.
+
+Local verification passed lint, typecheck, the production build and 986 unit tests in 93 files.
+After review, full Playwright passed 148/148 in 8.9 minutes with three workers and zero retries. Open-play
+Dry Run passed in 1.1 minutes. One earlier run lost Dry Run trace files when another run started
+before teardown. A separate run found that the open-play archive test could reload while the
+last row was optimistically hidden. The test now waits for Undo to become enabled before
+checking persistence on reload.
+
+Screen 03 and W1 passed 32 cases at 360, 390, 430 and 1440 px, 100% and 200% text, in
+English and Taglish and both themes with a long name. The check also compared all nine icon
+shapes across surfaces and verified the localized stat captions. The minimum computed tab-label contrast
+over the hero is 4.86:1 in light mode and 7.44:1 in dark mode. Screenshots and logs are in
+`test-results/v22/v22-5/`.
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

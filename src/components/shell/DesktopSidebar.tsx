@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { EventIcon } from "@/components/nav/EventIcon";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { AddPlayersSheet } from "@/components/session/AddPlayersSheet";
-import { Button, SkeletonLine, StatusChip } from "@/components/ui";
-import { GearIcon, GridIcon, HomeIcon, ListIcon, MoreIcon, PlusIcon, QrIcon, UsersIcon, WalletIcon } from "@/components/ui/icons";
+import { BackLink, Button, SkeletonLine, StatusChip } from "@/components/ui";
+import { GearIcon, GridIcon, HomeIcon, ListIcon, MoreIcon, PlusIcon, UsersIcon, WalletIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { useSidebarEventValue, useSidebarSessionValue } from "./SidebarContext";
@@ -71,7 +72,8 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
   const t = useT();
   const pathname = usePathname() ?? "/";
   const session = useSidebarSessionValue();
-  const event = useSidebarEventValue();
+  const registeredEvent = useSidebarEventValue();
+  const event = registeredEvent && (pathname === `/admin/tournaments/${registeredEvent.id}` || pathname.startsWith(`/admin/tournaments/${registeredEvent.id}/`)) ? registeredEvent : null;
   const main = mainItemFor(pathname);
   // The session block (and its Add players dialog) only exists on desktop: the tab bar covers smaller screens.
   const desktop = useIsDesktop();
@@ -81,6 +83,7 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
       data-desktop-sidebar=""
       className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r border-hairline bg-surface lg:flex print:hidden"
     >
+      {event ? <EventBlock event={event} pathname={pathname} /> : <>
       <div className="flex items-center gap-3 px-5 pt-6 pb-5">
         <BrandMark size={32} />
         {shell ? (
@@ -111,7 +114,7 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
       </nav>
 
       {session && desktop && <SessionBlock session={session} pathname={pathname} />}
-      {event && desktop && <EventBlock event={event} pathname={pathname} />}
+      </>}
 
       <div className="mt-auto flex items-center gap-3 border-t border-hairline px-5 py-4" data-sidebar-user="">
         {shell ? (
@@ -132,37 +135,51 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
   );
 }
 
-/** Which desk item the path belongs to (T7 tabs, and the public board page). */
-export function eventItemFor(pathname: string, eventId: string): "courts" | "arrivals" | "standings" | "setup" | "board" | null {
+/** The active event section, including nested desk routes. */
+export function eventItemFor(pathname: string, eventId: string): "overview" | "courts" | "arrivals" | "standings" | "setup" | "board" | "teams" | "draw" | "details" | null {
   const base = `/admin/tournaments/${eventId}`;
-  if (pathname === `${base}/desk`) return "courts";
+  if (pathname === base) return "overview";
+  if (pathname === `${base}/desk` || pathname.startsWith(`${base}/matches/`)) return "courts";
   if (pathname === `${base}/desk/arrivals`) return "arrivals";
   if (pathname === `${base}/standings` || pathname.startsWith(`${base}/standings/`)) return "standings";
   if (pathname === `${base}/setup` || pathname.startsWith(`${base}/setup/`)) return "setup";
   if (pathname === `${base}/board`) return "board";
+  if (pathname === `${base}/teams`) return "teams";
+  if (pathname === `${base}/draw`) return "draw";
+  if (pathname === `${base}/details`) return "details";
   return null;
 }
 
-/** T7 (D46): the open tournament: its name (to its home), stage, the four desk tabs and the public board. */
+/** D48, UD-13: desktop navigation stays within the event until Back to Tournaments. */
 function EventBlock({ event, pathname }: { event: SidebarEventInfo; pathname: string }) {
   const t = useT();
   const f = t.tournamentFlow;
   const base = `/admin/tournaments/${event.id}`;
   const current = eventItemFor(pathname, event.id);
   return (
-    <nav aria-label={f.deskMenu} className="mt-5 border-t border-hairline px-3 pt-5" data-sidebar-event="">
-      <div className="mb-3 flex flex-col items-start gap-1.5 px-3">
+    <nav aria-label={f.deskMenu} className="px-3 pt-4 [&_a[aria-current=page]]:bg-selected [&_a[aria-current=page]]:text-ink" data-sidebar-event="">
+      <BackLink href="/admin/tournaments" label={t.tournament.title} />
+      <div className="mt-4 mb-3 flex flex-col items-start gap-1.5 px-3">
         <span className="inline-flex items-center rounded-full bg-chip px-2.5 py-[3px] text-footnote font-medium text-secondary">{event.stageLabel}</span>
-        <Link href={base} className="rounded-control text-headline leading-tight font-semibold [overflow-wrap:anywhere] hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <Link href={base} className="line-clamp-2 rounded-control text-headline leading-tight font-semibold [overflow-wrap:anywhere] hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
           {event.name}
         </Link>
       </div>
       <ul className="flex flex-col gap-0.5">
-        <Item href={`${base}/desk`} icon={<GridIcon />} label={f.tabs.courts} active={current === "courts"} />
-        <Item href={`${base}/desk/arrivals`} icon={<UsersIcon />} label={f.tabs.arrivals} active={current === "arrivals"} />
-        <Item href={`${base}/standings`} icon={<ListIcon />} label={f.tabs.standings} active={current === "standings"} />
-        <Item href={`${base}/setup`} icon={<GearIcon />} label={f.tabs.setup} active={current === "setup"} />
-        <Item href={`${base}/board`} icon={<QrIcon />} label={f.rows.board} active={current === "board"} />
+        <Item href={base} icon={<EventIcon destination="overview" />} label={f.tabs.overview} active={current === "overview"} />
+        {event.drawn && <>
+        <Item href={`${base}/desk`} icon={<EventIcon destination="courts" />} label={f.tabs.courts} active={current === "courts"} />
+        <Item href={`${base}/desk/arrivals`} icon={<EventIcon destination="arrivals" />} label={f.tabs.arrivals} active={current === "arrivals"} />
+        <Item href={`${base}/standings`} icon={<EventIcon destination="standings" />} label={f.tabs.standings} active={current === "standings"} />
+        <Item href={`${base}/setup`} icon={<EventIcon destination="setup" />} label={f.tabs.setup} active={current === "setup"} />
+        </>}
+      </ul>
+      <p className="section-label mt-5 mb-1 px-3">{f.overview.event}</p>
+      <ul className="flex flex-col gap-0.5">
+        <Item href={`${base}/teams`} icon={<EventIcon destination="teams" />} label={f.rows.teams} active={current === "teams"} />
+        <Item href={`${base}/draw`} icon={<EventIcon destination="draw" />} label={f.rows.draw} active={current === "draw"} />
+        {event.drawn && <Item href={`${base}/board`} icon={<EventIcon destination="board" />} label={f.rows.board} active={current === "board"} />}
+        <Item href={`${base}/details`} icon={<EventIcon destination="details" />} label={f.rows.details} active={current === "details"} />
       </ul>
     </nav>
   );
@@ -274,7 +291,7 @@ function Item({
     <li>
       <Link href={href} aria-current={active ? "page" : undefined} aria-label={named} data-nav-label={label} className={cn(itemClass(active), indent && "pl-11")}>
         {icon && <span className="flex size-5 shrink-0 items-center justify-center [&>svg]:size-5">{icon}</span>}
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
         {badge ? (
           <span aria-hidden="true" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-badge px-1.5 text-footnote font-semibold text-on-badge">
             {badge}

@@ -49,6 +49,7 @@ export function TabBar({
   width = "w-[84px]",
   center,
   centerAfter = 2,
+  fluid = false,
 }: {
   label: string;
   items: TabItem[];
@@ -56,10 +57,11 @@ export function TabBar({
   width?: string;
   center?: TabCenterAction;
   centerAfter?: number;
+  fluid?: boolean;
 }) {
   const tabs = items.map((tab) => {
     const active = tab.key === current;
-    const className = cn(item, width, active ? "bg-selected text-ink font-semibold" : "text-secondary hover:text-ink");
+    const className = cn(item, fluid ? "grow px-[2px]" : width, active ? "bg-selected text-ink font-semibold" : "text-secondary hover:text-ink");
     // "Payments, 4 to act on": the badge is read as part of the tab's name.
     const name = tab.badge && tab.badgeLabel ? `${tab.label}, ${tab.badgeLabel}` : undefined;
     const content = (
@@ -119,7 +121,10 @@ export function TabBar({
   return (
     <nav
       aria-label={label}
-      className="glass fixed bottom-[max(26px,env(safe-area-inset-bottom))] left-1/2 z-30 flex min-h-[64px] max-w-[calc(100vw-32px)] -translate-x-1/2 items-stretch gap-0.5 rounded-full p-1.5 lg:hidden print:hidden"
+      className={cn(
+        "glass fixed bottom-[max(26px,env(safe-area-inset-bottom))] left-1/2 z-30 flex min-h-[64px] max-w-[calc(100vw-32px)] -translate-x-1/2 items-stretch rounded-full lg:hidden print:hidden",
+        fluid ? "w-[min(430px,calc(100vw-32px))] gap-[2px] p-[6px]" : "gap-0.5 p-1.5",
+      )}
     >
       {tabs}
     </nav>

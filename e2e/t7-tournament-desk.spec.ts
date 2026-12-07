@@ -28,7 +28,7 @@ async function drawnEvent(page: Page, prefix: string) {
   await signInFrom(page, "/admin/tournaments", email);
   const id = await localAdminRpc<string>(email, `select to_jsonb(public.admin_create_tournament(${q(NAME)}))`);
   await localAdminRpc(email, `select to_jsonb(public.admin_import_tournament_teams(${q(id)},0,'[{"name":"North","players":["Ana"]},{"name":"South","players":["Ben"]},{"name":"East","players":["Carlo"]},{"name":"West","players":["Dina"]}]'))`);
-  await localAdminRpc(email, `select to_jsonb(public.admin_confirm_tournament_draw(${q(id)},1,gen_random_uuid(),1,(select jsonb_build_array(jsonb_agg(x->>'id')) from public.admin_get_tournament(${q(id)}),jsonb_array_elements(teams)x)))`);
+  await localAdminRpc(email, `select to_jsonb(public.admin_confirm_tournament_draw(${q(id)},1,gen_random_uuid(),2,(select jsonb_build_array(jsonb_agg(x->>'id')) from public.admin_get_tournament(${q(id)}),jsonb_array_elements(teams)x)))`);
   return { email, id };
 }
 
@@ -41,9 +41,8 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   // Drawn, rules not set: Pool play is now, Teams and Draw are done.
   await page.goto(home);
   await expect(topBar(page).getByRole("link", { name: "Tournaments" })).toBeVisible();
-  const steps = page.getByRole("list", { name: "Stage" });
-  await expect(steps.locator('[aria-current="step"]')).toHaveText(/Pool play/);
-  await expect(steps.getByRole("listitem").filter({ hasText: "Teams" })).toContainText("done");
+  await expect(nextCard(page)).toContainText("Step 3 of 5 · Pool play");
+  await expect(tab(page, "Overview")).toHaveAttribute("aria-current", "page");
   await expect(nextCard(page)).toContainText("Set the scoring rules before the first match.");
   await expect(page.getByRole("link", { name: /^Teams 4 teams · Locked/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Public board Not published/ })).toBeVisible();
@@ -123,7 +122,8 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   for (const team of (await desk(email, id)).teams) await op(email, id, "arrival", { team: team.id, arrived: true });
   await page.goto(home);
   await expect(nextCard(page)).toContainText("Pool play · 0 of 6 done · 0 on court");
-  await expect(nextCard(page).getByRole("link", { name: "Open desk" })).toHaveAttribute("href", `${home}/desk`);
+  await expect(page.getByText("Everyone is here", { exact: true })).toBeVisible();
+  await expect(nextCard(page).getByRole("link", { name: "Go to Courts" })).toHaveAttribute("href", `${home}/desk`);
   for (const [row, title] of [[/^Teams/, "Teams"], [/^Draw/, "Pool draw"], [/^Public board/, "Public tournament board"]] as const) {
     await page.goto(home);
     await page.getByRole("link", { name: row }).filter({ visible: true }).click();
@@ -192,7 +192,7 @@ test("a draft's home asks for teams, then for the draw; the desk tabs don't exis
   await localAdminRpc(email, `select to_jsonb(public.admin_import_tournament_teams(${q(id)},0,'[{"name":"A","players":["a"]},{"name":"B","players":["b"]},{"name":"C","players":["c"]},{"name":"D","players":["d"]}]'))`);
   await page.reload();
   await expect(nextCard(page)).toContainText("4 teams ready.");
-  await expect(page.getByRole("list", { name: "Stage" }).locator('[aria-current="step"]')).toHaveText(/Draw/);
+  await expect(nextCard(page)).toContainText("Step 2 of 5 · Draw");
   await nextCard(page).getByRole("link", { name: "Preview the draw" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Pool draw" })).toBeVisible();
   // A drawn event's desk tabs don't exist for a draft.

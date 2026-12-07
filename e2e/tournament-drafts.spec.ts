@@ -18,7 +18,7 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   const home = page.url();
   // T7: the home shows the stage and one Next step; details and teams have their own screens.
-  await expect(page.getByRole("list", { name: "Stage" }).getByRole("listitem").filter({ hasText: "Now" })).toHaveText(/Teams/);
+  await expect(page.locator("[data-next]")).toContainText("Step 1 of 5 · Teams");
   await expect(page.getByText("Add at least 4 teams to draw pools.", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: /^Event details/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Event details" })).toBeVisible();
@@ -119,7 +119,8 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await page.reload();
   await expect(page.getByLabel("Court count Optional", { exact: true }).filter({ visible: true })).toHaveValue("4");
   await page.getByRole("link", { name, exact: true }).click();
-  await expect(page.locator("header").filter({ visible: true }).getByText(/· 4 courts · 2 teams$/)).toBeVisible();
+  await expect(page.locator("header").filter({ visible: true }).getByText(/· 4 courts$/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Teams 2 teams", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Tournaments", exact: true }).click();
   await page.getByRole("tab", { name: "Drafts", exact: true }).click();
   await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();

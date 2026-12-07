@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth/dal";
 import type { DeskState } from "@/lib/tournament/desk";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import { DeskProvider } from "../../_desk/DeskContext";
-import { DeskSidebar } from "../../_desk/DeskFrame";
+import { readEventSummary } from "../../event-data";
 import { DeskSkeleton } from "../../_desk/DeskSkeleton";
 
 /*
@@ -22,12 +22,11 @@ async function Desk({ children, params }: { children: ReactNode; params: Promise
   const [user, { data, error }, summary] = await Promise.all([
     requireUser(`/admin/tournaments/${id}/desk`),
     db.rpc("tournament_desk_state", { p_id: id }),
-    db.rpc("admin_tournament_list", {}, { get: true }).eq("id", id).maybeSingle(),
+    readEventSummary(id),
   ]);
-  if (error || !data || summary.error || !summary.data) notFound();
+  if (error || !data) notFound();
   return (
-    <DeskProvider initial={data as unknown as DeskState} userId={user.id} management={summary.data}>
-      <DeskSidebar />
+    <DeskProvider initial={data as unknown as DeskState} userId={user.id} management={summary}>
       {children}
     </DeskProvider>
   );

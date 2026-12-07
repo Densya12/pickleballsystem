@@ -55,6 +55,17 @@ describe("tournamentStage (T7, PD-20)", () => {
     expect(stage).toEqual({ step: "results", done: ["teams", "draw", "pool", "knockout", "results"], next: { kind: "champion", name: "Brgy. Burgos" } });
   });
 
+  it("a completed pools-only event names its pool winner without a final", () => {
+    const stage = tournamentStage({ status: "drawn", teamCount: 4, poolResult: { winner: "Dummy A" } });
+    expect(stage.step).toBe("results");
+    expect(stage.next).toEqual({ kind: "champion", name: "Dummy A" });
+  });
+
+  it("a completed pools-only event with a tie leads to standings", () => {
+    const stage = tournamentStage({ status: "drawn", teamCount: 4, poolResult: { winner: null } });
+    expect(stage.next).toEqual({ kind: "pool_results" });
+  });
+
   it("a match that needs review takes over the Next card, keeping the step", () => {
     const fixtures = [match("pool", "finished"), match("semifinal", "scheduled", { needs_review: true })];
     const stage = tournamentStage({ status: "drawn", teamCount: 4, rulesConfirmed: true, advancementConfirmed: true, fixtures });
