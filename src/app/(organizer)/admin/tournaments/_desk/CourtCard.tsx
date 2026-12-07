@@ -2,35 +2,23 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { ActionMenu, Button, Card, IconButton } from "@/components/ui";
+import { ActionMenu, Button, Card, IconButton, StatusChip } from "@/components/ui";
 import { MoreIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
-import { blocker, callOrder, gameState, gamesWon, maxGames, shownScore } from "@/lib/tournament/courts";
+import { blocker, courtStatus, gameState, gamesWon, maxGames, shownScore } from "@/lib/tournament/courts";
 import type { DeskMatch } from "@/lib/tournament/desk";
 import { useDesk } from "./DeskContext";
 import { useBlockerText, useNow, usePlace, useSpeak } from "./labels";
 
-const STATE_CHIP = {
-  free: "bg-chip text-secondary",
-  called: "bg-warn text-warn",
-  playing: "bg-accent-soft text-on-accent-soft",
-} as const;
-
-/**
- * T7 step 9 (D46, PD-2): one court on the Courts tab, by its state.
- * Free: its suggested match and "Call to Court N", or why nothing can be
- * called, by team name. Called: the teams, how long ago, Read aloud and
- * Start. Playing: the score, the game, and Score (the scorer screen).
- */
-export function CourtCard({ court, match, suggestion, onChoose }: {
+export function CourtCard({ court, match, suggestion, waiting, onChoose }: {
   court: number;
   match: DeskMatch | null;
   suggestion: DeskMatch | null;
+  waiting: DeskMatch[];
   onChoose: () => void;
 }) {
-  const t = useT();
-  const c = t.tournamentCourts;
+  const c = useT().tournamentCourts;
   const { state, items, busy, online, act, score, archived } = useDesk();
   const titleId = useId();
   const place = usePlace();
@@ -39,107 +27,99 @@ export function CourtCard({ court, match, suggestion, onChoose }: {
   const now = useNow();
   const [more, setMore] = useState(false);
   if (!state) return null;
-  const kind = match ? (match.status === "called" ? "called" : "playing") : "free";
+  const kind = courtStatus(match);
   const scorer = state.assignments.find((s) => s.court === court);
-  const disabled = busy || !online;
   const base = `/admin/tournaments/${state.id}`;
+  const chooseInFooter = !archived && !match && !suggestion;
+  const hasMenu = Boolean(match || suggestion);
+  const teams = match ?? suggestion;
+  const shown = match?.status === "playing" ? shownScore(match, items) : null;
+  const game = shown && match ? gameState(shown.games, match.scoring_rules) : null;
+  const firstBlocked = waiting.find((m) => m.ineligible);
+  const why = firstBlocked ? reasonText(blocker(state, firstBlocked, now)) : waiting.length ? c.nothingCallable : c.noneLeft;
 
-  // Nothing to suggest here: the first match that has to wait says why, by name. If the only
-  // callable ones share a team with another court's suggestion, there is nothing to call yet.
-  const waiting = !match && !suggestion ? callOrder(state) : [];
-  const firstBlocked = waiting.find((m) => m.ineligible) ?? null;
-  const why = firstBlocked ? reasonText(blocker(state, firstBlocked, now)) : waiting.length ? c.nothingCallable : null;
+  let meta;
+  if (game && match && shown) {
+    const won = gamesWon(shown.games.slice(0, -1), match.scoring_rules);
+    const name = game.name ? c.gameNamed(game.index, game.name) : c.gameOf(game.index, maxGames(match.scoring_rules));
+    meta = `${name} · ${c.games(won.a, won.b)} · ${place(match)}`;
+  } else if (match) {
+    const minutes = match.called_at ? Math.floor((now - Date.parse(match.called_at)) / 60_000) : 0;
+    meta = `${place(match)} · ${c.calledAgo(minutes)}`;
+  } else if (suggestion) {
+    meta = `${c.upNext} · ${place(suggestion)}`;
+  }
 
   return (
-    <Card className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
-      <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3" data-court={court} data-state={kind}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 id={titleId} className="text-title3">{c.court(court)}</h2>
-          <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-[3px] text-footnote font-medium", STATE_CHIP[kind])}>{c.status[kind]}</span>
-        </div>
-
-        {/* PD-9: the scorer by email, never a user ID. */}
-        <p className="text-footnote text-muted">
-          {c.scorer(scorer ? scorer.email ?? c.scorerAccount : c.scorerNone)}
-          {!archived && !scorer && <> · <Link href={`${base}/setup/scorers`} className="font-medium text-ink underline underline-offset-2" aria-label={c.assignScorer(court)}>{c.assign}</Link></>}
-        </p>
-
-        {!archived && kind === "free" && (suggestion ? (
-          <div className="flex flex-col gap-1">
-            <p className="text-footnote font-medium text-secondary">{c.upNext}</p>
-            <p className="font-semibold">{c.vs(suggestion.name_a, suggestion.name_b)}</p>
-            <p className="text-footnote text-muted">{place(suggestion)}</p>
-          </div>
-        ) : (
-          <p className="text-body">{why ?? c.noneLeft}</p>
-        ))}
-
-        {match && <MatchLines match={match} now={now} />}
-
-        <div className="flex flex-wrap items-center gap-2">
-          {kind === "free" && suggestion && (
-            <Button variant="lime" size="md" className="whitespace-normal" disabled={disabled} onClick={() => void act("call", { match: suggestion.id, court })}>
-              {c.callTo(court)}
-            </Button>
-          )}
-          {!archived && kind === "free" && callOrder(state).length > 0 && (
-            <Button variant="ghost" size="md" className="whitespace-normal" onClick={onChoose}>{c.chooseAnother}</Button>
-          )}
-          {match?.status === "called" && <>
-            <Button variant="outline" size="md" onClick={() => speak(match)}>{c.readAloud}</Button>
-            <Button variant="outline" size="md" disabled={!!items.some((i) => i.args.match === match.id)} onClick={() => score(match, "start")}>{c.startMatch}</Button>
-          </>}
-          {match?.status === "playing" && (
-            <Button variant="outline" size="md" href={`/tournaments/${state.id}?court=${court}`} aria-label={c.scoreCourt(court)}>{c.score}</Button>
-          )}
-          {match && (
-            <IconButton label={c.more(court)} look="glass" className="ml-auto" onClick={() => setMore(true)}>
+    <Card className="min-w-0 [overflow-wrap:anywhere]">
+      <section aria-labelledby={titleId} className="flex h-full min-w-0 flex-col gap-3" data-court={court} data-state={kind}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h2 id={titleId} className="mr-auto text-headline">{c.court(court)}</h2>
+          <StatusChip kind={kind} look="dot" className="min-w-0 shrink" />
+          {hasMenu && (
+            <IconButton label={c.more(court)} look="chip" onClick={() => setMore(true)}>
               <MoreIcon className="size-5" />
             </IconButton>
           )}
         </div>
+
+        {teams ? (
+          <ul className="flex flex-col gap-1" data-testid={game && match ? `court-score-${match.id}` : undefined}>
+            {(["a", "b"] as const).map((side) => {
+              const points = game?.current?.[side] ?? 0;
+              const other = game?.current?.[side === "a" ? "b" : "a"] ?? 0;
+              return (
+                <li key={side} className="flex items-baseline justify-between gap-2">
+                  <span className={cn("min-w-0 text-body", points > other && "font-semibold")}>{side === "a" ? teams.name_a : teams.name_b}</span>
+                  {game && <span className={cn("shrink-0 text-display-score tabular-nums", points < other && "text-muted")}>{points}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        ) : !archived && <p className="text-body">{why}</p>}
+
+        {shown && shown.waiting > 0 && !shown.blocked && (
+          <p className="text-footnote font-medium text-secondary">
+            {shown.unsent.a + shown.unsent.b ? c.notSent(shown.unsent.a + shown.unsent.b) : c.changesNotSent(shown.waiting)}
+          </p>
+        )}
+
+        <div className="mt-auto">
+          {(meta || chooseInFooter) && (
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline pt-3">
+              {meta && <p className="min-w-[min(100%,7rem)] flex-1 text-footnote text-muted">{meta}</p>}
+              {chooseInFooter && <Button variant="chip" size="sm" onClick={onChoose}>{c.chooseMatch}</Button>}
+              {suggestion && kind === "free" && (
+                <Button variant="lime" size="sm" aria-label={c.callTo(court)} disabled={busy || !online} onClick={() => void act("call", { match: suggestion.id, court })}>{c.call}</Button>
+              )}
+              {match?.status === "called" && (
+                <Button variant="lime" size="sm" aria-label={c.startMatch} disabled={items.some((i) => i.args.match === match.id)} onClick={() => score(match, "start")}>{c.start}</Button>
+              )}
+              {match?.status === "playing" && (
+                <Button variant="lime" size="sm" href={`/tournaments/${state.id}?court=${court}`} aria-label={c.scoreCourt(court)}>{c.score}</Button>
+              )}
+            </div>
+          )}
+          <p className={cn("text-footnote text-muted", (meta || chooseInFooter) && "pt-3")}>
+            {c.scorer(scorer ? scorer.email ?? c.scorerAccount : c.scorerNone)}
+            {!archived && !scorer && <> · <Link href={`${base}/setup/scorers`} className="font-medium text-ink underline underline-offset-2" aria-label={c.assignScorer(court)}>{c.assign}</Link></>}
+          </p>
+        </div>
       </section>
 
-      {match && (
+      {match ? (
         <ActionMenu open={more} onClose={() => setMore(false)} title={c.court(court)} subtitle={c.vs(match.name_a, match.name_b)} actions={[
           { key: "match", label: c.openMatch, href: `${base}/matches/${match.id}` },
-          ...(match.status === "called" ? [{ key: "cancel", label: c.cancelCall, destructive: true, onSelect: () => { void act("cancel", { match: match.id }); } }] : []),
+          ...(match.status === "called" ? [
+            { key: "read", label: c.readAloud, onSelect: () => speak(match) },
+            { key: "cancel", label: c.cancelCall, destructive: true, onSelect: () => { void act("cancel", { match: match.id }); } },
+          ] : []),
+        ]} />
+      ) : suggestion && (
+        <ActionMenu open={more} onClose={() => setMore(false)} title={c.court(court)} actions={[
+          { key: "choose", label: c.chooseAnotherMatch, onSelect: onChoose },
         ]} />
       )}
     </Card>
-  );
-}
-
-/** A called or playing match: the teams, the score of the current game, "Game 2 of 3 · games 1–0". */
-function MatchLines({ match, now }: { match: DeskMatch; now: number }) {
-  const t = useT();
-  const c = t.tournamentCourts;
-  const { items } = useDesk();
-  const place = usePlace();
-  if (match.status === "called") {
-    const min = match.called_at ? Math.floor((now - Date.parse(match.called_at)) / 60_000) : 0;
-    return (
-      <div className="flex flex-col gap-1">
-        <p className="font-semibold">{c.vs(match.name_a, match.name_b)}</p>
-        <p className="text-footnote text-muted">{place(match)} · {c.calledAgo(min)}</p>
-      </div>
-    );
-  }
-  const shown = shownScore(match, items);
-  const { current, index, name: gameName } = gameState(shown.games, match.scoring_rules);
-  const won = gamesWon(shown.games.slice(0, -1), match.scoring_rules);
-  return (
-    <div className="flex flex-col gap-2">
-      <dl className="flex flex-col gap-1" data-testid={`court-score-${match.id}`}>
-        {(["a", "b"] as const).map((side) => (
-          <div key={side} className="flex items-baseline justify-between gap-3">
-            <dt className="min-w-0 font-semibold">{side === "a" ? match.name_a : match.name_b}</dt>
-            <dd className="text-display-score font-semibold tabular-nums">{current?.[side] ?? 0}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="text-footnote text-muted">{place(match)} · {c.gameOf(index, maxGames(match.scoring_rules))}{gameName && <> · {gameName}</>} · {c.games(won.a, won.b)}</p>
-      {shown.waiting > 0 && !shown.blocked && <p className="text-footnote font-medium text-secondary">{shown.unsent.a + shown.unsent.b ? c.notSent(shown.unsent.a + shown.unsent.b) : c.changesNotSent(shown.waiting)}</p>}
-    </div>
   );
 }

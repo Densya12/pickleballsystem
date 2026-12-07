@@ -12,13 +12,14 @@ export type BottomSheetProps = {
   title: ReactNode;
   subtitle?: ReactNode;
   children: ReactNode;
+  footer?: ReactNode;
   /** Medium floats above the edges; large uses the phone's full height. */
   size?: "medium" | "large";
   className?: string;
 };
 
 /** D48: native modal focus trap/Escape/return; a separate scroll body keeps × visible. */
-export function BottomSheet({ open, onClose, title, subtitle, children, size = "medium", className }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, subtitle, children, footer, size = "medium", className }: BottomSheetProps) {
   const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -106,6 +107,7 @@ export function BottomSheet({ open, onClose, title, subtitle, children, size = "
             {children}
           </div>
         </div>
+        {footer && <div className="shrink-0 border-t border-hairline px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>}
     </dialog>
   );

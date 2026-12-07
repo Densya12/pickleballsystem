@@ -31,7 +31,7 @@ async function drawnEvent(page: Page) {
   return { email, id };
 }
 
-test("Arrivals search, filter and Undo; Courts says why by name, chooses another match and cancels a call", async ({ page }) => {
+test("Arrivals search, check-in groups and Undo; Courts says why by name, chooses another match and cancels a call", async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize(PHONE);
   const { email, id } = await drawnEvent(page);
@@ -39,43 +39,49 @@ test("Arrivals search, filter and Undo; Courts says why by name, chooses another
   await expect(page.getByRole("heading", { level: 1, name: "Arrivals" })).toBeVisible();
   const list = page.locator("main").filter({ visible: true });
 
-  // Search matches player names too; the filter shows who is (not) here.
-  await page.getByLabel("Search teams").fill("carlo");
+  // Search matches player names too; groups show who is here and who is still expected.
+  await page.getByLabel("Search team or player").fill("carlo");
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await expect(list.getByRole("listitem", { name: "East" })).toContainText("Carlo");
-  await page.getByLabel("Search teams").fill("");
+  await page.getByLabel("Search team or player").fill("");
   await expect(list.getByRole("listitem")).toHaveCount(4);
-  await expect(page.getByRole("heading", { name: "Pool A" }).filter({ visible: true })).toBeVisible();
+  await expect(list.getByRole("region", { name: "Not here yet · 4" }).getByRole("listitem")).toHaveCount(4);
 
   // Mark North here, then Undo it from the toast (D18: Undo for 30 seconds).
-  await page.getByRole("switch", { name: "Here: North" }).check();
+  await page.getByRole("checkbox", { name: "Here: North" }).check();
   await expect(page.getByText("North marked here")).toBeVisible();
-  await expect(page.getByText("1 of 4 here")).toBeVisible();
+  await expect(page.getByText("1 of 4 teams are here")).toBeVisible();
   expect(await arrived(email, id)).toEqual(["North"]);
   await page.getByRole("button", { name: /^Undo/ }).click();
-  await expect(page.getByText("0 of 4 here")).toBeVisible();
-  await expect(page.getByRole("switch", { name: "Here: North" })).not.toBeChecked();
+  await expect(page.getByText("0 of 4 teams are here")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Here: North" })).not.toBeChecked();
   await expect.poll(() => arrived(email, id)).toEqual([]);
-  await page.getByRole("tablist", { name: "Show" }).getByRole("tab", { name: "Here", exact: true }).click();
-  await expect(page.getByText("No teams match.")).toBeVisible();
-  await page.getByRole("tablist", { name: "Show" }).getByRole("tab", { name: "Not here", exact: true }).click();
-  await expect(list.getByRole("listitem")).toHaveCount(4);
+  await expect(list.getByRole("region", { name: "Here · 0", exact: true })).toBeVisible();
+  await expect(list.getByRole("region", { name: "Not here yet · 4" }).getByRole("listitem")).toHaveCount(4);
 
   // Only North and South are here: Court 1 suggests their match; Court 2 says who it waits for.
-  await page.getByRole("switch", { name: "Here: North" }).check();
+  await page.getByRole("checkbox", { name: "Here: North" }).check();
   await expect.poll(() => arrived(email, id)).toEqual(["North"]);
-  await page.getByRole("switch", { name: "Here: South" }).check();
+  await page.getByRole("checkbox", { name: "Here: South" }).check();
   await expect.poll(() => arrived(email, id)).toEqual(["North", "South"]);
   await tab(page, "Courts").click();
   await expect(court(page, 1)).toContainText("Up next");
-  await expect(court(page, 1)).toContainText(/North vs South|South vs North/);
+  await expect(court(page, 1).getByText("North", { exact: true })).toBeVisible();
+  await expect(court(page, 1).getByText("South", { exact: true })).toBeVisible();
   await expect(court(page, 2)).toHaveAttribute("data-state", "free");
   await expect(court(page, 2)).toContainText(/Waiting for (East|West)( and (East|West))? to arrive/);
   await expect(page.getByRole("region", { name: "Waiting to play" }).filter({ visible: true })).toContainText(/to arrive/);
 
-  // Choose another match on Court 2: callable ones first, the others say why.
-  await court(page, 2).getByRole("button", { name: "Choose another match" }).click();
-  const sheet = page.getByRole("dialog", { name: "Choose a match for Court 2" });
+  // Court 1 keeps Call and offers the picker in ⋯. Court 2 offers the picker directly.
+  await expect(court(page, 1).getByRole("button", { name: "Call to Court 1" })).toBeVisible();
+  await court(page, 1).getByRole("button", { name: "More for Court 1" }).click();
+  await page.getByRole("dialog", { name: "Court 1" }).getByRole("button", { name: "Choose another match" }).click();
+  await expect(page.getByRole("dialog", { name: "Court 1" })).toContainText("Choose who plays next");
+  await page.keyboard.press("Escape");
+  await expect(court(page, 1).getByRole("button", { name: "More for Court 1" })).toBeFocused();
+
+  await court(page, 2).getByRole("button", { name: "Choose match" }).click();
+  const sheet = page.getByRole("dialog", { name: "Court 2" });
   await expect(sheet.locator('li[data-callable="true"]')).toHaveCount(1);
   await expect(sheet.locator('li[data-callable="false"]').first()).toContainText(/to arrive/);
   await sheet.getByRole("button", { name: "Call to Court 2" }).click();

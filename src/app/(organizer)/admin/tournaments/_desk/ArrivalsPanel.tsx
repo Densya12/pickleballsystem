@@ -3,15 +3,14 @@
 import { useId, useState } from "react";
 import { FeedbackBanner } from "@/components/session/FeedbackBanner";
 import { FloatingToast } from "@/components/session/FloatingToast";
-import { SearchField, SegmentedTabs, StatusChip, switchClassName } from "@/components/ui";
-import { useT } from "@/lib/i18n/client";
-import { cn } from "@/lib/cn";
+import { SearchField, StatusChip } from "@/components/ui";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { CheckIcon } from "@/components/ui/icons";
 import { isActive } from "@/lib/tournament/courts";
 import { poolLabel } from "@/lib/tournament/draw";
 import { useDesk } from "./DeskContext";
 
 export type RosterInfo = { id: string; players: string[]; pool: number | null };
-type Filter = "all" | "notHere" | "here";
 const UNDO_MS = 30_000;
 /** When an Undo offer made now ends (called from the change handler, not during render). */
 const undoDeadline = () => Date.now() + UNDO_MS;
@@ -19,34 +18,25 @@ const undoDeadline = () => Date.now() + UNDO_MS;
 /** Search ignores case and accents ("Peña" matches "pena"), on team and player names. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-/**
- * T7 step 10 (D46): who is here. Search, "28 of 32 here", All · Not here ·
- * Here, grouped by pool (A–H). One switch per team; a team on court can't
- * change (the database says team_busy) and says why. Each change offers Undo.
- * Arrival only: registration and payment stay outside the app (T3).
- */
 export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
   const t = useT();
+  const locale = useLocale();
   const c = t.tournamentCourts;
   const d = t.tournamentDesk;
   const searchId = useId();
   const { state, busy, online, act, archived } = useDesk();
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
   const [toast, setToast] = useState<{ team: string; arrived: boolean; text: string; deadline: number } | null>(null);
-  // The switch flips at once while the change is being saved, then follows the saved state.
+  // Show the pending check-in until the desk refreshes the saved roster.
   const [pending, setPending] = useState<Record<string, boolean>>({});
   if (!state) return null;
   const info = new Map(roster.map((r) => [r.id, r]));
-  const here = state.teams.filter((team) => team.arrived).length;
+  const arrivalTime = new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
   const q = fold(query.trim());
   const shown = state.teams.filter((team) => {
-    if (filter === "here" && !team.arrived) return false;
-    if (filter === "notHere" && team.arrived) return false;
     if (!q) return true;
     return [team.name, ...(info.get(team.id)?.players ?? [])].some((name) => fold(name).includes(q));
   });
-  const pools = [...new Set(shown.map((team) => info.get(team.id)?.pool ?? null))].sort((a, b) => (a ?? 99) - (b ?? 99));
   const disabled = archived || busy || !online;
 
   async function mark(team: { id: string; name: string }, arrived: boolean) {
@@ -58,54 +48,61 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-footnote text-muted">{d.arrivalHint}</p>
       <SearchField id={searchId} label={c.search} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-semibold" aria-live="polite">{c.hereCount(here, state.teams.length)}</p>
-        <SegmentedTabs label={c.filter} value={filter} onValueChange={setFilter}
-          options={(["all", "notHere", "here"] as const).map(value => ({ value, label: c.filters[value] }))} />
-      </div>
 
       {shown.length === 0 && <p className="text-muted">{c.noMatch}</p>}
-      {pools.map((pool) => (
-        <section key={pool ?? "none"} aria-labelledby={`arrivals-pool-${pool ?? "none"}`} className="flex flex-col">
-          <h2 id={`arrivals-pool-${pool ?? "none"}`} className="section-label mx-4 mb-2">{pool ? t.tournament.pool(poolLabel(pool - 1)) : c.noPool}</h2>
-          <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
-            {shown.filter((team) => (info.get(team.id)?.pool ?? null) === pool).map((team) => {
-              const onCourt = state.fixtures.find((f) => isActive(f) && (f.team_a === team.id || f.team_b === team.id));
-              const players = info.get(team.id)?.players ?? [];
-              const on = pending[team.id] ?? !!team.arrived;
-              return (
-                <li key={team.id} aria-label={team.name} className="flex items-center gap-3 px-4 py-3">
-                  {/* QA-01: a long team name wraps instead of widening the page. */}
-                  <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
-                    <span className="font-medium">{team.name}</span>
-                    {players.length > 0 && <span className="text-footnote text-muted">{players.join(" · ")}</span>}
-                    {onCourt && (
-                      <span className="mt-1 flex flex-wrap items-center gap-2 text-footnote text-secondary">
-                        <StatusChip kind="playing" />
-                        {c.onCourt(onCourt.court_number)} · {c.busyHint}
-                      </span>
-                    )}
-                  </div>
-                  <label className="flex shrink-0 cursor-pointer items-center gap-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
-                    <span className={cn("text-footnote font-medium", on ? "text-ink" : "text-muted")}>{on ? c.here : c.notHere}</span>
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      aria-label={c.hereFor(team.name)}
-                      checked={on}
-                      disabled={disabled || !!onCourt || team.id in pending}
-                      onChange={(e) => void mark(team, e.target.checked)}
-                      className={switchClassName}
-                    />
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      {([false, true] as const).map((arrived) => {
+        const group = shown.filter((team) => !!team.arrived === arrived);
+        const id = `${searchId}-${arrived ? "here" : "waiting"}`;
+        return (
+          <section key={id} aria-labelledby={id} className="flex flex-col gap-2">
+            <h2 id={id} className="px-1 text-title3">{arrived ? c.here : c.notHere} · {group.length}</h2>
+            {group.length > 0 && (
+              <ul className="divide-y divide-hairline rounded-group bg-surface">
+                {group.map((team) => {
+                  const onCourt = state.fixtures.find((f) => isActive(f) && (f.team_a === team.id || f.team_b === team.id));
+                  const details = info.get(team.id);
+                  const pool = details?.pool;
+                  const detail = [...(pool ? [t.tournament.pool(poolLabel(pool - 1))] : []), ...(details?.players ?? [])];
+                  if (team.arrived) detail.push(c.arrivedAt(arrivalTime.format(Date.parse(team.arrived))));
+                  const on = pending[team.id] ?? !!team.arrived;
+                  return (
+                    <li key={team.id} aria-label={team.name} className="flex items-center gap-3 px-4 py-3">
+                      <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
+                        <span className="font-semibold">{team.name}</span>
+                        {detail.length > 0 && <span className="text-footnote text-muted">{detail.join(" · ")}</span>}
+                        {onCourt && (
+                          <span className="mt-1 flex flex-wrap items-center gap-2 text-footnote text-secondary">
+                            <StatusChip kind="playing" />
+                            {c.onCourt(onCourt.court_number)} · {c.busyHint}
+                          </span>
+                        )}
+                      </div>
+                      <label className="relative grid size-[44px] shrink-0 place-items-center has-[:disabled]:opacity-60">
+                        <input
+                          type="checkbox"
+                          aria-label={c.hereFor(team.name)}
+                          checked={on}
+                          disabled={disabled || !!onCourt || team.id in pending}
+                          onChange={(e) => void mark(team, e.target.checked)}
+                          className="peer absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                        />
+                        <span aria-hidden="true" className="pointer-events-none grid size-[28px] place-items-center rounded-full border border-field text-transparent peer-checked:border-transparent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+                          <CheckIcon className="size-4" />
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+      <div className="space-y-1 text-footnote text-muted">
+        <p>{c.arrivalFootnote}</p>
+        <p>{d.arrivalHint}</p>
+      </div>
 
       <FloatingToast kind="arrival" aboveTabBar>
         {toast && (

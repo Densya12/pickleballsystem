@@ -106,7 +106,7 @@ test("v22-4 Archive, read the desk, restore, and archive again from Setup", asyn
   await expect(page.getByRole("heading", { name: "Pools", exact: true })).toBeVisible();
   await expect(page.locator("[data-stage]")).toHaveCount(0);
   await page.goto(`${base}/desk/arrivals`);
-  await expect(page.getByRole("switch").first()).toBeDisabled();
+  await expect(page.getByRole("checkbox").first()).toBeDisabled();
 
   await page.goto(LIST);
   await page.getByRole("tab", { name: "Archived", exact: true }).click();
@@ -117,7 +117,7 @@ test("v22-4 Archive, read the desk, restore, and archive again from Setup", asyn
   await page.getByRole("tab", { name: "Active", exact: true }).click();
   await expect(link).toBeVisible();
   await page.goto(`${base}/desk/arrivals`);
-  await expect(page.getByRole("switch").first()).toBeEnabled();
+  await expect(page.getByRole("checkbox").first()).toBeEnabled();
 
   await page.goto(`${base}/setup`);
   await expect(page.getByText("Archived tournaments move to the Archived list. Scores stay saved.")).toBeVisible();

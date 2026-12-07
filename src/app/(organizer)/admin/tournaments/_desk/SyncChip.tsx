@@ -37,11 +37,11 @@ const STYLE: Record<SyncState, string> = {
  * Sending…, Offline · 2 waiting, or 1 not sent. Announced politely when it
  * changes; never color alone.
  */
-export function SyncChip({ online, items, className }: { online: boolean; items: OutboxItem[]; className?: string }) {
+export function SyncChip({ online, items, className, savedLabel }: { online: boolean; items: OutboxItem[]; className?: string; savedLabel?: string }) {
   const s = useT().tournamentFlow.sync;
   const state = syncState(online, items);
   const text =
-    state === "blocked" ? s.notSent(stoppedCount(items)) : state === "offline" ? (items.length ? s.waiting(items.length) : s.offline) : state === "sending" ? s.sending : s.saved;
+    state === "blocked" ? s.notSent(stoppedCount(items)) : state === "offline" ? (items.length ? s.waiting(items.length) : s.offline) : state === "sending" ? s.sending : savedLabel ?? s.saved;
   return (
     <span role="status" aria-live="polite" data-sync={state} className={cn("inline-flex shrink-0 items-center gap-1.5 min-h-8 rounded-full px-3 py-1.5 text-footnote font-medium", STYLE[state], className)}>
       {state === "saved" ? (

@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ListGroup, ListRow, RowText, Section } from "@/components/ui";
+import { Button, ListGroup, ListRow, RowText, Section, SegmentedTabs } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
-import { callOrder, courtNumbers, latestResults, matchOnCourt, suggestions } from "@/lib/tournament/courts";
+import { callOrder, courtNumbers, courtStatus, latestResults, matchOnCourt, suggestions } from "@/lib/tournament/courts";
 import { ChooseMatchSheet } from "./ChooseMatchSheet";
 import { CourtCard } from "./CourtCard";
 import { useDesk } from "./DeskContext";
 import { usePlace, useReason } from "./labels";
 
 const PREVIEW = 5;
+const FILTERS = ["all", "free", "playing", "called"] as const;
+type Filter = typeof FILTERS[number];
 
 /**
  * T7 step 9 (D46, PD-2): the Courts tab. One card per court, in court order;
@@ -24,62 +26,77 @@ export function CourtsPanel() {
   const place = usePlace();
   const reason = useReason();
   const [choosing, setChoosing] = useState<number | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
   const [all, setAll] = useState(false);
   if (!state) return null;
-  const courts = courtNumbers(state);
+  const courts = courtNumbers(state).map((number) => ({ number, match: matchOnCourt(state, number) }));
+  const visible = courts.filter(({ match }) => filter === "all" || courtStatus(match) === filter);
   const suggested = suggestions(state);
   const waiting = callOrder(state);
   const results = latestResults(state);
   const base = `/admin/tournaments/${state.id}`;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="grid content-start gap-4 sm:grid-cols-2">
-        {courts.length ? courts.map((court) => (
-          <CourtCard key={court} court={court} match={matchOnCourt(state, court)} suggestion={archived ? null : suggested.get(court) ?? null} onChoose={() => setChoosing(court)} />
-        )) : (
-          <div className="flex flex-col items-start gap-3 sm:col-span-2">
-            <p>{t.tournamentFlow.notSet}</p>
-            <Button href={`${base}/setup/courts`} variant="outline" size="md">{t.tournamentFlow.setupRows.courts}</Button>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-6">
-        <Section id="waiting-to-play" label={c.waiting}>
-          {waiting.length ? <>
-            <ListGroup>
-              {(all ? waiting : waiting.slice(0, PREVIEW)).map((m) => (
-                <ListRow key={m.id} data-testid={`waiting-${m.id}`}>
-                  <RowText title={c.vs(m.name_a, m.name_b)} detail={`${place(m)}${m.ineligible ? ` · ${reason(m)}` : ""}`} />
-                </ListRow>
+    <div className="@container flex flex-col gap-4">
+      <SegmentedTabs label={c.filterCourts} value={filter} onValueChange={setFilter}
+        className="max-sm:w-full [&>button]:flex-auto [&>button]:px-2"
+        options={FILTERS.map((value) => ({ value, label: value === "all" ? c.filters.all : c.status[value] }))} />
+      <div className="grid min-w-0 grid-cols-1 gap-6 @min-[61em]:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
+        <div className="min-w-0">
+          {visible.length > 0 ? (
+            <div data-court-grid="" className={visible.length === 1
+              ? "grid grid-cols-1 gap-4"
+              : "grid grid-cols-1 gap-4 @min-[38em]:grid-cols-2 @min-[50em]:grid-cols-3"}>
+              {visible.map(({ number, match }) => (
+                <CourtCard key={number} court={number} match={match} waiting={waiting}
+                  suggestion={archived ? null : suggested.get(number) ?? null} onChoose={() => setChoosing(number)} />
               ))}
-            </ListGroup>
-            {waiting.length > PREVIEW && (
-              <Button variant="ghost" size="md" className="mt-2 self-start" aria-expanded={all} onClick={() => setAll(!all)}>
-                {all ? c.showFewer : c.seeAll(waiting.length)}
-              </Button>
-            )}
-          </> : <p className="text-muted">{c.noneWaiting}</p>}
-        </Section>
+            </div>
+          ) : courts.length ? (
+            <p className="text-muted">{c.noCourtsMatch}</p>
+          ) : (
+            <div className="flex flex-col items-start gap-3">
+              <p>{t.tournamentFlow.notSet}</p>
+              <Button href={`${base}/setup/courts`} variant="outline" size="md">{t.tournamentFlow.setupRows.courts}</Button>
+            </div>
+          )}
+        </div>
 
-        <Section id="latest-results" label={c.latest}>
-          {results.length ? <>
-            <ListGroup>
-              {results.slice(0, PREVIEW).map((m) => (
-                <ListRow key={m.id} href={`${base}/matches/${m.id}`}>
-                  <RowText
-                    title={c.vs(m.name_a, m.name_b)}
-                    detail={`${m.games.map((g) => `${g.a}–${g.b}`).join(" · ")}${m.winner ? ` · ${c.won}: ${m.winner === m.team_a ? m.name_a : m.name_b}` : ""}`}
-                  />
-                </ListRow>
-              ))}
-            </ListGroup>
-            <Button variant="ghost" size="md" className="mt-2 self-start" href={`${base}/standings`}>{c.seeAllResults}</Button>
-          </> : <p className="text-muted">{c.noResults}</p>}
-        </Section>
+        <div className="flex min-w-0 flex-col gap-6 [overflow-wrap:anywhere]">
+          <Section id="waiting-to-play" label={c.waiting}>
+            {waiting.length ? <>
+              <ListGroup>
+                {(all ? waiting : waiting.slice(0, PREVIEW)).map((m) => (
+                  <ListRow key={m.id} data-testid={`waiting-${m.id}`}>
+                    <RowText title={c.vs(m.name_a, m.name_b)} detail={`${place(m)}${m.ineligible ? ` · ${reason(m)}` : ""}`} />
+                  </ListRow>
+                ))}
+              </ListGroup>
+              {waiting.length > PREVIEW && (
+                <Button variant="ghost" size="md" className="mt-2 self-start" aria-expanded={all} onClick={() => setAll(!all)}>
+                  {all ? c.showFewer : c.seeAll(waiting.length)}
+                </Button>
+              )}
+            </> : <p className="text-muted">{c.noneWaiting}</p>}
+          </Section>
+
+          <Section id="latest-results" label={c.latest}>
+            {results.length ? <>
+              <ListGroup>
+                {results.slice(0, PREVIEW).map((m) => (
+                  <ListRow key={m.id} href={`${base}/matches/${m.id}`}>
+                    <RowText
+                      title={c.vs(m.name_a, m.name_b)}
+                      detail={`${m.games.map((g) => `${g.a}–${g.b}`).join(" · ")}${m.winner ? ` · ${c.won}: ${m.winner === m.team_a ? m.name_a : m.name_b}` : ""}`}
+                    />
+                  </ListRow>
+                ))}
+              </ListGroup>
+              <Button variant="ghost" size="md" className="mt-2 self-start" href={`${base}/standings`}>{c.seeAllResults}</Button>
+            </> : <p className="text-muted">{c.noResults}</p>}
+          </Section>
+        </div>
       </div>
-
       <ChooseMatchSheet court={archived ? null : choosing} onClose={() => setChoosing(null)} />
     </div>
   );
