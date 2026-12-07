@@ -8,11 +8,12 @@ import { cn } from "@/lib/cn";
  * the v22-foundations e2e matrix checks it.
  * - primary: the screen's one main action (ink, 52px, size "lg"), or an ink pill.
  * - lime: the key row action (e.g. "Done", "Received").
+ * - chip: a neutral filled capsule.
  * - secondary: white button on the page background (e.g. "New session").
  * - outline: white with a hairline border, for secondary actions on cards.
  * - ghost / danger: text buttons.
  */
-export type ButtonVariant = "primary" | "lime" | "secondary" | "outline" | "ghost" | "danger" | "danger-outline";
+export type ButtonVariant = "primary" | "lime" | "secondary" | "chip" | "outline" | "ghost" | "danger" | "danger-outline";
 /** lg = 52px main button · md = 44px · pill = 40px · sm = 36px; all capsules. pill and sm get a 44×44 touch area (QA-11). */
 export type ButtonSize = "lg" | "md" | "pill" | "sm";
 
@@ -48,6 +49,7 @@ const variants: Record<ButtonVariant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary/90",
   lime: "bg-accent text-on-accent hover:bg-accent/85",
   secondary: "bg-surface text-ink hover:bg-subtle",
+  chip: "bg-chip text-ink hover:bg-selected",
   outline: "border border-quiet bg-surface text-ink hover:bg-subtle",
   ghost: "bg-transparent text-ink hover:bg-subtle",
   danger: "bg-transparent text-danger hover:bg-danger-soft",

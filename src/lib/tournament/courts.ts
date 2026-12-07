@@ -15,6 +15,9 @@ export const courtNumbers = (state: Pick<DeskState, "court_count">) => Array.fro
 export const matchOnCourt = (state: Pick<DeskState, "fixtures">, court: number) =>
   state.fixtures.find((m) => m.court_number === court && isActive(m)) ?? null;
 
+export const courtStatus = (match: DeskMatch | null) =>
+  match ? (match.status === "called" ? "called" : "playing") : "free";
+
 /**
  * PD-2: each free court suggests one callable match, in the database's order
  * (round, then pool), and never one that shares a team with another court's

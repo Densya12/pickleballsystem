@@ -885,6 +885,47 @@ shapes across surfaces and verified the localized stat captions. The minimum com
 over the hero is 4.86:1 in light mode and 7.44:1 in dark mode. Screenshots and logs are in
 `test-results/v22/v22-5/`.
 
+## v22-6 Courts and Arrivals (D48, UD-10, UD-11)
+
+Courts shows the desk's save status and counts by court state. All, Free, Playing and
+Called filter the cards without changing the suggested matches. An eligible suggestion
+can be called from the card, with Choose another match in ⋯. A free court without a
+ready suggestion shows a Choose match capsule. The picker gives the reason each
+blocked match has to wait. The ⋯ on a called court contains
+Read aloud and Cancel call. Playing cards show the current game and its scores, the
+scorer assignment, and changes still in the desk device's outbox. Desktop shows three
+columns when there is room, and a single visible court fills its column.
+
+Arrivals groups teams into Not here yet and Here. Search matches team and player names.
+A check circle records arrival and offers Undo. A called or playing team remains
+locked, with the court and reason shown. Recorded arrival times use Asia/Manila time.
+
+The database still decides whether a team can be called, started or checked in. Desk
+changes use `admin_tournament_desk`; scoring actions use the existing outbox and
+`tournament_score`. The desk refreshes with `tournament_desk_state` after actions and
+every two seconds. This batch has no migration.
+
+The screen 04–06 and W2 fit check covers 192 views using dummy events with one and six
+courts at 360, 390, 430 and 1440 px, at 100% and 200% text, in English and Taglish and
+both themes. A long team name in a waiting reason previously widened the court grid
+and moved touch targets. The test includes a guaranteed waiting team with a long
+unbroken name and checks overflow before opening the picker.
+Run it with `npm run test:e2e -- e2e/v22-courts.spec.ts` against local Supabase.
+Screenshots go to `test-results/v22/v22-6/`.
+
+Local verification passed lint, typecheck, the production build and 986 unit tests in 93 files. The focused
+Playwright run passed 5 of 5, including the fit matrix. The full Chromium suite ran
+against local Supabase with three workers and one retry. It passed 148 tests on the
+first attempt and the last two on retry (150 total, 10.2 minutes). Both retries were
+in Open Play's `wait-for-call.spec.ts`: All off missed the walk-in confirmation for
+Cy even though he was in the queue, and Winners stay timed out waiting for Add
+walk-in. One earlier full run hit a five-second timeout waiting for the All off
+player's queue position. Both tests passed all three isolated runs each.
+
+The release review added a neutral Choose match action for free courts without a ready
+suggestion. The updated branch passed lint, typecheck, build, 987 unit tests in 93 files,
+the 192-view fit matrix and all 150 Playwright tests on the first attempt (9.3 minutes).
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

@@ -6,6 +6,7 @@ import { FloatingToast } from "@/components/session/FloatingToast";
 import { BackLink, Notice, PageShell } from "@/components/ui";
 import { EventIcon } from "@/components/nav/EventIcon";
 import { useT } from "@/lib/i18n/client";
+import { courtNumbers, courtStatus, matchOnCourt } from "@/lib/tournament/courts";
 import { useDesk, useDeskMessage } from "./DeskContext";
 import { SyncChip } from "./SyncChip";
 
@@ -48,8 +49,7 @@ function ActionErrorToast() {
 }
 
 /**
- * Every desk tab: "‹ {event}" and the sync chip in the sticky top bar, the
- * tab's title, and the tab bar (the sidebar's event block on desktop).
+ * The sticky sync status and event navigation shared by the desk tabs.
  */
 export function DeskFrame({ tab, children }: { tab: DeskTab; children: ReactNode }) {
   const t = useT();
@@ -61,14 +61,23 @@ export function DeskFrame({ tab, children }: { tab: DeskTab; children: ReactNode
       </PageShell>
     );
   }
+  const states = tab === "courts" ? courtNumbers(state).map((court) => courtStatus(matchOnCourt(state, court))) : [];
+  const count = (kind: typeof states[number]) => states.filter((value) => value === kind).length;
+  const syncOnly = tab === "courts" || tab === "arrivals";
+  const subtitle = tab === "courts"
+    ? t.tournamentCourts.courtCounts(count("playing"), count("called"), count("free"))
+    : tab === "arrivals"
+      ? t.tournamentCourts.hereCount(state.teams.filter((team) => team.arrived).length, state.teams.length)
+      : null;
   return (
     <PageShell
       title={t.tournamentFlow.tabs[tab]}
+      subtitle={subtitle && <span aria-live="polite">{subtitle}</span>}
       width="wide"
       top={
         <>
-          <BackLink href={`/admin/tournaments/${state.id}`} label={state.name} />
-          <SyncChip online={online} items={items} />
+          {!syncOnly && <BackLink href={`/admin/tournaments/${state.id}`} label={state.name} />}
+          <SyncChip online={online} items={items} className={syncOnly ? "ml-auto" : undefined} savedLabel={tab === "courts" ? t.tournamentCourts.allSaved : undefined} />
         </>
       }
       tabBar={<DeskTabBar id={state.id} current={tab} />}

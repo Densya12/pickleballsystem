@@ -38,7 +38,7 @@ function state(admin = true, fixtures: DeskMatch[] = []): DeskState {
 const item = (match: string, payload: object, blocked?: string) =>
   ({ id: crypto.randomUUID(), sessionId: "k", kind: "tournament_score", createdAt: 0, label: "point", args: { match, revision: "3", kind: "point", payload: JSON.stringify(payload), ...(blocked ? { blocked } : {}) } }) as OutboxItem;
 // jsdom has no showModal: a sheet stays a closed <dialog>, so its content counts as hidden.
-const sheetTitled = (title: string) => screen.getByRole("heading", { name: title, hidden: true }).closest("dialog") as HTMLElement;
+const sheetTitled = (title: string) => screen.getAllByRole("dialog", { hidden: true }).find((sheet) => within(sheet).queryByRole("heading", { name: title, hidden: true }))!;
 const inDesk = (ui: ReactNode) => <DeskProvider initial={mock.state!} userId="admin">{ui}</DeskProvider>;
 
 beforeEach(() => {
@@ -52,7 +52,8 @@ describe("Courts tab (step 9, PD-2, PD-9)", () => {
     mock.state = state(true, [fixture("m1", "North", "South"), fixture("m2", "North", "East"), fixture("m3", "East", "West", { ineligible: "arrival" })]);
     render(inDesk(<CourtsPanel />));
     const court1 = screen.getByRole("region", { name: "Court 1" });
-    expect(within(court1).getByText("North vs South")).toBeInTheDocument();
+    expect(within(court1).getByText("North")).toBeInTheDocument();
+    expect(within(court1).getByText("South")).toBeInTheDocument();
     expect(within(court1).getByText("Scorer: ana@example.com")).toBeInTheDocument();
     // Court 2 can't take m2 (North is suggested on Court 1) and m3 waits for West: it says so by name.
     const court2 = screen.getByRole("region", { name: "Court 2" });
@@ -63,16 +64,25 @@ describe("Courts tab (step 9, PD-2, PD-9)", () => {
     await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("call", { match: "m1", court: 1 }));
   });
 
-  it("Choose another match lists callable matches first and the others with their reason", async () => {
+  it("Choose match lists callable matches first and the others with their reason", async () => {
     mock.state = state(true, [fixture("m3", "East", "West", { ineligible: "arrival" }), fixture("m1", "North", "South"), fixture("m2", "South", "East")]);
     render(inDesk(<CourtsPanel />));
-    fireEvent.click(within(screen.getByRole("region", { name: "Court 2" })).getByRole("button", { name: "Choose another match" }));
-    const sheet = sheetTitled("Choose a match for Court 2");
+    fireEvent.click(within(screen.getByRole("region", { name: "Court 2" })).getByRole("button", { name: "Choose match" }));
+    const sheet = sheetTitled("Court 2");
     const rows = within(sheet).getAllByRole("listitem", { hidden: true });
     expect(rows.map((r) => r.getAttribute("data-callable"))).toEqual(["true", "true", "false"]);
-    expect(within(rows[2]).getByText("Waiting for West to arrive")).toBeInTheDocument();
+    expect(rows[2]).toHaveTextContent("Waiting for West to arrive");
+    expect(within(rows[2]).getByText("Wait")).toBeInTheDocument();
     fireEvent.click(within(rows[1]).getByRole("button", { name: "Call to Court 2", hidden: true }));
     await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("call", { match: "m2", court: 2 }));
+  });
+
+  it("a free court with no fixtures still offers Choose match and explains the empty list", () => {
+    render(inDesk(<CourtsPanel />));
+    const court = screen.getByRole("region", { name: "Court 1" });
+    expect(within(court).getByText("No matches left to call.")).toBeInTheDocument();
+    fireEvent.click(within(court).getByRole("button", { name: "Choose match" }));
+    expect(within(sheetTitled("Court 1")).getByText("Nothing waiting to play.")).toBeInTheDocument();
   });
 
   it("a called court offers Read aloud and Start; a playing court shows the score and opens the scorer screen", () => {
@@ -90,6 +100,12 @@ describe("Courts tab (step 9, PD-2, PD-9)", () => {
     expect(within(playing).getByTestId("court-score-p")).toHaveTextContent("East4West2");
     expect(within(playing).getByText(/Game 2 of 3 · games 1–0/)).toBeInTheDocument();
     expect(within(playing).getByRole("link", { name: "Score Court 2" })).toHaveAttribute("href", "/tournaments/event?court=2");
+    fireEvent.click(within(called).getByRole("button", { name: "More for Court 1" }));
+    expect(within(sheetTitled("Court 1")).getByText("Read aloud")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Playing" }));
+    expect(screen.getByRole("tab", { name: "Playing", selected: true })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Court 1" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Court 2" })).toBeInTheDocument();
   });
 });
 
@@ -100,20 +116,18 @@ describe("Arrivals (step 10)", () => {
     { id: "East", players: ["Carlo"], pool: 2 },
     { id: "West", players: ["Dina"], pool: 2 },
   ];
-  it("counts who is here, filters, searches players without accents, and groups by pool", () => {
+  it("groups by arrival and searches players without accents", () => {
     render(inDesk(<ArrivalsPanel roster={roster} />));
-    expect(screen.getByText("3 of 4 here")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Pool A" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Not here" }));
-    expect(screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"))).toEqual(["West"]);
-    fireEvent.click(screen.getByRole("tab", { name: "All" }));
-    fireEvent.change(screen.getByLabelText("Search teams"), { target: { value: "pena" } });
+    const waiting = screen.getByRole("region", { name: "Not here yet · 1" });
+    expect(within(waiting).getByRole("listitem", { name: "West" })).toHaveTextContent("Pool B");
+    expect(within(screen.getByRole("region", { name: "Here · 3" })).getAllByRole("listitem")).toHaveLength(3);
+    fireEvent.change(screen.getByLabelText("Search team or player"), { target: { value: "pena" } });
     expect(screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"))).toEqual(["North"]);
   });
 
-  it("a switch marks a team here, then Undo marks it back", async () => {
+  it("a check circle marks a team here, then Undo marks it back", async () => {
     render(inDesk(<ArrivalsPanel roster={roster} />));
-    fireEvent.click(screen.getByRole("switch", { name: "Here: West" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Here: West" }));
     await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("arrival", { team: "West", arrived: true }));
     expect(await screen.findByText("West marked here")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Undo/ }));
@@ -123,7 +137,7 @@ describe("Arrivals (step 10)", () => {
   it("a team on court can't change, and says why", () => {
     mock.state = state(true, [fixture("p", "North", "South", { status: "playing", court_number: 1, games: [{ a: 0, b: 0 }], scoring_rules: rules })]);
     render(inDesk(<ArrivalsPanel roster={roster} />));
-    expect(screen.getByRole("switch", { name: "Here: North" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Here: North" })).toBeDisabled();
     expect(within(screen.getByRole("listitem", { name: "North" })).getByText(/On Court 1/)).toBeInTheDocument();
   });
 });

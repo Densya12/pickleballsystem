@@ -2,15 +2,10 @@
 
 import { BottomSheet, Button } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
-import { callOrder } from "@/lib/tournament/courts";
+import { callOrder, matchOnCourt } from "@/lib/tournament/courts";
 import { useDesk } from "./DeskContext";
 import { usePlace, useReason } from "./labels";
 
-/**
- * PD-2: "Choose another match" for one court. Every waiting match: the ones
- * that can be called first, with "Call to Court N"; the others muted, with
- * why they wait, by team name. The database re-checks everything on Call.
- */
 export function ChooseMatchSheet({ court, onClose }: { court: number | null; onClose: () => void }) {
   const c = useT().tournamentCourts;
   const { state, busy, online, act } = useDesk();
@@ -18,25 +13,32 @@ export function ChooseMatchSheet({ court, onClose }: { court: number | null; onC
   const reason = useReason();
   if (!state) return null;
   const matches = callOrder(state);
+  const occupied = court !== null && !!matchOnCourt(state, court);
   return (
-    <BottomSheet open={court !== null} onClose={onClose} title={court ? c.chooseTitle(court) : ""} subtitle={c.chooseHint}>
-      <ul className="flex max-h-[60dvh] flex-col divide-y divide-hairline overflow-y-auto rounded-group bg-surface">
-        {matches.map((m) => {
-          const why = m.ineligible ? reason(m) : null;
+    <BottomSheet open={court !== null} onClose={onClose} title={court === null ? "" : c.court(court)} subtitle={c.chooseNext}
+      className="max-h-[max(64dvh,min(19rem,calc(100dvh-16px-env(safe-area-inset-top)-env(safe-area-inset-bottom))))]! max-sm:max-w-none"
+      footer={<p className="text-center text-footnote text-muted">{c.chooseHint}</p>}>
+      {occupied && <p role="status" className="text-subhead text-secondary">{c.courtOccupied}</p>}
+      {matches.length ? <ul className="divide-y divide-hairline rounded-group bg-surface">
+        {matches.map((match) => {
+          const why = match.ineligible ? reason(match) : null;
           return (
-            <li key={m.id} className="flex flex-col gap-1.5 px-4 py-3 [overflow-wrap:anywhere]" data-callable={why ? "false" : "true"}>
-              <p className={why ? "font-medium text-muted" : "font-semibold"}>{c.vs(m.name_a, m.name_b)}</p>
-              <p className="text-footnote text-muted">{place(m)}</p>
-              {why ? <p className="text-footnote text-muted">{why}</p> : court && (
-                <Button variant="outline" size="md" className="self-start whitespace-normal" disabled={busy || !online} onClick={() => { onClose(); void act("call", { match: m.id, court }); }}>
-                  {c.callTo(court)}
+            <li key={match.id} className="flex flex-wrap items-center gap-2 px-4 py-3 [overflow-wrap:anywhere]" data-callable={why ? "false" : "true"}>
+              <div className="min-w-[min(100%,9rem)] flex-1">
+                <p className="font-semibold">{c.vs(match.name_a, match.name_b)}</p>
+                <p className="text-footnote text-muted">{place(match)} · {why ?? c.bothHere}</p>
+              </div>
+              {why ? (
+                <span className="rounded-full bg-chip px-3 py-1 text-footnote text-secondary">{c.wait}</span>
+              ) : court !== null && (
+                <Button variant="lime" size="sm" aria-label={c.callTo(court)} disabled={occupied || busy || !online} onClick={() => { onClose(); void act("call", { match: match.id, court }); }}>
+                  {c.call}
                 </Button>
               )}
             </li>
           );
         })}
-      </ul>
-      <Button variant="ghost" size="md" onClick={onClose}>{c.close}</Button>
+      </ul> : <p className="text-subhead text-muted">{c.noneWaiting}</p>}
     </BottomSheet>
   );
 }

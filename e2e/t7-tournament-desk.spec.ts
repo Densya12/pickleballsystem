@@ -99,12 +99,12 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   expect(saved.assignments).toEqual([expect.objectContaining({ court: 2, email: scorer })]);
   await expect(page.locator("main").filter({ visible: true })).not.toContainText(saved.assignments[0].user);
 
-  // The tabs are routes with "‹ T7 dummy cup", the sync chip, and pool letters (PD-10).
+  // Event tabs and the sync chip stay available between Courts and Arrivals.
   await page.getByRole("link", { name: "Setup", exact: true }).click();
   await tab(page, "Courts").click();
   await expect(page).toHaveURL(new RegExp(`${home}/desk$`));
-  await expect(topBar(page).getByRole("link", { name: NAME })).toHaveAttribute("href", home);
-  await expect(topBar(page).getByRole("status")).toHaveText("Saved");
+  await expect(tab(page, "Overview")).toHaveAttribute("href", home);
+  await expect(topBar(page).getByRole("status")).toHaveText("All saved");
   await expect(page.getByText("Pool A · Round 1").first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Court 2", exact: true }).filter({ visible: true })).toContainText(`Scorer: ${scorer}`);
   await expect(page.getByRole("region", { name: "Court 1", exact: true }).filter({ visible: true })).toContainText("Scorer: none · Assign");

@@ -15,9 +15,7 @@ export function deskTabFor(pathname: string): DeskTab | null {
 }
 
 /**
- * T7 pattern A for the desk: what is always there (the Back row, the tab's
- * title, the tab bar) and neutral rows; never a court state, a chip or a
- * notice that might not exist. Setup sub-pages get the Back row and fields.
+ * Desk loading states share each tab's frame and use neutral content placeholders.
  */
 export function DeskSkeleton() {
   const t = useT();
@@ -34,9 +32,14 @@ export function DeskSkeleton() {
       </PageShell>
     );
   }
+  const syncOnly = tab === "courts" || tab === "arrivals";
   return (
-    <PageShell title={t.tournamentFlow.tabs[tab]} width="wide" top={<SkeletonLine width={140} />} tabBar={<DeskTabBar id={id} current={tab} />}>
-      <SkeletonRegion className="grid gap-4 lg:grid-cols-2">
+    <PageShell title={t.tournamentFlow.tabs[tab]} width="wide"
+      top={syncOnly ? <div className="ml-auto"><SkeletonLine width={96} /></div> : <SkeletonLine width={140} />}
+      subtitle={syncOnly ? <SkeletonLine width={180} /> : undefined}
+      tabBar={<DeskTabBar id={id} current={tab} />}>
+      {syncOnly && <div className="mb-4"><Skeleton height={44} className={tab === "courts" ? "w-full max-w-96 rounded-full" : "w-full"} /></div>}
+      <SkeletonRegion className={tab === "courts" ? "grid gap-4 lg:grid-cols-3" : tab === "arrivals" ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
         {[0, 1, 2, 3].map((i) => (
           <SkeletonCard key={i} className="flex flex-col gap-3">
             <SkeletonLine size="headline" width={96} />

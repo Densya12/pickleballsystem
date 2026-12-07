@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Look = "surface" | "outline" | "glass";
+type Look = "surface" | "outline" | "glass" | "chip";
 
 type Common = {
   /** Required: an icon button has no visible text. */
@@ -18,6 +18,7 @@ const looks: Record<Look, string> = {
   surface: "bg-surface text-ink hover:bg-subtle",
   outline: "border border-quiet bg-surface text-ink hover:bg-subtle",
   glass: "glass text-ink",
+  chip: "bg-chip text-ink hover:bg-selected",
 };
 
 function classes({ look = "glass", size = "lg", className }: Pick<Common, "look" | "size" | "className">) {
