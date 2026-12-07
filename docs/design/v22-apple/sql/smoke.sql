@@ -1,6 +1,6 @@
--- v22 proposal: smoke test for the two draft migrations in this folder. Local Supabase only; everything is rolled back.
--- Run from the repo root (applies the drafts and this script inside ONE transaction, then rolls back):
---   { echo "begin;"; for f in docs/design/v22-apple/sql/2026121*.sql; do grep -vE "^(begin|commit);$" "$f"; done;
+-- v22 smoke. Apply 20261215120000 locally first. Board display and all fixtures roll back.
+-- Run from the repo root:
+--   { echo "begin;"; sed '/^begin;$/d; /^commit;$/d' docs/design/v22-apple/sql/20261215120100_tournament_board_display.sql
 --     cat docs/design/v22-apple/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
 -- Every check prints "ok …"; the first failure stops with "SMOKE FAILED: …". Dummy names and example.com only.
 \set ON_ERROR_STOP on

@@ -567,14 +567,14 @@ isOneToOne: false
                   ]
                 },"tournaments": {
                   Row: {
-                    "advancement_rules": Json | null,"bracket_qualifiers": Json | null,"bracket_slots": Json | null,"confirm_game_end": boolean,"court_count": number | null,"created_at": string,"created_by": string | null,"draw_payload": Json | null,"draw_request_id": string | null,"draw_source_revision": number | null,"event_date": string | null,"game_rules": NonNullable<Json>,"games_to_win": number | null,"id": string,"minimum_rest_seconds": number,"name": string,"player_categories": NonNullable<Json>,"points_to_win": number | null,"pool_count": number | null,"qualification_overrides": NonNullable<Json>,"qualification_pending": boolean,"qualification_resolution": Json | null,"qualifiers_per_pool": number | null,"revision": number,"rules_confirmed": boolean,"scoring_format": string | null,"status": string,"team_composition": Json | null,"updated_at": string,"winning_margin": number | null
+                    "advancement_rules": Json | null,"archived_at": string | null,"archived_by": string | null,"bracket_qualifiers": Json | null,"bracket_slots": Json | null,"confirm_game_end": boolean,"court_count": number | null,"created_at": string,"created_by": string | null,"draw_payload": Json | null,"draw_request_id": string | null,"draw_source_revision": number | null,"event_date": string | null,"game_rules": NonNullable<Json>,"games_to_win": number | null,"id": string,"minimum_rest_seconds": number,"name": string,"player_categories": NonNullable<Json>,"points_to_win": number | null,"pool_count": number | null,"qualification_overrides": NonNullable<Json>,"qualification_pending": boolean,"qualification_resolution": Json | null,"qualifiers_per_pool": number | null,"revision": number,"rules_confirmed": boolean,"scoring_format": string | null,"status": string,"team_composition": Json | null,"updated_at": string,"winning_margin": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "advancement_rules"?: Json | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"confirm_game_end"?: boolean,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"game_rules"?: NonNullable<Json>,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name": string,"player_categories"?: NonNullable<Json>,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"team_composition"?: Json | null,"updated_at"?: string,"winning_margin"?: number | null
+                    "advancement_rules"?: Json | null,"archived_at"?: string | null,"archived_by"?: string | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"confirm_game_end"?: boolean,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"game_rules"?: NonNullable<Json>,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name": string,"player_categories"?: NonNullable<Json>,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"team_composition"?: Json | null,"updated_at"?: string,"winning_margin"?: number | null
                   }
                   Update: {
-                    "advancement_rules"?: Json | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"confirm_game_end"?: boolean,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"game_rules"?: NonNullable<Json>,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name"?: string,"player_categories"?: NonNullable<Json>,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"team_composition"?: Json | null,"updated_at"?: string,"winning_margin"?: number | null
+                    "advancement_rules"?: Json | null,"archived_at"?: string | null,"archived_by"?: string | null,"bracket_qualifiers"?: Json | null,"bracket_slots"?: Json | null,"confirm_game_end"?: boolean,"court_count"?: number | null,"created_at"?: string,"created_by"?: string | null,"draw_payload"?: Json | null,"draw_request_id"?: string | null,"draw_source_revision"?: number | null,"event_date"?: string | null,"game_rules"?: NonNullable<Json>,"games_to_win"?: number | null,"id"?: string,"minimum_rest_seconds"?: number,"name"?: string,"player_categories"?: NonNullable<Json>,"points_to_win"?: number | null,"pool_count"?: number | null,"qualification_overrides"?: NonNullable<Json>,"qualification_pending"?: boolean,"qualification_resolution"?: Json | null,"qualifiers_per_pool"?: number | null,"revision"?: number,"rules_confirmed"?: boolean,"scoring_format"?: string | null,"status"?: string,"team_composition"?: Json | null,"updated_at"?: string,"winning_margin"?: number | null
                   }
                   Relationships: [
                     
@@ -597,6 +597,9 @@ isOneToOne: false
 "admin_add_to_allowlist":
 { Args: { "p_email": string,"p_note"?: string }; Returns: boolean
                            },
+"admin_archive_tournament":
+{ Args: { "p_archive": boolean,"p_id": string,"p_revision": number }; Returns: undefined
+                           },
 "admin_confirm_tournament_advancement":
 { Args: { "p_args": Json,"p_confirm": boolean,"p_expected": string,"p_id": string,"p_kind": string,"p_request": string }; Returns: Json
                            },
@@ -610,6 +613,9 @@ isOneToOne: false
                            },
 "admin_create_tournament":
 { Args: { "p_court_count"?: number,"p_event_date"?: string,"p_name": string }; Returns: string
+                           },
+"admin_delete_tournament":
+{ Args: { "p_id": string,"p_revision": number }; Returns: undefined
                            },
 "admin_get_tournament":
 { Args: { "p_id": string }; Returns: {
@@ -640,6 +646,8 @@ isOneToOne: false
 "admin_list_tournaments":
 { Args: Record<PropertyKey, never>; Returns: {
               "advancement_rules": Json | null,
+"archived_at": string | null,
+"archived_by": string | null,
 "bracket_qualifiers": Json | null,
 "bracket_slots": Json | null,
 "confirm_game_end": boolean,
@@ -699,6 +707,11 @@ isOneToOne: false
                            },
 "admin_tournament_desk":
 { Args: { "p_args": Json,"p_id": string,"p_kind": string,"p_revision": number }; Returns: undefined
+                           },
+"admin_tournament_list":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "archived_at": string,"court_count": number,"event_date": string,"id": string,"matches_done": number,"matches_total": number,"name": string,"phase": string,"revision": number,"team_count": number,"updated_at": string
+            }[]
                            },
 "admin_update_tournament":
 { Args: { "p_court_count"?: number,"p_event_date"?: string,"p_id": string,"p_name": string,"p_revision": number }; Returns: undefined

@@ -1,5 +1,4 @@
 -- v22 (draft D48, UD-6 and UD-7): delete draft tournaments; archive and restore drawn ones.
--- DRAFT for review: lives in docs/design/v22-apple/sql/ until its build batch moves it to supabase/migrations/.
 -- Platform admins only (D44), checked here, not only hidden in the UI. Tables stay RPC-only (no grants).
 --
 -- An archived tournament is read-only: the desk, scoring, advancement and team edits are refused with
@@ -20,6 +19,14 @@ begin
     if old.archived_at is not null then raise exception 'tournament_archived'; end if;
     return old;
   end if;
+  -- Let the auth foreign keys erase a deleted account's references without reopening the event.
+  if old.archived_at is not null and pg_trigger_depth() > 1
+    and (new.archived_by is null or new.archived_by is not distinct from old.archived_by)
+    and (new.created_by is null or new.created_by is not distinct from old.created_by)
+    and (new.archived_by is distinct from old.archived_by or new.created_by is distinct from old.created_by)
+    and (to_jsonb(new) - array['archived_by', 'created_by']) = (to_jsonb(old) - array['archived_by', 'created_by']) then
+    return new;
+  end if;
   if old.archived_at is not null and (new.archived_at is not null
     or (to_jsonb(new) - array['archived_at', 'archived_by', 'revision', 'updated_at'])
        is distinct from (to_jsonb(old) - array['archived_at', 'archived_by', 'revision', 'updated_at'])) then
@@ -33,11 +40,26 @@ create trigger tournament_archive_guard before update or delete on public.tourna
 
 -- Everything the desk, scorers and advancement write. Rows name their tournament directly or through their match.
 create function private.tournament_refuse_archived() returns trigger language plpgsql set search_path = '' as $$
-declare v_row jsonb := to_jsonb(coalesce(new, old)); v_id uuid;
+declare v_row jsonb := to_jsonb(coalesce(new, old)); v_id uuid; v_old jsonb;
 begin
   v_id := coalesce((v_row->>'tournament_id')::uuid,
     (select f.tournament_id from public.tournament_fixtures f where f.id = (v_row->>'fixture_id')::uuid));
   if exists (select 1 from public.tournaments t where t.id = v_id and t.archived_at is not null) then
+    -- Auth user deletion may remove their scorer assignment or clear their audit references.
+    -- Scores, audit payloads and every other field remain locked.
+    if pg_trigger_depth() > 1 then
+      if tg_op = 'DELETE' and tg_table_name = 'tournament_scorers'
+        and not exists (select 1 from auth.users u where u.id = (v_row->>'user_id')::uuid) then
+        return old;
+      end if;
+      if tg_op = 'UPDATE' and tg_table_name in ('tournament_score_actions', 'tournament_advancement_actions', 'tournament_exceptions') then
+        v_old := to_jsonb(old);
+        if v_old->>'actor' is not null and v_row->>'actor' is null
+          and (v_row - 'actor') = (v_old - 'actor') then
+          return new;
+        end if;
+      end if;
+    end if;
     raise exception 'tournament_archived';
   end if;
   return coalesce(new, old);
@@ -51,6 +73,36 @@ do $$ declare v_table text; begin
       'for each row execute function private.tournament_refuse_archived()', v_table);
   end loop;
 end $$;
+
+-- An archived match can't be on court. A late score action would otherwise fail the
+-- score revision/state check before it ever reached the trigger. Preserve authorised,
+-- already accepted request replay; the archived guard still rejects every new write.
+alter function public.tournament_score(uuid, integer, uuid, text, jsonb) set schema private;
+alter function private.tournament_score(uuid, integer, uuid, text, jsonb) rename to tournament_score_pre_archive;
+revoke all on function private.tournament_score_pre_archive(uuid, integer, uuid, text, jsonb) from public, anon, authenticated;
+create function public.tournament_score(p_match uuid, p_revision integer, p_request uuid, p_kind text, p_args jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_id uuid; v_archived timestamptz; v_court integer; v_admin boolean;
+begin
+  -- Lock in the existing order so the archive state and scorer assignment can't change under this request.
+  select t.id, t.archived_at into v_id, v_archived
+    from public.tournaments t join public.tournament_fixtures f on f.tournament_id = t.id
+    where f.id = p_match for update of t;
+  if v_archived is not null then
+    select court_number into v_court from public.tournament_fixtures where id = p_match;
+    v_admin := private.assert_tournament_scorer(v_id, v_court);
+    if not v_admin and (v_court is null or p_kind = 'correct') then
+      raise exception 'tournament_forbidden';
+    end if;
+    if not exists (select 1 from public.tournament_score_actions where request_id = p_request) then
+      raise exception 'tournament_archived';
+    end if;
+  end if;
+  return private.tournament_score_pre_archive(p_match, p_revision, p_request, p_kind, p_args);
+end;
+$$;
+revoke all on function public.tournament_score(uuid, integer, uuid, text, jsonb) from public, anon, authenticated;
+grant execute on function public.tournament_score(uuid, integer, uuid, text, jsonb) to authenticated;
 
 -- Tournaments › Delete (drafts only, before the draw). The same lock as every draft edit: admin, draft, current revision.
 create function public.admin_delete_tournament(p_id uuid, p_revision integer)

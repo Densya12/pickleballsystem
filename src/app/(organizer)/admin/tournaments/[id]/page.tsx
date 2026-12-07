@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SidebarEvent } from "@/components/shell/SidebarContext";
-import { BackLink, Button, Card, ListGroup, ListRow, PageShell, RowText } from "@/components/ui";
+import { BackLink, Button, Card, ListGroup, ListRow, Notice, PageShell, RowText } from "@/components/ui";
 import { en, type Dictionary } from "@/lib/i18n/dictionary";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
@@ -12,6 +12,7 @@ import type { RosterTeam } from "@/lib/tournament/roster";
 import { tournamentStage, type NextAction } from "@/lib/tournament/stage";
 import { HomeSkeleton } from "../Skeleton";
 import { StageSteps } from "../StageSteps";
+import { TournamentEventMenu } from "../TournamentActions";
 
 /*
  * T7 (D46, PD-20): the tournament home. It always says where the event is
@@ -53,10 +54,15 @@ function nextText(t: Dictionary, next: NextAction): string {
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const [db, t, locale, { id }] = await Promise.all([requireTournamentAdmin(), getT(), getLocale(), params]);
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) notFound();
-  const { data, error } = await db.rpc("admin_get_tournament_state", { p_id: id });
-  if (error) throw new Error(t.tournament.loadError);
+  const [{ data, error }, summary] = await Promise.all([
+    db.rpc("admin_get_tournament_state", { p_id: id }),
+    db.rpc("admin_tournament_list", {}, { get: true }).eq("id", id).maybeSingle(),
+  ]);
+  if (error || summary.error) throw new Error(t.tournament.loadError);
   const event = data?.[0];
-  if (!event) notFound();
+  const management = summary.data;
+  if (!event || !management) notFound();
+  const archived = !!management.archived_at;
   const f = t.tournamentFlow;
   const teams = event.teams as RosterTeam[];
   const drawn = event.status !== "draft";
@@ -82,15 +88,15 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const base = `/admin/tournaments/${id}`;
 
   return (
-    <PageShell title={event.name} subtitle={meta} top={<BackLink href="/admin/tournaments" label={t.tournament.title} />}>
-      {drawn && <SidebarEvent info={{ id, name: event.name, stageLabel: f.chip[stage.step] }} />}
+    <PageShell title={event.name} subtitle={meta} top={<><BackLink href="/admin/tournaments" label={t.tournament.title} /><TournamentEventMenu event={management} /></>}>
+      {drawn && <SidebarEvent info={{ id, name: event.name, stageLabel: archived ? t.tournament.management.tabs.archived : f.chip[stage.step] }} />}
       <div className="flex flex-col gap-6">
         <StageSteps stage={stage} t={t} />
-        <Card className="flex flex-col gap-3" data-next={stage.next.kind}>
+        {archived ? <Notice kind="info">{t.tournament.management.readOnly}</Notice> : <Card className="flex flex-col gap-3" data-next={stage.next.kind}>
           <h2 className="section-label">{f.next}</h2>
           <p className="text-headline font-semibold [overflow-wrap:anywhere]">{nextText(t, stage.next)}</p>
           <Button href={nextHref(id, stage.next)} fullWidth>{f.nextButton[stage.next.kind]}</Button>
-        </Card>
+        </Card>}
         <ListGroup>
           <ListRow href={`${base}/teams`}>
             <RowText title={f.rows.teams} detail={drawn ? `${f.teamsCount(teams.length)} · ${f.locked}` : f.teamsCount(teams.length)} />

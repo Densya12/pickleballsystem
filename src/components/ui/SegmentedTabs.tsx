@@ -26,11 +26,14 @@ export function SegmentedTabs<V extends string>({ label, value, options, onValue
       aria-controls={panelId} tabIndex={value === option.value ? 0 : -1} disabled={option.disabled}
       onClick={() => onValueChange(option.value)}
       onKeyDown={(event) => {
-        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const vertical = getComputedStyle(event.currentTarget.parentElement!).flexDirection === "column";
+        const previous = vertical ? "ArrowUp" : "ArrowLeft";
+        const following = vertical ? "ArrowDown" : "ArrowRight";
+        if (![previous, following, "Home", "End"].includes(event.key)) return;
         event.preventDefault();
         const enabled = options.map((o, n) => o.disabled ? -1 : n).filter((n) => n >= 0);
         const at = enabled.indexOf(i);
-        const next = event.key === "Home" ? enabled[0] : event.key === "End" ? enabled.at(-1) : enabled[(at + (event.key === "ArrowRight" ? 1 : -1) + enabled.length) % enabled.length];
+        const next = event.key === "Home" ? enabled[0] : event.key === "End" ? enabled.at(-1) : enabled[(at + (event.key === following ? 1 : -1) + enabled.length) % enabled.length];
         if (next === undefined) return;
         refs.current[next]?.focus();
         onValueChange(options[next].value);

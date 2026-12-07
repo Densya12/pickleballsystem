@@ -1,13 +1,18 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n/client";
+import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 import type { DeskState } from "@/lib/tournament/desk";
 import { useTournamentDesk } from "@/lib/tournament/useTournamentDesk";
 
+import type { ManageEvent } from "../TournamentActions";
+
 type Desk = ReturnType<typeof useTournamentDesk> & {
   userId: string;
+  management?: ManageEvent;
+  archived: boolean;
   /** A one-tap desk action (arrival, call, cancel): a failure shows as a toast over the tab bar. */
   act: (kind: string, args: Json) => Promise<string | null>;
   actionError: { code: string; key: number } | null;
@@ -20,8 +25,19 @@ const DeskContext = createContext<Desk | null>(null);
  * holds it, so the 2-second refresh, the offline outbox and the sync chip
  * carry on while you move between Courts, Arrivals, Standings and Setup.
  */
-export function DeskProvider({ initial, userId, children }: { initial: DeskState; userId: string; children: ReactNode }) {
+export function DeskProvider({ initial, userId, management, children }: { initial: DeskState; userId: string; management?: ManageEvent; children: ReactNode }) {
   const flow = useTournamentDesk(initial, userId);
+  const [latest, setLatest] = useState<ManageEvent>();
+  const summary = latest && management && latest.revision > management.revision ? latest : management;
+  const revision = flow.state?.revision;
+  useEffect(() => {
+    if (!summary || revision === undefined || revision <= summary.revision) return;
+    let current = true;
+    void createClient().rpc("admin_tournament_list", {}, { get: true }).eq("id", initial.id).maybeSingle().then(({ data }) => {
+      if (current && data) setLatest(data);
+    });
+    return () => { current = false; };
+  }, [initial.id, revision, summary]);
   const [actionError, setActionError] = useState<Desk["actionError"]>(null);
   const { desk } = flow;
   const act = useCallback(async (kind: string, args: Json) => {
@@ -30,7 +46,7 @@ export function DeskProvider({ initial, userId, children }: { initial: DeskState
     return error;
   }, [desk]);
   const clearActionError = useCallback(() => setActionError(null), []);
-  return <DeskContext.Provider value={{ ...flow, userId, act, actionError, clearActionError }}>{children}</DeskContext.Provider>;
+  return <DeskContext.Provider value={{ ...flow, userId, management: summary, archived: !!summary?.archived_at, act, actionError, clearActionError }}>{children}</DeskContext.Provider>;
 }
 
 export function useDesk(): Desk {

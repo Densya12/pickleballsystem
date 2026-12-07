@@ -269,7 +269,7 @@ The sidebar stays on Teams, Draw and Public board (they register `<SidebarEvent>
 | 10 | Scorers stay in Setup | Screen 08 | — |
 | 11 | Public board on Overview, not in Setup | Screens 03, 08; sidebar "Event" group | — |
 
-### 5.1 Migration 1: `20261215120000_tournament_archive.sql` ([draft](sql/20261215120000_tournament_archive.sql))
+### 5.1 Migration 1: `20261215120000_tournament_archive.sql` ([migration](../../../supabase/migrations/20261215120000_tournament_archive.sql))
 
 - `tournaments.archived_at`, `archived_by` (FK `auth.users`, on delete set null), and check `archived_at is null or status = 'drawn'`.
 - **Read-only when archived, without copying any T3–T8 function body.**
@@ -301,14 +301,18 @@ The sidebar stays on Teams, Draw and Public board (they register `<SidebarEvent>
 
 ### 5.3 Checked locally (inside `begin … rollback` only)
 
+The proposal results below used both SQL drafts. On v22-4 or later, apply the archive migration
+locally first. The command then applies only the board-display draft for the duration of the
+transaction.
+
 ```bash
-{ echo "begin;"; for f in docs/design/v22-apple/sql/2026121*.sql; do grep -vE "^(begin|commit);$" "$f"; done;
+{ echo "begin;"; sed '/^begin;$/d; /^commit;$/d' docs/design/v22-apple/sql/20261215120100_tournament_board_display.sql
   cat docs/design/v22-apple/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
 ```
 
 - **53/53 checks pass** ([`sql/smoke.sql`](sql/smoke.sql)): delete, archive, read-only, **R1** (archived reads for admin, scorer and anon write nothing; a control check proves the fingerprint sees a write), restore, list phases, board display, **R2** (pools only = finished, a knockout refused; two pools = live after the pools), organizer refused, anon has no EXECUTE.
 - The **T8 smoke** (`docs/design/t8-rules/sql/smoke.sql`) still passes **33/33** with both drafts applied.
-- After the rollback the local schema has no `archived_at` and no new RPCs.
+- Rollback removes the dummy data and the board-display draft. The locally applied archive migration stays in place.
 
 ### 5.4 pgTAP per role (written in the build batch, next to each migration)
 
@@ -590,6 +594,45 @@ Taglish, the test title fits in two lines at standard text size. Lint, typecheck
 build, and all 984 unit tests passed. The focused run passed all 13 tests, including
 96 Home and Settings fit cases. The full run passed 143/143 in 8.3 min, including
 Dry Run. Updated screenshots and logs are in the same evidence folder.
+
+### 9.6 Build notes: v22-4 Tournaments list
+
+Branch `phase-v22-4` from main at `0aea881`. Implements D48 and UD-6–8 and UD-16.
+
+- Screen 02 has the Home back pill, New tournament, search, and Active, Drafts and Archived.
+  The list requests every page of the admin RPC so the API's 1,000-row response limit can't
+  hide archived events. Date, courts and the phase appear on each row. At 200% text the
+  filters stack, with Up and Down arrow navigation. At the standard size the filters
+  remain horizontal.
+- Swipe and the row menu lead to the same confirmation. Draft deletion names the roster's
+  team count and is permanent. Archiving warns on unfinished events. Overview has the event
+  menu and Setup has an Archive row. Archived has Move back to Active.
+- The archive migration follows `20261214120000_tournament_knockout_draw.sql`. Before moving,
+  the draft matched the reviewed Git blob `b27254be96b90b1972943d665eb7becac29993c5`. Its
+  list phases, including R2, are unchanged.
+- Two archive defects found in local verification required SQL changes. The guards allow the
+  existing auth foreign keys to clear deleted-account references and remove a deleted scorer's
+  assignment while retaining scores and audit rows. The score RPC reports `tournament_archived`
+  for new requests from authorized scorers before revision or match-state checks can mask it.
+  Previously accepted requests still follow the existing replay checks.
+- pgTAP 49 fingerprints all 12 guarded tables for R1. It also checks R2 with remaining
+  matches, a withdrawn entry, all matches completed, and a two-pool event still awaiting a
+  final. Browser checks cover deletion, archive, restore, public access and the read-only desk.
+  The fit matrix checks single-line filter labels, keyboard navigation, a title within
+  two lines and overflow at 360/390/430 px, 100/200% text, EN/TL and light/dark.
+  The 72 screenshots go to `test-results/v22/v22-4/`.
+
+Local verification used Supabase and mobile Chromium with dummy accounts.
+
+- `npm run lint`, `npm run typecheck`, `npm run build` and `npm run db:types` exited 0.
+- `npm run test` passed 984 tests in 93 files. `npm run test:db` passed 2,244 assertions
+  in 49 files, including 75 in the archive suite.
+- `PORT=3106 npm run test:e2e` passed 147/147 with three workers and zero retries in
+  8.7 minutes. Open-play Dry Run passed in 1.1 minutes. The focused run
+  (`npm run test:e2e -- e2e/v22-tournaments.spec.ts`) passed 4/4 in 29.0 seconds.
+- The v22 smoke passed 53/53. The T8 smoke passed 33/33 with and without the board-display
+  draft. Each ran inside `begin … rollback`. The archive migration stayed applied locally
+  and the board-display setter was absent after rollback.
 
 ---
 

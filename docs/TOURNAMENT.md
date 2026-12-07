@@ -825,6 +825,34 @@ The phone club tab bar is retired. Members and Settings have a Back pill, and th
 sidebar keeps the club links. Settings shows the name and email in a static account row.
 Authorization and event data still come from the existing Supabase membership checks and RPCs.
 
+## v22-4 Tournaments list (D48, UD-6–8, UD-16)
+
+Platform admins open Tournaments from Home. Search matches event names across the selected
+Active, Drafts or Archived view. Each row shows its date, court count and phase. An event with one
+pool and one qualifier is Finished when its eligible pool fixtures are done. Events with more than
+one qualifier still need a settled final.
+
+Drafts can be permanently deleted after reviewing the event name and team count. Drawn events can
+be archived when no match is called or playing. An unfinished event has an explicit warning. Each
+swipe action is also in the row's actions menu. The event's own menu and Setup offer archive, and
+the Archived list offers Move back to Active.
+
+Archived events retain their fixtures, standings and scores. The desk and advancement are
+read-only. A published board stays public and its settings remain editable. Restoring brings
+the event and its saved results back to Active. All three actions use platform-admin RPCs.
+The database checks the revision and enforces the read-only state in the write transaction.
+
+Migration `20261215120000` makes `public.tournament_score` a thin archive wrapper. The scoring
+body from `20261208120000` moved unchanged to `private.tournament_score_pre_archive`, which
+calls `private.tournament_score_t3`. Make future scoring changes in those private functions.
+Keep the public wrapper as the archive check and delegation point.
+
+The archive guards allow two auth-cleanup exemptions only in nested triggers
+(`pg_trigger_depth() > 1`):
+
+- The tournament guard lets foreign-key cleanup clear `archived_by` and `created_by`.
+- The related-row guard lets cleanup remove the deleted user's scorer assignment and clear audit `actor` references while preserving the audit rows.
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

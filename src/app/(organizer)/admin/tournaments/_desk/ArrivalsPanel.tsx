@@ -30,7 +30,7 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
   const c = t.tournamentCourts;
   const d = t.tournamentDesk;
   const searchId = useId();
-  const { state, busy, online, act } = useDesk();
+  const { state, busy, online, act, archived } = useDesk();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [toast, setToast] = useState<{ team: string; arrived: boolean; text: string; deadline: number } | null>(null);
@@ -47,7 +47,7 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
     return [team.name, ...(info.get(team.id)?.players ?? [])].some((name) => fold(name).includes(q));
   });
   const pools = [...new Set(shown.map((team) => info.get(team.id)?.pool ?? null))].sort((a, b) => (a ?? 99) - (b ?? 99));
-  const disabled = busy || !online;
+  const disabled = archived || busy || !online;
 
   async function mark(team: { id: string; name: string }, arrived: boolean) {
     setPending((p) => ({ ...p, [team.id]: arrived }));

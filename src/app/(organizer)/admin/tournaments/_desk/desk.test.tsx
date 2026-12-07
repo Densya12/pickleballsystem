@@ -21,6 +21,7 @@ const mock = vi.hoisted(() => ({
 vi.mock("@/lib/tournament/useTournamentDesk", () => ({
   useTournamentDesk: () => ({ state: mock.state, items: mock.items, desk: mock.desk, score: mock.score, discard: mock.discard, online: true, busy: false, refresh: async () => mock.state }),
 }));
+vi.mock("../actions", () => ({ manageTournamentAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/", useParams: () => ({}) }));
 
 const rules = { points: 11, margin: 2, games: 2, format: "side_out" };
