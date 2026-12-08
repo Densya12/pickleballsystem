@@ -67,6 +67,7 @@ const en = {
     notSent: (n: number) => `${n} not sent`,
   },
   callCourt: "Call to court",
+  setupGroups: { event: "Event", teams: "Teams", people: "People", records: "Records" },
   setupRows: {
     scoring: "Scoring rules",
     rest: "Rest between matches",
@@ -224,6 +225,7 @@ const fil: typeof en = {
     notSent: (n: number) => `${n} hindi na-send`,
   },
   callCourt: "Tawagin sa court",
+  setupGroups: { event: "Event", teams: "Mga team", people: "Mga tao", records: "Records" },
   setupRows: {
     scoring: "Scoring rules",
     rest: "Pahinga sa pagitan ng match",

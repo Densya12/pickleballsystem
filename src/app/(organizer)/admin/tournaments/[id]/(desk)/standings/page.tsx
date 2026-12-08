@@ -5,9 +5,8 @@ import { en } from "@/lib/i18n/dictionary";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import type { SavedDraw } from "@/lib/tournament/draw";
 import type { AdvancementState } from "@/lib/tournament/advancement/types";
-import { DeskFrame } from "../../../_desk/DeskFrame";
+import { DeskSkeleton } from "../../../_desk/DeskSkeleton";
 import { StandingsScreen } from "../../../_standings/StandingsScreen";
-import { StandingsSkeleton } from "../../../_standings/Skeleton";
 
 /**
  * T7 step 12: Desk › Standings (was /advancement, which redirects here
@@ -17,11 +16,9 @@ export const metadata: Metadata = { title: en.tournamentFlow.tabs.standings };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ match?: string; done?: string }> };
 export default function Page(props: Props) {
   return (
-    <DeskFrame tab="standings">
-      <Suspense fallback={<StandingsSkeleton />}>
-        <Content {...props} />
-      </Suspense>
-    </DeskFrame>
+    <Suspense fallback={<DeskSkeleton />}>
+      <Content {...props} />
+    </Suspense>
   );
 }
 
@@ -35,5 +32,5 @@ async function Content({ params, searchParams }: Props) {
   const draw = event.data?.[0]?.draw as SavedDraw | null;
   const poolsOnly = draw?.pool_count === 1 && draw.qualifiers_per_pool === 1;
   if (error || !data) notFound();
-  return <StandingsScreen initial={data as unknown as AdvancementState} done={done} poolsOnly={poolsOnly} />;
+  return <StandingsScreen key={done ?? id} initial={data as unknown as AdvancementState} done={done} poolsOnly={poolsOnly} perPool={draw?.qualifiers_per_pool} />;
 }

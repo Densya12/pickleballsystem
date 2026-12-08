@@ -1,33 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { Button, ListGroup, ListRow, RowText, SavedToast, Section } from "@/components/ui";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Button, ListGroup, ListRow, RowText, SavedToast, SegmentedTabs } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
-import { cn } from "@/lib/cn";
+import { ChevronDownUpIcon } from "@/components/ui/icons";
 import { roundDraw } from "@/lib/tournament/advancement/knockout-draw";
 import { poolsOnlyResult, type AdvancementState } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import { tournamentStage } from "@/lib/tournament/stage";
+import { DeskFrame } from "../_desk/DeskFrame";
 import { useDesk } from "../_desk/DeskContext";
 import { BracketView, namesOf, PoolTable } from "./parts";
 import { useAdvancement } from "./useAdvancement";
 
-/**
- * T7 step 12 (D46): Desk › Standings. A stage card that says what's next
- * (with Confirm knockout once pool play is done), pool chips A–H, a compact
- * table per pool, the bracket once it exists, and a quiet row to
- * withdrawals, retirements, forfeits and tie orders.
- * T8 batch 3: with "Draw each round", once a round is decided the card says
- * "Quarterfinals done. Draw the semifinals." with the draw as its button, and
- * offers "Redraw the semifinals" until one of their matches is called.
- */
-export function StandingsScreen({ initial, done, poolsOnly }: { initial: AdvancementState; done?: string; poolsOnly?: boolean }) {
+const subscribeHash = (change: () => void) => {
+  window.addEventListener("hashchange", change);
+  return () => window.removeEventListener("hashchange", change);
+};
+
+export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial: AdvancementState; done?: string; poolsOnly?: boolean; perPool?: number }) {
   const t = useT();
   const s = t.tournamentStandings;
   const f = t.tournamentFlow;
   const { state } = useAdvancement(initial);
   const { state: desk, archived } = useDesk();
-  const [pool, setPool] = useState<number | null>(null);
+  const [pool, setPool] = useState(initial.pools[0]?.number);
+  const [view, setView] = useState<"pools" | "knockout">();
+  const hasBracketAnchor = useSyncExternalStore(subscribeHash, () => window.location.hash === "#bracket", () => false);
+  const selected = poolsOnly ? "pools" : view ?? (hasBracketAnchor || done === "knockout" || done === "draw" ? "knockout" : "pools");
+  useEffect(() => {
+    if (hasBracketAnchor && selected === "knockout") document.getElementById("bracket")?.scrollIntoView();
+  }, [hasBracketAnchor, selected]);
   // A confirmed knockout (?done=knockout) says so once.
   const toastKey = done ? done : null;
   const base = `/admin/tournaments/${state.id}`;
@@ -62,51 +65,63 @@ export function StandingsScreen({ initial, done, poolsOnly }: { initial: Advance
     : next.kind === "set_rules" ? { href: `${base}/setup/scoring`, label: s.setRules }
       : next.kind === "confirm_knockout" ? { href: `${base}/standings/knockout?step=1`, label: s.confirmKnockout }
         : next.kind === "review" ? { href: `${base}/standings/exceptions#review-matches`, label: s.reviewChanges }
-          : null;
-  const shown = state.pools.filter((p) => pool === null || p.number === pool);
+          : draw?.mode === "redraw" ? { href: `${base}/standings/draw`, label: s.redrawRound(plural(draw.stage)) }
+            : null;
+  const shown = state.pools.find((p) => p.number === pool) ?? state.pools[0];
+  const matches = state.matches.filter((match) => shown && match.pool_id === shown.id);
+  const stageLabel = stage.step === "knockout" && !state.bracket_confirmed ? f.chip.pool : f.chip[stage.step];
+  const subtitle = `${stageLabel} · ${s.poolCount(state.pools.length)}`;
+  const status = stage.step === "results" ? "finished" : next.kind === "set_rules" ? "ready" : "live";
 
   return (
-    <div className="flex flex-col gap-6">
-      {!archived && text && (
-        <div className="flex flex-col gap-3 rounded-group bg-surface p-4" data-stage={draw?.mode === "ready" ? "draw_round" : next.kind}>
-          {poolsOnly && stage.step === "results" && <p className="text-footnote font-semibold text-secondary">{f.chip.results}</p>}
-          <p className="text-headline font-semibold [overflow-wrap:anywhere]">{text}</p>
-          {action && <Button href={action.href} size="lg" fullWidth>{action.label}</Button>}
-          {draw?.mode === "redraw" && <Button href={`${base}/standings/draw`} variant="outline" size="md" className="self-start">{s.redrawRound(plural(draw.stage))}</Button>}
-        </div>
-      )}
-
-      <Section id="pools" label={s.pools}>
-        {state.pools.length > 1 && (
-          <div role="group" aria-label={s.pools} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
-            {[null, ...state.pools.map((p) => p.number)].map((n) => (
-              <button
-                key={n ?? "all"}
-                type="button"
-                aria-pressed={pool === n}
-                onClick={() => setPool(n)}
-                className={cn("touch-target min-h-9 shrink-0 rounded-full px-4 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-focus", pool === n ? "bg-primary text-on-primary" : "bg-surface text-ink")}
-              >
-                {n === null ? s.allPools : t.tournament.pool(poolLabel(n - 1))}
-              </button>
-            ))}
-          </div>
+    <DeskFrame tab="standings" subtitle={subtitle} standingsStatus={status}>
+      <div className="flex min-w-0 flex-col gap-5">
+        {!poolsOnly && (
+          <SegmentedTabs label={f.tabs.standings} value={selected} onValueChange={setView} className="w-full sm:w-fit"
+            options={[{ value: "pools", label: s.pools }, { value: "knockout", label: f.steps.knockout }]} />
         )}
-        <div className="grid gap-4 lg:grid-cols-2">
-          {shown.map((p) => <PoolTable key={p.id} pool={p} state={state} />)}
-        </div>
-      </Section>
 
-      {!poolsOnly && <Section id="bracket" label={s.bracket}>
-        <BracketView state={state} label={s.bracketRounds} />
-      </Section>}
+        {!archived && text && (action || stage.step === "results") && (
+          <section className="flex min-w-0 flex-col gap-3 rounded-[26px] bg-hero p-5 text-on-hero [overflow-wrap:anywhere]"
+            data-stage={draw?.mode === "ready" ? "draw_round" : next.kind}>
+            {stage.step === "results" && <p className="text-footnote font-semibold text-on-dark-muted">{f.chip.results}</p>}
+            <h2 className="text-title2">{text}</h2>
+            {action && <Button href={action.href} variant="lime" size="lg" fullWidth className="sm:w-auto sm:self-start">{action.label}</Button>}
+          </section>
+        )}
+        {!archived && text && !action && stage.step !== "results" && (
+          <p className="text-subhead text-secondary [overflow-wrap:anywhere]" data-stage={next.kind}>{text}</p>
+        )}
 
-      {!archived && <ListGroup>
-        <ListRow href={`${base}/standings/exceptions`}>
-          <RowText title={s.exceptionsRow} detail={s.exceptionsDetail} />
-        </ListRow>
-      </ListGroup>}
-      <SavedToast message={done === "knockout" ? s.knockoutDone : done === "draw" ? s.drawDone : s.saved} showKey={toastKey} aboveTabBar />
-    </div>
+        {selected === "pools" && shown && (
+          <section aria-label={s.pools} className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
+              <label className="relative inline-flex max-w-full items-center">
+                <select aria-label={s.poolPicker} value={shown.number} onChange={(e) => setPool(Number(e.target.value))}
+                  className="min-h-11 max-w-full appearance-none rounded-control bg-transparent pr-7 text-title3 text-ink focus-visible:outline-3 focus-visible:outline-focus">
+                  {state.pools.map((p) => <option key={p.id} value={p.number}>{t.tournament.pool(poolLabel(p.number - 1))}</option>)}
+                </select>
+                <ChevronDownUpIcon className="pointer-events-none absolute right-1 size-4 text-tint" />
+              </label>
+              <p className="text-subhead text-muted">{s.playedOf(matches.filter((match) => match.status === "finished").length, matches.length)}</p>
+            </div>
+            <PoolTable key={shown.id} pool={shown} state={state} perPool={perPool} showTitle={false} />
+          </section>
+        )}
+
+        {selected === "knockout" && (
+          <section id="bracket" aria-label={s.bracket} className="min-w-0 scroll-mt-20">
+            <BracketView state={state} label={s.bracketRounds} />
+          </section>
+        )}
+
+        {!archived && <ListGroup>
+          <ListRow href={`${base}/standings/exceptions`}>
+            <RowText title={s.exceptionsRow} detail={s.exceptionsDetail} />
+          </ListRow>
+        </ListGroup>}
+        <SavedToast message={done === "knockout" ? s.knockoutDone : done === "draw" ? s.drawDone : s.saved} showKey={toastKey} aboveTabBar />
+      </div>
+    </DeskFrame>
   );
 }

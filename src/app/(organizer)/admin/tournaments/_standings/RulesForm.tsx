@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Button, Input, RadioGroup, Toggle } from "@/components/ui";
+import { Button, Input, ListGroup, RadioGroup, Section, Toggle } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { PRESET, TIEBREAKERS, avoidsSamePool, differentPositions, type AdvancementRules, type StageScoring } from "@/lib/tournament/advancement/rules";
 import type { GameRule } from "@/lib/tournament/desk";
@@ -9,7 +9,7 @@ import { cleanGameRules, rulesOutside, wholeIn } from "@/lib/tournament/settings
 import { GameRulesList } from "../_desk/GameRulesList";
 
 /** The native select look (Seeds › Enter a draw uses it too). */
-export const selectClass = "min-h-11 w-full rounded-control border border-field bg-surface px-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
+export const selectClass = "min-h-11 w-full min-w-0 rounded-control border border-field bg-surface px-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60";
 
 export function SelectField({ label, value, onChange, children, disabled = false }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode; disabled?: boolean }) {
   const id = useId();
@@ -17,6 +17,32 @@ export function SelectField({ label, value, onChange, children, disabled = false
     <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-footnote font-medium text-secondary">{label}</label>
       <select id={id} disabled={disabled} className={selectClass} value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
+    </div>
+  );
+}
+
+/** Both the opening draw and a later-round draw label each native picker by match and side. */
+export function PairFields({ match, pair, onChange, children }: {
+  match: number;
+  pair: readonly [string, string];
+  onChange: (side: 0 | 1, value: string) => void;
+  children: ReactNode;
+}) {
+  const s = useT().tournamentStandings;
+  return (
+    <div className="@container">
+      <div className="grid min-w-0 grid-cols-1 items-center gap-2 @min-[27em]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        {([0, 1] as const).map((side) => (
+          <div key={side} className="contents">
+            {side === 1 && <span className="text-center text-footnote text-muted">{s.vs}</span>}
+            <select aria-label={s.teamIn(match, side === 0 ? "a" : "b")} className={selectClass} value={pair[side]}
+              onChange={(e) => onChange(side, e.target.value)}>
+              <option value="">{s.chooseTeam}</option>
+              {children}
+            </select>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -44,6 +70,7 @@ export function RulesForm({ rules, locked, onChange, event = null, perPool = nul
   const [perGame, setPerGame] = useState<GameRule[]>([]);
   const [gamesError, setGamesError] = useState<string | undefined>();
   const needed = wholeIn(games, 1, 5) ?? 1;
+  const id = useId();
 
   function copyEvent() {
     if (!event) return;
@@ -65,51 +92,59 @@ export function RulesForm({ rules, locked, onChange, event = null, perPool = nul
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-group bg-surface p-4">
-      <p className="text-footnote text-muted">{d.subset} {d.tieHint}</p>
-      <Button variant="outline" size="md" className="self-start" onClick={() => onChange(structuredClone(PRESET))}>{d.reset}</Button>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {/* T8 batch 2: up to 7 slots, one per tiebreaker; a key chosen in another slot isn't offered again. */}
-        {TIEBREAKERS.map((_, i) => (
-          <SelectField key={i} label={`${d.ties} ${i + 1}`} value={rules.tiebreakers[i] ?? ""} onChange={(v) => {
-            const next = [...rules.tiebreakers];
-            if (v) next[i] = v as (typeof TIEBREAKERS)[number]; else next.splice(i, 1);
-            onChange({ ...rules, tiebreakers: next.filter(Boolean) });
-          }}>
-            <option value="">{d.unused}</option>
-            {TIEBREAKERS.filter((k) => k === rules.tiebreakers[i] || !rules.tiebreakers.includes(k)).map((k) => <option key={k} value={k}>{d.criteria[k]}</option>)}
-          </SelectField>
-        ))}
-      </div>
-      <SelectField label={d.exceptions} value={rules.exceptions} onChange={(v) => onChange({ ...rules, exceptions: v as AdvancementRules["exceptions"] })}>
-        {(["exclude_entry", "retain_results"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
-      </SelectField>
-      <SelectField label={d.replacement} value={rules.replacement} onChange={(v) => onChange({ ...rules, replacement: v as AdvancementRules["replacement"] })}>
-        {(["next_eligible", "director"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
-      </SelectField>
-      <SelectField disabled={locked} label={d.pairing} value={rules.pairing} onChange={(v) => onChange({ ...rules, pairing: v as AdvancementRules["pairing"] })}>
-        {(["cross_pool", "manual"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
-      </SelectField>
-      <label className="flex min-h-11 items-center gap-3 has-[:disabled]:opacity-60">
-        <input type="checkbox" className="size-5 accent-ink" disabled={locked} checked={rules.third_place} onChange={(e) => onChange({ ...rules, third_place: e.target.checked })} />
-        {d.third}
-      </label>
-      <Toggle label={d.avoidSamePool} description={d.avoidSamePoolHint} disabled={locked} checked={avoidsSamePool(rules)} onCheckedChange={(on) => onChange({ ...rules, avoid_same_pool: on })} />
-      {(perPool === 2 || rules.different_positions) && (
-        <Toggle label={d.differentPositions} description={d.differentPositionsHint} disabled={locked} checked={differentPositions(rules)} onCheckedChange={(on) => onChange({ ...rules, different_positions: on })} />
-      )}
-      <RadioGroup<"fixed" | "each_round">
-        legend={d.laterRounds}
-        hint={d.laterHint}
-        name="knockout-draw"
-        look="segmented"
-        disabled={locked}
-        value={rules.knockout_draw ?? "fixed"}
-        onValueChange={(v) => onChange({ ...rules, knockout_draw: v })}
-        options={[{ value: "fixed", label: d.fixed }, { value: "each_round", label: d.each_round }]}
-      />
-      <p className="text-footnote text-muted">{d.lockedShape} {d.unequal}</p>
-      <details className="rounded-control">
+    <div className="flex min-w-0 flex-col gap-5 [overflow-wrap:anywhere]">
+      <Section id={`${id}-ties`} label={d.ties} footer={`${d.subset} ${d.tieHint}`}>
+        <ListGroup>
+          {/* T8 batch 2: up to 7 slots, one per tiebreaker; a key chosen in another slot isn't offered again. */}
+          {TIEBREAKERS.map((_, i) => (
+            <li key={i} className="px-4 py-2.5"><SelectField label={`${d.ties} ${i + 1}`} value={rules.tiebreakers[i] ?? ""} onChange={(v) => {
+              const next = [...rules.tiebreakers];
+              if (v) next[i] = v as (typeof TIEBREAKERS)[number]; else next.splice(i, 1);
+              onChange({ ...rules, tiebreakers: next.filter(Boolean) });
+            }}>
+              <option value="">{d.unused}</option>
+              {TIEBREAKERS.filter((k) => k === rules.tiebreakers[i] || !rules.tiebreakers.includes(k)).map((k) => <option key={k} value={k}>{d.criteria[k]}</option>)}
+            </SelectField></li>
+          ))}
+          <li className="px-4 py-2.5"><Button variant="chip" size="md" onClick={() => onChange(structuredClone(PRESET))}>{d.reset}</Button></li>
+        </ListGroup>
+      </Section>
+      <Section id={`${id}-exceptions`} label={d.exceptions}>
+        <ListGroup>
+          <li className="px-4 py-3"><SelectField label={d.exceptions} value={rules.exceptions} onChange={(v) => onChange({ ...rules, exceptions: v as AdvancementRules["exceptions"] })}>
+            {(["exclude_entry", "retain_results"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
+          </SelectField></li>
+          <li className="px-4 py-3"><SelectField label={d.replacement} value={rules.replacement} onChange={(v) => onChange({ ...rules, replacement: v as AdvancementRules["replacement"] })}>
+            {(["next_eligible", "director"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
+          </SelectField></li>
+        </ListGroup>
+      </Section>
+      <Section id={`${id}-pairing`} label={d.pairing} footer={`${d.lockedShape} ${d.unequal}`}>
+        <ListGroup>
+          <li className="px-4 py-3"><SelectField disabled={locked} label={d.pairing} value={rules.pairing} onChange={(v) => onChange({ ...rules, pairing: v as AdvancementRules["pairing"] })}>
+            {(["cross_pool", "manual"] as const).map((v) => <option key={v} value={v}>{d[v]}</option>)}
+          </SelectField></li>
+          <li className="px-4 py-3"><label className="flex min-h-11 items-center gap-3 has-[:disabled]:opacity-60">
+            <input type="checkbox" className="size-5 accent-ink" disabled={locked} checked={rules.third_place} onChange={(e) => onChange({ ...rules, third_place: e.target.checked })} />
+            {d.third}
+          </label></li>
+          <li className="px-4 py-3"><Toggle label={d.avoidSamePool} description={d.avoidSamePoolHint} disabled={locked} checked={avoidsSamePool(rules)} onCheckedChange={(on) => onChange({ ...rules, avoid_same_pool: on })} /></li>
+          {(perPool === 2 || rules.different_positions) && (
+            <li className="px-4 py-3"><Toggle label={d.differentPositions} description={d.differentPositionsHint} disabled={locked} checked={differentPositions(rules)} onCheckedChange={(on) => onChange({ ...rules, different_positions: on })} /></li>
+          )}
+          <li className="px-4 py-3"><RadioGroup<"fixed" | "each_round">
+            legend={d.laterRounds}
+            hint={d.laterHint}
+            name="knockout-draw"
+            look="segmented"
+            disabled={locked}
+            value={rules.knockout_draw ?? "fixed"}
+            onValueChange={(v) => onChange({ ...rules, knockout_draw: v })}
+            options={[{ value: "fixed", label: d.fixed }, { value: "each_round", label: d.each_round }]}
+          /></li>
+        </ListGroup>
+      </Section>
+      <details className="rounded-group bg-surface px-4 py-2">
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{d.stages}</summary>
         <div className="flex flex-col gap-3 pt-2">
           <p className="text-footnote text-muted">{d.snapshot}</p>

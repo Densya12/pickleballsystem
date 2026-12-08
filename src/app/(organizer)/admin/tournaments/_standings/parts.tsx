@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Button, Card, FormFooter, Input, Notice } from "@/components/ui";
+import { Button, Card, FormFooter, Input, ListGroup, Notice } from "@/components/ui";
 import { CheckIcon } from "@/components/ui/icons";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
@@ -17,92 +17,115 @@ export const namesOf = (state: Pick<AdvancementState, "pools">) => new Map(state
 const chip = "inline-flex shrink-0 items-center rounded-full px-2 py-[2px] text-footnote font-medium";
 
 /**
- * One pool as a compact table: rank, team, W–L, ±, and a "Qualifies" chip
- * (words, not color). Tap a team for its tiebreak detail. T8 batch 2 (RD-7):
- * when the event ranks by games, G± and "Games 9–4" in the detail too.
+ * The qualifier check has a text description. Tap a team for its tiebreak
+ * detail, including game counts when the rules use game difference (RD-7).
  */
-export function PoolTable({ pool, state }: { pool: StandingPool; state: AdvancementState }) {
+export function PoolTable({ pool, state, perPool, showTitle = true }: {
+  pool: StandingPool;
+  state: AdvancementState;
+  perPool?: number;
+  showTitle?: boolean;
+}) {
   const t = useT();
   const d = t.advancement;
   const s = t.tournamentStandings;
   const [open, setOpen] = useState<string | null>(null);
+  const id = useId();
   const qualified = new Set(state.qualifiers.map((q) => q.team));
   const title = t.tournament.pool(poolLabel(pool.number - 1));
   const byGames = state.rules.tiebreakers.includes("game_difference");
   const signed = (n: number) => (n > 0 ? `+${n}` : n);
   return (
-    <Card className="flex min-w-0 flex-col gap-2" data-pool={pool.number}>
-      <h3 className="text-title3">{title}</h3>
-      {/* v22: tables use Subhead 15. At large text sizes the table scrolls sideways (on purpose) rather than squeeze the team names. */}
-      <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full min-w-[17rem] table-fixed border-collapse text-left text-subhead">
-        <caption className="sr-only">{title}</caption>
-        <thead>
-          <tr className="text-footnote text-muted">
-            <th scope="col" className="w-10 py-1 font-medium">{s.table.rank}</th>
-            <th scope="col" className="py-1 font-medium">{s.table.team}</th>
-            <th scope="col" className="w-12 py-1 text-right font-medium">{s.table.wl}</th>
-            <th scope="col" className="w-12 py-1 text-right font-medium">{s.table.diff}</th>
-            {byGames && <th scope="col" className="w-12 py-1 text-right font-medium"><span aria-hidden="true">{s.table.gd}</span><span className="sr-only">{s.table.gdLabel}</span></th>}
-          </tr>
-        </thead>
-        <tbody>
-          {pool.rows.flatMap((r) => {
-            const detail = open === r.team;
-            const rows = [
-              <tr key={r.team} data-testid={`standing-${r.team}`} className="border-t border-hairline align-top">
-                <td className="py-2.5 tabular-nums">{r.rank ?? "—"}</td>
-                <td className="py-1">
-                  <button
-                    type="button"
-                    aria-expanded={detail}
-                    aria-label={s.detailFor(r.name)}
-                    onClick={() => setOpen(detail ? null : r.team)}
-                    className="touch-target flex min-h-9 w-full flex-col items-start gap-1 rounded-md text-left focus-visible:outline-3 focus-visible:outline-focus"
-                  >
-                    <span className="font-medium [overflow-wrap:anywhere]">{r.name}</span>
-                    <span className="flex flex-wrap gap-1">
-                      {qualified.has(r.team) && <span className={cn(chip, "bg-accent-soft text-on-accent-soft")}>{s.qualifies}</span>}
-                      {!r.eligible && <span className={cn(chip, "bg-chip text-secondary")}>{s.notEligible}</span>}
-                      {r.unresolved && <span className={cn(chip, "bg-warn text-warn")}>{s.tieToDecide}</span>}
-                    </span>
-                  </button>
-                </td>
-                <td className="py-2.5 text-right tabular-nums">{s.record(r.wins, r.losses)}</td>
-                <td className="py-2.5 text-right tabular-nums">{signed(r.difference)}</td>
-                {byGames && <td className="py-2.5 text-right tabular-nums">{signed(r.game_difference)}</td>}
-              </tr>,
-            ];
-            if (detail) {
-              rows.push(
-                <tr key={`${r.team}-detail`}>
-                  <td colSpan={byGames ? 5 : 4} className="pb-3 text-footnote text-secondary">
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-control bg-subtle px-3 py-2">
-                      <dt>{d.played}</dt><dd>{r.played}</dd>
-                      <dt>{d.scored}</dt><dd>{r.scored}</dd>
-                      <dt>{d.conceded}</dt><dd>{r.conceded}</dd>
-                      {byGames && <><dt>{s.games}</dt><dd>{s.record(r.games_won, r.games_lost)}</dd></>}
-                      {r.eligible && !r.unresolved && <><dt>{d.decided}</dt><dd>{r.decided_by === "director" ? d.directorOrder : r.decided_by === "wins" ? d.wins : d.criteria[r.decided_by as keyof typeof d.criteria] ?? r.decided_by}</dd></>}
-                      {state.rules.tiebreakers.map((k, i) => <FragmentRow key={k} term={d.criteria[k]} value={r.metrics[i]} />)}
-                      {r.director_position && <><dt>{d.directorOrder}</dt><dd>{r.director_position}</dd></>}
-                    </dl>
+    <div className="flex min-w-0 flex-col gap-2" data-pool={pool.number}>
+      {showTitle && <h3 className="text-title3">{title}</h3>}
+      {/* Keep numeric columns legible at large text sizes by scrolling only the table. */}
+      <div className="relative overflow-x-auto rounded-group bg-surface">
+        <table className="w-full min-w-[16rem] table-fixed border-collapse text-left text-subhead">
+          <caption className="sr-only">{title}</caption>
+          <thead>
+            <tr className="text-footnote text-muted [&>th]:py-2.5 [&>th]:font-medium">
+              <th scope="col" className="w-10 pl-4">{s.table.rank}</th>
+              <th scope="col">{s.table.team}</th>
+              <th scope="col" className="w-11 text-right">{s.table.wl}</th>
+              <th scope="col" className={cn("w-13 text-right", !byGames && "pr-4")}>{s.table.diff}</th>
+              {byGames && <th scope="col" aria-label={s.table.gdLabel} className="w-13 pr-4 text-right">{s.table.gd}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {pool.rows.flatMap((r, index) => {
+              const detail = open === r.team;
+              const rows = [
+                <tr key={r.team} data-testid={`standing-${r.team}`} className="border-t border-separator align-middle">
+                  <td className="py-2.5 pl-4 tabular-nums text-muted">{r.rank ?? "—"}</td>
+                  <td className="py-1">
+                    <button
+                      type="button"
+                      aria-expanded={detail}
+                      aria-label={s.detailFor(r.name)}
+                      aria-describedby={qualified.has(r.team) ? `${id}-qualified-${index}` : undefined}
+                      onClick={() => setOpen(detail ? null : r.team)}
+                      className="touch-target flex min-h-9 w-full flex-col items-start gap-1 rounded-md text-left focus-visible:outline-3 focus-visible:outline-focus"
+                    >
+                      <span className={cn("my-auto text-body [overflow-wrap:anywhere]", qualified.has(r.team) && "font-semibold")}>
+                        <span data-team-name="">{r.name}</span>
+                        {qualified.has(r.team) && <><CheckIcon className="ml-1 inline size-4 text-success" /><span id={`${id}-qualified-${index}`} className="sr-only">{s.qualifies}</span></>}
+                      </span>
+                      {(!r.eligible || r.unresolved) && (
+                        <span className={cn("text-footnote [overflow-wrap:anywhere]", r.unresolved ? "text-warn" : "text-secondary")}>
+                          {r.unresolved ? s.tieToDecide : s.notEligible}
+                        </span>
+                      )}
+                    </button>
                   </td>
+                  <td className="py-2.5 text-right tabular-nums">{s.record(r.wins, r.losses)}</td>
+                  <td className={cn("py-2.5 text-right tabular-nums", !byGames && "pr-4")}>{signed(r.difference)}</td>
+                  {byGames && <td className="py-2.5 pr-4 text-right tabular-nums">{signed(r.game_difference)}</td>}
                 </tr>,
-              );
-            }
-            return rows;
-          })}
-        </tbody>
-      </table>
+              ];
+              if (detail) {
+                rows.push(
+                  <tr key={`${r.team}-detail`}>
+                    <td colSpan={byGames ? 5 : 4} className="px-4 pb-3 text-footnote text-secondary">
+                      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 rounded-control bg-subtle px-3 py-2 [overflow-wrap:anywhere]">
+                        <dt>{d.played}</dt><dd>{r.played}</dd>
+                        <dt>{d.scored}</dt><dd>{r.scored}</dd>
+                        <dt>{d.conceded}</dt><dd>{r.conceded}</dd>
+                        {byGames && <><dt>{s.games}</dt><dd>{s.record(r.games_won, r.games_lost)}</dd></>}
+                        {r.eligible && !r.unresolved && <><dt>{d.decided}</dt><dd>{r.decided_by === "director" ? d.directorOrder : r.decided_by === "wins" ? d.wins : d.criteria[r.decided_by as keyof typeof d.criteria] ?? r.decided_by}</dd></>}
+                        {state.rules.tiebreakers.map((k, i) => <FragmentRow key={k} term={d.criteria[k]} value={r.metrics[i]} />)}
+                        {r.director_position && <><dt>{d.directorOrder}</dt><dd>{r.director_position}</dd></>}
+                      </dl>
+                    </td>
+                  </tr>,
+                );
+              }
+              if (index + 1 === perPool && index < pool.rows.length - 1) {
+                rows.push(
+                  <tr key="advance-line">
+                    <td colSpan={byGames ? 5 : 4} className="px-4 py-1.5">
+                      <span className="flex items-center gap-2 text-center text-footnote font-semibold text-success uppercase before:h-px before:flex-1 before:bg-success/50 after:h-px after:flex-1 after:bg-success/50">
+                        {s.advanceLine}
+                      </span>
+                    </td>
+                  </tr>,
+                );
+              }
+              return rows;
+            })}
+          </tbody>
+        </table>
       </div>
-    </Card>
+      {perPool !== undefined && <p className="px-4 text-footnote text-muted [overflow-wrap:anywhere]">
+        {s.advanceRule(perPool)} {state.rules.tiebreakers.length > 0 && s.tiebreakOrder(state.rules.tiebreakers.map((key) => d.criteria[key]).join(" → "))}
+      </p>}
+    </div>
   );
 }
 function FragmentRow({ term, value }: { term: string; value: ReactNode }) {
   return <><dt>{term}</dt><dd>{value ?? "—"}</dd></>;
 }
 
-/** Rounds side by side, scrolling sideways on phones; each match a small card with its scores. */
+/** One grouped match list per round, stacked when there is less space. */
 export function BracketView({ state, label }: { state: AdvancementState; label: string }) {
   const t = useT();
   const d = t.advancement;
@@ -131,31 +154,33 @@ export function BracketView({ state, label }: { state: AdvancementState; label: 
           {d.resolution}: {state.qualification_resolution.reason ?? d.errors.director_resolution_required}
         </Notice>
       )}
-      <div role="region" aria-label={label} tabIndex={0} className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 focus-visible:outline-3 focus-visible:outline-focus lg:mx-0 lg:px-0">
+      <div role="region" aria-label={label} className="grid min-w-0 gap-4 lg:grid-cols-2">
         {rounds.map((round) => {
           const nodes = state.nodes.filter((n) => n.round_number === round).sort((a, b) => a.position - b.position);
           return (
-            <div key={round} className="flex w-56 shrink-0 flex-col gap-3">
-              <h3 className="text-footnote font-semibold text-secondary">{[...new Set(nodes.map((n) => d.labels[n.stage as keyof typeof d.labels]))].join(" · ")}</h3>
-              {nodes.map((n) => (
-                <Card key={n.id} className="flex flex-col gap-1.5 p-3 [overflow-wrap:anywhere]" data-node={n.id}>
-                  <p className="text-footnote text-muted">{d.labels[n.stage as keyof typeof d.labels]} · {n.position}</p>
-                  {(["a", "b"] as const).map((side) => {
-                    const team = side === "a" ? n.team_a : n.team_b;
-                    const won = !!team && n.winner === team;
-                    return (
-                      <p key={side} className={cn("flex items-center justify-between gap-2", won && "font-semibold")}>
-                        <span>{entry(team, side === "a" ? n.source_a : n.source_b, n.bye, n.round_number)}</span>
-                        {won && <span className={cn(chip, "bg-accent-soft text-on-accent-soft")}><CheckIcon className="size-3" />{s.won}</span>}
-                      </p>
-                    );
-                  })}
-                  {n.match && n.match.games.length > 0 && <p className="text-footnote tabular-nums text-secondary">{scoreText(n.match.games)}</p>}
-                  {n.match?.administrative_kind && <p className="text-footnote">{d.administrative}: {d[n.match.administrative_kind]}</p>}
-                  {n.match?.needs_review && <p className="text-footnote font-medium text-danger">{d.reviewNeeded}</p>}
-                  {n.director_override && <p className="text-footnote">{d.resolution}: {n.director_override.reason ?? d.errors.director_resolution_required}</p>}
-                </Card>
-              ))}
+            <div key={round} className="flex min-w-0 flex-col gap-2">
+              <h3 className="section-label px-4">{[...new Set(nodes.map((n) => d.labels[n.stage as keyof typeof d.labels]))].join(" · ")}</h3>
+              <ListGroup>
+                {nodes.map((n) => (
+                  <li key={n.id} className="flex flex-col gap-1.5 px-4 py-3 [overflow-wrap:anywhere]" data-node={n.id}>
+                    <p className="text-footnote text-muted">{d.labels[n.stage as keyof typeof d.labels]} · {n.position}</p>
+                    {(["a", "b"] as const).map((side) => {
+                      const team = side === "a" ? n.team_a : n.team_b;
+                      const won = !!team && n.winner === team;
+                      return (
+                        <p key={side} className={cn("flex items-center justify-between gap-2", won && "font-semibold")}>
+                          <span>{entry(team, side === "a" ? n.source_a : n.source_b, n.bye, n.round_number)}</span>
+                          {won && <span className={cn(chip, "bg-accent-soft text-on-accent-soft")}><CheckIcon className="size-3" />{s.won}</span>}
+                        </p>
+                      );
+                    })}
+                    {n.match && n.match.games.length > 0 && <p className="text-footnote tabular-nums text-secondary">{scoreText(n.match.games)}</p>}
+                    {n.match?.administrative_kind && <p className="text-footnote">{d.administrative}: {d[n.match.administrative_kind]}</p>}
+                    {n.match?.needs_review && <p className="text-footnote font-medium text-danger">{d.reviewNeeded}</p>}
+                    {n.director_override && <p className="text-footnote">{d.resolution}: {n.director_override.reason ?? d.errors.director_resolution_required}</p>}
+                  </li>
+                ))}
+              </ListGroup>
             </div>
           );
         })}
@@ -288,29 +313,31 @@ export function ReviewBlock({ review, kind, args, previewLabel, confirmLabel, cu
     <form ref={formRef} noValidate onSubmit={submit} className="flex flex-col gap-4" aria-label={confirmStep ? confirmLabel : previewLabel}>
       {previewed && <ImpactSummary review={review} />}
       {stale && <Notice kind="error">{s.stale}</Notice>}
-      <Input id={`${id}-reason`} label={s.reason} hint={s.reasonHint} maxLength={500} value={review.reason} onChange={(e) => review.setReason(e.target.value)} error={review.errors.reason} />
-      {review.askDirector && (
-        <label className="flex items-start gap-3 text-body">
-          <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={review.director} onChange={(e) => review.setDirector(e.target.checked)} />
-          <span className="flex flex-col"><span>{s.director}</span><span className="text-footnote text-muted">{s.directorHint}</span></span>
-        </label>
-      )}
-      {confirmStep && (
-        <div className="flex flex-col gap-1">
+      <Card className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
+        <Input id={`${id}-reason`} label={s.reason} hint={s.reasonHint} maxLength={500} value={review.reason} onChange={(e) => review.setReason(e.target.value)} error={review.errors.reason} />
+        {review.askDirector && (
           <label className="flex items-start gap-3 text-body">
-            <input
-              type="checkbox"
-              className="mt-1 size-5 shrink-0 accent-ink"
-              checked={review.ack}
-              aria-invalid={review.errors.ack ? true : undefined}
-              aria-describedby={review.errors.ack ? `${id}-ack` : undefined}
-              onChange={(e) => review.setAck(e.target.checked)}
-            />
-            <span>{s.ack}</span>
+            <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={review.director} onChange={(e) => review.setDirector(e.target.checked)} />
+            <span className="flex flex-col"><span>{s.director}</span><span className="text-footnote text-muted">{s.directorHint}</span></span>
           </label>
-          {review.errors.ack && <p id={`${id}-ack`} className="text-footnote font-medium text-danger">{review.errors.ack}</p>}
-        </div>
-      )}
+        )}
+        {confirmStep && (
+          <div className="flex flex-col gap-1">
+            <label className="flex items-start gap-3 text-body">
+              <input
+                type="checkbox"
+                className="mt-1 size-5 shrink-0 accent-ink"
+                checked={review.ack}
+                aria-invalid={review.errors.ack ? true : undefined}
+                aria-describedby={review.errors.ack ? `${id}-ack` : undefined}
+                onChange={(e) => review.setAck(e.target.checked)}
+              />
+              <span>{s.ack}</span>
+            </label>
+            {review.errors.ack && <p id={`${id}-ack`} className="text-footnote font-medium text-danger">{review.errors.ack}</p>}
+          </div>
+        )}
+      </Card>
       {sticky ? (
         <FormFooter error={formError}>{button}</FormFooter>
       ) : (

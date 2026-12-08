@@ -32,13 +32,13 @@ export function DeskSkeleton() {
       </PageShell>
     );
   }
-  const syncOnly = tab === "courts" || tab === "arrivals";
+  const courtOrArrival = tab === "courts" || tab === "arrivals";
   return (
     <PageShell title={t.tournamentFlow.tabs[tab]} width="wide"
-      top={syncOnly ? <div className="ml-auto"><SkeletonLine width={96} /></div> : <SkeletonLine width={140} />}
-      subtitle={syncOnly ? <SkeletonLine width={180} /> : undefined}
+      top={<div className="ml-auto"><SkeletonLine width={96} /></div>}
+      subtitle={tab === "setup" ? undefined : <SkeletonLine width={180} />}
       tabBar={<DeskTabBar id={id} current={tab} />}>
-      {syncOnly && <div className="mb-4"><Skeleton height={44} className={tab === "courts" ? "w-full max-w-96 rounded-full" : "w-full"} /></div>}
+      {courtOrArrival && <div className="mb-4"><Skeleton height={44} className={tab === "courts" ? "w-full max-w-96 rounded-full" : "w-full"} /></div>}
       <SkeletonRegion className={tab === "courts" ? "grid gap-4 lg:grid-cols-3" : tab === "arrivals" ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
         {[0, 1, 2, 3].map((i) => (
           <SkeletonCard key={i} className="flex flex-col gap-3">
