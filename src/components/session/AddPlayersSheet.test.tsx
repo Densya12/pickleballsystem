@@ -29,4 +29,14 @@ describe("AddPlayersSheet (D36)", () => {
     render(<AddPlayersSheet open={false} onClose={() => {}} sessionId={ID} />);
     expect(screen.queryByRole("link", { name: /Walk-in/, hidden: true })).not.toBeInTheDocument();
   });
+
+  it("closes if Back restores an open sheet from the browser cache", () => {
+    const onClose = vi.fn();
+    render(<AddPlayersSheet open onClose={onClose} sessionId={ID} />);
+
+    fireEvent(window, new PageTransitionEvent("pageshow", { persisted: false }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent(window, new PageTransitionEvent("pageshow", { persisted: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
