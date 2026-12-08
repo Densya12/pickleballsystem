@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Notice, RadioGroup, SavedToast } from "@/components/ui";
+import { BottomSheet, Button, ListGroup, ListRow, Notice, RowText, SavedToast, SegmentedTabs } from "@/components/ui";
 import { CheckIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
@@ -12,7 +12,7 @@ import type { AdvancementState } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import { ReviewBlock } from "./parts";
 import { useOptionalDesk } from "../_desk/DeskContext";
-import { RulesForm, selectClass } from "./RulesForm";
+import { PairFields, RulesForm } from "./RulesForm";
 import { useAdvancement } from "./useAdvancement";
 import { useReview } from "./useReview";
 
@@ -73,7 +73,6 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
   const [appDrew, setAppDrew] = useState(false);
   const [slotError, setSlotError] = useState<string | null>(null);
   const [toast, setToast] = useState<number | null>(null);
-  const reviewRef = useRef<HTMLDivElement>(null);
   const go = (next: KnockoutStep) => router.push(`${base}/standings/knockout?step=${next}`);
   // T8: "Copy event scoring" in the stage form; the per-game rules come from the desk's state.
   const desk = useOptionalDesk()?.state;
@@ -139,7 +138,7 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
     return (
       <div className="flex flex-col gap-4">
         <Notice kind="success">{s.alreadyConfirmed}</Notice>
-        <Button href={`${base}/standings`} size="lg" fullWidth>{s.seeBracket}</Button>
+        <Button href={`${base}/standings#bracket`} size="lg" fullWidth>{s.seeBracket}</Button>
       </div>
     );
   }
@@ -164,7 +163,7 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
           {STEPS.map((key, i) => {
             const n = (i + 1) as KnockoutStep;
             return (
-              <li key={key} aria-current={n === step ? "step" : undefined} className={cn("flex flex-1 items-center gap-1.5 rounded-full px-3 py-1.5 text-footnote font-medium", n === step ? "bg-primary text-on-primary" : n < step ? "bg-accent-soft text-on-accent-soft" : "bg-chip text-secondary")}>
+              <li key={key} aria-current={n === step ? "step" : undefined} className={cn("flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5 rounded-full px-2 py-1.5 text-center text-footnote font-medium", n === step ? "bg-primary text-on-primary" : n < step ? "bg-accent-soft text-on-accent-soft" : "bg-chip text-secondary")}>
                 {n < step && <CheckIcon className="size-3.5" />}
                 {s.steps[key]}
               </li>
@@ -180,8 +179,13 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
           <p className="text-footnote">{changes.length ? s.changed(changes.map((k) => ({ tiebreakers: d.ties, exceptions: d.exceptions, replacement: d.replacement, pairing: d.pairing, unequal: d.unequal, third_place: d.third, stages: d.stages, avoid_same_pool: d.avoidSamePool, different_positions: d.differentPositions, knockout_draw: d.laterRounds })[k as "stages"]).join(" · ")) : s.noChanges}</p>
           <a className="text-footnote underline underline-offset-2" href={rules.source} target="_blank" rel="noreferrer">{d.source}</a>
         </div>
-        <Button variant="outline" size="md" className="self-start" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? s.hideRules : s.changeRules}</Button>
-        {editing && <RulesForm rules={rules} locked={state.bracket_confirmed} event={eventScoring} perPool={perPool} onChange={(next) => { setRules(next); setEdited(true); review.reset(); }} />}
+        <ListGroup>
+          <ListRow onClick={() => setEditing(true)} chevron><RowText title={s.changeRules} /></ListRow>
+        </ListGroup>
+        <BottomSheet open={editing} onClose={() => setEditing(false)} title={s.steps.rules} size="large"
+          footer={<Button variant="chip" size="md" fullWidth onClick={() => setEditing(false)}>{t.common.done}</Button>}>
+          <RulesForm rules={rules} locked={state.bracket_confirmed} event={eventScoring} perPool={perPool} onChange={(next) => { setRules(next); setEdited(true); review.reset(); }} />
+        </BottomSheet>
         {state.rules_confirmed && !edited ? <>
           <Notice kind="success">{s.rulesConfirmed}</Notice>
           <Button size="lg" fullWidth onClick={() => go(2)}>{s.continueSeeds}</Button>
@@ -194,42 +198,37 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
         {state.qualification_issue ? (
           <Notice kind="info">{message(state.qualification_issue)} {s.notReady}</Notice>
         ) : <>
-          <RadioGroup<"seeds" | "draw">
-            legend={s.seedMode}
-            name="first-round-mode"
-            look="segmented"
+          <SegmentedTabs<"seeds" | "draw">
+            label={s.seedMode}
+            className="w-full sm:w-fit"
             value={mode}
             onValueChange={(v) => { setMode(v); setSlotError(null); setPicked(null); if (v === "draw" && rows.length !== size) setRows(Array<string>(size).fill("")); }}
             options={[{ value: "seeds", label: s.modes.seeds }, { value: "draw", label: s.modes.draw }]}
           />
           {mode === "seeds" ? <>
-          <p className="text-footnote text-muted">{s.seedsHint}</p>
-          <ol className="flex flex-col divide-y divide-hairline overflow-hidden rounded-group bg-surface">
-            {state.qualifiers.map((q) => <li key={q.seed} className="px-4 py-2.5 text-footnote">{d.seed} {q.seed}: <span className="font-medium">{q.name}</span> · {t.tournament.pool(poolLabel(q.pool - 1))} #{q.position}</li>)}
-          </ol>
-          <section aria-label={s.firstRound} className="flex flex-col gap-3">
-            <h2 className="text-title3">{s.firstRound}</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {Array.from({ length: slots.length / 2 }, (_, pair) => (
-                <div key={pair} className="flex flex-col gap-2 rounded-group bg-surface p-3">
-                  {[pair * 2, pair * 2 + 1].map((i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      aria-pressed={picked === i}
-                      aria-label={s.slotWith(i + 1, label(slots[i]))}
-                      onClick={() => tap(i)}
-                      className={cn("touch-target flex min-h-11 flex-col items-start rounded-control border px-3 py-2 text-left focus-visible:outline-3 focus-visible:outline-focus", picked === i ? "border-2 border-ink bg-subtle" : "border-quiet")}
-                    >
-                      <span className="text-footnote text-muted">{s.slot(i + 1)}{picked === i ? ` · ${s.selected}` : ""}</span>
-                      <span className="font-medium">{label(slots[i])}</span>
-                    </button>
-                  ))}
-                  {shownProblems[pair]?.length > 0 && <p className="text-footnote font-medium text-danger">{shownProblems[pair].join(" · ")}</p>}
-                </div>
-              ))}
-            </div>
-          </section>
+            <p className="text-footnote text-muted">{s.seedsHint}</p>
+            <ListGroup>
+              {state.qualifiers.map((q) => <ListRow key={q.seed}><RowText title={q.name} detail={`${d.seed} ${q.seed} · ${t.tournament.pool(poolLabel(q.pool - 1))} #${q.position}`} /></ListRow>)}
+            </ListGroup>
+            <section aria-label={s.firstRound} className="flex flex-col gap-3">
+              <h2 className="text-title3">{s.firstRound}</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {Array.from({ length: slots.length / 2 }, (_, pair) => (
+                  <ListGroup key={pair}>
+                    {[pair * 2, pair * 2 + 1].map((i) => (
+                      <li key={i}>
+                        <button type="button" aria-pressed={picked === i} aria-label={s.slotWith(i + 1, label(slots[i]))}
+                          onClick={() => tap(i)}
+                          className={cn("flex min-h-11 w-full flex-col items-start px-4 py-3 text-left focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus", picked === i && "bg-accent-soft")}>
+                          <RowText title={label(slots[i])} detail={`${s.slot(i + 1)}${picked === i ? ` · ${s.selected}` : ""}`} />
+                        </button>
+                      </li>
+                    ))}
+                    {shownProblems[pair]?.length > 0 && <li className="px-4 py-2 text-footnote font-medium text-danger">{shownProblems[pair].join(" · ")}</li>}
+                  </ListGroup>
+                ))}
+              </div>
+            </section>
 
           </> : (
             <section aria-label={s.modes.draw} className="flex flex-col gap-3">
@@ -238,25 +237,12 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
                 {Array.from({ length: rows.length / 2 }, (_, m) => (
                   <li key={m} className="flex flex-col gap-2 rounded-group bg-surface p-3" data-draw-match={m + 1}>
                     <p className="font-semibold">{s.matchN(m + 1)}</p>
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-                      {(["a", "b"] as const).map((side, k) => {
-                        const i = 2 * m + k;
-                        const select = (
-                          <select
-                            key={side}
-                            aria-label={s.teamIn(m + 1, side)}
-                            className={selectClass}
-                            value={rows[i]}
-                            onChange={(e) => { const next = [...rows]; next[i] = e.target.value; setRows(next); setAppDrew(false); setSlotError(null); }}
-                          >
-                            <option value="">{s.chooseTeam}</option>
-                            {state.qualifiers.map((q) => <option key={q.team} value={q.team}>{label(q.team)}</option>)}
-                            {size > state.qualifiers.length && <option value="bye">{s.byeOption}</option>}
-                          </select>
-                        );
-                        return k === 0 ? select : [<span key="vs" className="text-footnote text-muted">{s.vs}</span>, select];
-                      })}
-                    </div>
+                    <PairFields match={m + 1} pair={[rows[2 * m], rows[2 * m + 1]]} onChange={(side, value) => {
+                      const next = [...rows]; next[2 * m + side] = value; setRows(next); setAppDrew(false); setSlotError(null);
+                    }}>
+                      {state.qualifiers.map((q) => <option key={q.team} value={q.team}>{label(q.team)}</option>)}
+                      {size > state.qualifiers.length && <option value="bye">{s.byeOption}</option>}
+                    </PairFields>
                     {shownProblems[m]?.length > 0 && <p className="text-footnote font-medium text-danger">{shownProblems[m].join(" · ")}</p>}
                   </li>
                 ))}
@@ -278,18 +264,16 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
             {Array.from({ length: slots.length / 2 }, (_, pair) => <li key={pair} className="px-4 py-2.5 text-footnote">{label(slots[pair * 2])} vs {label(slots[pair * 2 + 1])}</li>)}
           </ol>
         </section>
-        <div ref={reviewRef}>
-          <ReviewBlock
-            review={review}
-            kind="bracket"
-            args={{ slots }}
-            previewLabel={s.previewBracket}
-            confirmLabel={s.confirmKnockout}
-            currentToken={state.token}
-            sticky
-            before={() => (!validSlots(slots, state.qualifiers) ? s.invalidSlots : slotConflicts(slots, state.qualifiers, state.rules).some((c) => c.length) ? s.hasConflicts : null)}
-          />
-        </div>
+        <ReviewBlock
+          review={review}
+          kind="bracket"
+          args={{ slots }}
+          previewLabel={s.previewBracket}
+          confirmLabel={s.confirmKnockout}
+          currentToken={state.token}
+          sticky
+          before={() => (!validSlots(slots, state.qualifiers) ? s.invalidSlots : slotConflicts(slots, state.qualifiers, state.rules).some((c) => c.length) ? s.hasConflicts : null)}
+        />
         <Button variant="ghost" size="md" className="self-start" onClick={() => go(2)}>{s.backToSeeds}</Button>
       </>}
       <SavedToast message={s.rulesDone} showKey={toast} aboveFooter />

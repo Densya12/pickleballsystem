@@ -926,6 +926,36 @@ The release review added a neutral Choose match action for free courts without a
 suggestion. The updated branch passed lint, typecheck, build, 987 unit tests in 93 files,
 the 192-view fit matrix and all 150 Playwright tests on the first attempt (9.3 minutes).
 
+## v22-7 Standings and Setup (D48, T8)
+
+Standings has separate Pools and Knockout views. The native pool picker shows how
+many fixtures in that pool have finished. The table shows the configured advance
+line and the saved tiebreak order. The qualifier check uses the saved results, and
+G± appears when Game difference is in the rules. The Knockout view groups matches
+by round. Confirm knockout, Draw and Redraw use a hero action when available.
+Archived events keep their saved standings and bracket for reference.
+
+Confirm knockout keeps Rules, Seeds and Review. The rule sheet has seven tiebreak
+slots, and the first-round and later-round draws use the same labeled team
+pickers. Preview, acknowledgment, stale-state validation and confirmation still
+use the existing advancement actions.
+
+Setup groups settings under Event, Teams, People and Records. Scoring, rest and
+court count use their existing Save buttons. The named Games list, Game over?
+and Copy event scoring are available in the existing forms. The archive action
+has its own row and footnote. This batch has no migration.
+
+Run the local fit checks with `npm run test:e2e -- e2e/v22-standings-setup.spec.ts`.
+The matrix covers 360, 390, 430 and 1440 px at 100% and 200% text, in English and
+Taglish and both themes, with pools of four and five and G± on and off. Screenshots
+go to `test-results/v22/v22-7/`.
+
+Final local verification passed lint, typecheck, the production build and 989
+unit tests across 93 files. Full Playwright passed 153 of 153 on the first attempt
+in 11.6 minutes, including the fit matrix and archived Standings regression.
+The fit matrix saves 352 screenshots. Its cases run in sequence after concurrent
+matrix requests hit the local PostgreSQL statement timeout (57014).
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

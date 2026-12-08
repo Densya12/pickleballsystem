@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { BackLink, Button, FormFooter, Input, PageShell, RadioGroup, SaveButton, SavedToast, Stepper, Toggle } from "@/components/ui";
+import { BackLink, Button, Card, FormFooter, Input, PageShell, RadioGroup, SaveButton, SavedToast, Stepper, Toggle } from "@/components/ui";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import {
@@ -109,7 +109,7 @@ export function ScoringForm() {
           ]}
         />
         {preset === "custom" && (
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 rounded-group bg-surface p-4 sm:grid-cols-3">
             <Input label={f.points} name="points" inputMode="numeric" value={points} onChange={(e) => setPoints(e.target.value)} error={errors.points} />
             <Input label={f.margin} name="margin" inputMode="numeric" value={margin} onChange={(e) => setMargin(e.target.value)} error={errors.margin} />
             <Input label={f.needed} name="needed" inputMode="numeric" value={needed} onChange={(e) => setNeeded(e.target.value)} error={errors.needed} />
@@ -135,7 +135,7 @@ export function ScoringForm() {
           />
           <Toggle className="pb-3" label={f.gameRules.everyGame} description={f.gameRules.everyGameHint} checked={everyGame} onCheckedChange={setEveryGame} />
         </details>
-        <label className="flex items-start gap-3">
+        <label className="flex items-start gap-3 rounded-group bg-surface p-4">
           <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
           <span className="flex flex-col">
             <span className="font-medium">{f.rulesConfirmed}</span>
@@ -172,17 +172,19 @@ export function RestForm() {
   return (
     <SetupPage title={f.setupRows.rest}>
       <form key={flow.formKey} ref={formRef} noValidate className="flex flex-col gap-6" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <RadioGroup<RestChoice>
-          legend={f.setupRows.rest}
-          legendHidden
-          hint={f.restHint}
-          name="rest"
-          look="chips"
-          value={choice}
-          onValueChange={setChoice}
-          options={[...REST_PRESETS.map((m) => ({ value: m, label: m === "0" ? f.noRest : f.minutes(Number(m)) })), { value: "other" as const, label: f.restOther }]}
-        />
-        {choice === "other" && <Input label={f.restMinutes} name="minutes" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} error={error} />}
+        <Card className="flex flex-col gap-4">
+          <RadioGroup<RestChoice>
+            legend={f.setupRows.rest}
+            legendHidden
+            hint={f.restHint}
+            name="rest"
+            look="chips"
+            value={choice}
+            onValueChange={setChoice}
+            options={[...REST_PRESETS.map((m) => ({ value: m, label: m === "0" ? f.noRest : f.minutes(Number(m)) })), { value: "other" as const, label: f.restOther }]}
+          />
+          {choice === "other" && <Input label={f.restMinutes} name="minutes" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} error={error} />}
+        </Card>
         <SettingsFooter flow={flow} toast={f.restSaved} />
       </form>
     </SetupPage>
@@ -196,8 +198,10 @@ export function CourtsForm() {
   return (
     <SetupPage title={f.setupRows.courts}>
       <form key={flow.formKey} className="flex flex-col gap-6" onSubmit={(e) => { e.preventDefault(); void flow.save({ courts: Number(new FormData(e.currentTarget).get("courts")) }); }}>
-        <Stepper label={f.setupRows.courts} name="courts" min={1} max={64} defaultValue={flow.base.courts} decrementLabel={f.fewerCourts} incrementLabel={f.moreCourts} formatValue={f.courtsCount} />
-        <p className="text-footnote text-muted">{f.courtsHint}</p>
+        <Card className="flex flex-col gap-3">
+          <Stepper label={f.setupRows.courts} name="courts" min={1} max={64} defaultValue={flow.base.courts} decrementLabel={f.fewerCourts} incrementLabel={f.moreCourts} formatValue={f.courtsCount} />
+          <p className="text-footnote text-muted">{f.courtsHint}</p>
+        </Card>
         <SettingsFooter flow={flow} toast={f.courtsSaved} />
       </form>
     </SetupPage>

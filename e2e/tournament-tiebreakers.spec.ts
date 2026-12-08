@@ -58,9 +58,9 @@ async function play(email: string, id: string, result: string) {
   const rev = `(select (f->>'score_revision')::int from jsonb_array_elements(public.tournament_desk_state(${q(id)})->'fixtures') f where f->>'id'=${q(m.id)})`;
   await localAdminRpc(email, actions.map(([kind, args]) => `select public.tournament_score(${q(m.id)},${rev},gen_random_uuid(),${q(kind)},${q(JSON.stringify(args))}::jsonb)`).join(";\n"));
 }
-const pool = (page: Page, letter: string) => page.locator("[data-pool]").filter({ visible: true }).filter({ has: page.getByRole("heading", { name: `Pool ${letter}`, exact: true }) });
+const pool = (page: Page, letter: string) => page.getByRole("table", { name: `Pool ${letter}`, exact: true }).filter({ visible: true });
 /** Team names in table order (the detail row, when open, has no button). */
-const names = (scope: ReturnType<Page["locator"]>) => scope.locator("tbody > tr button").evaluateAll((els) => els.map((el) => el.querySelector("span")!.textContent));
+const names = (scope: ReturnType<Page["locator"]>) => scope.locator("[data-team-name]").allTextContents();
 /** The detail list under a tapped team, as "term: value" lines. */
 const detail = (scope: ReturnType<Page["locator"]>) => scope.locator("dl").evaluate((dl) => [...dl.querySelectorAll("dt")].map((dt) => `${dt.textContent}: ${dt.nextElementSibling?.textContent}`));
 /** A phone in a given theme and language, signed in as `from`'s user. */
@@ -101,6 +101,7 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   // Slot 1 keeps its own choice and offers only what the others don't use.
   await expect(slot(1).getByRole("option")).toHaveText(["Do not use", "Head-to-head wins in original tied group", "Point difference within original tied group", "Difference against next win tier", "Total points scored", "Head-to-head (2 teams)"]);
   await page.screenshot({ path: "test-results/t8-tiebreakers-rules-en-light.png", fullPage: true });
+  await page.getByRole("dialog", { name: "Rules", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
   await page.getByLabel("Reason", { exact: true }).fill("Dummy Kapatid tiebreakers");
   await page.getByRole("button", { name: "Preview rules", exact: true }).click();
   await expect(page.getByRole("region", { name: "What changes", exact: true })).toBeVisible();
@@ -115,11 +116,12 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   const a = pool(page, "A");
   await expect(a.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");
   expect(await names(a)).toEqual(["Dummy D", "Dummy B", "Dummy C", "Dummy A", "Dummy E"]);
-  const gd = (scope: ReturnType<Page["locator"]>) => scope.locator("tbody > tr").evaluateAll((rows) => rows.map((r) => r.querySelector("td:last-child")!.textContent));
+  const gd = (scope: ReturnType<Page["locator"]>) => scope.locator("tbody > tr[data-testid]").evaluateAll((rows) => rows.map((r) => r.querySelector("td:last-child")!.textContent));
   expect(await gd(a)).toEqual(["+2", "+2", "+1", "-2", "-3"]);
   await a.getByRole("button", { name: "Tiebreak detail for Dummy B" }).click();
   expect(await detail(a)).toEqual(expect.arrayContaining(["Games: 6–4", "Separated by: Game difference", "Head-to-head (2 teams): 0", "Game difference: 2"]));
   await page.screenshot({ path: "test-results/t8-tiebreakers-standings-en-light.png", fullPage: true });
+  await page.getByRole("combobox", { name: "Choose a pool" }).selectOption("2");
   const b = pool(page, "B");
   expect(await names(b)).toEqual(["Dummy X", "Dummy W", "Dummy Y", "Dummy Z"]);
   await b.getByRole("button", { name: "Tiebreak detail for Dummy X" }).click();

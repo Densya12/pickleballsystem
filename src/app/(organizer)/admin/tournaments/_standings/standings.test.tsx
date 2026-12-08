@@ -155,6 +155,17 @@ describe("Pool table", () => {
     expect(screen.getByRole("button", { name: "Tiebreak detail for North" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Head-to-head wins in original tied group")).toBeInTheDocument();
   });
+  it.each([
+    [1, "Top team in each pool advances.", "North"],
+    [2, "Top 2 teams in each pool advance.", "South"],
+  ])("writes the advance line and rule for %i qualifiers", (perPool, rule, lastAbove) => {
+    const state = model();
+    render(<PoolTable pool={state.pools[0]} state={state} perPool={perPool} />);
+    const line = screen.getByRole("row", { name: "Advance line" });
+    expect(line.previousElementSibling).toHaveTextContent(lastAbove);
+    expect(screen.getByText((text) => text.startsWith(rule + " Tiebreak order"))).toBeInTheDocument();
+  });
+
   it("shows no G± and no games line when the event doesn't rank by games (T4 preset)", () => {
     const state = model();
     render(<PoolTable pool={state.pools[0]} state={state} />);
@@ -240,7 +251,7 @@ describe("Knockout pairing options (T8 batch 3, RD-8/RD-9)", () => {
   it("new rules start with the same-pool rule on", () => {
     render(<KnockoutFlow initial={model({ rules_confirmed: false, rules: { ...structuredClone(PRESET), pairing: "manual" } })} step={1} />);
     fireEvent.click(screen.getByRole("button", { name: "Change rules" }));
-    expect(screen.getByRole("switch", { name: /never two teams from the same pool/ })).toBeChecked();
+    expect(screen.getByRole("switch", { name: /never two teams from the same pool/, hidden: true })).toBeChecked();
   });
 });
 
@@ -248,7 +259,7 @@ describe("Enter a draw / Draw for me (T8 batch 3, RD-10)", () => {
   it("Match N: [Team] vs [Team] with the conflicts in words; Review waits until they're fixed", () => {
     sessionStorage.clear();
     render(<KnockoutFlow initial={model()} step={2} />);
-    fireEvent.click(screen.getByRole("radio", { name: "Enter a draw" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Enter a draw" }));
     const pick = (label: string, team: string) => fireEvent.change(screen.getByLabelText(label), { target: { value: team } });
     pick("Match 1, first team", "North");
     pick("Match 1, second team", "South");
@@ -271,7 +282,7 @@ describe("Enter a draw / Draw for me (T8 batch 3, RD-10)", () => {
   it("Draw for me fills a valid draw on this device and says so", () => {
     sessionStorage.clear();
     render(<KnockoutFlow initial={model()} step={2} />);
-    fireEvent.click(screen.getByRole("radio", { name: "Enter a draw" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Enter a draw" }));
     const spy = vi.spyOn(crypto, "getRandomValues");
     fireEvent.click(screen.getByRole("button", { name: "Draw for me" }));
     expect(spy).toHaveBeenCalled();

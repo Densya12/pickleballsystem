@@ -14,6 +14,7 @@ export type ManageEvent = {
   phase: string;
   archived_at: string | null;
   team_count: number;
+  event_date?: string | null;
 };
 
 export type ManageKind = "delete" | "archive" | "restore";

@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Notice } from "@/components/ui";
+import { Button, ListGroup, ListRow, Notice, RowText } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { randomPairs, roundDraw } from "@/lib/tournament/advancement/knockout-draw";
 import type { AdvancementState } from "@/lib/tournament/advancement/types";
 import { namesOf, ReviewBlock } from "./parts";
-import { selectClass } from "./RulesForm";
+import { PairFields } from "./RulesForm";
 import { useAdvancement } from "./useAdvancement";
 import { useReview } from "./useReview";
 
@@ -55,9 +55,9 @@ export function RoundDrawFlow({ initial }: { initial: AdvancementState }) {
       {draw.mode === "redraw" && <p className="text-footnote text-muted">{s.redrawHint}</p>}
       <section aria-label={s.winnersOf(previous)} className="flex flex-col gap-2">
         <h3 className="font-semibold">{s.winnersOf(previous)}</h3>
-        <ol className="flex flex-col divide-y divide-hairline overflow-hidden rounded-group bg-surface">
-          {draw.entries.map((e) => <li key={e.node} className="px-4 py-2.5 text-footnote">{label(e.node)}</li>)}
-        </ol>
+        <ListGroup>
+          {draw.entries.map((e) => <ListRow key={e.node}><RowText title={label(e.node)} /></ListRow>)}
+        </ListGroup>
       </section>
       <section aria-label={s.enterDraw} className="flex flex-col gap-3">
         <h3 className="font-semibold">{s.enterDraw}</h3>
@@ -66,24 +66,11 @@ export function RoundDrawFlow({ initial }: { initial: AdvancementState }) {
           {pairs.map((_, m) => (
             <li key={m} className="flex flex-col gap-2 rounded-group bg-surface p-3" data-draw-match={m + 1}>
               <p className="font-semibold">{s.matchN(m + 1)} · {d.labels[draw.stage as keyof typeof d.labels]} {m + 1}</p>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-                {(["a", "b"] as const).map((side, k) => {
-                  const i = 2 * m + k;
-                  const select = (
-                    <select
-                      key={side}
-                      aria-label={s.teamIn(m + 1, side)}
-                      className={selectClass}
-                      value={rows[i]}
-                      onChange={(e) => { const next = [...rows]; next[i] = e.target.value; setRows(next); review.reset(); }}
-                    >
-                      <option value="">{s.chooseTeam}</option>
-                      {draw.entries.map((e) => <option key={e.node} value={e.node}>{label(e.node)}</option>)}
-                    </select>
-                  );
-                  return k === 0 ? select : [<span key="vs" className="text-footnote text-muted">{s.vs}</span>, select];
-                })}
-              </div>
+              <PairFields match={m + 1} pair={pairs[m]} onChange={(side, value) => {
+                const next = [...rows]; next[2 * m + side] = value; setRows(next); review.reset();
+              }}>
+                {draw.entries.map((e) => <option key={e.node} value={e.node}>{label(e.node)}</option>)}
+              </PairFields>
               {problem(m).length > 0 && <p className="text-footnote font-medium text-danger">{[...new Set(problem(m))].join(" · ")}</p>}
             </li>
           ))}

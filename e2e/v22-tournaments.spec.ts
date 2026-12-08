@@ -103,7 +103,11 @@ test("v22-4 Archive, read the desk, restore, and archive again from Setup", asyn
   await expect(page.locator("[data-next]")).toHaveCount(0);
   await page.goto(`${base}/standings`);
   await expect(page.getByText(READ_ONLY, { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pools", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Pools", exact: true }).getByRole("table", { name: "Pool A" })).toBeVisible();
+  await expect(page.getByText(READ_ONLY, { exact: true })).toHaveCount(1);
+  await expect(page.locator("[data-stage]")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Knockout", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Bracket", exact: true })).toBeVisible();
   await expect(page.locator("[data-stage]")).toHaveCount(0);
   await page.goto(`${base}/desk/arrivals`);
   await expect(page.getByRole("checkbox").first()).toBeDisabled();

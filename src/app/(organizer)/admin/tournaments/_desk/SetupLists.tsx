@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { Button, Input, ListGroup, ListRow, Notice, RowText, SaveButton, SavedToast, Section } from "@/components/ui";
-import { ArchiveIcon } from "@/components/ui/icons";
+import { ArchiveIcon, ClockIcon, GridIcon, ListIcon, UsersIcon } from "@/components/ui/icons";
+import { EventIcon } from "@/components/nav/EventIcon";
 import { useLocale, useT } from "@/lib/i18n/client";
 import type { DeskState } from "@/lib/tournament/desk";
 import { restChoiceOf } from "@/lib/tournament/settings";
@@ -25,6 +26,7 @@ function useRulesText() {
 export function SetupPanel() {
   const t = useT();
   const f = t.tournamentFlow;
+  const locale = useLocale();
   const { state, management, archived } = useDesk();
   const [archive, setArchive] = useState<ManageEvent | null>(null);
   const m = t.tournament.management;
@@ -34,19 +36,53 @@ export function SetupPanel() {
   const courts = state.court_count ?? 0;
   const rest = restChoiceOf(state.rest);
   const restText = state.rest === 0 ? f.noRest : state.rest % 60 === 0 ? f.minutes(Number(rest.minutes)) : f.seconds(state.rest);
+  const date = management?.event_date
+    ? new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${management.event_date}T00:00:00Z`))
+    : f.notSet;
+  const pools = new Set(state.fixtures.flatMap((match) => match.pool_number ? [match.pool_number] : [])).size;
   return (
     <DeskFrame tab="setup">
       <div className="flex flex-col gap-6">
-        <ListGroup>
-          <ListRow href={archived ? undefined : `${base}/setup/scoring`} trailing={<span className={state.confirmed ? "text-footnote text-muted" : "text-footnote font-medium text-warn"}>{state.confirmed ? f.confirmed : f.notConfirmed}</span>}>
-            <RowText title={f.setupRows.scoring} detail={rules(state)} />
-          </ListRow>
-          <ListRow href={archived ? undefined : `${base}/setup/rest`}><RowText title={f.setupRows.rest} detail={restText} /></ListRow>
-          <ListRow href={archived ? undefined : `${base}/setup/courts`}><RowText title={f.setupRows.courts} detail={state.court_count ? f.courtsCount(courts) : f.notSet} /></ListRow>
-          <ListRow href={archived ? undefined : `${base}/setup/scorers`}><RowText title={f.setupRows.scorers} detail={f.scorersValue(state.assignments.length, courts)} /></ListRow>
-          <ListRow href={`${base}/details`}><RowText title={f.setupRows.details} detail={state.name} /></ListRow>
-          <ListRow href={`${base}/setup/log`}><RowText title={f.setupRows.log} detail={f.setupRows.logValue} /></ListRow>
-        </ListGroup>
+        <Section id="setup-event" label={f.setupGroups.event}>
+          <ListGroup>
+            <ListRow href={`${base}/details`} icon={<EventIcon destination="details" />} iconTone="ink" value={date}>
+              <RowText title={f.setupRows.details} />
+            </ListRow>
+            <ListRow href={archived ? undefined : `${base}/setup/scoring`} icon={<ListIcon />} iconTone="ink">
+              <RowText title={f.setupRows.scoring} detail={`${rules(state)} · ${state.confirmed ? f.confirmed : f.notConfirmed}`} />
+            </ListRow>
+            <ListRow href={archived ? undefined : `${base}/setup/rest`} icon={<ClockIcon />} iconTone="ink" value={restText}>
+              <RowText title={f.setupRows.rest} />
+            </ListRow>
+            <ListRow href={archived ? undefined : `${base}/setup/courts`} icon={<GridIcon />} iconTone="ink" value={state.court_count ? courts : f.notSet}>
+              <RowText title={f.setupRows.courts} />
+            </ListRow>
+          </ListGroup>
+        </Section>
+        <Section id="setup-teams" label={f.setupGroups.teams}>
+          <ListGroup>
+            <ListRow href={`${base}/teams`} icon={<EventIcon destination="teams" />} iconTone="ink" value={state.teams.length}>
+              <RowText title={f.steps.teams} />
+            </ListRow>
+            <ListRow href={`${base}/draw`} icon={<EventIcon destination="draw" />} iconTone="ink" value={t.tournamentStandings.poolCount(pools)}>
+              <RowText title={f.steps.draw} />
+            </ListRow>
+          </ListGroup>
+        </Section>
+        <Section id="setup-people" label={f.setupGroups.people}>
+          <ListGroup>
+            <ListRow href={archived ? undefined : `${base}/setup/scorers`} icon={<UsersIcon />} iconTone="ink" value={f.scorersValue(state.assignments.length, courts)}>
+              <RowText title={f.setupRows.scorers} />
+            </ListRow>
+          </ListGroup>
+        </Section>
+        <Section id="setup-records" label={f.setupGroups.records}>
+          <ListGroup>
+            <ListRow href={`${base}/setup/log`} icon={<ListIcon />} iconTone="ink">
+              <RowText title={f.setupRows.log} detail={f.setupRows.logValue} />
+            </ListRow>
+          </ListGroup>
+        </Section>
         {/* PD-14: moved here from the top of the desk. */}
         <Section id="rules-to-decide" label={f.setupRows.toDecide}>
           <Notice kind="info">{t.tournamentDesk.unresolved}</Notice>

@@ -32,7 +32,7 @@ async function review(scope:Page|ReturnType<Page['locator']>,reason:string,previ
 async function confirmRules(page:Page,id:string,reason:string,edit?:()=>Promise<void>){
  await stage(page,'confirm_knockout').getByRole('link',{name:'Confirm knockout'}).click();
  await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings/knockout\\?step=1$`));await expect(page.getByText('Step 1 of 3')).toBeVisible();
- if(edit){await page.getByRole('button',{name:'Change rules'}).click();await edit();}
+ if(edit){await page.getByRole('button',{name:'Change rules'}).click();await edit();await page.getByRole('dialog',{name:'Rules',exact:true}).getByRole('button',{name:'Done',exact:true}).click();}
  await review(page,reason,'Preview rules','Confirm rules');
  await expect(page).toHaveURL(new RegExp(`knockout\\?step=2$`));await expect(page.getByText('Step 2 of 3')).toBeVisible();
 }
@@ -75,7 +75,7 @@ test('T4: rules review, manually adjusted two-team final, assigned scorer, synch
  await review(outcome,'Dummy final forfeit reviewed separately from played scores','Preview the outcome','Confirm outcome');
  await expect(section(page,'Recorded outcomes')).toContainText('Administrative outcome: Forfeit');
  const forfeited=(await model(email,id)).matches.find(f=>f.id===m.id)!;expect(forfeited.games).toEqual([{a:3,b:0}]);expect(forfeited.administrative_scores).toEqual([{a:0,b:3}]);expect((await model(email,id)).champion).toBe(m.team_b);
- await page.getByRole('link',{name:'Standings',exact:true}).filter({visible:true}).first().click();await expect(page.getByRole('region',{name:'Bracket rounds',exact:true}).filter({visible:true}).getByText('Administrative outcome: Forfeit',{exact:true})).toBeVisible();
+ await page.getByRole('link',{name:'Standings',exact:true}).filter({visible:true}).first().click();await page.getByRole('tab',{name:'Knockout',exact:true}).click();await expect(page.getByRole('region',{name:'Bracket rounds',exact:true}).filter({visible:true}).getByText('Administrative outcome: Forfeit',{exact:true})).toBeVisible();
  }finally{await context.close();}
 });
 
