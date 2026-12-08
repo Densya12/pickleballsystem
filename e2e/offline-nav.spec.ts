@@ -58,4 +58,16 @@ test("offline: tab bar, Home, Games & standings, the + sheet's Show QR and Walk-
   await expect(page.getByRole("region", { name: "Waiting for signal" })).toHaveCount(0, { timeout: 15_000 });
   await sessionTabs(page).getByRole("link", { name: /^Queue/ }).click();
   await expect(page).toHaveURL(QUEUE_URL);
+
+  // Walk-in opens a new document even while the live Queue reconnects.
+  await openAddPlayers(page);
+  const walkInDocument = page.waitForRequest((request) =>
+    request.isNavigationRequest() && new URL(request.url()).pathname.endsWith("/walk-in"),
+  );
+  await add.getByRole("link", { name: /^Walk-in/ }).click();
+  await walkInDocument;
+  await expect(page.getByRole("heading", { name: "Add walk-in", level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(QUEUE_URL);
+  await expect(add).toBeHidden();
 });
