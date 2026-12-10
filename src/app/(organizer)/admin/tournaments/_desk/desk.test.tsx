@@ -151,8 +151,8 @@ describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
   it("opens on the scorer's court; one tap adds a point; Undo takes back this device's last tap", () => {
     scorer([{ a: 6, b: 4 }]);
     expect(screen.getByRole("heading", { level: 1, name: "Court 1" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /My tournaments/ })).toHaveAttribute("href", "/tournaments");
-    expect(screen.getByText(/Game 1 of 3 · games 0–0/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /My courts/ })).toHaveAttribute("href", "/tournaments");
+    expect(screen.getByText(/Game 1 of 3 · Games 0–0/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Undo last point" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Add a point for North, now 6" }));
     expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), "point", { side: "a", delta: 1 });
@@ -187,6 +187,8 @@ describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
     expect(screen.getByRole("button", { name: "Add a point for North, now 11" })).toBeDisabled();
     expect(mock.score).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Start game 2" }));
+    expect(mock.score).not.toHaveBeenCalled();
+    fireEvent.click(within(sheetTitled("Start game 2")).getByRole("button", { name: "Start game 2", hidden: true }));
     expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), "next");
   });
 
@@ -207,7 +209,7 @@ describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
     const t8 = { ...rules, per_game: [{ game: 1, name: "Open Doubles" }, { game: 3, name: "Deciding game", points: 21, confirm_end: true }] };
     it("the header names the game and its own target; a reached score asks Game over? instead of ending the game", () => {
       scorer([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 21, b: 19 }], { scoring_rules: t8 });
-      expect(screen.getByText(/Game 3 of 3 · Deciding game · to 21 · games 1–1/)).toBeInTheDocument();
+      expect(screen.getByText(/Game 3 of 3 · Deciding game · to 21 · Games 1–1/)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Add a point for North, now 21" })).toBeEnabled();
       const sheet = sheetTitled("Game over?");
       expect(within(sheet).getByText("21–19 · North wins game 3?")).toBeInTheDocument();

@@ -23,7 +23,7 @@ async function setup(page:Page) {
   // T7: adding teams happens on Teams, from the home's Next card; Upload a list is the default way.
   await page.getByRole("link",{name:"Add teams",exact:true}).click();
   await expect(page.getByRole("heading",{level:1,name:"Teams",exact:true})).toBeVisible();
-  await expect(page.getByRole("tab",{name:"Upload a list",exact:true})).toHaveAttribute("aria-selected","true");
+  await expect(page.getByRole("tab",{name:"Upload",exact:true})).toHaveAttribute("aria-selected","true");
   return {email,id:new URL(page.url()).pathname.split("/").at(-2)!};
 }
 /** Choosing a file reads it at once. */
@@ -34,6 +34,13 @@ const columns=(page:Page) => page.getByRole("region",{name:"Check the columns",e
 const preview=(page:Page) => page.getByRole("form",{name:"Check the teams",exact:true});
 /** The summary line is the form's first status; problem notices are statuses too. */
 const summary=(page:Page) => preview(page).getByRole("status").first();
+const reopenColumns=(page:Page) => page.locator("summary").getByText("Check the columns", { exact: true }).click();
+const otherTeams=(page:Page) => preview(page).getByText("Other teams", { exact: true }).click();
+async function expectSummary(page: Page, teams: number, players: number, problems: number) {
+  await expect(summary(page)).toContainText(`${teams - problems} of ${teams} look right`);
+  await expect(summary(page)).toContainText(`${players} ${players === 1 ? "player" : "players"}`);
+  await expect(preview(page).getByRole("region", { name: `Needs a look · ${problems}` })).toBeVisible();
+}
 const save=(page:Page) => preview(page).getByRole("button",{name:/^Save \d+ teams?$/});
 async function previewTeams(page:Page) { await columns(page).getByRole("button",{name:"Preview teams",exact:true}).click(); await expect(preview(page)).toBeVisible(); }
 const csv=(text:string) => new TextEncoder().encode(text);
@@ -47,7 +54,8 @@ test("T1b/T7: a 32-team XLSX (one team per row) previews one line each and saves
   await expect(columns(page).getByRole("radio",{name:/^One team/})).toBeChecked();
   await expect(columns(page).getByLabel("Team column",{exact:true})).toHaveValue("0");
   await previewTeams(page);
-  await expect(summary(page)).toHaveText("32 teams · 64 players · 0 problems");
+  await expectSummary(page, 32, 64, 0);
+  await otherTeams(page);
   await expect(preview(page).getByRole("listitem",{name:"Barangay 1",exact:true})).toContainText("José 1 · Ma. Niño 1");
   await expect(preview(page).getByLabel("Team or barangay name")).toHaveCount(0);
   expect((await snapshot(email,id)).teams).toHaveLength(0);
@@ -74,14 +82,17 @@ test("T7 step 13: a made-up master list, one player per row with merged team cel
   await expect(columns(page)).toContainText("Not used: No., Contact No.");
   await page.screenshot({path:"test-results/t7-upload-columns-phone.png",animations:"disabled"});
   await previewTeams(page);
-  await expect(summary(page)).toHaveText("16 teams · 32 players · 0 problems");
+  await expectSummary(page, 16, 32, 0);
+  await otherTeams(page);
   await expect(preview(page).getByRole("listitem",{name:"Brgy. Dummy 1",exact:true})).toContainText("Ana Dummy 1 · Ben Dummy 1");
   // Read as one team per row instead, every player row becomes a team and every row sits on a merged
   // team cell, so all 32 open to be checked: the preview follows the mapping.
+  await reopenColumns(page);
   await columns(page).getByRole("radio",{name:/^One team/}).check();
   await expect(preview(page)).toHaveCount(0);
   await previewTeams(page);
-  await expect(summary(page)).toHaveText("32 teams · 32 players · 32 problems");
+  await expectSummary(page, 32, 32, 32);
+  await reopenColumns(page);
   await columns(page).getByRole("radio",{name:/^One player/}).check();
   await previewTeams(page);
   await save(page).click();
@@ -104,7 +115,7 @@ test("T7 step 13: a CSV with the organizer's own headings (Barangay, Captain, Pa
   await columns(page).getByRole("checkbox",{name:"Captain (e.g. Carla Dummy 1)"}).check();
   await columns(page).getByRole("checkbox",{name:"Partner (e.g. Dan Dummy 1)"}).check();
   await previewTeams(page);
-  await expect(summary(page)).toHaveText("8 teams · 16 players · 0 problems");
+  await expectSummary(page, 8, 16, 0);
   await save(page).click();
   await expect(page.getByRole("region",{name:"Teams · 8 teams",exact:true})).toBeVisible();
   expect((await snapshot(email,id)).teams.find((t) => t.name==="Dummy Team 8")?.players).toEqual(["Carla Dummy 8","Dan Dummy 8"]);
@@ -125,7 +136,7 @@ test("T7-QA-02: unfamiliar headings (Delegation / Starter One / Starter Two): th
   await expect(columns(page).getByLabel("Team column",{exact:true})).toHaveValue("0");
   await expect(columns(page).getByRole("checkbox",{name:"Starter One (e.g. Dummy A1)"})).toBeChecked();
   await previewTeams(page);
-  await expect(summary(page)).toHaveText("2 teams · 4 players · 0 problems");
+  await expectSummary(page, 2, 4, 0);
   await expect(preview(page).getByRole("listitem",{name:"Delegation",exact:true})).toHaveCount(0);
   await save(page).click();
   await expect(page.getByRole("region",{name:"Teams · 2 teams",exact:true})).toBeVisible();
@@ -137,12 +148,14 @@ for(const format of ["docx","pdf"] as const) test(`T1b: ${format} table retains 
   await upload(page,`names.${format}`,format==="docx" ? wordFixture() : await pdfFixture());
   await previewTeams(page);
   if(format==="docx") {
-    await expect(summary(page)).toHaveText("2 teams · 4 players · 0 problems");
+    await expectSummary(page, 2, 4, 0);
+    await otherTeams(page);
     await expect(preview(page).getByRole("listitem",{name:"Barangay Niño",exact:true})).toContainText("José Dela Cruz · Ana María");
   } else {
     // PDF columns come from text positions: every row opens to be compared, and Save says so until ticked.
-    await expect(summary(page)).toHaveText("2 teams · 4 players · 2 problems");
+    await expectSummary(page, 2, 4, 2);
     const first=preview(page).getByRole("listitem",{name:"Barangay Niño",exact:true});
+    await first.getByRole("button", { name: "Fix Barangay Niño" }).click();
     await expect(first.getByRole("textbox",{name:"Team or barangay name",exact:true})).toHaveValue("Barangay Niño");
     await expect(first.getByRole("textbox",{name:"Player names",exact:true})).toHaveValue("José Dela Cruz\nAna María");
     await expect(save(page)).toBeEnabled(); await save(page).click();
@@ -164,8 +177,8 @@ test("T1b: duplicates need the tick; any edit or a new file clears it",async({pa
   await upload(page,"names.csv",csv("North,Ana,Bea"));
   await expect(columns(page)).toContainText("This list has no header row");
   await previewTeams(page);
-  await expect(summary(page)).toHaveText("1 team · 2 players · 1 problem");
-  await expect(preview(page).getByText("Possible duplicate team or player name. Check this team.")).toBeVisible();
+  await expectSummary(page, 1, 2, 1);
+  await expect(preview(page).getByText(/This team name appears more than once/)).toBeVisible();
   await save(page).click();
   await expect(preview(page).getByText("Review the possible duplicates before saving.")).toBeVisible();
   const duplicates=preview(page).getByRole("checkbox",{name:"I reviewed the possible duplicates and want to keep them.",exact:true});
@@ -182,7 +195,7 @@ test("T1b: missing names and the 64-team limit are said on Save; unreadable and 
   const {email,id}=await setup(page);
   await upload(page,"bad.csv",csv("Team,Player 1,Player 2\n,Ana,Bea\nGood,,Cai"));
   await previewTeams(page);
-  await expect(summary(page)).toHaveText("2 teams · 3 players · 2 problems");
+  await expectSummary(page, 2, 3, 2);
   await expect(save(page)).toBeEnabled(); await save(page).click();
   await expect(preview(page).getByText("Fix the open rows before saving. Nothing has been saved yet.")).toBeVisible();
   await expect(preview(page).getByRole("textbox",{name:"Team or barangay name",exact:true}).first()).toBeFocused();
@@ -214,7 +227,7 @@ test("T1b: server rejects stale previews and uploads after draw confirmation; th
   await expect(page.getByText("This draft changed on another screen. Reload before editing again.",{exact:true})).toBeVisible();
   expect((await snapshot(email,id)).teams).toHaveLength(0);
   await page.getByRole("button",{name:"Reload draft",exact:true}).click();
-  await expect(page.getByRole("link",{name:"Changed",exact:true})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Overview",exact:true})).toHaveAttribute("href", `/admin/tournaments/${id}`);
   await expect(page.getByText("This draft changed on another screen. Reload before editing again.",{exact:true})).toHaveCount(0);
   await upload(page,"names.csv",csv(data)); await previewTeams(page);
   const entries=JSON.stringify(["A","B","C","D"].map((name) => ({name,players:[`Player ${name}`]})));

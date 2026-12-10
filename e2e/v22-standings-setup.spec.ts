@@ -67,7 +67,7 @@ async function event(page: Page, byGames: boolean) {
 }
 
 for (const byGames of [false, true]) {
-  test(`v22-7 Standings fits pools of four and five (G± ${byGames ? "on" : "off"})`, async ({ page }) => {
+  test(`v22-7 Standings fits pools of four and five (G± ${byGames ? "on" : "off"})`, { tag: "@fit" }, async ({ page }) => {
     test.setTimeout(240_000);
     const { base } = await event(page, byGames);
     const name = byGames ? "by-games" : "by-points";
@@ -94,7 +94,7 @@ for (const byGames of [false, true]) {
   });
 }
 
-test("v22-7 Setup and the knockout Rules, Seeds, Review, and round draw fit", async ({ page }) => {
+test("v22-7 Setup and the knockout Rules, Seeds, Review, and round draw fit", { tag: "@fit" }, async ({ page }) => {
   test.setTimeout(480_000);
   const { base, advancement, confirm, play } = await event(page, true);
   const problems = await checkMatrix(page, BATCH, "setup", `${base}/setup`, async (locale) => {

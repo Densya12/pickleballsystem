@@ -21,13 +21,13 @@ async function setup(page: Page, count: number) {
   // T7: the home's Next card leads to Teams, then back to the home for the draw.
   await page.getByRole("link",{name:"Add teams",exact:true}).click();
   await expect(page.getByRole("heading",{level:1,name:"Teams",exact:true})).toBeVisible();
-  await page.getByRole("tab",{name:"Paste a list",exact:true}).click();
+  await page.getByRole("tab",{name:"Paste",exact:true}).click();
   await page.getByRole("textbox",{name:"Roster text",exact:true}).fill(rosterText(count));
   await page.getByRole("button",{name:"Preview roster",exact:true}).click();
   await page.getByRole("button",{name:`Save ${count} teams`,exact:true}).click();
   await expect(page.getByRole("region",{name:`Teams · ${count} teams`,exact:true})).toBeVisible();
   const id = new URL(page.url()).pathname.split("/").at(-2)!;
-  await page.getByRole("link",{name,exact:true}).click();
+  await page.getByRole("link",{name:"Overview",exact:true}).click();
   await expect(page.getByText(`${count} teams ready.`,{exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Preview the draw",exact:true}).click();
   await expect(page.getByRole("heading",{level:1,name:"Pool draw",exact:true})).toBeVisible();

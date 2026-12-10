@@ -3,10 +3,18 @@ import {notFound} from 'next/navigation';
 import {requireUser} from '@/lib/auth/dal';
 import {createClient} from '@/lib/supabase/server';
 import type {DeskState} from '@/lib/tournament/desk';
-import {DeskSkeleton} from '../../admin/tournaments/_desk/DeskSkeleton';
+import {PageShell, Skeleton, SkeletonLine, SkeletonRegion} from '@/components/ui';
 import {ScorerScreen} from '../../admin/tournaments/_desk/ScorerScreen';
 type Props={params:Promise<{id:string}>;searchParams:Promise<{court?:string}>};
-export default function Page(props:Props){return <Suspense fallback={<DeskSkeleton/>}><Content {...props}/></Suspense>;}
+export default function Page(props:Props){return <Suspense fallback={
+  <PageShell titleSkeleton={148} subtitle={<SkeletonLine width="70%" />}
+    top={<><SkeletonLine width={96} /><SkeletonLine width={72} /></>}>
+    <SkeletonRegion className="flex flex-col gap-3 sm:landscape:flex-row">
+      <Skeleton className="min-h-[clamp(11rem,32dvh,19rem)] min-w-0 flex-1 rounded-sheet" />
+      <Skeleton className="min-h-[clamp(11rem,32dvh,19rem)] min-w-0 flex-1 rounded-sheet" />
+    </SkeletonRegion>
+  </PageShell>
+ }><Content {...props}/></Suspense>;}
 async function Content({params,searchParams}:Props){
  const [{id},{court}]=await Promise.all([params,searchParams]);const user=await requireUser(`/tournaments/${id}`);
  if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))notFound();

@@ -17,20 +17,20 @@ const splitPlayers = (s: string) => s.split(/\r?\n/).map((p) => p.trim());
 type Way = "upload" | "paste" | "one";
 
 /**
- * T7 step 13 (D46): the draft's Teams. The saved list first, then Add teams:
- * Upload a list (the main way), Paste a list, or Add one team. The editor is
+ * D46/D48: the draft has Upload, Paste and Add one team. With an empty roster,
+ * the import comes first. The editor is
  * re-mounted on every saved revision, so the "saved" toast lives one level up.
  */
-export function TeamsScreen({ tournamentId, revision, teams }: { tournamentId: string; revision: number; teams: RosterTeam[] }) {
+export function TeamsScreen({ tournamentId, revision, teams, expectedPlayers }: { tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null }) {
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   return <>
-    <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(text) => setToast({ text, key: Date.now() })} />
+    <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} onSaved={(text) => setToast({ text, key: Date.now() })} />
     {/* A new preview can open while the toast is still up: keep it clear of the sticky "Save N teams" footer. */}
     <SavedToast message={toast?.text ?? ""} showKey={toast?.key ?? null} aboveFooter />
   </>;
 }
 
-function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId: string; revision: number; teams: RosterTeam[]; onSaved: (text: string) => void }) {
+function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers }: { tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; onSaved: (text: string) => void }) {
   const { tournament: t, tournamentTeams: m } = useT();
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
@@ -51,9 +51,7 @@ function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId
     });
   }
 
-  return <div className="flex flex-col gap-8">
-    {error && <Notice kind="error">{error}</Notice>}
-    {error === t.stale && <Button variant="outline" onClick={() => router.refresh()}>{t.reload}</Button>}
+  const roster = (
     <Section id="roster" label={`${t.roster} · ${t.count(teams.length)}`}>
       <p className="mb-3 text-footnote text-muted">{t.rosterHint}</p>
       {!teams.length ? <p className="text-muted">{t.rosterEmpty}</p> : (
@@ -82,16 +80,23 @@ function RosterEditor({ tournamentId, revision, teams, onSaved }: { tournamentId
         </ul>
       )}
     </Section>
+  );
+
+  return <div className="flex flex-col gap-8">
+    {error && <Notice kind="error">{error}</Notice>}
+    {error === t.stale && <Button variant="outline" onClick={() => router.refresh()}>{t.reload}</Button>}
+    {teams.length > 0 && roster}
 
     {full ? <Notice kind="info">{t.limit}</Notice> : (
       <Section id="add-teams" label={m.addTitle}>
-        <SegmentedTabs label={m.addTitle} value={way} onValueChange={setWay} className="mb-4"
+        <SegmentedTabs label={m.addTitle} value={way} onValueChange={setWay} className="mb-4 w-full [&>button]:basis-auto"
           options={(["upload", "paste", "one"] as const).map(value => ({ value, label: m.ways[value] }))} />
-        {way === "upload" && <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(n) => onSaved(m.savedTeams(n))} />}
+        {way === "upload" && <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} onSaved={(n) => onSaved(m.savedTeams(n))} />}
         {way === "paste" && <PastePanel tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(n) => onSaved(m.savedTeams(n))} />}
         {way === "one" && <div className="rounded-group bg-surface p-4"><TeamForm tournamentId={tournamentId} revision={revision} teams={teams} onSaved={() => onSaved(m.teamSaved)} /></div>}
       </Section>
     )}
+    {teams.length === 0 && roster}
   </div>;
 }
 

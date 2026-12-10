@@ -910,7 +910,7 @@ courts at 360, 390, 430 and 1440 px, at 100% and 200% text, in English and Tagli
 both themes. A long team name in a waiting reason previously widened the court grid
 and moved touch targets. The test includes a guaranteed waiting team with a long
 unbroken name and checks overflow before opening the picker.
-Run it with `npm run test:e2e -- e2e/v22-courts.spec.ts` against local Supabase.
+Run it with `npm run test:fit -- e2e/v22-courts.spec.ts` against local Supabase.
 Screenshots go to `test-results/v22/v22-6/`.
 
 Local verification passed lint, typecheck, the production build and 986 unit tests in 93 files. The focused
@@ -945,7 +945,7 @@ court count use their existing Save buttons. The named Games list, Game over?
 and Copy event scoring are available in the existing forms. The archive action
 has its own row and footnote. This batch has no migration.
 
-Run the local fit checks with `npm run test:e2e -- e2e/v22-standings-setup.spec.ts`.
+Run the local fit checks with `npm run test:fit -- e2e/v22-standings-setup.spec.ts`.
 The matrix covers 360, 390, 430 and 1440 px at 100% and 200% text, in English and
 Taglish and both themes, with pools of four and five and G± on and off. Screenshots
 go to `test-results/v22/v22-7/`.
@@ -955,6 +955,30 @@ unit tests across 93 files. Full Playwright passed 153 of 153 on the first attem
 in 11.6 minutes, including the fit matrix and archived Standings regression.
 The fit matrix saves 352 screenshots. Its cases run in sequence after concurrent
 matrix requests hit the local PostgreSQL statement timeout (57014).
+
+## v22-8 Scorer and Teams (D48)
+
+Scorers see their court, pool or knockout round, current game and game tally. A named game
+shows its target, and the leading score pad uses lime. Game over, Start game and Send final
+result use the shared sheet. Undo, Fix score, the outbox and the count of unsent points still
+use the same scoring operations.
+
+Teams keeps Upload, Paste and Add one team. The upload shows the file name, size and source
+row count, with a collapsed column mapping once the preview is ready. The preview puts rows
+needing a look before the other teams, and Fix opens that row's existing editor. Save stays
+in the glass footer. The advisory review counts teams and players, compares team sizes with
+the event's configured total or the list's most common size, and calls out names that repeat
+across teams even when their accents differ. It preserves the original spelling.
+When team sizes are equally common, the review uses the larger of the tied sizes.
+
+The event total can use the sum of the existing composition counts. Category-by-category
+matching stays in T8 batch 5. Suggestions do not add any save gates. Existing roster
+limits, required fields, extraction review and duplicate acknowledgement still apply and
+the server repeats them before the same import RPC. This batch has no migration.
+
+The screen 09–10 fit tests are in `e2e/v22-scorer-teams.spec.ts`. They use a 32-team dummy
+file with two advisory rows and a scorer on a named deciding game, both saved and with three
+unsent points. Screenshots go to `test-results/v22/v22-8/`.
 
 ## Open questions (asked to the organizers)
 

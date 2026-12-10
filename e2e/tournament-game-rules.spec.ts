@@ -128,11 +128,12 @@ test("Scorer phone: games 1–4 end by themselves; game 5 asks Game over?, Keep 
   // Game 1 on the phone: it ends by itself at 11 (no question).
   await page.goto(`/tournaments/${id}?court=1`);
   await page.getByRole("button", { name: "Start match", exact: true }).click();
-  await expect(page.getByText(/Game 1 of 5 · Open Doubles · games 0–0/)).toBeVisible();
+  await expect(page.getByText(/Game 1 of 5 · Open Doubles · to 11 · Games 0–0/)).toBeVisible();
   for (let n = 0; n < 11; n++) { await plus(page, m.name_a, n).click(); await expect(plus(page, m.name_a, n + 1)).toBeVisible(); }
   await expect(page.getByText(`Game 1 to ${m.name_a}, 11–0`)).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Game over?" })).toHaveCount(0);
   await page.getByRole("button", { name: "Start game 2", exact: true }).click();
+  await page.getByRole("dialog", { name: "Start game 2" }).getByRole("button", { name: "Start game 2", exact: true }).click();
   await expect(plus(page, m.name_a, 0)).toBeVisible();
 
   // The phone can show game 2 optimistically. Wait for its write before a second client scores.
@@ -141,7 +142,7 @@ test("Scorer phone: games 1–4 end by themselves; game 5 asks Game over?, Keep 
   // Games 2–4 and game 5 up to 20–19 through the RPC (fast), then the phone again.
   await scoreMany(email, id, m.id, [...points("b", 11), ["next"], ...points("a", 11), ["next"], ...points("b", 11), ["next"], ...points("a", 20), ...points("b", 19)]);
   await page.reload();
-  await expect(page.getByText(/Game 5 of 5 · Deciding game · to 21 · games 2–2/)).toBeVisible();
+  await expect(page.getByText(/Game 5 of 5 · Deciding game · to 21 · Games 2–2/)).toBeVisible();
   await expect(page.getByText("This game ends when you confirm it.")).toBeVisible();
 
   // 21–19: the sheet asks; Keep playing; 21–20 doesn't ask; 22–20 asks again.

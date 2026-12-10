@@ -393,3 +393,12 @@ export function CalendarIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function FileIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z" />
+      <path d="M13 3v6h6" />
+    </Icon>
+  );
+}

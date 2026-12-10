@@ -110,6 +110,8 @@ const en = {
 
   // Scorer screen
   myTournaments: "My tournaments",
+  myCourts: "My courts",
+  gamesTally: (a: number, b: number) => `Games ${a}–${b}`,
   courtsLine: (courts: number[]) => (courts.length === 1 ? `Court ${courts[0]}` : `Courts ${courts.slice(0, -1).join(", ")} and ${courts.at(-1)}`),
   courtPicker: "Court",
   addPoint: (name: string, now: number) => `Add a point for ${name}, now ${now}`,
@@ -119,6 +121,7 @@ const en = {
   changesNotSent: (n: number) => (n === 1 ? "1 change not sent yet" : `${n} changes not sent yet`),
   sendingFirst: "Sending points first…",
   undo: "Undo last point",
+  undoShort: "Undo",
   fixScore: "Fix score",
   doneFixing: "Done fixing",
   minusPoint: (name: string) => `Remove a point from ${name}`,
@@ -250,6 +253,8 @@ const fil: typeof en = {
   noPool: "Walang pool",
 
   myTournaments: "Mga tournament ko",
+  myCourts: "Mga court ko",
+  gamesTally: (a, b) => `Games ${a}–${b}`,
   courtsLine: (courts) => (courts.length === 1 ? `Court ${courts[0]}` : `Mga court ${courts.slice(0, -1).join(", ")} at ${courts.at(-1)}`),
   courtPicker: "Court",
   addPoint: (name, now) => `Dagdag puntos sa ${name}, ngayon ${now}`,
@@ -258,6 +263,7 @@ const fil: typeof en = {
   changesNotSent: (n) => `${n} pagbabago na hindi pa na-send`,
   sendingFirst: "Sine-send muna ang puntos…",
   undo: "I-undo ang huling puntos",
+  undoShort: "I-undo",
   fixScore: "Itama ang score",
   doneFixing: "Tapos na",
   minusPoint: (name) => `Bawasan ng isang puntos ang ${name}`,

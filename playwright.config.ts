@@ -1,16 +1,18 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3000);
+const fit = process.env.PILABALL_FIT === "1";
 const baseURL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
+  grep: fit ? /@fit\b/ : undefined,
+  grepInvert: fit ? undefined : /@fit\b/,
   fullyParallel: true,
-  // More parallel phones trip the local Realtime rate limit
-  // (MessagePerSecondRateLimitReached), which delays the live updates the tests time.
-  workers: 3,
+  // Keep local Realtime traffic and concurrent layout work within the stack's capacity.
+  workers: 2,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL,

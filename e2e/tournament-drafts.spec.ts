@@ -27,16 +27,16 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await expect(page.getByLabel("Court count Optional", { exact: true }).filter({ visible: true })).toHaveValue("");
   await page.goto(home);
   await page.getByRole("link", { name: "Add teams", exact: true }).click();
-  await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Overview", exact: true })).toBeVisible();
   await expect(page.getByText("No teams yet. You can save a draft before the list is complete.")).toBeVisible();
 
   // T7 step 13: Upload a list is the default way; Paste and Add one team are one tap away.
   const ways = page.getByRole("tablist", { name: "Add teams", exact: true });
-  await expect(ways.getByRole("tab", { name: "Upload a list", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(ways.getByRole("tab", { name: "Upload", exact: true })).toHaveAttribute("aria-selected", "true");
   const paste = page.getByLabel("Roster text", { exact: true });
   const preview = page.getByRole("form", { name: "Check the teams", exact: true });
   const pasteList = async (text: string) => {
-    await ways.getByRole("tab", { name: "Paste a list", exact: true }).click();
+    await ways.getByRole("tab", { name: "Paste", exact: true }).click();
     await paste.fill(text);
     await page.getByRole("button", { name: "Preview roster", exact: true }).click();
     await expect(preview).toBeVisible();
@@ -100,7 +100,7 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await expect(roster).toBeVisible();
 
   // Add one team (pattern C): nothing is said before Save.
-  await ways.getByRole("tab", { name: "Add one team", exact: true }).click();
+  await ways.getByRole("tab", { name: "Add team", exact: true }).click();
   const one = page.getByRole("form", { name: "Add one team", exact: true });
   await expect(one.getByText("Enter a name of 1–120 characters.")).toHaveCount(0);
   await one.getByRole("button", { name: "Save team", exact: true }).click();

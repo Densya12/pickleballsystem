@@ -5,7 +5,7 @@ import { checkMatrix, PHONE_WIDTHS, shotPath, setDevice, THEMES } from "./suppor
 import { signInFrom, uniqueEmail } from "./support/organizer";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
 
-test("v22-5 Overview fits with a long name, and the five tabs meet contrast over the hero", async ({ page }) => {
+test("v22-5 Overview fits with a long name, and the five tabs meet contrast over the hero", { tag: "@fit" }, async ({ page }) => {
   test.setTimeout(180_000);
   const email = uniqueEmail("overview");
   makePlatformAdmin(email);

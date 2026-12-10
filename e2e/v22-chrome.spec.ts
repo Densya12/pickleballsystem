@@ -6,7 +6,7 @@ import { dictionaries } from "../src/lib/i18n/dictionary";
 const BATCH = process.env.V22_SCREENSHOT_BATCH ?? "v22-2";
 test.describe.configure({ timeout: 8 * 60_000 });
 
-test("chrome reference fits every phone, language, theme and text size", async ({ page }) => {
+test("chrome reference fits every phone, language, theme and text size", { tag: "@fit" }, async ({ page }) => {
   expect(await checkMatrix(page, BATCH, "chrome", "/design-system")).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
   await setDevice(page, "en", "light"); await page.goto("/design-system"); await settled(page);
@@ -16,7 +16,7 @@ test("chrome reference fits every phone, language, theme and text size", async (
   await expect(back).toHaveClass(/glass/);
 });
 
-test("medium and large sheets fit at 200% text; Close stays visible while the body scrolls", async ({ page }) => {
+test("medium and large sheets fit at 200% text; Close stays visible while the body scrolls", { tag: "@fit" }, async ({ page }) => {
   const problems: string[] = [];
   for (const viewport of PHONE_WIDTHS) for (const lang of LANGS) for (const theme of THEMES) for (const text of TEXT_SIZES) {
     const t = dictionaries[lang];
