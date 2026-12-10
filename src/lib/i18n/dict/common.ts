@@ -1,11 +1,8 @@
 /** Shared words, status names (one per state, D19), levels and choices. */
 
-import { APP_NAME } from "@/lib/brand";
-
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const en = {
-  appName: APP_NAME,
   appDescription: "Queue, rotation and payments for pickleball open play.",
   loading: "Loading…",
   back: "Back",
@@ -33,11 +30,9 @@ const en = {
   games: (n: number) => plural(n, "game", "games"),
   minutes: (n: number) => `${n} min`,
   feedback: "Send feedback",
-  feedbackLong: "Something wrong or a suggestion? Tell us",
 };
 
 const fil: typeof en = {
-  appName: APP_NAME,
   appDescription: "Pila, rotation at bayad para sa pickleball open play.",
   loading: "Sandali lang…",
   back: "Bumalik",
@@ -63,7 +58,6 @@ const fil: typeof en = {
   games: (n: number) => plural(n, "laro", "laro"),
   minutes: (n: number) => `${n} min`,
   feedback: "Magpadala ng puna",
-  feedbackLong: "May puna o problema? Sabihin sa amin",
 };
 
 /** Bottom tab bars (D19). */

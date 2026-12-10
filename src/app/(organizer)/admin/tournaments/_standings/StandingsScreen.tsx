@@ -82,7 +82,7 @@ export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial
         )}
 
         {!archived && text && (action || stage.step === "results") && (
-          <section className="flex min-w-0 flex-col gap-3 rounded-[26px] bg-hero p-5 text-on-hero [overflow-wrap:anywhere]"
+          <section className="flex min-w-0 flex-col gap-3 rounded-hero bg-hero p-5 text-on-hero [overflow-wrap:anywhere]"
             data-stage={draw?.mode === "ready" ? "draw_round" : next.kind}>
             {stage.step === "results" && <p className="text-footnote font-semibold text-on-dark-muted">{f.chip.results}</p>}
             <h2 className="text-title2">{text}</h2>

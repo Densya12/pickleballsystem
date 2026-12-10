@@ -101,11 +101,6 @@ export function pageThemeScript(theme: Theme, force: boolean): string {
   return `(function(){var r=document.documentElement,c;r.setAttribute(${JSON.stringify(PAGE_THEME_ATTR)},${t});${force ? `r.setAttribute(${JSON.stringify(PAGE_THEME_FORCE_ATTR)},"")` : `r.removeAttribute(${JSON.stringify(PAGE_THEME_FORCE_ATTR)})`};try{c=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}if(${force}||(c!=="light"&&c!=="dark"&&c!=="system"))r.setAttribute("data-theme",${t})})()`;
 }
 
-/** What the page shows now (data-theme set by the inline script or applyTheme). */
-export function readAppliedTheme(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-}
-
 /**
  * Sets data-theme and the browser bar color (the page's own theme first, UD-9). With System, each theme-color
  * meta keeps its own media query's color; with an explicit choice both get

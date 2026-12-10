@@ -89,7 +89,6 @@ const en = {
   previewFix: "Preview the change",
   cancelDone: "Call cancelled.",
   notFound: "This match isn’t in this event.",
-  adminOnly: "Only the desk can fix a result.",
 
   // Arrivals
   search: "Search team or player",
@@ -106,7 +105,6 @@ const en = {
   markedHere: (name: string) => `${name} marked here`,
   markedNotHere: (name: string) => `${name} marked not here`,
   noMatch: "No teams match.",
-  noPool: "No pool",
 
   // Scorer screen
   myTournaments: "My tournaments",
@@ -234,7 +232,6 @@ const fil: typeof en = {
   previewFix: "I-preview ang pagbabago",
   cancelDone: "Nakansela ang tawag.",
   notFound: "Wala ang match na ito sa event.",
-  adminOnly: "Desk lang ang puwedeng magtama ng result.",
 
   search: "Hanapin ang team o player",
   arrivalFootnote: "I-tap ang bilog kapag nag-check in ang team sa desk. I-tap ulit para i-undo.",
@@ -250,7 +247,6 @@ const fil: typeof en = {
   markedHere: (name) => `Nandito na ang ${name}`,
   markedNotHere: (name) => `Wala pa ang ${name}`,
   noMatch: "Walang team na tugma.",
-  noPool: "Walang pool",
 
   myTournaments: "Mga tournament ko",
   myCourts: "Mga court ko",

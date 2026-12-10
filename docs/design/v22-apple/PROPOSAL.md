@@ -1,11 +1,11 @@
 # v22 · Apple feel: build proposal (Batch C, draft D48)
 
-Status: **approved direction (D48); v22-1 merged, v22-2 merged, v22-3 implemented for review.**
-The audit below records the proposal baseline: branch `phase-v22` from `main` at `9eff353`
-(T8 Batches 1–3 merged). Build notes in §9 record what has landed since that audit.
+Status: **Built (v22-1 to v22-10, Dec 2026); D48.** The audit below records the proposal baseline:
+branch `phase-v22` from `main` at `9eff353` (T8 Batches 1–3 merged). Build notes in §9 record the
+first batches; §10 "As built" lists every deviation from this proposal approved during review.
 
 Source of truth for the look: [`README.md`](README.md) and [`img/`](img/) (v22, approved 2026-12-05).
-It replaces `docs/design/tournament-polish/` (not adopted; the README lists the findings that were kept).
+It replaced the tournament-polish proposal (not adopted; the README lists the findings that were kept; its folder was deleted in v22-10).
 
 This proposal is draft **D48 "v22 UI (Apple feel)"**. It amends:
 
@@ -431,7 +431,7 @@ Migrations move from `docs/design/v22-apple/sql/` to `supabase/migrations/` unch
 | **v22-7 Event: Standings and Setup** | Screens 07, 08 | — |
 | **v22-8 Scorer and Teams** | Screens 09 (file field, smarter checks, bottom toolbar), 10 | — |
 | **v22-9 Board and TV** | Screen 11, Back to event bar, board display, the manual TV (§6) | **Migration 2** + pgTAP 50 |
-| **v22-10 Clean-up** | Delete `docs/design/tournament-polish/` (README says it can go). `docs/design/v22-apple/` becomes the look's source of truth. D48 into SPEC. Final CLAUDE.md pass | — |
+| **v22-10 Clean-up** | Delete `docs/design/tournament-polish/` (README says it can go). `docs/design/v22-apple/` becomes the look's source of truth. D48 into SPEC. Final CLAUDE.md pass. Dead code removed; `/design-system` shows every component (§10) | — |
 
 ### 9.1 AGENTS.md (first commit of v22-1)
 
@@ -632,6 +632,65 @@ Local verification used Supabase and mobile Chromium with dummy accounts.
 - The v22 smoke passed 53/53. The T8 smoke passed 33/33 with and without the board-display
   draft. Each ran inside `begin … rollback`. The archive migration stayed applied locally
   and the board-display setter was absent after rollback.
+
+## 10. As built (v22-1 to v22-10)
+
+v22 shipped in ten batches: PR #48 (v22-1) to PR #57 (v22-9), then v22-10 (clean-up). Both
+migrations are in `supabase/migrations/`: `20261215120000_tournament_archive.sql` (v22-4, pushed)
+and `20261215120100_tournament_board_display.sql` (v22-9). Where the build differs from the
+sections above, this list wins. Kenji approved each item in review.
+
+**Foundations and chrome**
+
+- Glass is .78 opaque in light and .86 in dark, not the spec's .66 (UD-5). It falls back to
+  opaque without `backdrop-filter`, with reduced transparency and with more contrast. Text on glass
+  is ink or secondary.
+- Every button label may wrap, the main button included; nothing is cut or leaves the screen.
+- Caption (tab bar labels) is capped at 15 px at large text, and so are the tab bars.
+- Standings tables use Subhead 15 and may scroll sideways at large text.
+- The h1–h4 base rule in `globals.css` was kept.
+- No tab bar shrink on scroll (UD-14).
+- Each destination has one icon everywhere (event bar, sidebar, Overview), from `EventIcon`.
+  Overview's stats have word captions (PR #52).
+
+**Home and lists**
+
+- The Home tiles stack in one column at large text.
+- Tournaments: swipe opens the same action as the ⋯ menu (UD-16, `SwipeRow`).
+
+**Event screens**
+
+- Free courts without a ready suggestion show a neutral "Choose match" capsule, and the court
+  menu offers "Choose another match" (PR #53).
+- Setup has no "Changes save automatically" line and no generic Save footnote (PR #54).
+- A scorer with exactly one court lands on it (`?court=N`).
+- Teams offers **Upload · Paste · Add team** (Taglish: Upload · I-paste · Magdagdag). Upload
+  checks are advisory: team count, players per team, a player in two teams, and the composition
+  ("30 of 32 look right"; only problems are listed) (PR #56).
+- Offline walk-in (option A): a walk-in added offline stays on the form with its message. It is
+  not queued in the outbox (PR #56).
+
+**Public board and TV**
+
+- Screen 11 is titled "Public board", with "‹ Overview".
+- The TV has one controls row in the footer: the view buttons, a "‹ Pools · 1/2 ›" pager,
+  Fullscreen and Open phone board. An admin's "Back to event" sits at the top right.
+- Court grids: 1 court fills a 1×1 grid and 2 courts a 2×1 grid. Larger events use the grids in §6.
+- Team names on court cards (TV and phone board) hide the words every team shares at the start,
+  e.g. "Barangay" ("Barangay San Nicolas" → "San Nicolas"; `public-board/names.ts`). Full names
+  stay in Standings, the bracket and the accessible names. A name may take 2 lines and shrinks one
+  step before an ellipsis.
+- A called ("Starting soon") court shows one "vs" between the two names.
+
+**v22-10 clean-up**
+
+- Deleted the untracked `docs/design/tournament-polish/` and `docs/qa/tournament-ui-polish/`.
+- Removed dead tokens, icons, helpers and i18n keys, and Space Grotesk weight 500 (the wordmark
+  uses 600 only). The list is in the v22-10 report.
+- `/design-system` shows every shared component as built: the type roles and display sizes (Caption in
+  the tab bars), chrome, the event and session tab bars, `EventIcon`, toolbar circles,
+  `SwipeRow`, `SyncChip`, `FormFooter` with `SaveButton`, `SavedToast`, `CopyButton`,
+  `PhoneInput` and `FileField`.
 
 ---
 

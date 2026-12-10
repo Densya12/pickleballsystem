@@ -52,18 +52,6 @@ export function PauseIcon(props: IconProps) {
   );
 }
 
-export function BallIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="8.5" />
-      <circle cx="12" cy="8" r="0.9" fill="currentColor" stroke="none" />
-      <circle cx="8.5" cy="13" r="0.9" fill="currentColor" stroke="none" />
-      <circle cx="15.5" cy="13" r="0.9" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none" />
-    </Icon>
-  );
-}
-
 export function AlertIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -140,14 +128,6 @@ export function ChevronDownUpIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="m8 9 4-4 4 4m-8 6 4 4 4-4" />
-    </Icon>
-  );
-}
-
-export function StopIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="6.5" y="6.5" width="11" height="11" rx="2" />
     </Icon>
   );
 }

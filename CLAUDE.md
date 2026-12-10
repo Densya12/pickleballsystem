@@ -63,10 +63,13 @@ Kenji wants to learn how each change works. End every phase report with a sectio
 
 ## UI rules (v22 "Apple feel", D48)
 
-Source of truth for the look: **`docs/design/v22-apple/`** (README + img; build plan in its
-PROPOSAL.md). Its rules win over older design folders. The colours are still v5's (Ink & Lime,
-`docs/design/v5/`). v22 is built in batches: v22-1 (foundations), v22-2 (shared chrome), v22-3 (Home and Settings), v22-4 (Tournaments list), v22-5 (Overview and event shell), v22-6 (Courts and Arrivals), v22-7 (Standings and Setup), v22-8 (Scorer and Teams) and v22-9 (Public board and TV) are in. Screen layouts
-and navigation destinations change only in their later batches; shared chrome does not change them.
+Source of truth for the look: **`docs/design/v22-apple/`** (README + img; PROPOSAL.md has the build
+plan and an "As built" section with every deviation approved in review). Its rules win over older
+design folders. The colours are still v5's (Ink & Lime, `docs/design/v5/`). v22 is built, in ten
+batches: v22-1 (foundations), v22-2 (shared chrome), v22-3 (Home and Settings), v22-4 (Tournaments
+list), v22-5 (Overview and event shell), v22-6 (Courts and Arrivals), v22-7 (Standings and Setup),
+v22-8 (Scorer and Teams), v22-9 (Public board and TV) and v22-10 (clean-up). `/design-system`
+(`src/app/design-system/`) shows every shared component as built; new screens reuse them.
 
 - **Type:** one scale, as role tokens in `src/app/globals.css` (iOS Dynamic Type sizes, in rem):
   - `text-large-title` 34 for page titles (PageShell only; a few full-bleed screens are listed in
@@ -97,27 +100,33 @@ and navigation destinations change only in their later batches; shared chrome do
 - **Status:** one word per state, everywhere, never colour alone. Open play keeps its chips
   (`StatusChip`): **Unpaid, Resting, Not ready, To check, Paid, Received** (Taglish: Bayad muna,
   Pahinga, Hindi pa handa, I-check, Bayad na, Natanggap). Lists and court cards use a dot and a word
-  (`StatusChip look="dot"`): **Live, Ready, Finished, Free, Playing, Called**.
+  (`StatusChip look="dot"`): **Live, Ready, Finished, Free, Playing, Called**. The desk and scorer
+  say whether actions reached the server in words (`SyncChip`: Saved, Sending…, Offline · 2
+  waiting, 1 not sent).
 - **Switches** are 51×31 (`Toggle`), live colour when on. **Segmented controls** are capsules: a
   radio group for settings (`RadioGroup look="segmented"`); a `tablist` for views and filters
   (`SegmentedTabs`).
-- **Navigation:** sub-pages use the `BackLink` naming the destination, e.g. **"‹ Home"**. Today's
-  floating tab bars stay in live sessions (**Courts · Queue · [+] · Payments · More**, More is a
-  sheet). Home opens Members from its tile and Settings from the avatar. Members and Settings
-  have a Back pill to Home.
-  The nav bar is 52 px with a glass back pill and actions as glass circles in the top corners.
-  The selected tab is ink on the `selected` fill with `aria-current="page"`.
-  Drawn tournaments use **Overview · Courts · Arrivals · Standings · Setup**. Keep the
-  open-play session centre action (UD-15).
-- **Glass**: the `glass` utility only on floating chrome (tab bars, back pill, toolbar
-  circles, bottom toolbar), never on data, forms or cards. It falls back to opaque without
-  `backdrop-filter` and with reduced transparency or more contrast. On glass, text is ink or
-  secondary, never muted, and no `text-tint` links.
+- **Navigation:** sub-pages use the `BackLink` naming the destination, e.g. **"‹ Home"**. Home
+  has no tab bar on phones (UD-1): its tiles open New session, Members and (admins and scorers)
+  Tournaments, and the avatar opens Settings. Members and Settings have a Back pill to Home.
+  Live sessions keep their floating tab bar (`SessionTabBar`: **Courts · Queue · [+] · Payments ·
+  More**, More is a sheet; the centre + is Add players, UD-15). Drawn tournaments use one floating
+  event tab bar (`DeskTabBar`): **Overview · Courts · Arrivals · Standings · Setup**, each
+  destination with one icon everywhere (`EventIcon`). The nav bar (`TopBar`, via `PageShell top`)
+  is 52 px with a glass back pill and actions as glass circles in the top corners, never in the
+  tab bar. The selected tab is ink on the `selected` fill with `aria-current="page"`.
+- **Glass**: the `glass` utility (.78 opaque in light, .86 in dark) only on floating chrome (tab
+  bars, back pill, toolbar circles, bottom toolbar), never on data, forms or cards. It falls back
+  to opaque without `backdrop-filter` and with reduced transparency or more contrast. On glass,
+  text is ink or secondary, never muted, and no `text-tint` links.
 - **Sheets:** `BottomSheet` (native dialog, focus trap, Escape closes, the × is always there).
   Medium floats (radius 36); large is edge-to-edge on phones. Swipe down on the header is a
   shortcut for the visible ×. The body scrolls independently so × stays within reach.
-- **Swipe** is only ever a shortcut: every action has a visible button or ⋯ menu item. Tap only
-  otherwise.
+- **Swipe** is only ever a shortcut (`SwipeRow`, UD-16): every action has a visible button or ⋯
+  menu item. Tap only otherwise.
+- **Forms:** a long form ends with `FormFooter` (the glass bottom toolbar; its error sits right
+  above Save) holding `SaveButton`; `SavedToast` confirms. Phone numbers use `PhoneInput`, files
+  `FileField`.
 - Every icon is paired with words (icons are `aria-hidden`).
 - **Contrast:** text ≥4.5:1; form-field borders and other UI boundaries ≥3:1 (`border-field`).
 - **Fit:** every screen works at 360, 390 and 430 px, at 200 % text, in English and Taglish, light
@@ -132,7 +141,7 @@ and navigation destinations change only in their later batches; shared chrome do
 - Dark theme (D34): every colour comes from a token, which `[data-theme="dark"]` re-lights; no
   hard-coded hex in components. Surfaces dark on purpose (Live card, You're up, sign-in) use
   `bg-hero border-hero text-on-hero`, not `bg-primary` (light in dark mode). QR codes sit on `bg-qr`.
-  v22 adds `text-tint` (links), `border-separator` (list separators), `bg-selected` (selected tab or
+  Also `text-tint` (links), `border-separator` (list separators), `bg-selected` (selected tab or
   sidebar item) and `bg-dot-quiet`.
 - Responsive shell (**D39**): phones (< 640 px) never change. Organizer routes live in
   `src/app/(organizer)/`, whose layout renders the desktop sidebar (>= 1024 px; tab bars are

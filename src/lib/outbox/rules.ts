@@ -25,9 +25,6 @@ export const QUEUEABLE_KINDS = [
 ] as const;
 export type OutboxKind = (typeof QUEUEABLE_KINDS)[number];
 
-/** These need the server's answer right away (30-second window; closing check-in). Message: t.live.onlineOnly. */
-export const ONLINE_ONLY_KINDS = ["undo_last", "end_session"] as const;
-
 export function isQueueable(kind: string): kind is OutboxKind {
   return (QUEUEABLE_KINDS as readonly string[]).includes(kind);
 }
