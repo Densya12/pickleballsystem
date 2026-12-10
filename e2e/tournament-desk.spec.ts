@@ -59,7 +59,7 @@ test('T3: phone desk configures, checks arrival, calls; two scorer devices sync,
  // The scorer screen opens on the scorer's own court (T7 step 11).
  await Promise.all([p1.goto(`/tournaments/${id}`),p2.goto(`/tournaments/${id}`)]);
  await expect(p1.getByRole('heading',{level:1,name:'Court 1'})).toBeVisible();await expect(p2.getByRole('heading',{level:1,name:'Court 2'})).toBeVisible();
- await expect(p1.getByRole('link',{name:'My tournaments'})).toHaveAttribute('href','/tournaments');
+ await expect(p1.getByRole('link',{name:'My courts'})).toHaveAttribute('href','/tournaments');
  await Promise.all([p1.getByRole('button',{name:'Start match',exact:true}).click(),p2.getByRole('button',{name:'Start match',exact:true}).click()]);
  await expect(plus(p1,one.name_a,0)).toBeVisible();await expect(plus(p2,two.name_b,0)).toBeVisible();
  expect(await p1.getByText(two.name_a,{exact:true}).count()).toBe(0);expect(await p1.getByRole('switch').count()).toBe(0);

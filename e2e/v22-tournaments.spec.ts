@@ -188,7 +188,7 @@ test("v22-4 Overview menu archives a finished pools-only event without an unfini
   await publicPage.close();
 });
 
-test("v22-4 screen 02 fit across all tabs, languages, themes and text sizes", async ({ page }) => {
+test("v22-4 screen 02 fit across all tabs, languages, themes and text sizes", { tag: "@fit" }, async ({ page }) => {
   test.setTimeout(240_000);
   const email = await admin(page);
   const prefix = `Fit ${Date.now().toString(36)}`;

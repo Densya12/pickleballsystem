@@ -118,7 +118,7 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   await expect(topBar(page).getByRole("status")).toHaveText("Saved");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
 
-  // Home now reads pool play progress, and Teams / Draw / Board go back to the event.
+  // Home reads pool play progress. Teams goes to Setup, Draw and Board go to Overview.
   for (const team of (await desk(email, id)).teams) await op(email, id, "arrival", { team: team.id, arrived: true });
   await page.goto(home);
   await expect(nextCard(page)).toContainText("Pool play · 0 of 6 done · 0 on court");
@@ -128,7 +128,8 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
     await page.goto(home);
     await page.getByRole("link", { name: row }).filter({ visible: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(topBar(page).getByRole("link", { name: NAME })).toHaveAttribute("href", home);
+    await expect(topBar(page).getByRole("link", { name: title === "Teams" ? "Setup" : NAME }))
+      .toHaveAttribute("href", title === "Teams" ? `${home}/setup` : home);
   }
   await page.goto(`${home}/teams`);
   await expect(page.getByRole("region", { name: "Pool A" }).getByRole("listitem")).toHaveCount(4);

@@ -6,7 +6,7 @@ import { en } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import { poolLabel, type SavedDraw } from "@/lib/tournament/draw";
-import type { RosterTeam } from "@/lib/tournament/roster";
+import { rosterEventSize, type RosterTeam } from "@/lib/tournament/roster";
 import { TeamsScreen } from "../../RosterEditor";
 import { ListSkeleton } from "../../Skeleton";
 
@@ -23,14 +23,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (error) throw new Error(t.tournament.loadError);
   const event = data?.[0];
   if (!event) notFound();
+  // This existing admin-only RPC includes the optional composition. Only its total is used in v22-8.
+  const composition = event.status === "draft"
+    ? await db.rpc("admin_list_tournaments").eq("id", id).select("team_composition").maybeSingle()
+    : null;
+  if (composition?.error) throw new Error(t.tournament.loadError);
   const f = t.tournamentFlow;
+  const draft = event.status === "draft";
   const teams = event.teams as RosterTeam[];
   const draw = event.draw as SavedDraw | null;
   const byId = new Map(teams.map((team) => [team.id, team]));
   return (
-    <PageShell title={f.rows.teams} subtitle={f.teamsCount(teams.length)} top={<BackLink href={`/admin/tournaments/${id}`} label={event.name} />}>
+    <PageShell title={f.rows.teams} subtitle={draft ? t.tournamentTeams.uploadSubtitle : f.teamsCount(teams.length)} top={<BackLink href={`/admin/tournaments/${id}${draft ? "" : "/setup"}`} label={draft ? f.tabs.overview : f.tabs.setup} />}>
       {event.status === "draft" ? (
-        <TeamsScreen tournamentId={id} revision={event.revision} teams={teams} />
+        <TeamsScreen tournamentId={id} revision={event.revision} teams={teams} expectedPlayers={rosterEventSize(composition?.data?.team_composition)} />
       ) : (
         <div className="flex flex-col gap-6">
           <Notice kind="info">{f.teamsLocked}</Notice>

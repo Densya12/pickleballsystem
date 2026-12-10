@@ -36,8 +36,9 @@ describe("Upload any list (T7 step 13)", () => {
     expect(within(columns).getByText("Not used: No., Contact")).toBeInTheDocument();
     fireEvent.click(within(columns).getByRole("button", { name: "Preview teams" }));
     const preview = await screen.findByRole("form", { name: "Check the teams" });
-    expect(within(preview).getByRole("status")).toHaveTextContent("2 teams · 4 players · 0 problems");
+    expect(within(preview).getByRole("status")).toHaveTextContent("2 of 2 look right");
     // No problems: one line each, with Edit; no fields.
+    fireEvent.click(within(preview).getByText("Other teams", { exact: true }));
     expect(within(preview).getByRole("listitem", { name: "North" })).toHaveTextContent("Ana · Ben");
     expect(within(preview).queryByLabelText("Team or barangay name")).not.toBeInTheDocument();
     fireEvent.click(within(preview).getByRole("button", { name: "Save 2 teams" }));
@@ -55,8 +56,10 @@ describe("Upload any list (T7 step 13)", () => {
     expect(screen.queryByRole("form", { name: "Check the teams" })).not.toBeInTheDocument();
     fireEvent.click(within(columns).getByRole("button", { name: "Preview teams" }));
     const preview = await screen.findByRole("form", { name: "Check the teams" });
-    expect(within(preview).getByRole("status")).toHaveTextContent("4 teams · 4 players · 2 problems");
-    expect(within(preview).getAllByLabelText("Team or barangay name")).toHaveLength(2);
+    expect(within(preview).getByRole("status")).toHaveTextContent("2 of 4 look right");
+    expect(within(preview).getByRole("region", { name: "Needs a look · 2" })).toBeInTheDocument();
+    fireEvent.click(within(preview).getByRole("button", { name: "Fix Row 2" }));
+    expect(within(preview).getByLabelText("Team or barangay name")).toBeInTheDocument();
   });
 
   it("T7-QA-02: unfamiliar headings: the switch is off, row 1 is shown as a team; turning it on drops that row", async () => {
@@ -67,7 +70,7 @@ describe("Upload any list (T7 step 13)", () => {
     expect(headings).not.toBeChecked();
     expect(within(columns).getByText("Row 1 will be a team: Delegation · Starter One · Starter Two")).toBeInTheDocument();
     fireEvent.click(within(columns).getByRole("button", { name: "Preview teams" }));
-    expect(within(await screen.findByRole("form", { name: "Check the teams" })).getAllByRole("status")[0]).toHaveTextContent("3 teams · 6 players · 0 problems");
+    expect(within(await screen.findByRole("form", { name: "Check the teams" })).getAllByRole("status")[0]).toHaveTextContent("3 of 3 look right");
     fireEvent.click(headings);
     expect(headings).toBeChecked();
     expect(screen.queryByRole("form", { name: "Check the teams" })).not.toBeInTheDocument();
@@ -75,7 +78,7 @@ describe("Upload any list (T7 step 13)", () => {
     expect(within(columns).getByLabelText("Team column")).toHaveDisplayValue("Delegation (e.g. QA Odd A)");
     fireEvent.click(within(columns).getByRole("button", { name: "Preview teams" }));
     const preview = await screen.findByRole("form", { name: "Check the teams" });
-    expect(within(preview).getAllByRole("status")[0]).toHaveTextContent("2 teams · 4 players · 0 problems");
+    expect(within(preview).getAllByRole("status")[0]).toHaveTextContent("2 of 2 look right");
     expect(within(preview).queryByRole("listitem", { name: "Delegation" })).not.toBeInTheDocument();
   });
 
@@ -120,8 +123,8 @@ describe("Upload any list (T7 step 13)", () => {
 describe("Teams page (pattern C)", () => {
   it("Add one team shows no errors before Save; Save stays enabled and then marks the fields", async () => {
     render(<TeamsScreen tournamentId="dummy" revision={1} teams={[]} />);
-    expect(screen.getByRole("tab", { name: "Upload a list" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(screen.getByRole("tab", { name: "Add one team" }));
+    expect(screen.getByRole("tab", { name: "Upload" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: "Add team" }));
     const form = screen.getByRole("form", { name: "Add one team" });
     expect(within(form).queryByText("Enter a name of 1–120 characters.")).not.toBeInTheDocument();
     const save = within(form).getByRole("button", { name: "Save team" });
@@ -138,7 +141,7 @@ describe("Teams page (pattern C)", () => {
 
   it("a possible duplicate needs the tick, asked for only after Save", async () => {
     render(<TeamsScreen tournamentId="dummy" revision={1} teams={[{ id: "t1", name: "North", players: ["Ana"] }]} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Add one team" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Add team" }));
     const form = screen.getByRole("form", { name: "Add one team" });
     fireEvent.change(within(form).getByLabelText("Team or barangay name"), { target: { value: "north" } });
     fireEvent.change(within(form).getByLabelText("Player names"), { target: { value: "Zed" } });
@@ -150,7 +153,7 @@ describe("Teams page (pattern C)", () => {
 
   it("Paste a list previews with the same summary and saves through the paste import", async () => {
     render(<TeamsScreen tournamentId="dummy" revision={1} teams={[]} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Paste a list" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Paste" }));
     fireEvent.change(screen.getByLabelText("Roster text"), { target: { value: "North | Ana | Ben\nSouth | Cara" } });
     fireEvent.click(screen.getByRole("button", { name: "Preview roster" }));
     const preview = screen.getByRole("form", { name: "Check the teams" });

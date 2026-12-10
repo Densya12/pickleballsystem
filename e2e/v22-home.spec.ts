@@ -8,7 +8,7 @@ import type { DeskState } from "../src/lib/tournament/desk";
 
 const BATCH = "v22-3";
 
-test("Home and Settings fit in every phone combination on an account without a name", async ({ page }) => {
+test("Home and Settings fit in every phone combination on an account without a name", { tag: "@fit" }, async ({ page }) => {
   test.setTimeout(6 * 60_000);
   const email = await signInWithNewClub(page, "v22-nameless", "Dummy Walk-in Club");
 
@@ -24,7 +24,7 @@ test("Home and Settings fit in every phone combination on an account without a n
   })).toEqual([]);
 });
 
-test("Home and Settings fit with a long first name and club name in every phone combination", async ({ page }) => {
+test("Home and Settings fit with a long first name and club name in every phone combination", { tag: "@fit" }, async ({ page }) => {
   test.setTimeout(6 * 60_000);
   const club = "Barangay San Isidro Ñorte Community Pickleball Association";
   const firstName = "MaríaConcepciónEsperanzaBuenaventura";

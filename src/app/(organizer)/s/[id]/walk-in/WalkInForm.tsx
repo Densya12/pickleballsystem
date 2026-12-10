@@ -32,7 +32,7 @@ const FORM_ID = "walk-in";
 /**
  * BR20 walk-in. "From members" fills the name and level and links the member
  * (one tap plus payment for regulars). With a fee there is no default payment
- * choice (D18). Without signal the walk-in is saved to the outbox (NF10).
+ * choice (D18). Offline submissions keep the form open so it can be retried.
  */
 export function WalkInForm({
   sessionId,
@@ -65,14 +65,14 @@ export function WalkInForm({
 
   const matches = query.trim() ? members.filter((m) => matchesMember(m, query)).slice(0, MATCHES_SHOWN) : [];
 
-  function backToQueue() {
-    // Without signal, only the page already in memory can be shown.
-    if (window.history.length > 1) router.back();
-    else router.push(`/s/${sessionId}/queue`);
-  }
+  const queue = `/s/${sessionId}/queue`;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!navigator.onLine) {
+      setErrors({ form: t.live.walkInOffline });
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const parsed = parseWalkIn(form, t);
     const paid = parseWalkInPayment(fee, String(form.get("payment") ?? ""), String(form.get("reference") ?? ""), t, payTo);
@@ -89,7 +89,7 @@ export function WalkInForm({
     }
     setErrors({});
     clientId.current ??= crypto.randomUUID();
-    const request: Omit<WalkInRequest, "openLive"> = {
+    const request: WalkInRequest = {
       display_name: parsed.data.display_name,
       level: parsed.data.level,
       payment: paid.payment ?? "",
@@ -98,25 +98,24 @@ export function WalkInForm({
       memberId: picked?.id ?? null,
     };
     const action = { kind: "add_walk_in" as const, args: request, label: t.live.outboxWalkIn(parsed.data.display_name) };
-    // No signal, or older actions still waiting: save it behind them (NF10).
-    if (!navigator.onLine || outbox.pending.length > 0) {
+    // Preserve the order of older actions waiting to sync.
+    if (outbox.pending.length > 0) {
       outbox.enqueue(action);
-      backToQueue();
+      router.replace(queue);
       return;
     }
     startTransition(async () => {
       let result;
       try {
-        // On success the action opens the queue itself (a server redirect, with fresh data).
-        result = await addWalkInAction(sessionId, { ...request, openLive: true });
+        result = await addWalkInAction(sessionId, request);
       } catch (caught) {
         if (!isNetworkError(caught)) throw caught;
-        outbox.enqueue(action);
-        backToQueue();
+        setErrors({ form: t.live.walkInUnconfirmed });
         return;
       }
       if (result.fieldErrors) setErrors(result.fieldErrors);
       else if (result.error) setErrors({ form: result.error });
+      else if (result.playerId) router.replace(`${queue}?added=${encodeURIComponent(result.playerId)}`);
     });
   }
 
@@ -124,7 +123,7 @@ export function WalkInForm({
 
   return (
     <form id={FORM_ID} onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-      {!outbox.online && <Notice kind="warning">{t.live.offline}</Notice>}
+      {!outbox.online && !errors.form && <Notice kind="warning">{t.live.walkInOfflineStatus}</Notice>}
       {errors.form && <Notice kind="error">{errors.form}</Notice>}
 
       <Card className="flex flex-col gap-4">

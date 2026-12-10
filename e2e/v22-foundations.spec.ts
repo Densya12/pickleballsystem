@@ -26,7 +26,7 @@ async function matrix(page: Page, screens: [string, string][]) {
 
 test.describe.configure({ timeout: 15 * 60_000 });
 
-test("signed out: sign-in and the design system page", async ({ page }) => {
+test("signed out: sign-in and the design system page", { tag: "@fit" }, async ({ page }) => {
   await matrix(page, [
     ["login", "/login"],
     ["design-system", "/design-system"],
@@ -69,7 +69,7 @@ test("signed out: sign-in and the design system page", async ({ page }) => {
   expect(issues.some((i) => i.startsWith("the page scrolls sideways"))).toBe(true);
 });
 
-test("open play, organizer: Home, Members, Settings, New session", async ({ page }) => {
+test("open play, organizer: Home, Members, Settings, New session", { tag: "@fit" }, async ({ page }) => {
   await signInWithNewClub(page, "v22-club", "Barangay San Isidro Pickleball Club");
   await matrix(page, [
     ["home", "/"],
@@ -79,7 +79,7 @@ test("open play, organizer: Home, Members, Settings, New session", async ({ page
   ]);
 });
 
-test("open play, live session: Courts, Queue, Payments", async ({ page }) => {
+test("open play, live session: Courts, Queue, Payments", { tag: "@fit" }, async ({ page }) => {
   await signInWithNewClub(page, "v22-live", "Barangay San Isidro Pickleball Club");
   await startSession(page, "Biyernes Night Open Play sa Covered Court", { courts: 2 });
   for (const name of ["Maria Concepcion Dela Cruz", "Juan Miguel Santos Reyes", "Ana", "Ben", "Carlo Mendoza"]) await addWalkIn(page, name);
@@ -96,7 +96,7 @@ async function playerPhone(browser: Browser): Promise<Page> {
   return context.newPage();
 }
 
-test("open play, player: check-in and My place", async ({ page, browser }) => {
+test("open play, player: check-in and My place", { tag: "@fit" }, async ({ page, browser }) => {
   await signInWithNewClub(page, "v22-player", "Barangay San Isidro Pickleball Club");
   await startSession(page, "Biyernes Night Open Play sa Covered Court", { courts: 1 });
   for (const name of ["Walk One", "Walk Two"]) await addWalkIn(page, name);
@@ -117,7 +117,7 @@ async function op(email: string, id: string, kind: string, args: unknown) {
   return localAdminRpc(email, `select to_jsonb(public.admin_tournament_desk(${q(id)},${state.revision},${q(kind)},${q(JSON.stringify(args))}::jsonb))`);
 }
 
-test("tournaments: list, event, Courts, Arrivals, Standings, Setup, board settings", async ({ page }) => {
+test("tournaments: list, event, Courts, Arrivals, Standings, Setup, board settings", { tag: "@fit" }, async ({ page }) => {
   const email = uniqueEmail("v22-admin");
   makePlatformAdmin(email);
   await signInFrom(page, "/admin/tournaments", email);

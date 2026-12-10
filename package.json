@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:fit": "PILABALL_FIT=1 playwright test",
     "test:db": "supabase test db",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "test:tournament:rehearsal": "node qa/tournament/preflight.mjs && playwright test --config playwright.tournament.config.ts rehearsal.spec.ts",

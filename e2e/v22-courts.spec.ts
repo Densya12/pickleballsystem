@@ -48,7 +48,7 @@ async function event(page: Page, courts: number) {
 }
 
 for (const courts of [1, 6]) {
-  test(`v22-6 Courts, Choose match and Arrivals fit with ${courts} court(s)`, async ({ page }) => {
+  test(`v22-6 Courts, Choose match and Arrivals fit with ${courts} court(s)`, { tag: "@fit" }, async ({ page }) => {
     test.setTimeout(240_000);
     const url = await event(page, courts);
     const cards = page.locator("[data-court]:visible");

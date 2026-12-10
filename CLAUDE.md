@@ -36,7 +36,8 @@ npm run lint
 npm run typecheck
 npm run test
 npm run build
-npm run test:e2e   # also required whenever a UI flow changes
+npm run test:e2e   # default behaviour suite with zero retries
+npm run test:fit -- e2e/<screen>.spec.ts   # fit matrix for the screens touched by the batch
 npm run test:db    # also required whenever supabase/migrations changes (needs `npx supabase start`)
 ```
 
@@ -44,7 +45,9 @@ Schema changes: add a new migration (never edit one already pushed to the cloud 
 pgTAP tests for its RLS in `supabase/tests/database/`, then `npm run db:types`. Show Kenji the SQL
 before `npx supabase db push`.
 
-Fix failures; don't skip or weaken tests to make them pass.
+Each batch runs the default e2e suite and the tagged fit cases for every screen it touches.
+Use `npm run test:fit` to run all `@fit` cases. Behaviour tests in mixed files stay in
+the default suite. Fix failures without weakening assertions.
 
 ## Learning notes (every phase)
 
