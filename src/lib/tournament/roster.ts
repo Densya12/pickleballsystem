@@ -1,15 +1,83 @@
+import type { Dictionary } from "@/lib/i18n/dictionary";
 /** D44/T1: explicit paste format, not a guessed CSV parser. No payment/arrival fields. */
-export type RosterEntry = { name: string; players: string[] };
+export type RosterEntry = {
+  name: string;
+  players: string[];
+  /** T8 batch 5 (RD-13): one category (or null, not set) per player, same order as players. Absent: none set. */
+  categories?: (string | null)[];
+};
 export type RosterTeam = RosterEntry & { id: string };
 export type RosterIssue = "name" | "players";
 export type CheckedRow = { entry: RosterEntry; errors: RosterIssue[]; duplicate: boolean };
 
-export function parseRoster(text: string): RosterEntry[] {
+/**
+ * With the event's categories, a player may end in "(Label)": "Ana Cruz (Beginner)".
+ * Brackets that aren't one of the labels stay part of the name, as before T8.
+ */
+export function parseRoster(text: string, labels: readonly string[] = []): RosterEntry[] {
   if (!text.trim()) return [];
   return text.trim().split(/\r?\n/).map((line) => {
-    const [name, ...players] = line.split("|");
-    return { name: name.trim(), players: players.map((p) => p.trim()) };
+    const [name, ...cells] = line.split("|");
+    const players: string[] = [];
+    const categories: (string | null)[] = [];
+    for (const cell of cells) {
+      const match = /^(.*\S)\s*\(([^()]+)\)$/.exec(cell.trim());
+      const label = match ? matchCategory(match[2], labels) : null;
+      players.push(label && match ? match[1].trim() : cell.trim());
+      categories.push(label);
+    }
+    return categories.some(Boolean) ? { name: name.trim(), players, categories } : { name: name.trim(), players };
   });
+}
+
+/** T8 batch 5: the event's categories (0–8 labels) and its optional rule ("Each team has…"). */
+export type EventCategories = { labels: string[]; rule: Record<string, number> | null };
+export const NO_CATEGORIES: EventCategories = { labels: [], rule: null };
+
+/** The saved settings as the admin list returns them; anything malformed reads as none. */
+export function eventCategories(labels: unknown, rule: unknown): EventCategories {
+  const list = Array.isArray(labels) ? labels.filter((x): x is string => typeof x === "string") : [];
+  const counts = rule && typeof rule === "object" && !Array.isArray(rule)
+    ? Object.entries(rule).filter(([label, n]) => list.includes(label) && Number.isInteger(n) && (n as number) > 0) : [];
+  return { labels: list, rule: counts.length ? Object.fromEntries(counts) as Record<string, number> : null };
+}
+
+/** One of the event's labels in any case and spacing, in the event's spelling; null when it isn't one. */
+export function matchCategory(text: string | null | undefined, labels: readonly string[]): string | null {
+  const key = (text ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  return key ? labels.find((label) => label.toLowerCase() === key) ?? null : null;
+}
+
+/** What the RPCs take: one category per player (padded or cut to the players), or none when all are unset. */
+export function entryPayload(entry: RosterEntry): { name: string; players: string[]; categories?: (string | null)[] } {
+  const players = entry.players.map((p) => p.trim());
+  const categories = players.map((_, i) => entry.categories?.[i] ?? null);
+  return categories.some(Boolean) ? { name: entry.name.trim(), players, categories } : { name: entry.name.trim(), players };
+}
+
+/** "Ana Cruz (Beginner) · Ben Reyes": the players with their categories, when set. */
+export function playersText(entry: RosterEntry): string {
+  return entry.players.map((player, i) => (entry.categories?.[i] ? `${player} (${entry.categories[i]})` : player)).join(" · ");
+}
+
+export type CompositionCheck = { counts: { label: string; count: number }[]; unset: number; rule: { label: string; count: number }[] };
+
+/**
+ * RD-13: a team that doesn't match the rule (warns only, never blocks). Null when it matches or
+ * there is no rule. Blank player lines aren't players.
+ */
+export function compositionCheck(entry: RosterEntry, categories: EventCategories): CompositionCheck | null {
+  if (!categories.rule) return null;
+  const counts = new Map<string, number>();
+  let unset = 0;
+  entry.players.forEach((player, i) => {
+    if (!player.trim()) return;
+    const label = matchCategory(entry.categories?.[i], categories.labels);
+    if (label) counts.set(label, (counts.get(label) ?? 0) + 1); else unset++;
+  });
+  const rule = categories.labels.filter((label) => categories.rule?.[label]).map((label) => ({ label, count: categories.rule![label] }));
+  if (!unset && categories.labels.every((label) => (counts.get(label) ?? 0) === (categories.rule?.[label] ?? 0))) return null;
+  return { counts: categories.labels.filter((label) => counts.get(label)).map((label) => ({ label, count: counts.get(label)! })), unset, rule };
 }
 
 export function entryErrors(entry: RosterEntry): RosterIssue[] {
@@ -93,4 +161,10 @@ export function rosterEventSize(composition: unknown): number | null {
   const counts = Object.values(composition);
   if (!counts.length || !counts.every((count) => Number.isInteger(count) && count > 0)) return null;
   return counts.reduce((total, count) => total + count, 0);
+}
+
+/** "2 Intermediate, 4 Beginner — rule says 3 + 3" (RD-13), in the device's language. */
+export function compositionText(check: CompositionCheck, m: Pick<Dictionary["tournamentTeams"], "compositionWarning" | "notSetCount">): string {
+  const counts = [...check.counts.map(({ label, count }) => `${count} ${label}`), ...(check.unset ? [m.notSetCount(check.unset)] : [])];
+  return m.compositionWarning(counts.join(", ") || "0", check.rule.map(({ count }) => count).join(" + "));
 }

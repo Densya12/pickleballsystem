@@ -7,9 +7,10 @@ import { AlertIcon } from "@/components/ui/icons";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
-import { checkRoster, rosterReview, type RosterEntry } from "@/lib/tournament/roster";
+import { checkRoster, compositionCheck, compositionText, NO_CATEGORIES, playersText, rosterReview, type EventCategories, type RosterEntry } from "@/lib/tournament/roster";
 import { reviewError, UPLOAD_LIMITS, type UploadRow } from "@/lib/tournament/upload/types";
 import type { TournamentResult } from "./actions";
+import { PlayerCategoryFields } from "./CategoryFields";
 
 const area = "min-h-24 w-full rounded-control border border-field bg-surface px-3.5 py-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus aria-[invalid=true]:border-danger";
 type Item = { id: number; row: UploadRow };
@@ -21,10 +22,12 @@ const wrap = (row: UploadRow): Item => ({ id: nextId++, row });
  * its T7 preview. Both use the T1/T1b validation and review gates, which the
  * import action checks again on the server.
  */
-export function RosterPreview({ initial, existing, onSave, expectedPlayers }: {
+export function RosterPreview({ initial, existing, onSave, expectedPlayers, categories = NO_CATEGORIES }: {
   initial: UploadRow[];
   existing: RosterEntry[];
   expectedPlayers?: number | null;
+  /** T8 batch 5: the event's categories; with a rule, each team's mix is checked (advisory only). */
+  categories?: EventCategories;
   onSave: (rows: UploadRow[], duplicatesReviewed: boolean) => Promise<TournamentResult>;
 }) {
   const { tournamentTeams: m, tournament: t, rosterUpload: u, common } = useT();
@@ -36,10 +39,12 @@ export function RosterPreview({ initial, existing, onSave, expectedPlayers }: {
   const entries = rows.map((row) => row.entry);
   const checked = checkRoster(entries, existing);
   const review = expectedPlayers === undefined ? null : rosterReview(entries, existing, expectedPlayers);
+  const mixes = entries.map((entry) => compositionCheck(entry, categories));
   const requiresReview = (i: number) => !!checked[i].errors.length || (rows[i].issues.length > 0 && !rows[i].reviewed) || checked[i].duplicate;
   const hasProblem = (i: number) => {
     const advisory = review?.rows[i];
-    return requiresReview(i) || !!(advisory && (advisory.size || advisory.teamRepeated || advisory.playersRepeated.length));
+    return requiresReview(i) || !!mixes[i] || !!rows[i].unknownCategories?.length
+      || !!(advisory && (advisory.size || advisory.teamRepeated || advisory.playersRepeated.length));
   };
   // Keep the editor in its current group while typing, even if an edit resolves the warning.
   const [open, setOpen] = useState<Map<number, boolean>>(() =>
@@ -104,6 +109,8 @@ export function RosterPreview({ initial, existing, onSave, expectedPlayers }: {
       errors.includes("name") ? t.invalidName : "",
       errors.includes("players") ? t.invalidPlayers : "",
       advisory?.size && review?.expected != null ? m.sizeWarning(advisory.count, review.expected) : "",
+      mixes[i] ? compositionText(mixes[i], m) : "",
+      row.unknownCategories?.length ? m.unknownCategories(row.unknownCategories) : "",
       advisory?.teamRepeated ? m.repeatedTeam : "",
       ...(advisory?.playersRepeated.map(({ player, other }) => m.repeatedPlayer(player, other)) ?? []),
       toCheck ? row.issues.map((issue) => u.issue[issue]).join(" ") : "",
@@ -116,7 +123,7 @@ export function RosterPreview({ initial, existing, onSave, expectedPlayers }: {
           <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
             <span className="font-medium">{label}</span>
             <span className="text-footnote text-muted">
-              {warning.length ? warning.map((line) => <span key={line} className="block">{line}</span>) : row.entry.players.join(" · ")}
+              {warning.length ? warning.map((line) => <span key={line} className="block">{line}</span>) : playersText(row.entry)}
             </span>
           </div>
           <Button variant="ghost" size="sm" className={warning.length ? "text-tint" : undefined} aria-label={warning.length ? m.fixTeam(label) : m.editTeam(label)} onClick={() => {
@@ -140,6 +147,8 @@ export function RosterPreview({ initial, existing, onSave, expectedPlayers }: {
             aria-describedby={`${prefix}-hint-${id}`} onChange={(e) => change(id, { ...row, entry: { ...row.entry, players: e.target.value.split(/\r?\n/) } })} />
           <p id={`${prefix}-hint-${id}`} className={cn("text-footnote", errors.includes("players") ? "font-medium text-danger" : "text-muted")}>{errors.includes("players") ? t.invalidPlayers : t.playersHint}</p>
         </div>
+        <PlayerCategoryFields idPrefix={`${prefix}-${id}`} players={row.entry.players} categories={row.entry.categories} labels={categories.labels}
+          onChange={(next) => change(id, { ...row, entry: { ...row.entry, categories: next } })} />
         {row.original && (
           <details>
             <summary className="min-h-11 cursor-pointer py-2 text-footnote font-medium">{u.sourceText}</summary>
@@ -155,6 +164,10 @@ export function RosterPreview({ initial, existing, onSave, expectedPlayers }: {
             {u.reviewed}
           </label>
         </>}
+        {(mixes[i] || row.unknownCategories?.length) && <div className="text-footnote text-secondary [overflow-wrap:anywhere]">
+          {mixes[i] && <p>{compositionText(mixes[i], m)}</p>}
+          {row.unknownCategories?.length ? <p>{m.unknownCategories(row.unknownCategories)}</p> : null}
+        </div>}
         {review && advisory && <div className="text-footnote text-secondary [overflow-wrap:anywhere]">
           {advisory.size && review.expected !== null && <p>{m.sizeWarning(advisory.count, review.expected)}</p>}
           {advisory.teamRepeated && <p>{m.repeatedTeam}</p>}
@@ -196,7 +209,7 @@ export function RosterPreview({ initial, existing, onSave, expectedPlayers }: {
       {review ? (
         <>
           <Section id={`${prefix}-problems`} label={m.needsLook(problems)}
-            footer={m.checkResults(rows.length, review.fromEvent ? m.eventSize : review.expected === null ? m.noTeamSize : m.usualSize)}>
+            footer={`${m.checkResults(rows.length, review.fromEvent ? m.eventSize : review.expected === null ? m.noTeamSize : m.usualSize)}${categories.rule ? ` ${m.ruleChecked}` : ""}`}>
             {problemGroup.size > 0 && <ul className={listStyle}>{items.map((item, i) => problemGroup.has(item.id) && renderRow(item, i))}</ul>}
           </Section>
           {items.length > problemGroup.size && (

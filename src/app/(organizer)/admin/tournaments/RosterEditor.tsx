@@ -6,9 +6,10 @@ import { Button, Input, Notice, SavedToast, Section, SegmentedTabs } from "@/com
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
-import { checkRoster, parseRoster, type RosterEntry, type RosterTeam } from "@/lib/tournament/roster";
+import { checkRoster, compositionCheck, NO_CATEGORIES, parseRoster, playersText, type EventCategories, type RosterEntry, type RosterTeam } from "@/lib/tournament/roster";
 import type { UploadRow } from "@/lib/tournament/upload/types";
 import { importRosterAction, removeTeamAction, saveTeamAction, type TournamentResult } from "./actions";
+import { CategoriesForm, CompositionChip, PlayerCategoryFields } from "./CategoryFields";
 import { RosterPreview } from "./RosterPreview";
 import { UploadRoster } from "./UploadRoster";
 
@@ -21,16 +22,23 @@ type Way = "upload" | "paste" | "one";
  * the import comes first. The editor is
  * re-mounted on every saved revision, so the "saved" toast lives one level up.
  */
-export function TeamsScreen({ tournamentId, revision, teams, expectedPlayers }: { tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null }) {
+export function TeamsScreen({ tournamentId, revision, teams, expectedPlayers, categories = NO_CATEGORIES }: {
+  tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; categories?: EventCategories;
+}) {
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
+  const saved = (text: string) => setToast({ text, key: Date.now() });
   return <>
-    <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} onSaved={(text) => setToast({ text, key: Date.now() })} />
+    <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} categories={categories} onSaved={saved} />
+    {/* T8 batch 5: after the roster, so the first thing on a new draft is still adding teams. */}
+    <div className="mt-8"><CategoriesForm key={revision} tournamentId={tournamentId} revision={revision} categories={categories} onSaved={saved} /></div>
     {/* A new preview can open while the toast is still up: keep it clear of the sticky "Save N teams" footer. */}
     <SavedToast message={toast?.text ?? ""} showKey={toast?.key ?? null} aboveFooter />
   </>;
 }
 
-function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers }: { tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; onSaved: (text: string) => void }) {
+function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers, categories }: {
+  tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; categories: EventCategories; onSaved: (text: string) => void;
+}) {
   const { tournament: t, tournamentTeams: m } = useT();
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
@@ -58,18 +66,20 @@ function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers 
         <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
           {teams.map((team, i) => <li key={team.id} aria-label={team.name} className="flex flex-col gap-2 px-4 py-3">
             {editing === team.id ? (
-              <TeamForm tournamentId={tournamentId} revision={revision} teams={teams} team={team} onCancel={() => setEditing(null)} onSaved={() => onSaved(m.teamSaved)} />
+              <TeamForm tournamentId={tournamentId} revision={revision} teams={teams} team={team} categories={categories} onCancel={() => setEditing(null)} onSaved={() => onSaved(m.teamSaved)} />
             ) : <>
-              <div className="flex items-start gap-3">
-                <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
+              {/* At large text the buttons move under the name instead of squeezing it. */}
+              <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+                <div className="flex min-w-[min(100%,12rem)] flex-1 flex-col [overflow-wrap:anywhere]">
                   <span className="font-medium">{team.name}</span>
-                  <span className="text-footnote text-muted">{team.players.join(" · ")}</span>
+                  <span className="text-footnote text-muted">{playersText(team)}</span>
                 </div>
-                <div className="flex shrink-0 gap-1">
+                <div className="flex max-w-full flex-wrap gap-1">
                   <Button variant="ghost" size="sm" aria-label={m.editTeam(team.name)} disabled={pending} onClick={() => setEditing(team.id)}>{t.edit}</Button>
                   <Button variant="ghost" size="sm" className="text-danger" disabled={pending} onClick={() => setRemoving(team.id)}>{t.remove}</Button>
                 </div>
               </div>
+              {(() => { const check = compositionCheck(team, categories); return check && <CompositionChip check={check} />; })()}
               {savedChecks[i].duplicate && <Notice kind="warning">{t.duplicate}</Notice>}
               {removing === team.id && <div className="flex flex-col gap-2">
                 <p>{t.removeQuestion(team.name)}</p>
@@ -91,9 +101,9 @@ function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers 
       <Section id="add-teams" label={m.addTitle}>
         <SegmentedTabs label={m.addTitle} value={way} onValueChange={setWay} className="mb-4 w-full [&>button]:basis-auto"
           options={(["upload", "paste", "one"] as const).map(value => ({ value, label: m.ways[value] }))} />
-        {way === "upload" && <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} onSaved={(n) => onSaved(m.savedTeams(n))} />}
-        {way === "paste" && <PastePanel tournamentId={tournamentId} revision={revision} teams={teams} onSaved={(n) => onSaved(m.savedTeams(n))} />}
-        {way === "one" && <div className="rounded-group bg-surface p-4"><TeamForm tournamentId={tournamentId} revision={revision} teams={teams} onSaved={() => onSaved(m.teamSaved)} /></div>}
+        {way === "upload" && <UploadRoster tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} categories={categories} onSaved={(n) => onSaved(m.savedTeams(n))} />}
+        {way === "paste" && <PastePanel tournamentId={tournamentId} revision={revision} teams={teams} categories={categories} onSaved={(n) => onSaved(m.savedTeams(n))} />}
+        {way === "one" && <div className="rounded-group bg-surface p-4"><TeamForm tournamentId={tournamentId} revision={revision} teams={teams} categories={categories} onSaved={() => onSaved(m.teamSaved)} /></div>}
       </Section>
     )}
     {teams.length === 0 && roster}
@@ -101,8 +111,8 @@ function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers 
 }
 
 /** Paste a list: one team per line, "Team | Player | Player". Same preview as an upload. */
-function PastePanel({ tournamentId, revision, teams, onSaved }: { tournamentId: string; revision: number; teams: RosterTeam[]; onSaved: (n: number) => void }) {
-  const { tournament: t } = useT();
+function PastePanel({ tournamentId, revision, teams, categories, onSaved }: { tournamentId: string; revision: number; teams: RosterTeam[]; categories: EventCategories; onSaved: (n: number) => void }) {
+  const { tournament: t, tournamentTeams: m } = useT();
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<{ rows: UploadRow[]; key: number } | null>(null);
   const lines = text.trim().split(/\r?\n/);
@@ -110,11 +120,11 @@ function PastePanel({ tournamentId, revision, teams, onSaved }: { tournamentId: 
     <div className="flex flex-col gap-1.5">
       <label htmlFor="paste-roster-text" className="text-footnote font-medium text-secondary">{t.paste}</label>
       <textarea id="paste-roster-text" className={textAreaClass} value={text} aria-describedby="paste-hint" onChange={(e) => { setText(e.target.value); setPreview(null); }} />
-      <p id="paste-hint" className="text-footnote text-muted">{t.pasteHint}</p>
+      <p id="paste-hint" className="text-footnote text-muted">{t.pasteHint}{categories.labels.length > 0 && ` ${m.pasteCategories(categories.labels[0])}`}</p>
     </div>
-    <Button variant="outline" size="md" className="self-start" onClick={() => setPreview({ key: Date.now(), rows: parseRoster(text).map((entry, i) => ({ entry, source: { row: i + 1 }, original: lines[i] ?? "", issues: [], reviewed: false })) })}>{t.preview}</Button>
+    <Button variant="outline" size="md" className="self-start" onClick={() => setPreview({ key: Date.now(), rows: parseRoster(text, categories.labels).map((entry, i) => ({ entry, source: { row: i + 1 }, original: lines[i] ?? "", issues: [], reviewed: false })) })}>{t.preview}</Button>
     {preview && (
-      <RosterPreview key={preview.key} initial={preview.rows} existing={teams}
+      <RosterPreview key={preview.key} initial={preview.rows} existing={teams} categories={categories}
         onSave={async (rows) => {
           const result = await importRosterAction(tournamentId, revision, rows.map((r) => r.entry));
           if (!result.error) onSaved(rows.length);
@@ -129,18 +139,21 @@ function PastePanel({ tournamentId, revision, teams, onSaved }: { tournamentId: 
  * before Save; Save stays enabled and, when pressed, says what to fix by
  * the field. A possible duplicate is a warning, kept with a tick.
  */
-function TeamForm({ tournamentId, revision, teams, team, onCancel, onSaved }: {
-  tournamentId: string; revision: number; teams: RosterTeam[]; team?: RosterTeam; onCancel?: () => void; onSaved: () => void;
+function TeamForm({ tournamentId, revision, teams, team, categories, onCancel, onSaved }: {
+  tournamentId: string; revision: number; teams: RosterTeam[]; team?: RosterTeam; categories: EventCategories; onCancel?: () => void; onSaved: () => void;
 }) {
   const { tournament: t, tournamentTeams: m, common } = useT();
   const formRef = useRef<HTMLFormElement>(null);
   const [name, setName] = useState(team?.name ?? "");
   const [players, setPlayers] = useState(team?.players.join("\n") ?? "");
+  // T8 batch 5: one category per player line, kept by line while the names are typed.
+  const [cats, setCats] = useState<(string | null)[]>(team?.categories ?? []);
   const [ack, setAck] = useState(false);
   const [tried, setTried] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const entry: RosterEntry = { name, players: splitPlayers(players) };
+  const entry: RosterEntry = { name, players: splitPlayers(players), categories: categories.labels.length ? cats : undefined };
+  const composition = compositionCheck(entry, categories);
   const check = checkRoster([entry], teams.filter((x) => x.id !== team?.id))[0];
   const show = tried !== null;
   const nameError = show && check.errors.includes("name") ? t.invalidName : undefined;
@@ -150,7 +163,7 @@ function TeamForm({ tournamentId, revision, teams, team, onCancel, onSaved }: {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    setTried(Date.now());
+    setTried((n) => (n ?? 0) + 1);
     setError("");
     if (check.errors.length || (check.duplicate && !ack)) return;
     start(async () => {
@@ -169,6 +182,8 @@ function TeamForm({ tournamentId, revision, teams, team, onCancel, onSaved }: {
         aria-invalid={playersError ? true : undefined} aria-describedby={`team-players-${team?.id ?? "new"}-hint`} />
       <p id={`team-players-${team?.id ?? "new"}-hint`} className={cn("text-footnote", playersError ? "font-medium text-danger" : "text-muted")}>{playersError ?? t.playersHint}</p>
     </div>
+    <PlayerCategoryFields idPrefix={`team-${team?.id ?? "new"}`} players={entry.players} categories={cats} labels={categories.labels} onChange={setCats} />
+    {composition && entry.players.some((p) => p.trim()) && <CompositionChip check={composition} />}
     {check.duplicate && <>
       <Notice kind="warning">{t.duplicate}</Notice>
       <label className="flex min-h-11 items-start gap-3 text-footnote">

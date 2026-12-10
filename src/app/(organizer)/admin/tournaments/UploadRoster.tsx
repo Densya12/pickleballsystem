@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, Notice, Toggle } from "@/components/ui";
 import { FileField } from "@/components/ui/FileField";
 import { useT } from "@/lib/i18n/client";
-import type { RosterTeam } from "@/lib/tournament/roster";
+import { matchCategory, NO_CATEGORIES, type EventCategories, type RosterTeam } from "@/lib/tournament/roster";
 import { applyMapping, columns, detectMapping, firstRow, withHeader, type Layout, type Mapping } from "@/lib/tournament/upload/layout";
 import type { Extracted, Grid } from "@/lib/tournament/upload/tabular";
 import { UPLOAD_LIMITS, type UploadRow } from "@/lib/tournament/upload/types";
@@ -20,7 +20,24 @@ const select = "min-h-11 w-full rounded-control border border-field bg-surface p
  * detected columns, the organizer can change them, then previews and saves
  * through the same checks and import RPC.
  */
-export function UploadRoster({ tournamentId, revision, teams, onSaved, expectedPlayers = null }: { tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; onSaved: (n: number) => void }) {
+/** T8 batch 5: the file's category cells as the event's labels; cells that aren't one are left unset and listed. */
+function withCategories(rows: UploadRow[], labels: string[]): UploadRow[] {
+  return rows.map((row) => {
+    if (!row.entry.categories) return row;
+    if (!labels.length) return { ...row, entry: { name: row.entry.name, players: row.entry.players } };
+    const unknown = new Set<string>();
+    const categories = row.entry.categories.map((raw) => {
+      const label = matchCategory(raw, labels);
+      if (raw?.trim() && !label) unknown.add(raw.trim());
+      return label;
+    });
+    return { ...row, entry: { ...row.entry, categories }, ...(unknown.size ? { unknownCategories: [...unknown] } : {}) };
+  });
+}
+
+export function UploadRoster({ tournamentId, revision, teams, onSaved, expectedPlayers = null, categories = NO_CATEGORIES }: {
+  tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; categories?: EventCategories; onSaved: (n: number) => void;
+}) {
   const { rosterUpload: u, tournament: t, tournamentTeams: m } = useT();
   const router = useRouter();
   const mappingPanel = useRef<HTMLDetailsElement>(null);
@@ -59,7 +76,8 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved, expectedP
       if (controller.signal.aborted) return;
       if (response.ok && result.grids && result.loose) {
         setFound({ grids: result.grids, loose: result.loose });
-        const found = result.grids.map(detectMapping);
+        // The Category column is only looked for when the event has categories (T8 batch 5).
+        const found = result.grids.map((grid) => detectMapping(grid, { category: categories.labels.length > 0 }));
         setMappings(found); setDetected(found.map((x) => x.header));
         // Only loose text (no table): nothing to map, straight to the preview.
         if (!result.grids.length) setPreview({ rows: result.loose, key: Date.now() });
@@ -76,7 +94,7 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved, expectedP
     if (mappings.some((x) => !x.players.length)) { setMappingError(m.choosePlayers); return; }
     setMappingError("");
     if (mappingPanel.current) mappingPanel.current.open = false;
-    setPreview({ rows: [...found.grids.flatMap((g, i) => applyMapping(g, mappings[i])), ...found.loose], key: Date.now() });
+    setPreview({ rows: withCategories([...found.grids.flatMap((g, i) => applyMapping(g, mappings[i])), ...found.loose], categories.labels), key: Date.now() });
   }
 
   return (
@@ -99,7 +117,7 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved, expectedP
           <section aria-label={m.columnsTitle} className="flex min-w-0 flex-col gap-4 px-4 pb-4">
             <p className="text-footnote text-muted">{m.columnsHint}</p>
             {found.grids.map((grid, i) => (
-              <MappingFields key={i} grid={grid} mapping={mappings[i]} detected={detected[i] ?? null} title={found.grids.length > 1 ? u.source(grid.source) || m.theList : null} onChange={(next) => remap(i, next)} />
+              <MappingFields key={i} grid={grid} mapping={mappings[i]} detected={detected[i] ?? null} withCategory={categories.labels.length > 0} title={found.grids.length > 1 ? u.source(grid.source) || m.theList : null} onChange={(next) => remap(i, next)} />
             ))}
             {found.loose.length > 0 && <p className="text-footnote text-secondary">{m.looseText(found.loose.length)}</p>}
             {mappingError && <Notice kind="error">{mappingError}</Notice>}
@@ -109,7 +127,7 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved, expectedP
       )}
 
       {preview && (
-        <RosterPreview key={preview.key} initial={preview.rows} existing={teams} expectedPlayers={expectedPlayers}
+        <RosterPreview key={preview.key} initial={preview.rows} existing={teams} expectedPlayers={expectedPlayers} categories={categories}
           onSave={async (rows, duplicatesReviewed) => {
             const result = await importUploadedRosterAction(tournamentId, revision, rows, duplicatesReviewed);
             if (!result.error) onSaved(rows.length);
@@ -121,13 +139,13 @@ export function UploadRoster({ tournamentId, revision, teams, onSaved, expectedP
 }
 
 /** One table's mapping: what a row is, the team column, the player columns, and what's left out. */
-function MappingFields({ grid, mapping, detected, title, onChange }: { grid: Grid; mapping: Mapping; detected: number | null; title: string | null; onChange: (m: Mapping) => void }) {
+function MappingFields({ grid, mapping, detected, title, withCategory, onChange }: { grid: Grid; mapping: Mapping; detected: number | null; title: string | null; withCategory: boolean; onChange: (m: Mapping) => void }) {
   const { tournamentTeams: m } = useT();
   const id = useId();
   const cols = columns(grid, mapping.header);
   const first = firstRow(grid);
   const firstValues = first === null ? "" : grid.rows[first].cells.map((c) => c.text.trim()).filter(Boolean).join(" · ");
-  const unused = cols.filter((c) => c.index !== mapping.team && !mapping.players.includes(c.index)).map((c) => c.label);
+  const unused = cols.filter((c) => c.index !== mapping.team && c.index !== mapping.category && !mapping.players.includes(c.index)).map((c) => c.label);
   const togglePlayer = (index: number, on: boolean) =>
     onChange({ ...mapping, players: on ? [...mapping.players, index] : mapping.players.filter((p) => p !== index) });
   return (
@@ -165,13 +183,33 @@ function MappingFields({ grid, mapping, detected, title, onChange }: { grid: Gri
       </div>
       <fieldset className="min-w-0 divide-y divide-separator rounded-control bg-info px-3 pb-1">
         <legend className="mb-1 text-footnote font-medium text-secondary">{mapping.layout === "players" ? m.nameColumns : m.playerColumns}</legend>
-        {cols.filter((c) => c.index !== mapping.team).map((c) => (
+        {cols.filter((c) => c.index !== mapping.team && c.index !== mapping.category).map((c) => (
           <label key={c.index} className="flex min-h-11 items-center gap-3 [overflow-wrap:anywhere]">
             <input type="checkbox" className="size-5 shrink-0 accent-ink" checked={mapping.players.includes(c.index)} onChange={(e) => togglePlayer(c.index, e.target.checked)} />
             {m.column(c.label, c.sample)}
           </label>
         ))}
       </fieldset>
+      {withCategory && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-category`} className="text-footnote font-medium text-secondary">{m.categoryColumn}</label>
+          <select id={`${id}-category`} className={select} value={mapping.category ?? ""} aria-describedby={mapping.layout === "teams" ? `${id}-category-hint` : undefined}
+            onChange={(e) => {
+              const category = e.target.value === "" ? undefined : Number(e.target.value);
+              onChange({ ...mapping, category, players: mapping.players.filter((p) => p !== category) });
+            }}>
+            <option value="">{m.noCategoryColumn}</option>
+            {cols.filter((c) => c.index !== mapping.team).map((c) => <option key={c.index} value={c.index}>{m.column(c.label, c.sample)}</option>)}
+          </select>
+          {mapping.layout === "teams" && <p id={`${id}-category-hint`} className="text-footnote text-muted">{m.categoryColumnHint}</p>}
+        </div>
+      )}
+      {!withCategory && (() => {
+        // T8 batch 5: a Category or Level column with no categories yet would be dropped; say where to add them.
+        const found = detectMapping(grid, { category: true }).category;
+        const label = found === undefined || found === null ? null : cols.find((c) => c.index === found)?.label;
+        return label ? <p className="text-footnote text-secondary [overflow-wrap:anywhere]"><a href="#categories" className="text-tint underline">{m.categoryColumnFound(label)}</a></p> : null;
+      })()}
       {unused.length > 0 && <p className="text-footnote text-muted [overflow-wrap:anywhere]">{m.notUsed(unused)}</p>}
     </div>
   );

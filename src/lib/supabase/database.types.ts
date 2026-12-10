@@ -697,7 +697,7 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: undefined
                            },
 "admin_save_tournament_team":
-{ Args: { "p_name": string,"p_players": (string)[],"p_revision": number,"p_team_id"?: string,"p_tournament_id": string }; Returns: string
+{ Args: { "p_name": string,"p_player_categories"?: (string)[],"p_players": (string)[],"p_revision": number,"p_team_id"?: string,"p_tournament_id": string }; Returns: string
                            },
 "admin_set_tournament_board_display":
 { Args: { "p_id": string,"p_locale": string,"p_revision": number,"p_theme": string }; Returns: Json
@@ -717,7 +717,7 @@ isOneToOne: false
             }[]
                            },
 "admin_update_tournament":
-{ Args: { "p_court_count"?: number,"p_event_date"?: string,"p_id": string,"p_name": string,"p_revision": number }; Returns: undefined
+{ Args: { "p_category_renames"?: Json,"p_court_count"?: number,"p_event_date"?: string,"p_id": string,"p_name": string,"p_player_categories"?: Json,"p_revision": number,"p_team_composition"?: Json }; Returns: undefined
                            },
 "archive_session":
 { Args: { "p_session_id": string }; Returns: undefined

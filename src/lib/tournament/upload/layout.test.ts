@@ -125,3 +125,23 @@ describe("made-up master lists, both layouts (fake names)", () => {
     await expect(extractRoster("a.csv", strToU8("Player\n"))).rejects.toMatchObject({ code: "empty" });
   });
 });
+
+describe("T8 batch 5: the optional Category column", () => {
+  it("is only looked for when the event has categories", () => {
+    const g = grid([["Team", "Player", "Level"], ["North", "Ana", "Beginner"], ["", "Ben", "intermediate"], ["South", "Cara", ""]]);
+    expect(detectMapping(g).category).toBeUndefined();
+    const m = detectMapping(g, { category: true });
+    expect(m).toEqual({ header: 0, team: 0, players: [1], category: 2, layout: "players" });
+    expect(applyMapping(g, m).map((r) => r.entry)).toEqual([
+      { name: "North", players: ["Ana", "Ben"], categories: ["Beginner", "intermediate"] },
+      { name: "South", players: ["Cara"], categories: [null] },
+    ]);
+  });
+
+  it("one team per row: one category per player, in player order", () => {
+    const g = grid([["Team", "Player 1", "Player 2", "Category"], ["North", "Ana", "Ben", "Beginner, Intermediate"]]);
+    const m = detectMapping(g, { category: true });
+    expect(m.category).toBe(3);
+    expect(applyMapping(g, m)[0].entry).toEqual({ name: "North", players: ["Ana", "Ben"], categories: ["Beginner", "Intermediate"] });
+  });
+});
