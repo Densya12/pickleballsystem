@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const router = { push: vi.fn(), back: vi.fn(), refresh: vi.fn() };
+const router = { replace: vi.fn(), refresh: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 const send = vi.fn();
 vi.mock("../_lib/outbox-send", () => ({ sendOrganizerAction: (...args: unknown[]) => send(...args) }));
@@ -28,7 +28,6 @@ beforeEach(() => {
   setOnline(true);
   for (const fn of Object.values(router)) fn.mockReset();
   send.mockReset().mockResolvedValue({});
-  // On success the real action redirects to the queue (from the server).
   addWalkIn.mockReset().mockResolvedValue({ playerId: "p1" });
 });
 afterEach(() => setOnline(true));
@@ -56,7 +55,7 @@ describe("WalkInForm", () => {
     expect(addWalkIn).toHaveBeenCalledTimes(1);
     const [sessionId, request] = addWalkIn.mock.calls[0];
     expect(sessionId).toBe("s1");
-    expect(request).toMatchObject({ display_name: "Tito Boy", level: "unsure", payment: "cash_received", memberId: null, openLive: true });
+    expect(request).toMatchObject({ display_name: "Tito Boy", level: "unsure", payment: "cash_received", memberId: null });
     expect(request.clientId).toMatch(/^[0-9a-f-]{36}$/);
   });
 
@@ -102,32 +101,40 @@ describe("WalkInForm", () => {
     await userEvent.type(screen.getByLabelText("Name"), "Ab");
     await userEvent.click(screen.getByRole("button", { name: "Add to queue" }));
     expect(await screen.findByText("Too short.")).toBeInTheDocument();
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
-  it("offline: saves the walk-in to the outbox and goes back to the queue", async () => {
+  it("keeps the offline form and retries the same draft after reconnect", async () => {
     setOnline(false);
     render(<WalkInForm sessionId="s1" fee={150} payTo={GCASH} />);
-    expect(screen.getByText("Offline — will save when signal returns")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Name"), "Tito Boy");
     await userEvent.click(screen.getByRole("radio", { name: "Pay later" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add to queue" }));
+    const submit = screen.getByRole("button", { name: "Add to queue" });
+    await userEvent.click(submit);
+    expect(screen.getByText("You're offline. The player wasn't added yet. Try again when you have signal.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveValue("Tito Boy");
+    expect(screen.getByRole("radio", { name: "Pay later" })).toBeChecked();
     expect(addWalkIn).not.toHaveBeenCalled();
-    const queued = loadOutbox("s1");
-    expect(queued).toHaveLength(1);
-    expect(queued[0]).toMatchObject({ kind: "add_walk_in", label: "Walk-in: Tito Boy", args: { display_name: "Tito Boy", payment: "later" } });
-    expect(queued[0].args).not.toHaveProperty("openLive");
-    expect(router.back.mock.calls.length + router.push.mock.calls.length).toBe(1);
+    expect(loadOutbox("s1")).toHaveLength(0);
+    expect(router.replace).not.toHaveBeenCalled();
+
+    setOnline(true);
+    await userEvent.click(submit);
+    expect(router.replace).toHaveBeenCalledWith("/s/s1/queue?added=p1");
   });
 
-  it("a network failure while 'online' also goes to the outbox", async () => {
-    addWalkIn.mockRejectedValue(new TypeError("Failed to fetch"));
-    // The replay that follows can't reach the server either.
-    send.mockRejectedValue(new TypeError("Failed to fetch"));
+  it("retains the retry key when the connection drops before the response", async () => {
+    addWalkIn.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     render(<WalkInForm sessionId="s1" fee={0} payTo={GCASH} />);
     await userEvent.type(screen.getByLabelText("Name"), "Lito");
-    await userEvent.click(screen.getByRole("button", { name: "Add to queue" }));
-    expect(loadOutbox("s1")).toHaveLength(1);
+    const submit = screen.getByRole("button", { name: "Add to queue" });
+    await userEvent.click(submit);
+    expect(await screen.findByText("Couldn't confirm that the player was added. Try again when you have signal.")).toBeInTheDocument();
+    expect(loadOutbox("s1")).toHaveLength(0);
+    expect(router.replace).not.toHaveBeenCalled();
+    await userEvent.click(submit);
+    expect(addWalkIn.mock.calls[1][1].clientId).toBe(addWalkIn.mock.calls[0][1].clientId);
+    expect(router.replace).toHaveBeenCalledWith("/s/s1/queue?added=p1");
   });
 
   it("QA-05: a name already in line is a warning the organizer can override", async () => {

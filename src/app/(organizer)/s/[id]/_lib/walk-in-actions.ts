@@ -1,7 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { queueErrorMessage } from "@/lib/queue/messages";
 import { payToFromRow } from "@/lib/payments/method";
 import { parseWalkIn, parseWalkInPayment, type WalkInInput } from "@/lib/queue/players";
@@ -18,8 +16,6 @@ export type WalkInRequest = {
   clientId: string;
   /** "From members" */
   memberId: string | null;
-  /** Sent from the form (not an outbox resend): open the queue with the banner. */
-  openLive?: boolean;
 };
 
 export type WalkInResult = {
@@ -60,8 +56,5 @@ export async function addWalkInAction(sessionId: string, input: WalkInRequest): 
   if (error?.message === "payment_required") return { fieldErrors: { payment: t.live.choosePayment } };
   if (error) return { error: queueErrorMessage(error, t), code: error.message };
 
-  // A redirect from the action renders the queue in the same response, so it shows the new walk-in.
-  if (input.openLive) redirect(`/s/${sessionId}/queue?added=${playerId}`);
-  refresh();
   return { playerId };
 }

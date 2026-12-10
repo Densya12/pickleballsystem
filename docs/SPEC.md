@@ -261,6 +261,7 @@ Every screen must pass the usability rules below before a phase is done; they co
 
 - NF9 — A queue change shows on every open screen within 2 seconds on a normal mobile connection.
 - NF10 — On weak signal, the organizer's taps are kept and sent when the connection returns. The screen says "Offline — ise-save pagbalik ng signal".
+  An offline Walk-in submission keeps the entered details on the form for the organizer to retry after reconnecting.
 - NF11 — First load of the check-in page under 3 seconds on a mid-range Android phone on 4G.
 
 **Privacy**

@@ -70,4 +70,16 @@ test("offline: tab bar, Home, Games & standings, the + sheet's Show QR and Walk-
   await page.goBack();
   await expect(page).toHaveURL(QUEUE_URL);
   await expect(add).toBeHidden();
+
+  // The form's Back control returns via the client router.
+  await openAddPlayers(page);
+  await add.getByRole("link", { name: /^Walk-in/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Add walk-in" })).toBeVisible();
+  const documentRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.isNavigationRequest()) documentRequests.push(request.url());
+  });
+  await page.getByRole("link", { name: /Queue/ }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(QUEUE_URL);
+  expect(documentRequests).toEqual([]);
 });
