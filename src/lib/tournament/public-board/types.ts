@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/locale';
+import type { Theme } from '@/lib/theme/theme';
 export type PublicGame = { a: number; b: number };
 export type PublicMatch = {
   ref: string; a: string; b: string; stage: string; pool: number | null; round: number;
@@ -14,7 +16,9 @@ export type PublicSource = { seed?: number; bye?: boolean; from?: string; outcom
 export type PublicBoard = {
   code: string; version: number; generated_at: string;
   /** qualifiers_per_pool: the draw's setting, once the snapshot carries it (TV stage bar and "Top N of each pool"). */
-  event: { name: string; date: string | null; courts: number; players_visible: boolean; qualifiers_per_pool?: number | null };
+  event: { name: string; date: string | null; courts: number; players_visible: boolean; qualifiers_per_pool?: number | null;
+    /** v22 (D48, UD-9): the board's own language and theme (absent in snapshots made before it). */
+    display?: BoardDisplay };
   teams: { ref: string; name: string; players?: string[] }[];
   matches: PublicMatch[];
   standings: { number: number; complete: boolean; rows: {
@@ -34,6 +38,19 @@ export type PublicBoard = {
   qualification_state: string; director_reviewed: boolean;
   up_next: { match: string; kind: 'called' | 'suggested' }[];
 };
+export type BoardDisplay = { locale: Locale; theme: Theme };
+/** The board's display when the snapshot has a valid one. */
+export function boardDisplay(board: Pick<PublicBoard, 'event'> | null | undefined): BoardDisplay | null {
+  const d = board?.event.display;
+  return d && isLocale(d.locale) && (d.theme === 'light' || d.theme === 'dark') ? { locale: d.locale, theme: d.theme } : null;
+}
+/**
+ * UD-9: the TV always shows the board's language and theme. On a phone they are the starting values:
+ * the viewer's own language (the cookie, once chosen) wins, and their stored theme choice wins (theme.ts).
+ */
+export function displayLocale(display: BoardDisplay | null, viewer: Locale | null, tv: boolean): Locale {
+  return (tv ? display?.locale ?? viewer : viewer ?? display?.locale) ?? DEFAULT_LOCALE;
+}
 export type BoardResponse = { kind: 'snapshot'; code: string; version: number; board: PublicBoard }
   | { kind: 'unchanged'; code: string; version: number };
 export const validBoardCode = (code: string) => /^[a-f0-9]{32}$/.test(code);

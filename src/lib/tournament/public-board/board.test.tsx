@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PAGE_LANG_ATTR } from "@/lib/i18n/locale";
+import { PAGE_THEME_ATTR, PAGE_THEME_FORCE_ATTR } from "@/lib/theme/theme";
 import type { PublicBoard, PublicMatch } from "./types";
 
 const state = vi.hoisted(() => ({ delayed: false, checkedAt: null as number | null }));
 vi.mock("./useBoard", () => ({ useBoard: (_code: string, initial: unknown) => ({ board: initial, delayed: state.delayed, checkedAt: state.checkedAt, refresh: vi.fn() }) }));
-import { bracketPages, TournamentBoard, tvSlides } from "./Board";
+import { bracketPages, TournamentBoard, tvPages } from "./Board";
 import { BracketView } from "./views";
 
 const match = (ref: string, a: string, b: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
@@ -30,18 +32,21 @@ function board(extra: Partial<PublicBoard> = {}): PublicBoard {
 beforeEach(() => { state.delayed = false; state.checkedAt = null; });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-describe("tvSlides (PD-12, design v15)", () => {
-  it("up to 6 courts a page, then 4 pools a page (A–D, E–H), then the bracket once the knockout exists", () => {
-    const slides = tvSlides(board());
-    expect(slides.map((s) => [s.view, s.items.length])).toEqual([["courts", 6], ["pools", 4], ["pools", 1]]);
-    expect(slides[0].items).toEqual([1, 2, 3, 4, 5, 6]);
-    const withBracket = tvSlides(board({ bracket: [{ ref: "b", round: 1, position: 1, stage: "final", a: "n", b: "e", winner: null, match: null, bye: false, settled: false, source_a: {}, source_b: {}, director_reviewed: false }] }));
+describe("tvPages (v22 §6, UD-12)", () => {
+  const courts = (n: number, extra: Partial<PublicBoard> = {}) => tvPages(board({ event: { name: "Dummy Cup", date: null, courts: n, players_visible: false }, ...extra })).filter((x) => x.view === "courts").map((x) => x.items);
+  it("every court on one page up to 16, then 4 pools a page (A–D, E), then the bracket once the knockout exists", () => {
+    const pages = tvPages(board());
+    expect(pages.map((x) => [x.view, x.items.length])).toEqual([["courts", 6], ["pools", 4], ["pools", 1]]);
+    expect(pages[0].items).toEqual([1, 2, 3, 4, 5, 6]);
+    const withBracket = tvPages(board({ bracket: [{ ref: "b", round: 1, position: 1, stage: "final", a: "n", b: "e", winner: null, match: null, bye: false, settled: false, source_a: {}, source_b: {}, director_reviewed: false }] }));
     expect(withBracket.at(-1)!.view).toBe("bracket");
+    expect(courts(8)).toEqual([[1, 2, 3, 4, 5, 6, 7, 8]]);
+    expect(courts(16)).toEqual([Array.from({ length: 16 }, (_, i) => i + 1)]);
   });
-  it("4 courts: one 2 × 2 page; 8 courts: two pages of 4, busy courts first, in number order on each page", () => {
-    const courts = (n: number, extra: Partial<PublicBoard> = {}) => tvSlides(board({ event: { name: "Dummy Cup", date: null, courts: n, players_visible: false }, ...extra })).filter((s) => s.view === "courts").map((s) => s.items);
-    expect(courts(4)).toEqual([[1, 2, 3, 4]]);
-    expect(courts(8, { matches: [match("m1", "n", "s", { status: "playing", court: 6, games: [{ a: 1, b: 0 }] })] })).toEqual([[1, 2, 3, 6], [4, 5, 7, 8]]);
+  it("17 courts: two pages (9 + 8), busy courts first, in number order on each page", () => {
+    const pages = courts(17, { matches: [match("m1", "n", "s", { status: "playing", court: 17, games: [{ a: 1, b: 0 }] })] });
+    expect(pages.map((x) => x.length)).toEqual([9, 8]);
+    expect(pages[0]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 17]);
   });
 });
 
@@ -81,9 +86,9 @@ describe("bracketPages (T7-QA-01)", () => {
     expect(sizes(bracketPages(bracket(4)))).toEqual([3]);
     expect(sizes(bracketPages(bracket(64)))).toEqual([8, 8, 8, 8, 8, 8, 8, 4 + 2 + 1]);
   });
-  it("the TV rotates through every bracket page, 10 s each", () => {
-    const slides = tvSlides(board({ bracket: bracket(16) }));
-    expect(slides.filter((s) => s.view === "bracket").map((s) => s.nodes!.length)).toEqual([8, 7]);
+  it("the TV has a page for every bracket page", () => {
+    const pages = tvPages(board({ bracket: bracket(16) }));
+    expect(pages.filter((x) => x.view === "bracket").map((x) => x.nodes!.length)).toEqual([8, 7]);
   });
 });
 
@@ -135,67 +140,77 @@ describe("phone board (PD-13)", () => {
   });
 });
 
-describe("TV (PD-12, design v15)", () => {
-  const motion = (reduce: boolean) => vi.stubGlobal("matchMedia", (q: string) => ({ matches: reduce && q.includes("reduce"), media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-  const slide = () => document.querySelector("main")!.getAttribute("data-slide");
+describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
+  const view = () => document.querySelector("main")!.getAttribute("data-view");
+  const controls = () => screen.getByRole("navigation", { name: "TV controls" });
+  const press = (key: string) => act(() => { fireEvent.keyDown(window, { key }); });
+  const show = (name: string) => fireEvent.click(within(controls()).getByRole("button", { name }));
   /** The board after the desk calls `ref` to `court`. */
   const called = (version: number, ...calls: [string, string, string, number][]) => board({
     version, matches: [...board().matches, ...calls.map(([ref, a, b, court]) => match(ref, a, b, { status: "called", court }))],
   });
 
-  it("no controls until the mouse moves; rotates Courts 20 s → Pools 10 s a page → Follow on your phone 8 s → back; Pause stops it", () => {
-    motion(false);
+  it("no auto-slide: opens on Courts and stays; the controls row is always there with aria-pressed views", () => {
     vi.useFakeTimers();
     render(<TournamentBoard code="c" initial={board()} tv link="https://example.com/t/c" qr="<svg></svg>" />);
-    const controls = document.querySelector("[data-tv-controls]")!;
-    expect(controls).toHaveAttribute("data-tv-controls", "hidden");
-    // No QR in the header: it has its own slide.
+    expect(view()).toBe("courts");
+    act(() => { vi.advanceTimersByTime(5 * 60_000); });
+    expect(view()).toBe("courts");
+    expect(within(controls()).getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toEqual(["Courts"]);
+    expect(within(controls()).getAllByRole("button").map((b) => b.textContent).slice(0, 3)).toEqual(["Courts", "Pools", "Follow on your phone"]);
+    // The TV follows the board's display: no theme or language switch, and no Pause or Play any more.
+    expect(within(controls()).queryByRole("button", { name: /theme/i })).not.toBeInTheDocument();
+    expect(within(controls()).queryByRole("radiogroup")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pause" })).not.toBeInTheDocument();
+    // No QR in the header: it has its own view.
     expect(within(document.querySelector("main > header") as HTMLElement).queryByRole("img")).not.toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(19_000); });
-    expect(slide()).toBe("courts");
-    act(() => { vi.advanceTimersByTime(1_000); });
-    expect(screen.getByText("Pools · 2 / 4")).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(10_000); });
-    expect(screen.getByText("Pools · 3 / 4")).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(10_000); });
-    expect(screen.getByText("Follow on your phone · 4 / 4")).toBeInTheDocument();
+    show("Follow on your phone");
     const follow = screen.getByRole("region", { name: "Follow on your phone" });
     expect(within(follow).getByRole("img", { name: "Scan to open the public tournament board" })).toBeInTheDocument();
     expect(follow).toHaveTextContent("example.com/t/c");
     expect(follow).toHaveTextContent("Live scores, courts and standings on your phone. No sign-in.");
-    act(() => { vi.advanceTimersByTime(8_000); });
-    expect(slide()).toBe("courts");
-    for (const step of [20_000, 10_000, 10_000]) act(() => { vi.advanceTimersByTime(step); });
-    expect(slide()).toBe("qr");
-    fireEvent.mouseMove(window);
-    expect(controls).toHaveAttribute("data-tv-controls", "shown");
-    // The TV has the board's own theme switch.
-    expect(within(controls as HTMLElement).getByRole("button", { name: /theme/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    act(() => { vi.advanceTimersByTime(60_000); });
-    expect(slide()).toBe("qr");
-    expect(screen.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "false");
+    expect(within(controls()).getByRole("button", { name: "Follow on your phone" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("the Follow slide comes after Pools and before the bracket; a call interrupts it like any other slide", () => {
-    motion(false);
-    vi.useFakeTimers();
-    const withBracket = (version: number, extra: Partial<PublicBoard> = {}) => board({ version, bracket: bracket(4), ...extra });
-    expect(tvSlides(withBracket(1), true).map((s) => s.view)).toEqual(["courts", "pools", "pools", "qr", "bracket"]);
-    const { rerender } = render(<TournamentBoard code="c" initial={withBracket(1)} tv link="https://example.com/t/c" qr="<svg></svg>" />);
-    for (const step of [20_000, 10_000, 10_000]) act(() => { vi.advanceTimersByTime(step); });
-    expect(slide()).toBe("qr");
-    rerender(<TournamentBoard code="c" initial={withBracket(2, { matches: [...board().matches, match("m3", "e", "w", { status: "called", court: 2 })] })} tv link="https://example.com/t/c" qr="<svg></svg>" />);
-    expect(slide()).toBe("courts");
-    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Go to Court 2");
+  it("← → step through views and pages (wrapping); Home goes back to Courts; ‹ › page buttons when a view has pages", () => {
+    render(<TournamentBoard code="c" initial={board()} tv link="https://example.com/t/c" qr="<svg></svg>" />);
+    press("ArrowRight");
+    expect(view()).toBe("pools");
+    expect(screen.getByTestId("tv-page")).toHaveTextContent("Pools · 1 / 2");
+    expect(within(controls()).getByRole("button", { name: "Previous page" })).toBeDisabled();
+    expect(within(controls()).getByRole("button", { name: "Next page" })).toBeEnabled();
+    press("ArrowRight");
+    expect(screen.getByTestId("tv-page")).toHaveTextContent("Pools · 2 / 2");
+    expect(screen.getAllByRole("region", { name: /^Pool [A-E]$/ }).map((r) => r.getAttribute("aria-label"))).toEqual(["Pool E"]);
+    press("ArrowRight");
+    expect(view()).toBe("qr");
+    expect(screen.queryByTestId("tv-page")).not.toBeInTheDocument();
+    press("ArrowRight");
+    expect(view()).toBe("courts");
+    press("ArrowLeft");
+    expect(view()).toBe("qr");
+    fireEvent.click(within(controls()).getByRole("button", { name: "Pools" }));
+    expect(screen.getByTestId("tv-page")).toHaveTextContent("Pools · 1 / 2");
+    fireEvent.click(within(controls()).getByRole("button", { name: "Next page" }));
+    expect(screen.getByTestId("tv-page")).toHaveTextContent("Pools · 2 / 2");
+    expect(within(controls()).getByRole("button", { name: "Next page" })).toBeDisabled();
+    fireEvent.click(within(controls()).getByRole("button", { name: "Previous page" }));
+    expect(screen.getByTestId("tv-page")).toHaveTextContent("Pools · 1 / 2");
+    press("Home");
+    expect(view()).toBe("courts");
+  });
+
+  it("keys typed in a form field or with a modifier don't move the TV", () => {
+    render(<><input aria-label="Dummy field" /><TournamentBoard code="c" initial={board()} tv /></>);
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Dummy field" }), { key: "ArrowRight" });
+    act(() => { fireEvent.keyDown(window, { key: "ArrowRight", ctrlKey: true }); });
+    expect(view()).toBe("courts");
   });
 
   it("Pools footer for spectators: Top N of each pool advance to the first knockout round; ranks show – until a team has played", () => {
-    motion(false);
-    vi.useFakeTimers();
-    const b = board({ event: { name: "Dummy Cup", date: null, courts: 6, players_visible: false, qualifiers_per_pool: 2 }, standings: board().standings.slice(0, 4).map((s, i) => i ? s : { ...s, rows: [...s.rows, { team: "e", rank: 1, played: 0, wins: 0, losses: 0, scored: 0, conceded: 0, difference: 0, eligible: true, unresolved: false }] }) });
+    const b = board({ event: { name: "Dummy Cup", date: null, courts: 6, players_visible: false, qualifiers_per_pool: 2 }, standings: board().standings.slice(0, 4).map((x, i) => i ? x : { ...x, rows: [...x.rows, { team: "e", rank: 1, played: 0, wins: 0, losses: 0, scored: 0, conceded: 0, difference: 0, eligible: true, unresolved: false }] }) });
     render(<TournamentBoard code="c" initial={b} tv />);
-    act(() => { vi.advanceTimersByTime(20_000); });
+    show("Pools");
     expect(document.querySelector("footer")).toHaveTextContent("Top 2 of each pool advance to the Quarterfinal");
     expect(document.querySelector("footer")).not.toHaveTextContent("provisional");
     expect(within(screen.getByTestId("public-standing-e")).getAllByRole("cell")[0]).toHaveTextContent("–");
@@ -204,7 +219,6 @@ describe("TV (PD-12, design v15)", () => {
   });
 
   it("the drawn court is the scoreboard: names and the game score on each half, the leader in lime; one pill and one meta line", () => {
-    motion(false);
     render(<TournamentBoard code="c" initial={board({ matches: [...board().matches, match("m3", "e", "w", { status: "called", court: 2 }), match("m4", "s", "w")], up_next: [{ match: "m3", kind: "called" }, { match: "m4", kind: "suggested" }] })} tv />);
     const one = screen.getByRole("article", { name: "Court 1" });
     expect(within(one).getByText("Playing")).toBeInTheDocument();
@@ -212,10 +226,10 @@ describe("TV (PD-12, design v15)", () => {
     expect(within(one).getByText("5")).not.toHaveClass("text-accent");
     expect(within(one).getByText("North")).toBeInTheDocument();
     expect(screen.getByTestId("public-score-m1")).toHaveTextContent("Game 1 · Games 0–0");
-    // Called, no score yet: Starting soon, "vs", never a dash for a score.
+    // Called, no score yet: Starting soon, one "vs" between the two names, never a dash for a score.
     const two = screen.getByRole("article", { name: "Court 2" });
     expect(within(two).getByText("Starting soon")).toBeInTheDocument();
-    expect(within(two).getAllByText("vs")).toHaveLength(2);
+    expect(within(two).getAllByText("vs")).toHaveLength(1);
     expect(two).not.toHaveTextContent(/[–—]/);
     // A free court: dashed card with the match suggested next, then free courts without one say so.
     const three = screen.getByRole("article", { name: "Court 3" });
@@ -226,46 +240,71 @@ describe("TV (PD-12, design v15)", () => {
     expect(document.querySelector("header")).toHaveTextContent("Pool play · 1 of 4 matches");
   });
 
-  it("Now calling: a banner above the courts for 10 s, announced politely; rotation waits, then goes on with the full time", () => {
-    motion(false);
+  it("court cards hide the event's shared prefix (Barangay …); the full names stay for screen readers and everywhere else", () => {
+    const named = (extra: Partial<PublicBoard> = {}) => {
+      const b = board(extra);
+      return { ...b, teams: b.teams.map((x) => ({ ...x, name: `Barangay ${x.name}` })) };
+    };
+    const { unmount } = render(<TournamentBoard code="c" initial={named({ matches: [...board().matches, match("m3", "e", "w", { status: "called", court: 2 }), match("m4", "s", "w")], up_next: [{ match: "m3", kind: "called" }, { match: "m4", kind: "suggested" }] })} tv />);
+    const one = screen.getByRole("article", { name: "Court 1" });
+    // On screen "North"; read out "Barangay North".
+    expect(within(one).getByText("North")).toHaveAttribute("aria-hidden");
+    expect(within(one).getByText("Barangay North")).toHaveClass("sr-only");
+    expect(within(one).queryByText(/^Barangay/, { ignore: ".sr-only" })).not.toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Court 3" })).toHaveTextContent("South vs West");
+    // The footer's Up next keeps the full names.
+    expect(document.querySelector("footer")).toHaveTextContent("Up next · Barangay South vs Barangay West");
+    unmount();
+    // The phone's court card too; its Pools table keeps the full names.
+    render(<TournamentBoard code="c" initial={named()} />);
+    const phone = screen.getByRole("article", { name: "Court 1" });
+    expect(within(phone).getAllByText("North").length).toBeGreaterThan(0);
+    expect(within(phone).getByText("Barangay North")).toHaveClass("sr-only");
+    fireEvent.click(screen.getByRole("tab", { name: "Pools" }));
+    expect(screen.getAllByText("Barangay North").some((el) => !el.classList.contains("sr-only"))).toBe(true);
+  });
+
+  it("13–16 courts: compact cards with the names, the score and the status word only", () => {
+    render(<TournamentBoard code="c" initial={board({ event: { name: "Dummy Cup", date: null, courts: 16, players_visible: false } })} tv />);
+    expect(screen.getAllByRole("article")).toHaveLength(16);
+    const one = screen.getByRole("article", { name: "Court 1" });
+    expect(one).toHaveTextContent("Court 1PlayingNorth7South5");
+    expect(screen.queryByTestId("public-score-m1")).not.toBeInTheDocument();
+    expect(document.querySelector(".grid-cols-4.grid-rows-4")).toBeInTheDocument();
+  });
+
+  it("Now calling: a banner over the current view for 10 s, announced politely; the view never changes by itself", () => {
     vi.useFakeTimers();
     const { rerender } = render(<TournamentBoard code="c" initial={board()} tv />);
-    act(() => { vi.advanceTimersByTime(15_000); });
+    show("Pools");
     rerender(<TournamentBoard code="c" initial={called(2, ["m3", "e", "w", 2])} tv />);
     const banner = screen.getByRole("region", { name: "Now calling" });
     expect(banner).toHaveTextContent("East vs West");
     expect(banner).toHaveTextContent("Go to Court 2");
     expect(banner.parentElement).toHaveAttribute("aria-live", "polite");
+    expect(banner.parentElement).toHaveClass("absolute");
+    expect(view()).toBe("pools");
     act(() => { vi.advanceTimersByTime(9_000); });
-    expect(slide()).toBe("courts");
     expect(screen.getByRole("region", { name: "Now calling" })).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(1_000); });
     expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(19_000); });
-    expect(slide()).toBe("courts");
-    act(() => { vi.advanceTimersByTime(1_000); });
-    expect(screen.getByText("Pools · 2 / 3")).toBeInTheDocument();
+    expect(view()).toBe("pools");
   });
 
-  it("calls in a row queue up, lowest court first; a call from a Pools page brings back its courts page; calls made before the TV opened aren't announced", () => {
-    motion(false);
+  it("calls in a row queue up, lowest court first; calls made before the TV opened aren't announced", () => {
     vi.useFakeTimers();
     const { rerender } = render(<TournamentBoard code="c" initial={called(1, ["m9", "n", "e", 5])} tv />);
     expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(20_000); });
-    expect(slide()).toBe("pools");
     rerender(<TournamentBoard code="c" initial={called(2, ["m9", "n", "e", 5], ["m4", "s", "w", 4], ["m3", "e", "w", 2])} tv />);
-    expect(slide()).toBe("courts");
     expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Go to Court 2");
     act(() => { vi.advanceTimersByTime(10_000); });
     expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Go to Court 4");
     act(() => { vi.advanceTimersByTime(10_000); });
     expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
-    expect(screen.getByText("Courts · 1 / 3")).toBeInTheDocument();
+    expect(view()).toBe("courts");
   });
 
   it("with reduced motion the banner appears without sliding in", () => {
-    motion(true);
     const { rerender } = render(<TournamentBoard code="c" initial={board()} tv />);
     rerender(<TournamentBoard code="c" initial={called(2, ["m3", "e", "w", 2])} tv />);
     const banner = screen.getByRole("region", { name: "Now calling" });
@@ -274,10 +313,8 @@ describe("TV (PD-12, design v15)", () => {
   });
 
   it("Pools and progress: the stage bar, Live courts and 4 pools a page with Qualifies", () => {
-    motion(false);
-    vi.useFakeTimers();
     render(<TournamentBoard code="c" initial={board()} tv />);
-    act(() => { vi.advanceTimersByTime(20_000); });
+    show("Pools");
     const stages = screen.getByRole("region", { name: "Tournament stages" });
     expect(within(stages).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Pool play · 1 / 2", "Knockout"]);
     const live = screen.getByRole("region", { name: "Live courts" });
@@ -289,64 +326,87 @@ describe("TV (PD-12, design v15)", () => {
   });
 
   it("Pools on the TV get G± when the event ranks by games; a snapshot made before T8 batch 2 shows 0 (T8 batch 2, RD-7)", () => {
-    motion(false);
-    vi.useFakeTimers();
     render(<TournamentBoard code="c" initial={board({ tiebreakers: ["game_difference"] })} tv />);
-    act(() => { vi.advanceTimersByTime(20_000); });
+    show("Pools");
     const pool = screen.getByRole("region", { name: "Pool A" });
     expect(within(pool).getByRole("columnheader", { name: "Game difference" })).toHaveTextContent("G±");
     expect(within(within(pool).getByTestId("public-standing-n")).getAllByRole("cell").at(-1)).toHaveTextContent("0");
   });
 
   it("a tie shows on the TV only once its pool is complete, as a short word; the phone keeps the full warning", () => {
-    motion(false);
-    vi.useFakeTimers();
-    const tied = (complete: boolean) => board({ standings: board().standings.map((s, i) => ({ ...s, complete: i === 0 ? complete : s.complete, rows: s.rows.map((r) => ({ ...r, unresolved: true })) })) });
+    const tied = (complete: boolean) => board({ standings: board().standings.map((x, i) => ({ ...x, complete: i === 0 ? complete : x.complete, rows: x.rows.map((r) => ({ ...r, unresolved: true })) })) });
     const { unmount } = render(<TournamentBoard code="c" initial={tied(false)} tv />);
-    act(() => { vi.advanceTimersByTime(20_000); });
+    show("Pools");
     expect(within(screen.getByRole("region", { name: "Pool A" })).queryByText("Tie to decide")).not.toBeInTheDocument();
     unmount();
     render(<TournamentBoard code="c" initial={tied(true)} tv />);
-    act(() => { vi.advanceTimersByTime(20_000); });
+    show("Pools");
     expect(within(screen.getByRole("region", { name: "Pool A" })).getAllByText("Tie to decide")).toHaveLength(2);
   });
 
-  it("a poll that re-renders the board does not restart the slide timer", () => {
-    motion(false);
-    vi.useFakeTimers();
+  it("a poll that re-renders the board keeps the view and page", () => {
     const { rerender } = render(<TournamentBoard code="c" initial={board()} tv />);
-    for (let s = 0; s < 4; s++) {
-      act(() => { vi.advanceTimersByTime(5_000); });
-      rerender(<TournamentBoard code="c" initial={board({ version: s + 2 })} tv />);
-    }
-    expect(screen.getByText("Pools · 2 / 3")).toBeInTheDocument();
-  });
-
-  it("pauses while a control has focus", () => {
-    motion(false);
-    vi.useFakeTimers();
-    render(<TournamentBoard code="c" initial={board()} tv />);
-    fireEvent.focus(screen.getByRole("button", { name: "Pause" }));
-    act(() => { vi.advanceTimersByTime(60_000); });
-    expect(screen.getByText("Courts · 1 / 3")).toBeInTheDocument();
-    expect(document.querySelector("[data-tv-controls]")).toHaveAttribute("data-tv-controls", "shown");
+    press("ArrowRight"); press("ArrowRight");
+    for (let v = 2; v < 6; v++) rerender(<TournamentBoard code="c" initial={board({ version: v })} tv />);
+    expect(screen.getByTestId("tv-page")).toHaveTextContent("Pools · 2 / 2");
   });
 
   it("keeps 'Director review required' in view next to a champion", () => {
-    motion(false);
     render(<TournamentBoard code="c" initial={board({ champion: "n", qualification_pending: true })} tv />);
     expect(screen.getByText("Champion: North")).toBeInTheDocument();
     expect(screen.getByText("Director review required")).toBeInTheDocument();
   });
+});
 
-  it("starts paused with reduced motion; Play starts it", () => {
-    motion(true);
-    vi.useFakeTimers();
+describe("board display (UD-9) and Back to event (backlog 3)", () => {
+  const root = document.documentElement;
+  const fil = (extra: Partial<PublicBoard> = {}) => board({ event: { name: "Dummy Cup", date: null, courts: 2, players_visible: false, display: { locale: "fil", theme: "dark" } }, ...extra });
+  afterEach(() => { for (const a of [PAGE_LANG_ATTR, PAGE_THEME_ATTR, PAGE_THEME_FORCE_ATTR]) root.removeAttribute(a); });
+
+  it("the TV always shows the board's language and theme, even when the device chose another", () => {
+    render(<TournamentBoard code="c" initial={fil()} tv viewer="en" />);
+    expect(within(screen.getByRole("navigation", { name: "Mga control ng TV" })).getByRole("button", { name: "Mga court" })).toHaveAttribute("aria-pressed", "true");
+    expect(root.getAttribute(PAGE_LANG_ATTR)).toBe("fil");
+    expect(root.lang).toBe("fil");
+    expect(root.getAttribute(PAGE_THEME_ATTR)).toBe("dark");
+    expect(root.hasAttribute(PAGE_THEME_FORCE_ATTR)).toBe(true);
+  });
+
+  it("a phone starts with the board's language and theme; the viewer's own language wins", () => {
+    const { unmount } = render(<TournamentBoard code="c" initial={fil()} />);
+    expect(screen.getByRole("tab", { name: "Mga court" })).toBeInTheDocument();
+    expect(root.getAttribute(PAGE_THEME_ATTR)).toBe("dark");
+    // Not forced: a stored theme choice on the phone wins (theme.test.ts).
+    expect(root.hasAttribute(PAGE_THEME_FORCE_ATTR)).toBe(false);
+    unmount();
+    expect(root.hasAttribute(PAGE_THEME_ATTR)).toBe(false);
+    expect(root.hasAttribute(PAGE_LANG_ATTR)).toBe(false);
+    render(<TournamentBoard code="c" initial={fil()} viewer="en" />);
+    expect(screen.getByRole("tab", { name: "Courts" })).toBeInTheDocument();
+    expect(root.lang).toBe("en");
+  });
+
+  it("an older snapshot without a display leaves the device's language and theme alone", () => {
     render(<TournamentBoard code="c" initial={board()} tv />);
-    act(() => { vi.advanceTimersByTime(60_000); });
-    expect(screen.getByText("Courts · 1 / 3")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-    act(() => { vi.advanceTimersByTime(20_000); });
-    expect(screen.getByText("Pools · 2 / 3")).toBeInTheDocument();
+    expect(root.hasAttribute(PAGE_THEME_ATTR)).toBe(false);
+    expect(root.hasAttribute(PAGE_LANG_ATTR)).toBe(false);
+  });
+
+  it("Back to event only when the server passed it: on the phone a top bar, on the TV top right; links keep ?desk", () => {
+    const back = { desk: "d4500000-0000-0000-0000-000000000099", href: "/admin/tournaments/d4500000-0000-0000-0000-000000000099" };
+    const { unmount } = render(<TournamentBoard code="c" initial={board()} back={back} />);
+    expect(within(screen.getByRole("navigation", { name: "Tournament desk" })).getByRole("link", { name: "Back to Dummy Cup" })).toHaveAttribute("href", back.href);
+    fireEvent.click(screen.getByRole("button", { name: /Update details/ }));
+    expect(screen.getByRole("link", { name: "Open TV display" })).toHaveAttribute("href", `/t/c/tv?desk=${back.desk}`);
+    unmount();
+    const { unmount: off } = render(<TournamentBoard code="c" initial={board()} tv back={back} />);
+    expect(within(screen.getByRole("navigation", { name: "Tournament desk" })).getByRole("link", { name: "Back to Dummy Cup" })).toHaveAttribute("href", back.href);
+    expect(within(screen.getByRole("banner")).getByRole("navigation", { name: "Tournament desk" })).toBeInTheDocument();
+    const row = screen.getByRole("navigation", { name: "TV controls" });
+    expect(within(row).getByRole("link", { name: "Open phone board" })).toHaveAttribute("href", `/t/c?desk=${back.desk}`);
+    off();
+    render(<TournamentBoard code="c" initial={board()} />);
+    expect(screen.queryByRole("navigation", { name: "Tournament desk" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
   });
 });

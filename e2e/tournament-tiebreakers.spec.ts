@@ -159,16 +159,11 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
     await phone.screenshot({ path: "test-results/t8-tiebreakers-phone-board.png", fullPage: true });
 
     const tv = await tvContext.newPage();
-    await tv.clock.install();
     await tv.goto(`/t/${code}/tv`);
-    // Courts 20 s, then Pools 10 s. The first "Courts" is the server's HTML, before the rotation's timer exists,
-    // so move the clock in 5 s steps (shorter than the Pools page) until Pools shows.
-    const indicator = tv.locator("main > footer p").filter({ hasText: / · \d+ \/ \d+$/ });
-    await expect(indicator).toHaveText(/^Courts · 1 \/ \d+$/);
-    await expect(async () => {
-      await tv.clock.runFor(5_000);
-      await expect(indicator).toHaveText(/^Pools · 2 \/ \d+$/, { timeout: 500 });
-    }).toPass({ timeout: 30_000 });
+    // v22 §6: no auto-slide. The TV opens on Courts; the Pools button shows the pools.
+    await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
+    await tv.getByRole("navigation", { name: "TV controls" }).getByRole("button", { name: "Pools", exact: true }).click();
+    await expect(tv.locator("main")).toHaveAttribute("data-view", "pools");
     const tvA = tv.getByRole("region", { name: "Pool A", exact: true });
     await expect(tvA.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");
     await expect(tv.locator("main > footer")).toContainText("Top 2 of each pool advance to the");

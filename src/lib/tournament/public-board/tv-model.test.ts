@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { advanceLine, courtGrid, courtPages, currentStage, newCalls, nextHere, qualifiersPerPool, stageProgress, upNextStrip } from "./tv-model";
+import { advanceLine, courtDensity, courtGrid, courtPages, currentStage, newCalls, nextHere, qualifiersPerPool, stageProgress, upNextStrip } from "./tv-model";
 import type { PublicBoard, PublicMatch } from "./types";
 
 const match = (ref: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
@@ -16,17 +16,24 @@ const node = (ref: string, round: number, position: number, stage: string, extra
   ref, round, position, stage, a: null, b: null, winner: null, match: null, bye: false, settled: false, source_a: {}, source_b: {}, director_reviewed: false, ...extra,
 });
 
-describe("courtPages / courtGrid (design v15: 6 courts a page)", () => {
-  it("spreads courts evenly over as few pages as fit 6", () => {
-    expect(courtPages([1, 2, 3, 4]).map((p) => p.length)).toEqual([4]);
-    expect(courtPages([1, 2, 3, 4, 5, 6]).map((p) => p.length)).toEqual([6]);
-    expect(courtPages([1, 2, 3, 4, 5, 6, 7]).map((p) => p.length)).toEqual([4, 3]);
-    expect(courtPages([1, 2, 3, 4, 5, 6, 7, 8]).map((p) => p.length)).toEqual([4, 4]);
-    expect(courtPages([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]).map((p) => p.length)).toEqual([5, 5, 3]);
+describe("courtPages / courtGrid / courtDensity (v22 §6, UD-12: every court on one screen up to 16)", () => {
+  const list = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+  it("one page up to 16 courts; above that, pages spread evenly", () => {
+    for (const n of [1, 2, 6, 8, 12, 16]) expect(courtPages(list(n)).map((p) => p.length)).toEqual([n]);
+    expect(courtPages(list(17)).map((p) => p.length)).toEqual([9, 8]);
+    expect(courtPages(list(32)).map((p) => p.length)).toEqual([16, 16]);
+    expect(courtPages(list(33)).map((p) => p.length)).toEqual([11, 11, 11]);
     expect(courtPages([])).toEqual([]);
   });
-  it("3 × 2 for 5–6 courts, 2 × 2 up to 4", () => {
-    expect([1, 2, 4, 5, 6].map(courtGrid)).toEqual(["grid-cols-1 grid-rows-1", "grid-cols-2 grid-rows-1", "grid-cols-2 grid-rows-2", "grid-cols-3 grid-rows-2", "grid-cols-3 grid-rows-2"]);
+  it("1 and 2 courts side by side, 3–4 2 × 2, 5–6 3 × 2, 7–8 4 × 2, 9–12 4 × 3, 13–16 4 × 4", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 16].map(courtGrid)).toEqual([
+      "grid-cols-1 grid-rows-1", "grid-cols-2 grid-rows-1", "grid-cols-2 grid-rows-2", "grid-cols-2 grid-rows-2",
+      "grid-cols-3 grid-rows-2", "grid-cols-3 grid-rows-2", "grid-cols-4 grid-rows-2", "grid-cols-4 grid-rows-2",
+      "grid-cols-4 grid-rows-3", "grid-cols-4 grid-rows-3", "grid-cols-4 grid-rows-4", "grid-cols-4 grid-rows-4",
+    ]);
+  });
+  it("full cards up to 8 courts, dense 9–12, compact (names and score only) 13–16", () => {
+    expect([1, 8, 9, 12, 13, 16].map(courtDensity)).toEqual(["full", "full", "dense", "dense", "compact", "compact"]);
   });
 });
 

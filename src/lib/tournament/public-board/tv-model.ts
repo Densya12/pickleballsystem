@@ -1,22 +1,23 @@
 import type { PublicBoard, PublicMatch } from './types';
 
 /**
- * T7 TV board (design v15): what the TV shows, as plain data (tested in
- * tv-model.test.ts). Courts 6 a page, the stage progress, the free courts'
- * "Next here" and the desk's new calls for the Now calling banner.
+ * The TV board (design v15; v22 §6, UD-12): what the TV shows, as plain data
+ * (tested in tv-model.test.ts). Every court on one screen up to 16, the stage
+ * progress, the free courts' "Next here" and the desk's new calls for the Now
+ * calling banner.
  */
 export const active = (m: PublicMatch) => m.status === 'called' || m.status === 'playing';
 export const chunk = <T,>(list: T[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
 
-/** Up to 6 courts a page (3 × 2). */
-export const COURTS_PER_PAGE = 6;
-/** How long a call stays on screen; rotation waits while it shows. */
+/** v22 §6: all courts fit one screen up to 16 (4 × 4); above that they get pages (UD-12). */
+export const COURTS_PER_PAGE = 16;
+/** How long a call's banner stays on screen; the view doesn't change (UD-12). */
 export const CALL_SECONDS = 10;
 
 /**
  * The court pages. One page: courts in number order, so a court never moves.
- * More: the busy courts first (`list` comes from courtList), spread evenly
- * (8 courts → 4 + 4, 7 → 4 + 3) and in number order within a page.
+ * More (17 courts or more): the busy courts first (`list` comes from courtList),
+ * spread evenly (17 → 9 + 8) and in number order within a page.
  */
 export function courtPages(list: number[]): number[][] {
   if (!list.length) return [];
@@ -24,13 +25,26 @@ export function courtPages(list: number[]): number[][] {
   return chunk(list, Math.ceil(list.length / pages)).map(page => [...page].sort((x, y) => x - y));
 }
 
-/** The grid for a page of n courts: 2 × 2 up to 4, 3 × 2 for 5 or 6. */
+/**
+ * The grid for a page of n courts (v22 §6): one or two courts fill the screen
+ * side by side; 3–4 are 2 × 2, 5–6 3 × 2, 7–8 4 × 2, 9–12 4 × 3, 13–16 4 × 4.
+ */
 export function courtGrid(n: number): string {
   if (n <= 1) return 'grid-cols-1 grid-rows-1';
   if (n === 2) return 'grid-cols-2 grid-rows-1';
   if (n <= 4) return 'grid-cols-2 grid-rows-2';
-  return 'grid-cols-3 grid-rows-2';
+  if (n <= 6) return 'grid-cols-3 grid-rows-2';
+  if (n <= 8) return 'grid-cols-4 grid-rows-2';
+  if (n <= 12) return 'grid-cols-4 grid-rows-3';
+  return 'grid-cols-4 grid-rows-4';
 }
+
+/**
+ * How much each court card shows: everything up to 8 courts; 9–12 smaller type;
+ * 13–16 compact (names and score only, v22 §6).
+ */
+export type CourtDensity = 'full' | 'dense' | 'compact';
+export const courtDensity = (n: number): CourtDensity => (n <= 8 ? 'full' : n <= 12 ? 'dense' : 'compact');
 
 /**
  * "Next here" for each free court: the desk's suggestions (up_next, not yet

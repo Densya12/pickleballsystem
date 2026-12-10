@@ -287,7 +287,7 @@ The sidebar stays on Teams, Draw and Public board (they register `<SidebarEvent>
 - **R1, reads stay reads.** Every read RPC is `stable`; none writes a guarded table on an archived event (checked in the smoke with a fingerprint of all 12 guarded tables, for the admin, the assigned scorer and anon): `tournament_desk_state`, `admin_tournament_advancement` (Standings), `admin_get_tournament`, `admin_get_tournament_state`, `admin_get_tournament_publication`, both lists, `tournament_scorer_events`, `get_tournament_public_board`, and T5's refresh (it writes only `tournament_publications`, which is not guarded). The one volatile "read", `admin_preview_tournament_advancement`, is a write intent: it applies the change and rolls it back, only when the admin presses the main button. On an archived event the guard refuses it with `tournament_archived`, which is the intended answer; nothing needed fixing. In v22-4 the Standings prompts are hidden when archived, and `tournament_archived` gets its own message in the advancement and desk error dictionaries (en and fil).
 - Pattern: `security definer`, `search_path=''`, `perform private.assert_platform_admin()`, tables stay RPC-only, and `revoke all … from public, anon, authenticated` + `grant execute … to authenticated` restated at the end.
 
-### 5.2 Migration 2: `20261215120100_tournament_board_display.sql` ([draft](sql/20261215120100_tournament_board_display.sql))
+### 5.2 Migration 2: `20261215120100_tournament_board_display.sql` ([migration](../../../supabase/migrations/20261215120100_tournament_board_display.sql))
 
 - `tournament_publications.display_locale` (`en` | `fil`, default `en`) and `display_theme` (`light` | `dark`, default `light`), each with a check.
 - `public.admin_set_tournament_board_display(p_id, p_revision, p_locale, p_theme)`:
@@ -301,18 +301,17 @@ The sidebar stays on Teams, Draw and Public board (they register `<SidebarEvent>
 
 ### 5.3 Checked locally (inside `begin … rollback` only)
 
-The proposal results below used both SQL drafts. On v22-4 or later, apply the archive migration
-locally first. The command then applies only the board-display draft for the duration of the
-transaction.
+The proposal results below used both SQL drafts. Since v22-9 both are migrations: apply them
+locally (`npx supabase migration up`), then run the smoke inside a transaction that rolls back.
 
 ```bash
-{ echo "begin;"; sed '/^begin;$/d; /^commit;$/d' docs/design/v22-apple/sql/20261215120100_tournament_board_display.sql
-  cat docs/design/v22-apple/sql/smoke.sql; echo "rollback;"; } | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
+{ echo "begin;"; cat docs/design/v22-apple/sql/smoke.sql; echo "rollback;"; } \
+  | docker exec -i supabase_db_PickleBallSystem psql -U postgres -q -v ON_ERROR_STOP=1
 ```
 
 - **53/53 checks pass** ([`sql/smoke.sql`](sql/smoke.sql)): delete, archive, read-only, **R1** (archived reads for admin, scorer and anon write nothing; a control check proves the fingerprint sees a write), restore, list phases, board display, **R2** (pools only = finished, a knockout refused; two pools = live after the pools), organizer refused, anon has no EXECUTE.
 - The **T8 smoke** (`docs/design/t8-rules/sql/smoke.sql`) still passes **33/33** with both drafts applied.
-- Rollback removes the dummy data and the board-display draft. The locally applied archive migration stays in place.
+- Rollback removes the dummy data. The locally applied migrations stay in place.
 
 ### 5.4 pgTAP per role (written in the build batch, next to each migration)
 

@@ -461,14 +461,14 @@ isOneToOne: false
                   ]
                 },"tournament_publications": {
                   Row: {
-                    "derived": Json | null,"derived_builds": number,"derived_dirty": boolean,"dirty": boolean,"enabled": boolean,"public_code": string,"settings_revision": number,"show_players": boolean,"snapshot": Json | null,"tournament_id": string,"version": number
+                    "derived": Json | null,"derived_builds": number,"derived_dirty": boolean,"dirty": boolean,"display_locale": string,"display_theme": string,"enabled": boolean,"public_code": string,"settings_revision": number,"show_players": boolean,"snapshot": Json | null,"tournament_id": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "derived"?: Json | null,"derived_builds"?: number,"derived_dirty"?: boolean,"dirty"?: boolean,"enabled"?: boolean,"public_code"?: string,"settings_revision"?: number,"show_players"?: boolean,"snapshot"?: Json | null,"tournament_id": string,"version"?: number
+                    "derived"?: Json | null,"derived_builds"?: number,"derived_dirty"?: boolean,"dirty"?: boolean,"display_locale"?: string,"display_theme"?: string,"enabled"?: boolean,"public_code"?: string,"settings_revision"?: number,"show_players"?: boolean,"snapshot"?: Json | null,"tournament_id": string,"version"?: number
                   }
                   Update: {
-                    "derived"?: Json | null,"derived_builds"?: number,"derived_dirty"?: boolean,"dirty"?: boolean,"enabled"?: boolean,"public_code"?: string,"settings_revision"?: number,"show_players"?: boolean,"snapshot"?: Json | null,"tournament_id"?: string,"version"?: number
+                    "derived"?: Json | null,"derived_builds"?: number,"derived_dirty"?: boolean,"dirty"?: boolean,"display_locale"?: string,"display_theme"?: string,"enabled"?: boolean,"public_code"?: string,"settings_revision"?: number,"show_players"?: boolean,"snapshot"?: Json | null,"tournament_id"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -698,6 +698,9 @@ isOneToOne: false
                            },
 "admin_save_tournament_team":
 { Args: { "p_name": string,"p_players": (string)[],"p_revision": number,"p_team_id"?: string,"p_tournament_id": string }; Returns: string
+                           },
+"admin_set_tournament_board_display":
+{ Args: { "p_id": string,"p_locale": string,"p_revision": number,"p_theme": string }; Returns: Json
                            },
 "admin_set_tournament_publication":
 { Args: { "p_confirm_names"?: boolean,"p_enabled": boolean,"p_id": string,"p_revision": number,"p_show_players": boolean }; Returns: Json

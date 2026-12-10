@@ -622,7 +622,7 @@ snapshot's event, below).
 | My tournaments | `/tournaments` | A scorer's events, each with its court ("Kapatid Cup · Court 2") |
 | Scorer | `/tournaments/[id]` (`?court=N`) | One court: big buttons, Undo, Fix score, Start game N, Send final result (PD-5–PD-8) |
 | Phone board | `/t/[code]` | "● Live · updated 7:45 PM" (details behind a tap); tabs Courts · Pools · Bracket (PD-13) |
-| TV | `/t/[code]/tv` | Design v15: header with the event and Live · stage · progress; the drawn court is the scoreboard, 6 courts a page (3 × 2; 2 × 2 up to 4); a Now calling banner for 10 s on each desk call (rotation waits); Pools and progress (stage bar, Live courts, 4 pools a page, "Top N of each pool advance to the …"); a Follow on your phone slide (large QR, short link from `NEXT_PUBLIC_SITE_URL`); the bracket in pages once the knockout exists (T7-QA-01). Rotation Courts 20 s → Pools 10 s a page → Follow 8 s → Bracket 10 s a page, with Pause, paused on focus and with reduced motion. The whole board scales to the screen from a 1280×720 layout. Controls only after the mouse moves, in their own row; the TV follows the device's theme (PD-12) |
+| TV | `/t/[code]/tv` | Design v15: header with the event and Live · stage · progress; the drawn court is the scoreboard, 6 courts a page (3 × 2; 2 × 2 up to 4); a Now calling banner for 10 s on each desk call (rotation waits); Pools and progress (stage bar, Live courts, 4 pools a page, "Top N of each pool advance to the …"); a Follow on your phone slide (large QR, short link from `NEXT_PUBLIC_SITE_URL`); the bracket in pages once the knockout exists (T7-QA-01). Rotation Courts 20 s → Pools 10 s a page → Follow 8 s → Bracket 10 s a page, with Pause, paused on focus and with reduced motion. The whole board scales to the screen from a 1280×720 layout. Controls only after the mouse moves, in their own row; the TV follows the device's theme (PD-12). Superseded in v22-9 (UD-12): manual views, no rotation, the board's own language and theme; see "v22-9 Public board and TV" |
 
 **Teams import (step 13).** The upload route (`/admin/tournaments/[id]/roster-file`) returns the
 file's tables as found (`extractSource` in `src/lib/tournament/upload/extract.ts`). The page detects
@@ -979,6 +979,54 @@ the server repeats them before the same import RPC. This batch has no migration.
 The screen 09–10 fit tests are in `e2e/v22-scorer-teams.spec.ts`. They use a 32-team dummy
 file with two advisory rows and a scorer on a named deciding game, both saved and with three
 unsent points. Screenshots go to `test-results/v22/v22-8/`.
+
+## v22-9 Public board and TV (D48, UD-9, UD-12)
+
+Migration `20261215120100_tournament_board_display.sql` adds the board's display:
+`display_locale` (`en` or `fil`, default `en`) and `display_theme` (`light` or `dark`, default
+`light`) on `tournament_publications`. `admin_set_tournament_board_display` saves both with the
+settings revision check, marks the board dirty (not the derived standings) and refreshes the
+snapshot at once. The snapshot's `event.display` carries them to the public board. The two
+functions it replaces, `admin_get_tournament_publication` and `private.t5_refresh`, start from
+their latest bodies (20261209120000 and 20261212120000), with only the display lines added.
+pgTAP: `supabase/tests/database/50_tournament_board_display.test.sql`.
+
+Screen 11 (`/admin/tournaments/[id]/board`, "‹ Overview"): a Published switch with its
+footnote; Display (Language pop-up, Theme Light · Dark, Player names with the consent form);
+Share once published (Copy link, Show QR code in a sheet, Open TV view ↗ in a new tab). There
+is no phone preview (backlog 5).
+
+Board display (UD-9): the TV always shows the board's language and theme. On a phone they are
+the starting values, and a viewer's own EN | TL or theme switch wins on that device. The page
+sets `data-page-lang` and `data-page-theme` (with `data-page-theme-force` on the TV) on
+`<html>` before paint, and `src/lib/theme/theme.ts` and the I18n provider respect them.
+
+Back to event (backlog 3): Open TV view and the TV's phone link carry `?desk=<event id>`. The
+server shows "Back to <event>" only when the signed-in user is a platform admin of that event
+(`admin_get_tournament_publication` returns the same board code). It is a top bar on the
+phone and sits top right on the TV. Nobody else sees anything.
+
+TV (§6, UD-12; supersedes PD-12): no auto-slide. It opens on Courts, and the bottom row has
+the view buttons (Courts · Pools · Follow on your phone · Bracket), a ‹ Pools · 1 / 2 › pager
+when a view has pages, Fullscreen and Open phone board. ← → step through every page, and Home
+goes back to Courts. Up to 16 courts show on one screen (1 × 1, 2 × 1, 2 × 2, 3 × 2, 4 × 2,
+4 × 3, 4 × 4); above 16 they spread over pages (17 is 9 + 8). Cards get denser from 9 courts.
+A desk call shows the Now calling banner over the current view for 10 s without changing the
+view. T8 game names and the "Drawn after…" placeholders are unchanged.
+
+Court-card names (TV and phone board): when every team in the event starts with the same
+word(s), the cards hide them ("Barangay San Nicolas" → "San Nicolas"; case and trailing
+punctuation are ignored, so "Brgy." = "brgy"). Every name keeps a word with a letter ("Team 1"
+stays whole). The full name stays for screen readers on the card, and everywhere else
+(Standings, Pools, the bracket, Now calling, Up next). The rule is `cardNames` in
+`src/lib/tournament/public-board/names.ts`. On the TV a team name may use 2 lines. If either
+name on a card needs more, both drop one type step, and only then end in "…". A called court
+shows one "vs" on the net between the two names.
+
+Specs: `e2e/v22-board-tv.spec.ts` (@fit for screen 11 and the TV at 1280×720 and 1920×1080 for
+2, 6, 8, 12, 16 and 17 courts, EN and TL, light and dark; behaviour for the board display and
+Back to event). The TV specs that stepped the slide clock now use the buttons and keys.
+Screenshots go to `test-results/v22/v22-9/`.
 
 ## Open questions (asked to the organizers)
 

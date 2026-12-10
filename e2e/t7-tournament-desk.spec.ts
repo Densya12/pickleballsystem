@@ -118,18 +118,21 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   await expect(topBar(page).getByRole("status")).toHaveText("Saved");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
 
-  // Home reads pool play progress. Teams goes to Setup, Draw and Board go to Overview.
+  // Home reads pool play progress. Teams goes to Setup, Draw and Board go to Overview (v22-9 screen 11: Public board, "‹ Overview").
   for (const team of (await desk(email, id)).teams) await op(email, id, "arrival", { team: team.id, arrived: true });
   await page.goto(home);
   await expect(nextCard(page)).toContainText("Pool play · 0 of 6 done · 0 on court");
   await expect(page.getByText("Everyone is here", { exact: true })).toBeVisible();
   await expect(nextCard(page).getByRole("link", { name: "Go to Courts" })).toHaveAttribute("href", `${home}/desk`);
-  for (const [row, title] of [[/^Teams/, "Teams"], [/^Draw/, "Pool draw"], [/^Public board/, "Public tournament board"]] as const) {
+  for (const [row, title, back, href] of [
+    [/^Teams/, "Teams", "Setup", `${home}/setup`],
+    [/^Draw/, "Pool draw", NAME, home],
+    [/^Public board/, "Public board", "Overview", home],
+  ] as const) {
     await page.goto(home);
     await page.getByRole("link", { name: row }).filter({ visible: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(topBar(page).getByRole("link", { name: title === "Teams" ? "Setup" : NAME }))
-      .toHaveAttribute("href", title === "Teams" ? `${home}/setup` : home);
+    await expect(topBar(page).getByRole("link", { name: back })).toHaveAttribute("href", href);
   }
   await page.goto(`${home}/teams`);
   await expect(page.getByRole("region", { name: "Pool A" }).getByRole("listitem")).toHaveCount(4);
