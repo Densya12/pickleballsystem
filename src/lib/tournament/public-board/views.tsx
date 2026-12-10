@@ -4,6 +4,7 @@ import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { poolLabel } from '@/lib/tournament/draw';
+import { cardNames } from './names';
 import { active } from './tv-model';
 import { gameInfo, gamesWon, ranksByGames, type PublicBoard, type PublicMatch, type PublicSource } from './types';
 
@@ -21,10 +22,22 @@ const cellChip = 'max-w-full shrink [overflow-wrap:anywhere]';
 export function useNames(board: PublicBoard) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const name = (ref: string | null) => board.teams.find(x => x.ref === ref)?.name ?? p.pending;
+  /** On court cards only: the name without the event's shared prefix ("Barangay San Nicolas" → "San Nicolas"). */
+  const short = cardNames(board.teams.map(x => x.name));
+  const cardName = (ref: string | null) => short(name(ref));
   const players = (ref: string) => board.teams.find(x => x.ref === ref)?.players;
   const stage = (label: string) => a.labels[label as keyof typeof a.labels] ?? label;
   const place = (m: PublicMatch) => m.pool ? `${t.tournament.pool(poolLabel(m.pool - 1))} · ${p.round} ${m.round}` : stage(m.stage);
-  return { name, players, stage, place };
+  return { name, cardName, players, stage, place };
+}
+
+/**
+ * A team on a court card: the short name on screen, the full name for screen readers
+ * (the shared prefix is only hidden from sight). `className` styles the visible name.
+ */
+export function CardName({ full, short, className }: { full: string; short: string; className?: string }) {
+  if (short === full) return <span className={className}>{full}</span>;
+  return <><span aria-hidden className={className}>{short}</span><span className="sr-only">{full}</span></>;
 }
 
 /** Courts in number order with the busy ones first, then the free ones. */
@@ -37,7 +50,7 @@ export function courtList(board: PublicBoard): number[] {
 /** A phone court card (the TV's is TvCourt in tv.tsx). */
 export function CourtCard({ board, court }: { board: PublicBoard; court: number }) {
   const p = useT().publicBoard;
-  const { name, players, place } = useNames(board);
+  const { name, cardName: short, players, place } = useNames(board);
   const m = board.matches.find(x => x.court === court && active(x));
   const status = m ? m.status as 'called' | 'playing' : 'free';
   const current = m?.games.at(-1);
@@ -55,14 +68,14 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
           <div className="relative w-full">
             <MiniCourt format="singles" players={[]} />
             <div aria-hidden className="absolute inset-0 grid grid-cols-2 items-center px-[4%] text-center">
-              {[m.a, m.b].map(ref => <span key={ref} className="mx-auto line-clamp-2 max-w-[88%] rounded-full bg-surface px-2 py-1 text-footnote font-semibold text-ink shadow-chip">{name(ref)}</span>)}
+              {[m.a, m.b].map(ref => <span key={ref} className="mx-auto line-clamp-2 max-w-[88%] rounded-full bg-surface px-2 py-1 text-footnote font-semibold text-ink shadow-chip">{short(ref)}</span>)}
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {[m.a, m.b].map((ref, i) => (
               <div key={ref} className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0">
-                  <span className="block text-headline font-semibold">{name(ref)}</span>
+                  <CardName full={name(ref)} short={short(ref)} className="block text-headline font-semibold" />
                   {players(ref) && <span className="block text-footnote text-muted">{players(ref)!.join(' · ')}</span>}
                 </span>
                 <strong className="text-display-score tabular-nums">{current ? (i ? current.b : current.a) : '–'}</strong>

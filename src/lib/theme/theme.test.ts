@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyTheme,
+  currentTheme,
+  PAGE_THEME_ATTR,
+  PAGE_THEME_FORCE_ATTR,
+  pageTheme,
+  pageThemeScript,
+  setPageTheme,
   parseThemeChoice,
   readThemeChoice,
   resolveTheme,
@@ -166,5 +172,65 @@ describe("THEME_SCRIPT (before the first paint)", () => {
         expect(document.documentElement.getAttribute("data-theme")).toBe(resolveTheme(parseThemeChoice(stored), systemDark));
       }
     }
+  });
+});
+
+describe("a page's own theme (UD-9: the public board's display)", () => {
+  afterEach(() => setPageTheme(null));
+
+  it("on a phone it applies only while the device has no stored choice; the viewer's own choice wins", () => {
+    mockSystem(false);
+    setPageTheme("dark");
+    expect(pageTheme()).toBe("dark");
+    expect(currentTheme()).toBe("dark");
+    expect(applyTheme("system", false)).toBe("dark");
+    writeThemeChoice("light");
+    expect(pageTheme()).toBeNull();
+    expect(currentTheme()).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    // "System" chosen in Settings is a choice too.
+    writeThemeChoice("system");
+    expect(pageTheme()).toBeNull();
+  });
+
+  it("on the TV (force) it always wins, and the browser bar takes its colour", () => {
+    mockSystem(true);
+    const metas = addThemeColorMetas();
+    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
+    setPageTheme("light", true);
+    expect(currentTheme()).toBe("light");
+    expect(applyTheme("dark", true)).toBe("light");
+    expect(metas.map((m) => m())).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+  });
+
+  it("clearing it gives the device's theme back and tells subscribers", () => {
+    mockSystem(true);
+    const heard = vi.fn();
+    const off = subscribeTheme(heard);
+    setPageTheme("light", true);
+    setPageTheme(null);
+    off();
+    expect(heard).toHaveBeenCalledTimes(2);
+    expect(document.documentElement.hasAttribute(PAGE_THEME_ATTR)).toBe(false);
+    expect(document.documentElement.hasAttribute(PAGE_THEME_FORCE_ATTR)).toBe(false);
+    expect(currentTheme()).toBe("dark");
+  });
+
+  it.each([
+    [null, false, "dark"],
+    ["system", false, "light"],
+    ["light", false, "light"],
+    ["light", true, "dark"],
+    [null, true, "dark"],
+  ])("pageThemeScript: stored %s, force %s → data-theme=%s (board dark, system light)", (stored, force, expected) => {
+    mockSystem(false);
+    new Function(THEME_SCRIPT)();
+    if (stored !== null) window.localStorage.setItem(THEME_STORAGE_KEY, stored);
+    new Function(THEME_SCRIPT)();
+    new Function(pageThemeScript("dark", force))();
+    expect(document.documentElement.getAttribute("data-theme")).toBe(expected);
+    expect(document.documentElement.getAttribute(PAGE_THEME_ATTR)).toBe("dark");
+    expect(document.documentElement.hasAttribute(PAGE_THEME_FORCE_ATTR)).toBe(force);
+    expect(currentTheme()).toBe(expected);
   });
 });

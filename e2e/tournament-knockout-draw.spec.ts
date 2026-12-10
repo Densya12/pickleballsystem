@@ -145,14 +145,11 @@ test("Knockout draw: same-pool and winner-v-winner pairs refused in words, Draw 
   const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
   try {
     const tv = await tvContext.newPage();
-    await tv.clock.install();
     await tv.goto(`/t/${code}/tv`);
-    const indicator = tv.locator("main > footer p").filter({ hasText: / · \d+ \/ \d+$/ });
-    await expect(indicator).toHaveText(/^Courts · 1 \/ \d+$/);
-    await expect(async () => {
-      await tv.clock.runFor(5_000);
-      await expect(indicator).toHaveText(/^Bracket · \d+ \/ \d+$/, { timeout: 500 });
-    }).toPass({ timeout: 60_000 });
+    // v22 §6: no auto-slide. The TV opens on Courts; the Bracket button shows the bracket.
+    await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
+    await tv.getByRole("navigation", { name: "TV controls" }).getByRole("button", { name: "Bracket", exact: true }).click();
+    await expect(tv.locator("main")).toHaveAttribute("data-view", "bracket");
     await expect(tv.getByText("Drawn after the quarterfinals", { exact: true })).toHaveCount(4);
     await tv.screenshot({ path: "test-results/t8-draw-tv-bracket-1080.png", animations: "disabled" });
   } finally {

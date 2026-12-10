@@ -109,7 +109,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       top={<>
         <BackLink href="/admin/tournaments" label={t.tournament.title} className="lg:invisible" />
         <div className="flex items-center gap-2">
-          {published && board?.code && <Button className="hidden lg:inline-flex" href={`/t/${board.code}/tv`} variant="secondary" size="md" target="_blank" rel="noopener noreferrer">{o.tv} ↗</Button>}
+          {published && board?.code && <Button className="hidden lg:inline-flex" href={`/t/${board.code}/tv?desk=${id}`} variant="secondary" size="md" target="_blank" rel="noopener noreferrer">{o.tv} ↗</Button>}
           <TournamentEventMenu event={management} />
         </div>
       </>}

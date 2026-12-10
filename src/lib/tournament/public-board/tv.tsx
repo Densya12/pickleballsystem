@@ -1,13 +1,14 @@
 'use client';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
-import { courtList, useNames } from './views';
-import { active, advanceLine, currentStage, nextHere, stageProgress, type Call, type Stage } from './tv-model';
+import { CardName, courtList, useNames } from './views';
+import { active, advanceLine, currentStage, nextHere, stageProgress, type Call, type CourtDensity, type Stage } from './tv-model';
 import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types';
 
 /**
- * T7 TV board (design "v15 · TV board"): the parts only the TV shows. The
+ * T7 TV board (design "v15 · TV board", v22 §6): the parts only the TV shows. The
  * drawn court is the scoreboard (team names and the current game's score on
  * each half, white on the green court in both themes, the leading score in
  * lime); one status pill per court; a dashed card for a free court with the
@@ -48,22 +49,49 @@ export function AdvanceLine({ board }: { board: PublicBoard }) {
   return line ? <>{p.advance(line.perPool, label(line.stage))}</> : null;
 }
 
-/** `compact`: while a call shows above the courts, the opt-in player names make room for the score. */
-export function TvCourt({ board, court, next, compact = false }: { board: PublicBoard; court: number; next?: PublicMatch; compact?: boolean }) {
+/** Card sizes per density (v22 §6): every court fits at 1280×720 and, scaled 1.5×, at 1920×1080. */
+const CARD: Record<CourtDensity, { card: string; title: string; pill: string; name: [string, string]; versus: string; score: string; meta: string; free: string; freeMatch: string }> = {
+  full: { card: 'gap-2 p-4', title: 'text-title1', pill: 'px-3 py-0.5 text-headline', name: ['text-title3', 'text-headline'], versus: 'px-2.5 py-0.5 text-headline', score: 'text-display-court', meta: 'text-headline', free: 'gap-1 px-5', freeMatch: 'line-clamp-2 text-title3' },
+  dense: { card: 'gap-1.5 p-3', title: 'text-title3', pill: 'px-2.5 py-0.5 text-subhead', name: ['text-headline', 'text-subhead'], versus: 'px-2 py-0.5 text-subhead', score: 'text-title1', meta: 'text-subhead', free: 'gap-0.5 px-3', freeMatch: 'line-clamp-2 text-headline' },
+  compact: { card: 'gap-1 p-2.5', title: 'text-headline', pill: 'px-2 text-footnote', name: ['text-subhead', 'text-footnote'], versus: 'px-1.5 text-footnote', score: 'text-title2', meta: '', free: 'px-3', freeMatch: 'line-clamp-1 text-subhead' },
+};
+
+/**
+ * Team names on a TV court card: up to 2 lines each. If either name needs more, both
+ * drop one type step (`sizes[1]`, so the two halves match), and only then end in "…".
+ * Measured again when the names or the density change.
+ */
+function useNameStep(key: string) {
+  const refs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [smallFor, setSmallFor] = useState<string | null>(null);
+  const small = smallFor === key;
+  useLayoutEffect(() => {
+    if (!small && refs.current.some(el => el && el.scrollHeight > el.clientHeight + 1)) setSmallFor(key);
+  }, [key, small]);
+  return { small, ref: (i: number) => (el: HTMLSpanElement | null) => { refs.current[i] = el; } };
+}
+
+/**
+ * One court on the TV. `density` (courtDensity): with 13–16 courts the card shows
+ * the names and the score only (v22 §6); the opt-in player names show only on full cards.
+ */
+export function TvCourt({ board, court, next, density = 'full' }: { board: PublicBoard; court: number; next?: PublicMatch; density?: CourtDensity }) {
   const p = useT().publicBoard;
-  const { name, players, place } = useNames(board);
+  const { name, cardName, players, place } = useNames(board);
   const m = board.matches.find(x => x.court === court && active(x));
   const status = m ? m.status as 'called' | 'playing' : 'free';
   const current = m?.games.at(-1);
   const wins = m ? gamesWon(m) : [0, 0];
   const lead = current && current.a !== current.b ? (current.a > current.b ? 0 : 1) : null;
   const info = m && current ? gameInfo(m, m.games.length) : null;
+  const c = CARD[density];
+  const step = useNameStep(m ? `${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}` : '');
   return (
     <article data-court={court} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
-      className="flex min-h-0 min-w-0 flex-col gap-2 rounded-card bg-surface p-4 [overflow-wrap:anywhere]">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-title1">{p.courtN(court)}</h2>
-        <span className={cn('inline-flex shrink-0 items-center rounded-full px-3 py-0.5 text-headline font-semibold whitespace-nowrap', PILL[status])}>{p.tvChip[status]}</span>
+      className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface [overflow-wrap:anywhere]', c.card)}>
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <h2 className={cn('min-w-0 truncate', c.title)}>{p.courtN(court)}</h2>
+        <span className={cn('inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap', c.pill, PILL[status])}>{p.tvChip[status]}</span>
       </div>
       {m ? (
         // The drawn court is the scoreboard: each team on its own half, the score under its name.
@@ -71,37 +99,45 @@ export function TvCourt({ board, court, next, compact = false }: { board: Public
           <MiniCourt format="singles" players={[]} fill className="absolute inset-0" />
           <div className="absolute inset-0 grid grid-cols-2">
             {[m.a, m.b].map((ref, i) => (
-              <div key={ref} className="flex min-w-0 flex-col items-center justify-center px-3 text-center text-on-hero">
-                <span className="line-clamp-2 text-title3 font-bold">{name(ref)}</span>
-                {players(ref) && !compact && <span className="line-clamp-1 text-body">{players(ref)!.join(' · ')}</span>}
-                {/* No score yet (called, or before the first point is saved): "vs" in its place, never a dash. */}
-                {current
-                  ? <span className={cn('text-display-court font-bold tabular-nums', lead === i && 'text-accent')}>{i ? current.b : current.a}</span>
-                  : <span className="mt-1 text-title3 font-semibold">{p.versus}</span>}
+              // Called (no score yet): the names sit clear of the one "vs" on the net.
+              <div key={ref} className={cn('flex min-w-0 flex-col items-center justify-center px-2 text-center leading-tight text-on-hero', !current && (i ? 'pl-8' : 'pr-8'))}>
+                <span ref={step.ref(i)} data-name-step={step.small ? 1 : 0} className={cn('line-clamp-2 max-w-full font-bold', c.name[step.small ? 1 : 0])}>
+                  <CardName full={name(ref)} short={cardName(ref)} />
+                </span>
+                {density === 'full' && players(ref) && <span className="line-clamp-1 text-body">{players(ref)!.join(' · ')}</span>}
+                {current && <span className={cn('font-bold tabular-nums', c.score, lead === i && 'text-accent')}>{i ? current.b : current.a}</span>}
               </div>
             ))}
           </div>
+          {/* No score yet (called, or before the first point is saved): one "vs" between the two names, never a dash. */}
+          {!current && <span className={cn('absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-hero font-semibold text-on-hero', c.versus)}>{p.versus}</span>}
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-1 overflow-hidden rounded-control border-2 border-dashed border-quiet px-5">
+        <div className={cn('flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-control border-2 border-dashed border-quiet', c.free)}>
           {next ? <>
-            <span className="text-headline text-muted">{p.nextHere}</span>
-            <span className="line-clamp-2 text-title3 font-semibold">{name(next.a)} {p.versus} {name(next.b)}</span>
-          </> : <span className="text-headline text-muted">{p.available}</span>}
+            {density !== 'compact' && <span className={cn('text-muted', density === 'full' ? 'text-headline' : 'text-subhead')}>{p.nextHere}</span>}
+            <span className={cn('font-semibold', c.freeMatch)}>
+              <CardName
+                full={(v => density === 'compact' ? p.nextShort(v) : v)(`${name(next.a)} ${p.versus} ${name(next.b)}`)}
+                short={(v => density === 'compact' ? p.nextShort(v) : v)(`${cardName(next.a)} ${p.versus} ${cardName(next.b)}`)} />
+            </span>
+          </> : <span className={cn('text-muted', density === 'compact' ? 'text-subhead' : 'text-headline')}>{p.available}</span>}
         </div>
       )}
-      {/* One meta line: "Game 2 · Games 1–0" once play has a score ("Game 5 · Deciding game · to 21 · Games 2–2" for a named game, T8), else where the match is from. */}
-      <p data-testid={m ? `public-score-${m.ref}` : undefined} className="line-clamp-1 min-h-[1lh] text-headline text-secondary">
-        {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1])) : place(m))}
-        {m?.needs_review && <span className="text-danger"> · {p.review}</span>}
-      </p>
+      {/* One meta line: "Game 2 · Games 1–0" once play has a score ("Game 5 · Deciding game · to 21 · Games 2–2" for a named game, T8), else where the match is from. Not on compact cards. */}
+      {density !== 'compact' && (
+        <p data-testid={m ? `public-score-${m.ref}` : undefined} className={cn('line-clamp-1 min-h-[1lh] shrink-0 text-secondary', c.meta)}>
+          {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1])) : place(m))}
+          {m?.needs_review && <span className="text-danger"> · {p.review}</span>}
+        </p>
+      )}
     </article>
   );
 }
 
 /**
- * The desk's call, above the courts for CALL_SECONDS: the loudest thing on
- * screen. Amber in both themes with dark text (5.17:1); the banner is drawn
+ * The desk's call, over whatever view is shown for CALL_SECONDS (UD-12: the view
+ * doesn't change, and nothing under it moves): the loudest thing on screen. Amber in both themes with dark text (5.17:1); the banner is drawn
  * 1.25× on top of the TV's own scale (on 1080p: team names 56 px, "Go to
  * Court N" 28 px, the court number 120 px). The caller puts it inside a
  * polite live region; with reduced motion it appears without sliding in.
@@ -113,7 +149,7 @@ export function NowCalling({ board, call }: { board: PublicBoard; call: Call }) 
   if (!m) return null;
   return (
     <section aria-label={p.nowCalling} data-call={call.ref} style={{ zoom: 1.25 }}
-      className="mb-3 flex items-center gap-5 rounded-card bg-warn-dot px-5 py-2 text-on-accent motion-safe:transition motion-safe:duration-300 motion-safe:starting:-translate-y-4 motion-safe:starting:opacity-0 motion-reduce:transition-none">
+      className="flex items-center gap-5 rounded-card bg-warn-dot px-5 py-2 text-on-accent shadow-float motion-safe:transition motion-safe:duration-300 motion-safe:starting:-translate-y-4 motion-safe:starting:opacity-0 motion-reduce:transition-none">
       <p className="w-24 shrink-0 text-body leading-tight font-bold tracking-wide uppercase">{p.nowCalling}</p>
       <span aria-hidden className="w-1 self-stretch rounded-full bg-current opacity-30" />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -185,7 +221,7 @@ export function LiveCourts({ board }: { board: PublicBoard }) {
 }
 
 /**
- * The Follow slide (8 s once a cycle, after Pools): a QR about half the
+ * The Follow view (after Pools, by its button or the arrow keys): a QR about half the
  * screen tall, the short link under it and one line on what the phone board
  * shows. The link is always the canonical production URL (Page.tsx).
  */

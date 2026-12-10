@@ -1,5 +1,4 @@
 -- v22 (draft D48, UD-9): each public board keeps its own language and theme (Public board › Display).
--- DRAFT for review: lives in docs/design/v22-apple/sql/ until its build batch moves it to supabase/migrations/.
 -- The TV always shows them; on a phone they are the starting choice, and a viewer's own EN | TL or theme
 -- switch on that device still wins (D20, D34). Platform admins only (D44); the table stays RPC-only.
 begin;

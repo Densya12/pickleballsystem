@@ -65,7 +65,7 @@ Kenji wants to learn how each change works. End every phase report with a sectio
 
 Source of truth for the look: **`docs/design/v22-apple/`** (README + img; build plan in its
 PROPOSAL.md). Its rules win over older design folders. The colours are still v5's (Ink & Lime,
-`docs/design/v5/`). v22 is built in batches: v22-1 (foundations), v22-2 (shared chrome), v22-3 (Home and Settings), v22-4 (Tournaments list), and v22-5 (Overview and event shell) are in. Screen layouts
+`docs/design/v5/`). v22 is built in batches: v22-1 (foundations), v22-2 (shared chrome), v22-3 (Home and Settings), v22-4 (Tournaments list), v22-5 (Overview and event shell), v22-6 (Courts and Arrivals), v22-7 (Standings and Setup), v22-8 (Scorer and Teams) and v22-9 (Public board and TV) are in. Screen layouts
 and navigation destinations change only in their later batches; shared chrome does not change them.
 
 - **Type:** one scale, as role tokens in `src/app/globals.css` (iOS Dynamic Type sizes, in rem):

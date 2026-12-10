@@ -1,28 +1,32 @@
 'use client';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { Button, SegmentedTabs } from '@/components/ui';
-import { useLocale, useT } from '@/lib/i18n/client';
+import { BackLink, Button, SegmentedTabs } from '@/components/ui';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/icons';
+import { I18nProvider, useLocale, useT } from '@/lib/i18n/client';
+import { localeFromCookie, PAGE_LANG_ATTR, type Locale } from '@/lib/i18n/locale';
 import { cn } from '@/lib/cn';
-import type { PublicBoard } from './types';
+import { setPageTheme } from '@/lib/theme/theme';
+import { boardDisplay, displayLocale, type BoardDisplay, type PublicBoard } from './types';
 import { useBoard } from './useBoard';
 import { BRACKET_PER_COLUMN, BracketView, CourtsView, courtList, PoolTable, PoolsView, useNames } from './views';
-import { CALL_SECONDS, chunk, courtGrid, courtPages, nextHere, newCalls, upNextStrip, type Call } from './tv-model';
+import { CALL_SECONDS, chunk, courtDensity, courtGrid, courtPages, nextHere, newCalls, upNextStrip, type Call } from './tv-model';
 import { AdvanceLine, FollowSlide, LiveCourts, NowCalling, StageBar, StageLine, TvCourt } from './tv';
 
 type View = 'courts' | 'pools' | 'bracket';
 const VIEWS: View[] = ['courts', 'pools', 'bracket'];
-/** The TV's slides add Follow on your phone (the big QR) between Pools and Bracket. */
+/** The TV adds Follow on your phone (the big QR) between Pools and Bracket. */
 type TvView = View | 'qr';
 const TV_VIEWS: TvView[] = ['courts', 'pools', 'qr', 'bracket'];
-/** PD-12: Courts stays longer than Pools and Bracket. */
-export const SLIDE_SECONDS: Record<TvView, number> = { courts: 20, pools: 10, qr: 8, bracket: 10 };
 const POOLS_PER_PAGE = 4;
 /** A TV bracket page: rounds side by side, up to 4 rounds of up to 4 matches each; a bigger round gets its own pages of 8 (4 × 2). */
 const BRACKET_ROUNDS_PER_PAGE = 4;
 const BRACKET_PER_GRID = 8;
-type Slide = { view: TvView; items: number[]; nodes?: string[] };
+type TvPage = { view: TvView; items: number[]; nodes?: string[] };
+
+/** Backlog 3 (D48): set by the server only for a platform admin of this board's event. */
+export type AdminBack = { desk: string; href: string };
 
 /**
  * T7-QA-01: the bracket's TV pages, each one fitting 1080p. For 16 qualifiers:
@@ -46,12 +50,12 @@ export function bracketPages(bracket: PublicBoard['bracket']): string[][] {
 }
 
 /**
- * The TV's pages in order (design v15): Courts (up to 6 a page, 3 × 2) 20 s,
- * then Pools and progress 4 pools a page (A–D, E–H) 10 s each, then Follow on
- * your phone (the big QR, 8 s, when there is a link), then the bracket's pages
- * once the knockout exists.
+ * The TV's views and their pages, in the order ← → steps through them (v22 §6):
+ * Courts (every court on one page up to 16, UD-12), Pools and progress 4 pools a
+ * page, Follow on your phone (the big QR, when there is a link), then the
+ * bracket's pages once the knockout exists. Nothing moves by itself.
  */
-export function tvSlides(board: PublicBoard, follow = false): Slide[] {
+export function tvPages(board: PublicBoard, follow = false): TvPage[] {
   return [
     ...courtPages(courtList(board)).map(items => ({ view: 'courts' as const, items })),
     ...chunk(board.standings.map(s => s.number), POOLS_PER_PAGE).map(items => ({ view: 'pools' as const, items })),
@@ -59,14 +63,6 @@ export function tvSlides(board: PublicBoard, follow = false): Slide[] {
     ...bracketPages(board.bracket).map(nodes => ({ view: 'bracket' as const, items: [], nodes })),
   ];
 }
-
-const reducedQuery = '(prefers-reduced-motion: reduce)';
-function subscribeReduced(change: () => void) {
-  const query = window.matchMedia?.(reducedQuery);
-  query?.addEventListener('change', change);
-  return () => query?.removeEventListener('change', change);
-}
-const readReduced = () => window.matchMedia?.(reducedQuery).matches ?? false;
 
 /**
  * The TV is laid out once at 1280×720 with the token type scale and scaled to
@@ -81,23 +77,62 @@ function subscribeResize(change: () => void) {
 const readZoom = () => Math.max(1, Math.min(window.innerWidth / TV_BASE.width, window.innerHeight / TV_BASE.height));
 
 /**
- * T7 step 14 (D46, PD-12, PD-13): the public board. Phone: a quiet
- * "● Live · updated 7:45 PM" (details and Check now behind a tap; "Updates
- * delayed" stays loud), and tabs Courts · Pools · Bracket. TV (design v15):
- * the event, Live · stage · progress and the QR with the short link on top;
- * the drawn courts as scoreboards, 6 a page; a Now calling banner for each
- * desk call (rotation waits for it); Pools and progress; then the bracket.
- * No controls until the mouse moves, and then in their own row; auto-rotate
- * is on by default with Pause, pausing while a control has focus or with
- * reduced motion. Polling and the snapshot are T5's.
+ * UD-9 (D48): the board's language and theme. The TV always shows them; on a
+ * phone they are the starting values and the viewer's own EN | TL or theme
+ * switch wins on that device (D20, D34). Page.tsx applies them before the first
+ * paint; this keeps <html lang> and data-theme in step with the live board.
  */
-export function TournamentBoard({ code, initial, tv = false, link, qr }: { code: string; initial: PublicBoard | null; tv?: boolean; link?: string; qr?: string | null }) {
-  const t = useT(), p = t.publicBoard;
+function usePageDisplay(display: BoardDisplay | null, locale: Locale, tv: boolean) {
+  const pinned = !!display;
+  useLayoutEffect(() => {
+    if (!pinned) return;
+    const root = document.documentElement;
+    root.setAttribute(PAGE_LANG_ATTR, locale);
+    root.lang = locale;
+    return () => { root.removeAttribute(PAGE_LANG_ATTR); root.lang = localeFromCookie(document.cookie); };
+  }, [pinned, locale]);
+  const theme = display?.theme ?? null;
+  useLayoutEffect(() => {
+    if (!theme) return;
+    setPageTheme(theme, tv);
+    return () => setPageTheme(null);
+  }, [theme, tv]);
+}
+
+/**
+ * T7 step 14 (D46, PD-13) and v22-9 (D48): the public board. Phone: a quiet
+ * "● Live · updated 7:45 PM" (details and Check now behind a tap; "Updates
+ * delayed" stays loud), and tabs Courts · Pools · Bracket. TV: see TvBoard.
+ * Both show the board's language and theme (UD-9) and, for a platform admin
+ * who came from the desk, "‹ Back to event" (backlog 3). Polling and the
+ * snapshot are T5's.
+ */
+export function TournamentBoard({ code, initial, tv = false, link, qr, viewer = null, back = null }: {
+  code: string; initial: PublicBoard | null; tv?: boolean; link?: string; qr?: string | null; viewer?: Locale | null; back?: AdminBack | null;
+}) {
   const { board, delayed, checkedAt, refresh } = useBoard(code, initial);
+  const display = boardDisplay(board);
+  const outer = useLocale();
+  const locale = display ? displayLocale(display, viewer, tv) : outer;
+  usePageDisplay(display, locale, tv);
+  return (
+    <I18nProvider locale={locale}>
+      {tv
+        ? <TvBoard code={code} board={board} delayed={delayed} checkedAt={checkedAt} refresh={refresh} link={link} qr={qr} back={back} />
+        : <PhoneBoard code={code} board={board} delayed={delayed} checkedAt={checkedAt} refresh={refresh} back={back} />}
+    </I18nProvider>
+  );
+}
+
+type BoardProps = { code: string; board: PublicBoard | null; delayed: boolean; checkedAt: number | null; refresh: () => void; back: AdminBack | null };
+const deskQuery = (back: AdminBack | null) => (back ? `?desk=${back.desk}` : '');
+
+function PhoneBoard({ code, board, delayed, checkedAt, refresh, back }: BoardProps) {
+  const p = useT().publicBoard;
   const [view, setView] = useState<View>('courts');
-  if (tv) return <TvBoard code={code} board={board} delayed={delayed} checkedAt={checkedAt} refresh={refresh} link={link} qr={qr} />;
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 bg-page p-4 text-body text-ink [overflow-wrap:anywhere]">
+      {back && board && <nav aria-label={p.adminBar}><BackLink href={back.href} label={p.backToEvent(board.event.name)} /></nav>}
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-title1">{board?.event.name ?? p.title}</h1>
@@ -105,7 +140,7 @@ export function TournamentBoard({ code, initial, tv = false, link, qr }: { code:
         </div>
         <div className="flex shrink-0 items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
       </header>
-      <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} />
+      <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tvHref={`/t/${code}/tv${deskQuery(back)}`} />
       {!board ? <Unavailable /> : <>
         <Champion board={board} />
         <SegmentedTabs label={p.title} value={view} onValueChange={setView}
@@ -131,7 +166,7 @@ function Champion({ board, tv = false }: { board: PublicBoard; tv?: boolean }) {
 }
 
 /** PD-13: "● Live · updated 7:45 PM"; a tap shows how updates work, the last check and Check now. */
-function LiveStatus({ code, delayed, checkedAt, refresh, tv = false }: { code: string; delayed: boolean; checkedAt: number | null; refresh: () => void; tv?: boolean }) {
+function LiveStatus({ delayed, checkedAt, refresh, tv = false, tvHref }: { code: string; delayed: boolean; checkedAt: number | null; refresh: () => void; tv?: boolean; tvHref?: string }) {
   const p = useT().publicBoard;
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -151,7 +186,7 @@ function LiveStatus({ code, delayed, checkedAt, refresh, tv = false }: { code: s
           <p>{p.checked}: {checkedAt ? new Date(checkedAt).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila' }) : '–'}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={refresh}>{p.refresh}</Button>
-            {!tv && <Button variant="ghost" size="sm" href={`/t/${code}/tv`}>{p.tv}</Button>}
+            {tvHref && <Button variant="ghost" size="sm" href={tvHref}>{p.tv}</Button>}
           </div>
         </div>
       )}
@@ -159,18 +194,27 @@ function LiveStatus({ code, delayed, checkedAt, refresh, tv = false }: { code: s
   );
 }
 
-function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr }: { code: string; board: PublicBoard | null; delayed: boolean; checkedAt: number | null; refresh: () => void; link?: string; qr?: string | null }) {
+/** The current view and page: ink on the selected fill (v22). */
+/** The selected view: ink on the selected fill (D48). Keyed on aria-pressed so it outranks the ghost button's bg-transparent (cn does not merge classes). */
+const selected = 'aria-pressed:bg-selected aria-pressed:text-ink aria-pressed:hover:bg-selected';
+
+/** Keys the TV reacts to (a remote or a keyboard), unless a form field has focus. */
+const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+/**
+ * The TV (design v15; v22 §6, UD-12, supersedes PD-12): no auto-slide. It opens
+ * on Courts, with every court on one screen up to 16. A quiet controls row is
+ * always at the bottom: Courts · Pools · Follow · Bracket (aria-pressed), page
+ * buttons when a view has pages, Fullscreen and the phone board. ← → step
+ * through views and pages; Home goes back to Courts. A desk call shows the Now
+ * calling banner over the current view for CALL_SECONDS without changing it.
+ */
+function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: BoardProps & { link?: string; qr?: string | null }) {
   const p = useT().publicBoard;
-  const reduced = useSyncExternalStore(subscribeReduced, readReduced, () => false);
   const zoom = useSyncExternalStore(subscribeResize, readZoom, () => 1);
-  // Auto-rotate is on by default; reduced motion starts it paused (Play still works).
-  const [choice, setChoice] = useState<'play' | 'pause' | null>(null);
-  const [focused, setFocused] = useState(false);
-  const [controls, setControls] = useState(false);
   const [index, setIndex] = useState(0);
   const [full, setFull] = useState(false);
   const [fullError, setFullError] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Now calling: each match the desk calls after the TV opened joins a queue; the first shows for CALL_SECONDS.
   const [seen, setSeen] = useState(board);
@@ -181,62 +225,43 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr }: { code:
     if (fresh.length) setQueue(q => [...q, ...fresh.filter(c => !q.some(x => x.ref === c.ref))]);
   }
   const call = queue[0] ?? null;
-
-  const slides = board ? tvSlides(board, !!link) : [];
-  // While a call shows, the courts page with that court is on screen.
-  const callPage = call ? slides.findIndex(s => s.view === 'courts' && s.items.includes(call.court)) : -1;
-  const current = callPage >= 0 ? callPage : slides.length ? Math.min(index, slides.length - 1) : 0;
-  const slide = slides[current];
-  const paused = choice ? choice === 'pause' : reduced;
-  const running = !paused && !focused && !call && slides.length > 1;
-
-  const callPageRef = useRef(callPage);
-  useEffect(() => { callPageRef.current = callPage; });
   useEffect(() => {
     if (!call) return;
-    const timer = setTimeout(() => {
-      // Rotation goes on from the page the call was shown on, with its full time.
-      if (callPageRef.current >= 0) setIndex(callPageRef.current);
-      setQueue(q => q.slice(1));
-    }, CALL_SECONDS * 1000);
+    const timer = setTimeout(() => setQueue(q => q.slice(1)), CALL_SECONDS * 1000);
     return () => clearTimeout(timer);
   }, [call]);
 
-  // Keyed by the slide's place and view only: a poll that re-renders the board must not restart the timer.
-  const view = slide?.view;
+  const pages = board ? tvPages(board, !!link) : [];
+  const current = pages.length ? Math.min(index, pages.length - 1) : 0;
+  const page = pages[current];
+  const ofView = page ? pages.map((x, i) => [x, i] as const).filter(([x]) => x.view === page.view).map(([, i]) => i) : [];
+  const count = pages.length;
+
   useEffect(() => {
-    if (!running || !view) return;
-    const timer = setTimeout(() => setIndex((current + 1) % slides.length), SLIDE_SECONDS[view] * 1000);
-    return () => clearTimeout(timer);
-  }, [running, current, view, slides.length]);
-  useEffect(() => {
-    const show = () => {
-      setControls(true);
-      if (hideTimer.current) clearTimeout(hideTimer.current);
-      hideTimer.current = setTimeout(() => setControls(false), 4000);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target) || !count) return;
+      if (e.key === 'ArrowRight') setIndex(i => (Math.min(i, count - 1) + 1) % count);
+      else if (e.key === 'ArrowLeft') setIndex(i => (Math.min(i, count - 1) - 1 + count) % count);
+      else if (e.key === 'Home') setIndex(0);
+      else return;
+      e.preventDefault();
     };
     const fullscreen = () => setFull(!!document.fullscreenElement);
-    window.addEventListener('mousemove', show);
-    window.addEventListener('keydown', show);
+    window.addEventListener('keydown', onKey);
     document.addEventListener('fullscreenchange', fullscreen);
-    return () => {
-      window.removeEventListener('mousemove', show);
-      window.removeEventListener('keydown', show);
-      document.removeEventListener('fullscreenchange', fullscreen);
-      if (hideTimer.current) clearTimeout(hideTimer.current);
-    };
-  }, []);
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', fullscreen); };
+  }, [count]);
   async function fullscreen() {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); setFullError(false); } catch { setFullError(true); }
   }
-  const jump = (v: TvView) => { const i = slides.findIndex(s => s.view === v); if (i >= 0) setIndex(i); };
-  const shown = controls || focused;
+  const jump = (v: TvView) => { const i = pages.findIndex(x => x.view === v); if (i >= 0) setIndex(i); };
   const viewName: Record<TvView, string> = { courts: p.courts, pools: p.pools, qr: p.follow, bracket: p.bracket };
+  const pageNumber = ofView.indexOf(current) + 1;
 
   return (
-    <main className="flex flex-col overflow-hidden bg-page px-8 py-6 text-title3 text-ink [overflow-wrap:anywhere]" data-slide={slide?.view ?? 'none'}
+    <main className="flex flex-col overflow-hidden bg-page px-8 pt-5 pb-4 text-title3 text-ink [overflow-wrap:anywhere]" data-view={page?.view ?? 'none'}
       style={{ zoom, height: `calc(100dvh / ${zoom})` }}>
-      <header className="mb-4 flex shrink-0 items-center justify-between gap-8">
+      <header className="mb-3 flex shrink-0 items-center justify-between gap-8">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <h1 className="text-large-title">{board?.event.name ?? p.title}</h1>
@@ -249,68 +274,72 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr }: { code:
             {board?.qualification_pending && <span className="font-semibold text-danger">{p.review}</span>}
           </div>
         </div>
+        {/* Admins only (checked on the server): the way back to the desk, top right like a nav bar, so the controls row keeps its width. */}
+        {back && board && (
+          <nav aria-label={p.adminBar} className="flex max-w-80 shrink-0">
+            <Button size="sm" variant="ghost" href={back.href} className="min-w-0">
+              <ChevronLeftIcon className="size-4 shrink-0" /><span className="min-w-0 truncate">{p.backToEvent(board.event.name)}</span>
+            </Button>
+          </nav>
+        )}
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col">
-        {/* Calls are announced politely; the region stays in the page so screen readers hear each new one. */}
-        <div aria-live="polite" aria-atomic="true">{board && call && <NowCalling key={`${call.ref}-${call.court}`} board={board} call={call} />}</div>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {/* Calls are announced politely; the region stays in the page so screen readers hear each new one. Over the view, so nothing moves. */}
+        <div aria-live="polite" aria-atomic="true" className="absolute inset-x-0 top-0 z-10">{board && call && <NowCalling key={`${call.ref}-${call.court}`} board={board} call={call} />}</div>
         <div className="min-h-0 min-w-0 flex-1">
           {!board ? <Unavailable /> : <>
-            {slide?.view === 'courts' && <CourtsSlide board={board} items={slide.items} compact={!!call} />}
-            {slide?.view === 'pools' && (
+            {page?.view === 'courts' && <CourtsPage board={board} items={page.items} />}
+            {page?.view === 'pools' && (
               <div className="flex h-full min-h-0 flex-col gap-4">
                 <StageBar board={board} />
                 <div className="grid min-h-0 flex-1 grid-cols-[1fr_1.9fr] gap-4">
                   <LiveCourts board={board} />
-                  <div className={cn('grid min-h-0 grid-cols-2 gap-4', slide.items.length > 2 ? 'grid-rows-2' : 'grid-rows-1')}>{slide.items.map(n => <PoolTable key={n} board={board} number={n} tv />)}</div>
+                  <div className={cn('grid min-h-0 grid-cols-2 gap-4', page.items.length > 2 ? 'grid-rows-2' : 'grid-rows-1')}>{page.items.map(n => <PoolTable key={n} board={board} number={n} tv />)}</div>
                 </div>
               </div>
             )}
-            {/* Follow on your phone: the big QR, its own slide (it can't be scanned from a corner at spectator distance). */}
-            {slide?.view === 'qr' && link && <FollowSlide link={link} qr={qr ?? null} />}
-            {slide?.view === 'bracket' && <BracketView board={board} tv nodes={slide.nodes} />}
-            {!slide && <p className="rounded-card bg-surface p-4 text-muted">{p.empty}</p>}
+            {/* Follow on your phone: the big QR, its own view (it can't be scanned from a corner at spectator distance). */}
+            {page?.view === 'qr' && link && <FollowSlide link={link} qr={qr ?? null} />}
+            {page?.view === 'bracket' && <BracketView board={board} tv nodes={page.nodes} />}
+            {!page && <p className="rounded-card bg-surface p-4 text-muted">{p.empty}</p>}
           </>}
         </div>
       </div>
 
-      {/* No controls until the mouse moves; keyboard focus shows them too, and pauses the rotation. They take their own row, so they never cover the board. */}
-      <div
-        data-tv-controls={shown ? 'shown' : 'hidden'}
-        onFocus={() => setFocused(true)}
-        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}
-        className={cn('flex shrink-0 flex-wrap items-center justify-end gap-2', shown ? 'mt-4' : 'pointer-events-none h-0 overflow-hidden opacity-0')}
-      >
-        {slides.length > 0 && TV_VIEWS.filter(v => slides.some(s => s.view === v)).map(v => (
-          <Button key={v} size="md" variant={slide?.view === v ? 'primary' : 'outline'} aria-pressed={slide?.view === v} onClick={() => jump(v)}>{viewName[v]}</Button>
-        ))}
-        <Button size="md" variant="outline" aria-pressed={!paused} onClick={() => setChoice(paused ? 'play' : 'pause')}>{paused ? p.play : p.pause}</Button>
-        <Button size="md" variant="outline" onClick={fullscreen}>{full ? p.exitFullscreen : p.fullscreen}</Button>
-        <ThemeToggle />
-        <LanguageSwitch />
-        <Button size="md" variant="ghost" href={`/t/${code}`}>{p.phone}</Button>
-        {fullError && <p className="w-full text-right text-footnote text-danger">{p.fullscreenError}</p>}
-      </div>
-
-      <footer className="mt-4 flex shrink-0 items-center justify-between gap-6 text-headline text-secondary">
-        <p className="min-w-0 flex-1 truncate">{board && <FooterLine board={board} view={slide?.view} />}</p>
-        {slides.length > 1 && (
-          <div className="flex shrink-0 items-center gap-4">
-            <p className="text-muted">{viewName[slide.view]} · {current + 1} / {slides.length}</p>
-            <span aria-hidden className="flex items-center gap-2">
-              {slides.map((_, i) => <span key={i} className={cn('block h-3 rounded-full', i === current ? 'w-9 bg-primary' : 'w-3 bg-switch-off')} />)}
-            </span>
-          </div>
-        )}
+      {/* One quiet row at the bottom: the footer line, then the controls. They are the only way to change what shows, so always there, and they never cover the board. */}
+      <footer className="mt-3 flex shrink-0 flex-wrap items-center justify-end gap-x-6 gap-y-2 text-headline text-secondary">
+        <p className="min-w-56 flex-1 truncate">{board && <FooterLine board={board} view={page?.view} />}</p>
+        <nav aria-label={p.tvControls} className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          {TV_VIEWS.filter(v => pages.some(x => x.view === v)).map(v => (
+            <Button key={v} size="sm" variant="ghost" className={cn(page?.view === v && selected)} aria-pressed={page?.view === v} onClick={() => jump(v)}>{viewName[v]}</Button>
+          ))}
+          {/* A view with pages (above 16 courts, many pools, a long bracket): ‹ Pools · 1 / 2 ›. */}
+          {ofView.length > 1 && (
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="ghost" className="w-9 px-0" aria-label={p.previous} disabled={pageNumber <= 1} onClick={() => setIndex(ofView[pageNumber - 2])}>
+                <ChevronLeftIcon className="size-4 shrink-0" />
+              </Button>
+              <p className="text-subhead font-semibold tabular-nums" data-testid="tv-page">{p.viewPage(viewName[page!.view], pageNumber, ofView.length)}</p>
+              <Button size="sm" variant="ghost" className="w-9 px-0" aria-label={p.next} disabled={pageNumber >= ofView.length} onClick={() => setIndex(ofView[pageNumber])}>
+                <ChevronRightIcon className="size-4 shrink-0" />
+              </Button>
+            </div>
+          )}
+          <Button size="sm" variant="ghost" onClick={fullscreen}>{full ? p.exitFullscreen : p.fullscreen}</Button>
+          <Button size="sm" variant="ghost" href={`/t/${code}${deskQuery(back)}`}>{p.phone}</Button>
+          {fullError && <p className="w-full text-right text-footnote text-danger">{p.fullscreenError}</p>}
+        </nav>
       </footer>
     </main>
   );
 }
 
-/** A page of courts: 3 × 2 (2 × 2 up to 4), each free court with the match suggested next. */
-function CourtsSlide({ board, items, compact }: { board: PublicBoard; items: number[]; compact: boolean }) {
+/** A page of courts: up to 16 at once (UD-12), each free court with the match suggested next. */
+function CourtsPage({ board, items }: { board: PublicBoard; items: number[] }) {
   const next = nextHere(board, courtList(board));
-  return <div className={cn('grid h-full gap-4', courtGrid(items.length))}>{items.map(n => <TvCourt key={n} board={board} court={n} next={next.get(n)} compact={compact} />)}</div>;
+  const density = courtDensity(items.length);
+  return <div className={cn('grid h-full', density === 'full' ? 'gap-4' : 'gap-3', courtGrid(items.length))}>{items.map(n => <TvCourt key={n} board={board} court={n} next={next.get(n)} density={density} />)}</div>;
 }
 
 /**

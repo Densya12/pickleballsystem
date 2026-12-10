@@ -25,8 +25,8 @@ create function pg_temp.event() returns jsonb language sql as $$select public.ge
 
 select is((pg_temp.event()->>'qualifiers_per_pool')::integer,2,'The published event carries the draw''s qualifiers per pool');
 select is(jsonb_array_length(public.get_tournament_public_board(current_setting('t7q.code'))->'board'->'qualifiers'),0,'…during pool play, before the qualifiers list exists');
-select is((select array_agg(k order by k) from jsonb_object_keys(pg_temp.event())k),array['courts','date','name','players_visible','qualifiers_per_pool'],'The event has its earlier keys plus qualifiers_per_pool, nothing else');
-select is(pg_temp.event()-'qualifiers_per_pool',jsonb_build_object('name','T7 dummy qualifiers','date',null,'courts',coalesce((select court_count from public.tournaments where name='T7 dummy qualifiers'),0),'players_visible',false),'The earlier event keys keep their values');
+select is((select array_agg(k order by k) from jsonb_object_keys(pg_temp.event())k),array['courts','date','display','name','players_visible','qualifiers_per_pool'],'The event has its earlier keys plus qualifiers_per_pool and the board display (v22-9), nothing else');
+select is(pg_temp.event()-'qualifiers_per_pool',jsonb_build_object('name','T7 dummy qualifiers','date',null,'courts',coalesce((select court_count from public.tournaments where name='T7 dummy qualifiers'),0),'players_visible',false,'display',jsonb_build_object('locale','en','theme','light')),'The earlier event keys keep their values; the display has its defaults');
 
 -- Spectators read it through the public RPC; they still can't run the refresh.
 set local role anon;
