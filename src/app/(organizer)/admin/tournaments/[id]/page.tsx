@@ -119,7 +119,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         {archived ? (
           <Notice kind="info" className="lg:col-span-2"><strong className="block">{t.tournament.management.tabs.archived}</strong><span>{t.tournament.management.readOnly}</span></Notice>
         ) : (
-          <section className="flex min-w-0 flex-col gap-3 rounded-[26px] bg-hero p-5 text-on-hero [overflow-wrap:anywhere] lg:h-full" data-next={stage.next.kind}>
+          <section className="flex min-w-0 flex-col gap-3 rounded-hero bg-hero p-5 text-on-hero [overflow-wrap:anywhere] lg:h-full" data-next={stage.next.kind}>
             <p className="flex items-center gap-2 text-footnote font-semibold text-on-hero/80">
               {drawn && stage.step !== "results" && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />}{label}
             </p>

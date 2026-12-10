@@ -82,7 +82,6 @@ const en = {
   gamesPerPlayer: "Games per player",
   gamesCount: (n: number) => `${n} ${n === 1 ? "game" : "games"}`,
   nobodyPlayed: "Nobody played in this session. Next time, show the QR or add walk-ins.",
-  allPaid: "Everyone has paid.",
   checkPending: (n: number) => `Check ${n} ${n === 1 ? "payment" : "payments"} in Payments`,
 };
 
@@ -161,7 +160,6 @@ const fil: typeof en = {
   gamesPerPlayer: "Laro bawat player",
   gamesCount: (n: number) => `${n} laro`,
   nobodyPlayed: "Walang naglaro sa session na ito. Sa susunod, ipakita ang QR o magdagdag ng walk-in.",
-  allPaid: "Bayad na ang lahat.",
   checkPending: (n: number) => `I-check ang ${n} bayad sa Bayad`,
 };
 

@@ -55,7 +55,6 @@ const en = {
   leftSide: "Left side",
   rightSide: "Right side",
   /** Team swap on the mini court (organizer). */
-  swapSidesHint: "Tap a player to move them to the other side.",
   swapWith: (name: string) => `Now tap a player on the other side to swap with ${name}.`,
   chipSwap: (name: string, side: string) => `${name}, ${side}. Tap to swap sides`,
   sidesSwapped: (a: string, b: string) => `${a} and ${b} swapped sides.`,
@@ -66,8 +65,6 @@ const en = {
   sendToLineQuestion: (name: string) => `Send ${name} to the line? They sit out the next game.`,
   satOut: (name: string, spots: number) => `${name} is back in line. Call will fill ${spots} ${spots === 1 ? "spot" : "spots"}.`,
   notStaying: "That player isn't staying on the court anymore.",
-  pickMore: (n: number) => `Pick ${n} more.`,
-  readyToConfirm: "Ready. Tap Confirm.",
   confirm: "Confirm",
   // Queue
   queueTitle: "Queue",
@@ -284,7 +281,6 @@ const fil: typeof en = {
   skipWinner: "Laktawan (walang panalo)",
   leftSide: "Kaliwa",
   rightSide: "Kanan",
-  swapSidesHint: "Pindutin ang player para ilipat sa kabilang panig.",
   swapWith: (name: string) => `Pindutin ang player sa kabila para ipalit kay ${name}.`,
   chipSwap: (name: string, side: string) => `${name}, ${side}. Pindutin para lumipat ng panig`,
   sidesSwapped: (a: string, b: string) => `Nagpalit ng panig sina ${a} at ${b}.`,
@@ -294,8 +290,6 @@ const fil: typeof en = {
   sendToLineQuestion: (name: string) => `Ibalik si ${name} sa pila? Hindi siya kasali sa susunod na laro.`,
   satOut: (name: string, spots: number) => `Nasa pila na ulit si ${name}. Pupunuin ng Call ang ${spots} na puwesto.`,
   notStaying: "Hindi na nananatili sa court ang player na iyon.",
-  pickMore: (n: number) => `Pumili ng ${n} pa.`,
-  readyToConfirm: "Handa na. Pindutin ang Kumpirmahin.",
   confirm: "Kumpirmahin",
   queueTitle: "Pila",
   queueSubtitle: (n: number) => `${n} nakapila · pindutin ang pangalan para sa options`,

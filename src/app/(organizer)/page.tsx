@@ -159,7 +159,7 @@ function LiveCard({
     <Link
       href={`/s/${session.id}`}
       aria-label={t.home.openSession(session.name)}
-      className="block rounded-[22px] border border-hero bg-hero p-[18px] text-on-hero focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="block rounded-card border border-hero bg-hero p-[18px] text-on-hero focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-footnote font-semibold text-on-accent">

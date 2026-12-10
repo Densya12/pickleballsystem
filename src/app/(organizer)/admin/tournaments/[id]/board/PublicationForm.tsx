@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { BottomSheet, Button, ListGroup, Notice, RadioGroup, RowText, SavedToast, Section, Toggle } from '@/components/ui';
 import { ChevronDownUpIcon, ExternalIcon } from '@/components/ui/icons';
@@ -32,7 +32,11 @@ export function PublicationForm({ id, revision, enabled, showPlayers, url, qr, l
   const [look, setLook] = useState(theme);
   const [consent, setConsent] = useState(false);
   const [tried, setTried] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [saving, setPending] = useState(false);
+  // Every save sends the revision it read; the next one only arrives with the refresh. Until then
+  // the controls stay disabled, or a quick second change (Language, then Theme) would be rejected as stale.
+  const [refreshing, startRefresh] = useTransition();
+  const pending = saving || refreshing;
   const [error, setError] = useState(false);
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [qrOpen, setQrOpen] = useState(false);
@@ -50,7 +54,7 @@ export function PublicationForm({ id, revision, enabled, showPlayers, url, qr, l
       const result = await action();
       if (!result.ok) { setError(true); reset(); return; }
       setToast((x) => ({ text, key: (x?.key ?? 0) + 1 }));
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch { setError(true); reset(); }
     finally { setPending(false); }
   }

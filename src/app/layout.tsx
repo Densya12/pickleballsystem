@@ -19,7 +19,7 @@ const inter = Inter({
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin", "latin-ext"],
-  weight: ["500", "600"],
+  weight: ["600"],
   display: "swap",
 });
 

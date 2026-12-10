@@ -1,9 +1,11 @@
 # v22 · Final UI direction (Apple feel, usability first)
 
-Status: **approved by Kenji on 2026-12-05** as the final UI/UX design for Pilaball, phone and web.
+Status: **Built (v22-1 to v22-10, Dec 2026).** Approved by Kenji on 2026-12-05 as the final UI/UX
+design for Pilaball, phone and web (D48). The deviations approved during review are listed in
+[PROPOSAL.md › As built](PROPOSAL.md#10-as-built-v22-1-to-v22-10); `/design-system` shows every
+shared component as built.
 Source: design canvas page "v22 · Final (Apple feel)". The screenshots in `img/` are that page.
-This replaces the earlier `docs/design/tournament-polish/` proposal (not adopted; see "Earlier
-proposal" below).
+This replaced the earlier tournament-polish proposal (not adopted; see "Earlier proposal" below).
 
 The design keeps Pilaball's identity (Ink & Lime tokens, light and dark) and borrows the platform
 conventions people already know from iOS 26 / Apple's Human Interface Guidelines. It is not a
@@ -155,12 +157,12 @@ These are part of the v22 build, from the manual test list:
 10. Scorers stay in Setup.
 11. Public board is on Overview, not in Setup.
 
-## Earlier proposal (`docs/design/tournament-polish/`)
+## Earlier proposal (tournament-polish)
 
 Not adopted (it kept Space Grotesk and the 4-tab desk). Its audit findings that still apply are
 folded in above: a single court should fill its column; the floating bar must fit narrow phones;
 scorer identification sits below the match and its actions; the sidebar stays on Teams/Draw/board
-pages. That folder can be deleted once this lands.
+pages. Its folder (`docs/design/tournament-polish/`, never committed) was deleted in v22-10.
 
 ## Accessibility checklist (every screen)
 

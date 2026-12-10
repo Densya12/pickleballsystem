@@ -7,8 +7,6 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` :
 const en = {
   steps: { teams: "Teams", draw: "Draw", pool: "Pool play", knockout: "Knockout", results: "Results" },
   stage: "Stage",
-  stepDone: "done",
-  stepNow: "Now",
   chip: { teams: "Draft", draw: "Draft", pool: "Pool play", knockout: "Knockout", results: "Done" },
   courtsCount: (n: number) => plural(n, "court", "courts"),
   teamsCount: (n: number) => plural(n, "team", "teams"),
@@ -47,7 +45,7 @@ const en = {
     champion: "Open public board",
     review: "Review",
   },
-  rows: { teams: "Teams", draw: "Draw", desk: "Desk", deskDetail: "Courts · Arrivals · Standings · Setup", board: "Public board", details: "Event details" },
+  rows: { teams: "Teams", draw: "Draw", desk: "Desk", board: "Public board", details: "Event details" },
   locked: "Locked",
   notDrawn: "Not drawn yet",
   published: "Published",
@@ -66,7 +64,6 @@ const en = {
     waiting: (n: number) => `Offline · ${n} waiting`,
     notSent: (n: number) => `${n} not sent`,
   },
-  callCourt: "Call to court",
   setupGroups: { event: "Event", teams: "Teams", people: "People", records: "Records" },
   setupRows: {
     scoring: "Scoring rules",
@@ -165,8 +162,6 @@ const en = {
 const fil: typeof en = {
   steps: { teams: "Mga team", draw: "Draw", pool: "Pool play", knockout: "Knockout", results: "Resulta" },
   stage: "Yugto",
-  stepDone: "tapos na",
-  stepNow: "Ngayon",
   chip: { teams: "Draft", draw: "Draft", pool: "Pool play", knockout: "Knockout", results: "Tapos na" },
   courtsCount: (n: number) => `${n} court`,
   teamsCount: (n: number) => `${n} team`,
@@ -205,7 +200,7 @@ const fil: typeof en = {
     champion: "Buksan ang public board",
     review: "I-review",
   },
-  rows: { teams: "Mga team", draw: "Draw", desk: "Desk", deskDetail: "Courts · Arrivals · Standings · Setup", board: "Public board", details: "Detalye ng event" },
+  rows: { teams: "Mga team", draw: "Draw", desk: "Desk", board: "Public board", details: "Detalye ng event" },
   locked: "Naka-lock",
   notDrawn: "Hindi pa na-draw",
   published: "Naka-publish",
@@ -224,7 +219,6 @@ const fil: typeof en = {
     waiting: (n: number) => `Offline · ${n} naghihintay`,
     notSent: (n: number) => `${n} hindi na-send`,
   },
-  callCourt: "Tawagin sa court",
   setupGroups: { event: "Event", teams: "Mga team", people: "Mga tao", records: "Records" },
   setupRows: {
     scoring: "Scoring rules",

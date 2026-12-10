@@ -92,7 +92,6 @@
   --border-color-field: #878c88;
   /* Quiet lines that aren't fields: outline buttons (named by their text), dividers. */
   --border-color-quiet: #dadad4;
-  --border-color-tabbar: #e8e8e3;
   --border-color-ink: #111412;
   --border-color-danger: #b42318;
   /* The hero's edge: none in light; a hairline in dark, where depth comes from lighter surfaces. */
@@ -240,7 +239,6 @@
     --border-color-glass: rgb(255 255 255 / 0.10);
     --border-color-field: #727a74; /* 3.89:1 on surface, 4.29:1 on page, 3.56:1 on subtle */
     --border-color-quiet: #363b37;
-    --border-color-tabbar: #2a2f2b;
     --border-color-ink: #eceeea;
     --border-color-danger: #f39a90;
     --border-color-hero: #262a27;

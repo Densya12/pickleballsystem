@@ -8,7 +8,6 @@ const en = {
   summaryLine: (paid: number, toCheck: number, unpaid: number, fee: string) =>
     `${paid} paid · ${toCheck} to check · ${unpaid} unpaid · ${fee} each`,
   progress: (paid: number, toCheck: number, total: number) => `${paid} of ${total} paid, ${toCheck} to check`,
-  checkIn: (app: string) => `Check in your ${app}`,
   checkHint: (app: string) => `Find the reference number in your ${app} before tapping Received.`,
   ref: (masked: string) => `Ref ${masked}`,
   showRef: (name: string) => `Show ${name}'s full reference`,
@@ -29,8 +28,6 @@ const en = {
   markUnpaidQuestion: (name: string) => `Mark ${name} as unpaid?`,
   yesMarkUnpaid: "Yes, mark unpaid",
   left: "left",
-  nothingToCheck: "Nothing to check.",
-  everyonePaid: "Everyone has paid.",
   nobodyPaid: "No payments yet.",
   noPlayers: "No players yet, so no payments. Show the QR or add a walk-in.",
   freeSession: "This session is free. Nothing to collect.",
@@ -79,7 +76,6 @@ const fil: typeof en = {
   summaryLine: (paid: number, toCheck: number, unpaid: number, fee: string) =>
     `${paid} bayad · ${toCheck} i-check · ${unpaid} hindi pa · ${fee} bawat isa`,
   progress: (paid: number, toCheck: number, total: number) => `${paid} sa ${total} bayad, ${toCheck} i-check`,
-  checkIn: (app: string) => `I-check sa ${app} mo`,
   checkHint: (app: string) => `Buksan ang ${app} mo at hanapin ang reference number bago pindutin ang Natanggap.`,
   ref: (masked: string) => `Ref ${masked}`,
   showRef: (name: string) => `Ipakita ang buong reference ni ${name}`,
@@ -100,8 +96,6 @@ const fil: typeof en = {
   markUnpaidQuestion: (name: string) => `Ibalik si ${name} sa hindi pa bayad?`,
   yesMarkUnpaid: "Oo, ibalik",
   left: "umalis na",
-  nothingToCheck: "Walang i-check ngayon.",
-  everyonePaid: "Bayad na ang lahat.",
   nobodyPaid: "Wala pang bayad.",
   noPlayers: "Wala pang player kaya wala pang bayad. Ipakita ang QR o magdagdag ng walk-in.",
   freeSession: "Libre ang session na ito. Walang bayad na kailangang i-check.",

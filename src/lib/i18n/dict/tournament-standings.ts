@@ -54,7 +54,6 @@ const en = {
   noChanges: "No changes",
   changed: (list: string) => `Changed: ${list}`,
   changeRules: "Change rules",
-  hideRules: "Hide the rule settings",
   previewRules: "Preview rules",
   confirmRules: "Confirm rules",
   rulesConfirmed: "These rules are confirmed.",
@@ -90,7 +89,6 @@ const en = {
   changedMatches: "Changed matches",
   bracketAfter: "Bracket after",
   excluded: (name: string) => `${name}: not eligible`,
-  rulesAfter: "Rules after",
 
   // Exceptions screen
   exceptionsTitle: "Exceptions",
@@ -197,7 +195,6 @@ const fil: typeof en = {
   noChanges: "Walang binago",
   changed: (list) => `Binago: ${list}`,
   changeRules: "Baguhin ang rules",
-  hideRules: "Itago ang rule settings",
   previewRules: "I-preview ang rules",
   confirmRules: "I-confirm ang rules",
   rulesConfirmed: "Confirmed na ang rules na ito.",
@@ -232,7 +229,6 @@ const fil: typeof en = {
   changedMatches: "Mga nagbagong match",
   bracketAfter: "Bracket pagkatapos",
   excluded: (name) => `${name}: hindi eligible`,
-  rulesAfter: "Rules pagkatapos",
 
   exceptionsTitle: "Exceptions",
   outcome: "Magtala ng outcome",

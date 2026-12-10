@@ -1,4 +1,5 @@
 import { ChromeDemo } from "@/components/ui/ChromeDemo";
+import { BuiltDemo } from "./BuiltDemo";
 import type { Metadata } from "next";
 import { MiniCourt } from "@/components/court/MiniCourt";
 import {
@@ -48,6 +49,14 @@ const TYPE_ROLES = [
   ["text-footnote", "13 / 18", "Meta lines, section headers"],
 ] as const;
 
+/** Display sizes: big tabular numbers only. */
+const DISPLAY_ROLES = [
+  ["text-display-score", "11", "34 bold · court-card and board scores"],
+  ["text-display-court", "3", "64 · the court on You're up"],
+  ["text-display-number", "12", "88 · place in line"],
+  ["text-display-scorer", "7", "128 bold · the scorer's two buttons"],
+] as const;
+
 /** Developer reference for the v22 "Apple feel" foundations (D48) on the v5 colours (D19, D34). Not linked from the app. */
 export default function DesignSystemPage() {
   return (
@@ -79,7 +88,7 @@ export default function DesignSystemPage() {
           </Card>
         </Section>
 
-        <Section id="type" label="Type scale" footer="Caption 11 is for tab bar labels only. Display sizes are for big tabular numbers.">
+        <Section id="type" label="Type scale" footer="Caption 11 (capped at 15 px) is for tab bar labels only: see the tab bars under Navigation. Display sizes are for big tabular numbers.">
           <ListGroup>
             {TYPE_ROLES.map(([role, size, use]) => (
               <li key={role} className="flex flex-col gap-0.5 px-4 py-3">
@@ -89,14 +98,20 @@ export default function DesignSystemPage() {
                 </span>
               </li>
             ))}
-            <li className="flex items-baseline gap-4 px-4 py-3 tabular-nums">
-              <span className="text-display-score">11</span>
-              <span className="text-footnote text-muted">text-display-score · 34 bold</span>
-            </li>
+            {DISPLAY_ROLES.map(([role, number, use]) => (
+              <li key={role} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3 tabular-nums">
+                <span className={role}>{number}</span>
+                <span className="text-footnote text-muted">
+                  {role} · {use}
+                </span>
+              </li>
+            ))}
           </ListGroup>
         </Section>
 
         <ChromeDemo />
+
+        <BuiltDemo />
 
         <Section id="buttons" label="Buttons" footer="Every button is a capsule. The main button and md buttons may wrap; compact capsules keep one line.">
           <Card className="flex flex-wrap items-center gap-2">
