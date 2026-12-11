@@ -22,7 +22,7 @@ const cellChip = 'max-w-full shrink [overflow-wrap:anywhere]';
 export function useNames(board: PublicBoard) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const name = (ref: string | null) => board.teams.find(x => x.ref === ref)?.name ?? p.pending;
-  /** On court cards only: the name without the event's shared prefix ("Barangay San Nicolas" → "San Nicolas"). */
+  /** On court cards and the TV pool tables only: the name without the event's shared prefix ("Barangay San Nicolas" → "San Nicolas"). */
   const short = cardNames(board.teams.map(x => x.name));
   const cardName = (ref: string | null) => short(name(ref));
   const players = (ref: string) => board.teams.find(x => x.ref === ref)?.players;
@@ -155,10 +155,13 @@ export function CourtsView({ board }: { board: PublicBoard }) {
   );
 }
 
-/** One pool's table: rank, team, W–L, ±, and Qualifies / Not eligible in words; G± too when the event ranks by games (T8). */
+/**
+ * One pool's table: rank, team, W–L, ±, and Qualifies / Not eligible in words; G± too when the event ranks by games (T8).
+ * On the TV the team names drop the event's shared prefix (T8 batch 4); the phone keeps full names.
+ */
 export function PoolTable({ board, number, tv = false }: { board: PublicBoard; number: number; tv?: boolean }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
-  const { name } = useNames(board);
+  const { name, cardName } = useNames(board);
   const pool = board.standings.find(x => x.number === number)!;
   const title = t.tournament.pool(poolLabel(number - 1));
   const byGames = ranksByGames(board);
@@ -184,7 +187,10 @@ export function PoolTable({ board, number, tv = false }: { board: PublicBoard; n
                 <td className={cn('tabular-nums', tv ? 'py-0.5' : 'py-2')}>{row.played > 0 ? row.rank ?? '–' : '–'}</td>
                 <td className={cn(tv ? 'py-0.5' : 'py-2')}>
                   <span className={cn(tv && 'flex min-w-0 flex-wrap items-center gap-x-3')}>
-                  <span className={cn('font-semibold [overflow-wrap:anywhere]', tv && !qualifies && 'font-normal')}>{name(row.team)}</span>
+                  {/* T8 batch 4: the TV hides the event's shared prefix here too, as on court cards ("Team 01"); screen readers get the full name. */}
+                  {tv
+                    ? <span data-pool-name><CardName full={name(row.team)} short={cardName(row.team)} className={cn('font-semibold [overflow-wrap:anywhere]', !qualifies && 'font-normal')} /></span>
+                    : <span className="font-semibold [overflow-wrap:anywhere]">{name(row.team)}</span>}
                   {/* In a narrow team cell (320 px phones) a long chip wraps inside the cell instead of widening the page. */}
                   {(qualifies || !row.eligible || tie) && <span className={cn('flex min-w-0 flex-wrap gap-1', !tv && 'mt-0.5')}>
                     {qualifies && <span className={cn(chip, cellChip, 'bg-accent-soft text-on-accent-soft')}>{p.qualifies}</span>}

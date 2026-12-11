@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { BackLink, Button, SegmentedTabs } from '@/components/ui';
@@ -19,7 +19,8 @@ const VIEWS: View[] = ['courts', 'pools', 'bracket'];
 /** The TV adds Follow on your phone (the big QR) between Pools and Bracket. */
 type TvView = View | 'qr';
 const TV_VIEWS: TvView[] = ['courts', 'pools', 'qr', 'bracket'];
-const POOLS_PER_PAGE = 4;
+/** Pools a TV page holds; the TV drops to 2, then 1, when a pool table would cut rows (T8 batch 4). */
+export const POOLS_PER_PAGE = 4;
 /** A TV bracket page: rounds side by side, up to 4 rounds of up to 4 matches each; a bigger round gets its own pages of 8 (4 × 2). */
 const BRACKET_ROUNDS_PER_PAGE = 4;
 const BRACKET_PER_GRID = 8;
@@ -52,13 +53,14 @@ export function bracketPages(bracket: PublicBoard['bracket']): string[][] {
 /**
  * The TV's views and their pages, in the order ← → steps through them (v22 §6):
  * Courts (every court on one page up to 16, UD-12), Pools and progress 4 pools a
- * page, Follow on your phone (the big QR, when there is a link), then the
- * bracket's pages once the knockout exists. Nothing moves by itself.
+ * page (fewer when they don't fit, see TvBoard), Follow on your phone (the big
+ * QR, when there is a link), then the bracket's pages once the knockout exists.
+ * Nothing moves by itself.
  */
-export function tvPages(board: PublicBoard, follow = false): TvPage[] {
+export function tvPages(board: PublicBoard, follow = false, poolsPerPage = POOLS_PER_PAGE): TvPage[] {
   return [
     ...courtPages(courtList(board)).map(items => ({ view: 'courts' as const, items })),
-    ...chunk(board.standings.map(s => s.number), POOLS_PER_PAGE).map(items => ({ view: 'pools' as const, items })),
+    ...chunk(board.standings.map(s => s.number), poolsPerPage).map(items => ({ view: 'pools' as const, items })),
     ...(follow ? [{ view: 'qr' as const, items: [] }] : []),
     ...bracketPages(board.bracket).map(nodes => ({ view: 'bracket' as const, items: [], nodes })),
   ];
@@ -231,9 +233,23 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
     return () => clearTimeout(timer);
   }, [call]);
 
-  const pages = board ? tvPages(board, !!link) : [];
+  // Safety net (T8 batch 4): a pool table that would cut rows (long names with no shared
+  // prefix) drops the TV to 2 pools a page, then 1, keeping the same pool on screen.
+  const [poolsPerPage, setPoolsPerPage] = useState(POOLS_PER_PAGE);
+  const poolsGrid = useRef<HTMLDivElement | null>(null);
+  const pages = board ? tvPages(board, !!link, poolsPerPage) : [];
   const current = pages.length ? Math.min(index, pages.length - 1) : 0;
   const page = pages[current];
+  const shownPools = page?.view === 'pools' ? page.items.join() : '';
+  useLayoutEffect(() => {
+    const grid = poolsGrid.current;
+    if (!board || !shownPools || !grid || poolsPerPage === 1) return;
+    if (![...grid.querySelectorAll('section')].some(s => s.scrollHeight > s.clientHeight + 1)) return;
+    const fewer = poolsPerPage > 2 ? 2 : 1;
+    const first = Number(shownPools.split(',')[0]);
+    setPoolsPerPage(fewer);
+    setIndex(Math.max(0, tvPages(board, !!link, fewer).findIndex(x => x.view === 'pools' && x.items.includes(first))));
+  }, [board, link, shownPools, poolsPerPage]);
   const ofView = page ? pages.map((x, i) => [x, i] as const).filter(([x]) => x.view === page.view).map(([, i]) => i) : [];
   const count = pages.length;
 
@@ -295,7 +311,10 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
                 <StageBar board={board} />
                 <div className="grid min-h-0 flex-1 grid-cols-[1fr_1.9fr] gap-4">
                   <LiveCourts board={board} />
-                  <div className={cn('grid min-h-0 grid-cols-2 gap-4', page.items.length > 2 ? 'grid-rows-2' : 'grid-rows-1')}>{page.items.map(n => <PoolTable key={n} board={board} number={n} tv />)}</div>
+                  <div ref={poolsGrid} data-pools-per-page={poolsPerPage}
+                    className={cn('grid min-h-0 gap-4', page.items.length > 1 ? 'grid-cols-2' : 'grid-cols-1', page.items.length > 2 ? 'grid-rows-2' : 'grid-rows-1')}>
+                    {page.items.map(n => <PoolTable key={n} board={board} number={n} tv />)}
+                  </div>
                 </div>
               </div>
             )}

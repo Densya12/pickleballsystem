@@ -204,3 +204,80 @@ Any tool or person can continue the work:
    ```
 
 5. Release with the checklist in section b.
+
+## k. Event day checklist (tournaments)
+
+For anyone helping run a tournament day. Tick each box in order. Keep phone numbers and emails on
+the printed contact sheet, never in this file (the repo is public). How the settings work:
+[docs/TOURNAMENT.md](TOURNAMENT.md), "T8 tournament rules".
+
+### A week before
+
+- [ ] **Create the event in the live app**: Tournaments › New, then the name, date and number of
+  courts.
+- [ ] **Upload the teams**: the event's Teams › Upload a file (or Paste a list). If teams have
+  player categories (e.g. Intermediate / Beginner), add them first under Teams › Player categories,
+  with the "Each team has…" rule if there is one. Read the warnings in the preview: they never
+  block Save, so a helper must look at them. A file may have up to 200 rows: with one player per
+  row that's 32 teams of 6; for bigger lists put one team per row (players in one cell).
+- [ ] **Check the categories before the draw.** After the draw, teams and categories can't change.
+- [ ] **Scorer accounts**: each scorer opens the app on their own phone and signs in once. The desk
+  can only assign an email that has signed in (otherwise: "No signed-in account found for that
+  email").
+- [ ] **Platform admins** (the people who run the desk) are added only by Kenji in Supabase
+  dashboard › SQL Editor ([docs/ops/invite-only.md](ops/invite-only.md)), never through the app or
+  the repo.
+- [ ] **Publish the board**: the event's Public board › Published. Set its Language and Theme (the
+  TV always uses these). Turn on Player names only if the players agreed.
+- [ ] **Print the QR posters**: Public board › Show QR code. Scan a printed poster with two
+  different phones, from where people will stand.
+
+### The draw
+
+- [ ] **Do the draw only when the organizers confirm the final team list** (this can be the day
+  before). After the draw, teams and categories can't change.
+- [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring (the Games
+  list, Game over?, and tick "Organizers confirmed these rules"), Rest and Courts.
+- [ ] **Assign the scorers**: Setup › Scorers, one email per court (each scorer must have signed in
+  once, see "A week before").
+
+### The day before
+
+- [ ] **Back up the database** to `~/pilaball-backups/<date>/` (section d). Kenji types the password.
+- [ ] **Open the live app and sign in**, so the free Supabase project isn't paused (section f).
+- [ ] **Code freeze**: no merges and no `db push` until the event is over.
+- [ ] **Charge everything**: the TV laptop, the desk laptop or phone, every scorer phone, power banks.
+
+### At the venue
+
+- [ ] **TV laptop**: plugged into power, sleep and screen saver off, Chrome. Open the TV view
+  (Public board › Open TV view), then Enter fullscreen. It opens on Courts and never moves by
+  itself: use the buttons at the bottom or the ← → keys (Home goes back to Courts).
+- [ ] **Read the TV from the back row**: team names, scores, and every Pools page (‹ ›).
+- [ ] **Desk**: a laptop or phone signed in as a platform admin. Mark arrivals first (Arrivals ›
+  Here), then call matches from Courts (Call to Court N).
+- [ ] **Scorers**: phones charged and set to lock late, the app open on My tournaments › their court.
+- [ ] **Internet**: test Wi-Fi or mobile data on the desk, one scorer phone and the TV.
+
+**If a scorer's phone goes offline**
+
+1. Keep scoring on that phone. The points wait on the phone, and the screen says how many ("1 point
+   not sent yet"). Don't close the tab and don't sign out.
+2. When the signal comes back they send by themselves and the words go away. Check that the score
+   matches the court.
+3. If the phone says a point "wasn't saved because the desk changed the score", tap **Show the
+   saved score**, check it with the referee, and add any missing points again.
+4. If the phone dies or can't reconnect, the desk opens Setup › Scorers › **Open scorer screen** on
+   its own device and carries on, or assigns the court to another scorer who has signed in. A wrong
+   saved result is fixed at the desk: open the match › **Fix result**, with a reason.
+
+**Who to call** (numbers on the printed contact sheet): Kenji for the app; the tournament director
+for rules, ties and the draw; the venue contact for power and Wi-Fi.
+
+### After
+
+- [ ] Check the champion and the final standings on the board.
+- [ ] **Archive the event**: Setup › Archive tournament. The desk becomes read-only and the public
+  board still opens.
+- [ ] **Back up the database** again (section d).
+- [ ] Unpublish the board (Public board › Published off) when the organizers no longer want it public.

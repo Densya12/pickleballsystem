@@ -1,8 +1,9 @@
 /**
  * Court-card team names (v22-9 review): when every team in the event starts with the same
  * word(s) ("Barangay", "Brgy.", "Barangay San"), court cards hide them, so "Barangay San
- * Nicolas" shows as "San Nicolas". The full name stays everywhere else (Standings, the
- * bracket, the Now calling banner) and in the card's accessible name.
+ * Nicolas" shows as "San Nicolas". T8 batch 4: the TV's pool tables use the same rule. The
+ * full name stays everywhere else (the phone board's Pools, the desk's Standings, the
+ * bracket, the Now calling banner) and in the accessible name.
  *
  * Words match ignoring case and trailing punctuation ("Brgy." = "brgy" = "BRGY,"). Every
  * name keeps at least one word, and a word with a letter: "Barangay Malaking Pangalan 01"

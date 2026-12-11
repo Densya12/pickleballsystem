@@ -1,7 +1,7 @@
 import type { SourceRef } from "@/lib/tournament/upload/types";
 const en = {
   title: "Upload roster",
-  file: "Roster file", limits: "XLSX, CSV, DOCX, or searchable PDF. Up to 3 MB, 100 extracted rows, 20 PDF pages, and 10 sheets. Large or complex documents may need splitting.",
+  file: "Roster file", limits: "XLSX, CSV, DOCX, or searchable PDF. Up to 3 MB, 200 rows in the file, 100 teams, 20 PDF pages, and 10 sheets. A draft holds up to 64 teams. Large or complex documents may need splitting.",
   privacy: "Extraction happens on this app’s server. No external AI/OCR service is used. The file is not stored; only reviewed team and player names are saved.",
   extract: "Extract preview", preview: "Review uploaded roster", original: "Open or download original",
   summary: (teams: number, players: number) => `${teams} teams · ${players} players`,
@@ -28,7 +28,7 @@ const en = {
 };
 const fil: typeof en = {
   title: "I-upload ang roster",
-  file: "Roster file", limits: "XLSX, CSV, DOCX, o searchable PDF. Hanggang 3 MB, 100 extracted row, 20 PDF page, at 10 sheet. Hatiin ang malaki o komplikadong dokumento.",
+  file: "Roster file", limits: "XLSX, CSV, DOCX, o searchable PDF. Hanggang 3 MB, 200 row sa file, 100 team, 20 PDF page, at 10 sheet. Hanggang 64 team ang isang draft. Hatiin ang malaki o komplikadong dokumento.",
   privacy: "Sa server ng app kinukuha ang text. Walang external AI/OCR service. Hindi sine-save ang file; reviewed na team at player names lang ang sine-save.",
   extract: "Kunin ang preview", preview: "Suriin ang uploaded roster", original: "Buksan o i-download ang original",
   summary: (teams: number, players: number) => `${teams} team · ${players} player`,
