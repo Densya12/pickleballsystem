@@ -223,7 +223,7 @@ the printed contact sheet, never in this file (the repo is public). How the sett
 - [ ] **Check the categories before the draw.** After the draw, teams and categories can't change.
 - [ ] **Scorer accounts**: each scorer opens the app on their own phone and signs in once. The desk
   can only assign an email that has signed in (otherwise: "No signed-in account found for that
-  email"). Then Setup › Scorers: one email per court.
+  email").
 - [ ] **Platform admins** (the people who run the desk) are added only by Kenji in Supabase
   dashboard › SQL Editor ([docs/ops/invite-only.md](ops/invite-only.md)), never through the app or
   the repo.
@@ -238,6 +238,8 @@ the printed contact sheet, never in this file (the repo is public). How the sett
   before). After the draw, teams and categories can't change.
 - [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring (the Games
   list, Game over?, and tick "Organizers confirmed these rules"), Rest and Courts.
+- [ ] **Assign the scorers**: Setup › Scorers, one email per court (each scorer must have signed in
+  once, see "A week before").
 
 ### The day before
 
