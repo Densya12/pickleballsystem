@@ -1028,6 +1028,51 @@ Specs: `e2e/v22-board-tv.spec.ts` (@fit for screen 11 and the TV at 1280×720 an
 Back to event). The TV specs that stepped the slide clock now use the buttons and keys.
 Screenshots go to `test-results/v22/v22-9/`.
 
+## T8 batch 5: player categories (RD-13)
+
+The columns came in batch 1 (`20261212120100_tournament_player_categories`). Migration
+`20261216120000_tournament_player_categories_rpcs` lets the RPCs read and write them. pgTAP:
+`51_tournament_player_categories_rpcs`.
+
+| Function | Started from | Change |
+|---|---|---|
+| `admin_update_tournament` | `20261205120000_tournament_drafts` | dropped and recreated with optional `p_player_categories`, `p_team_composition`, `p_category_renames` |
+| `admin_save_tournament_team` | `20261205120000_tournament_drafts` | dropped and recreated with optional `p_player_categories` |
+| `admin_import_tournament_teams` | `20261205120000_tournament_drafts` | optional `"categories"` per row |
+| `admin_get_tournament_state` | `20261206120000_tournament_pool_draw` | a team carries `categories` only when it has some |
+| `private.t8_team_categories` | new | checks one roster's labels |
+
+- **Rules.** An event has 0–8 labels, checked by `t8_valid_categories`: 1–40 characters, no repeats
+  in any case. The optional rule ("Each team has… 3 Intermediate + 3 Beginner") uses those labels,
+  each with a count of 1 or more (`t8_valid_composition`). There is no stored team size, so the
+  rule's total must be 64 or less (the roster limit).
+- **A player's label** matches the event's labels in any case and is stored in the event's spelling.
+  An unknown label, or a list whose length differs from the players', refuses the whole save or
+  import (`invalid_player_categories`). Blank means "not set". A team whose labels are all blank
+  stores `null`, the same as a legacy team.
+- **Rename and remove.** `p_category_renames` (`{"old":"new"}`) carries the saved teams' labels across
+  a rename. A removed label becomes "not set" on every team.
+- **Only on drafts.** The writes go through `lock_tournament_draft`. An archived event refuses them
+  with `tournament_archived`, even before the draft check.
+- **The rule only warns.** A team that breaks it saves. Setup › Teams shows a warning chip in
+  words ("2 Intermediate, 4 Beginner — rule says 3 + 3"). Screen 09's checks list it as a problem,
+  and Save stays open.
+- **Screens.**
+  - Setup › Teams has a "Player categories" section (`CategoryFields.tsx`): add, rename and remove
+    labels, and the "Each team has…" switch with a stepper per label.
+  - "Add one team" and the review's open row have one select per player.
+  - Upload asks for a Category column in the mapping only when the event has labels. It works in
+    both layouts (a team's cell may list several, split on `,` `;` `/` `|`).
+  - Paste reads "Name (Label)" for known labels only.
+  - The code is in `src/lib/tournament/roster.ts` (`compositionCheck`, `compositionText`) and
+    `src/lib/tournament/upload/layout.ts` (`Mapping.category`).
+- **Public.** No public function changed. Categories never reach the board or the TV, with or
+  without player names (pgTAP 51 checks it).
+
+Specs: `e2e/t8-categories.spec.ts`. The behaviour test sets the labels and a rule, uploads a file
+with a Category column, sees one advisory, saves, and fixes the team from Teams. The `@fit` test
+covers Teams with the categories section and one chip. Screenshots go to `test-results/v22/t8-b5/`.
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

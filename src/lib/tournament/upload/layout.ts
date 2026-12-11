@@ -18,6 +18,11 @@ export type Mapping = {
   team: number | null;
   /** Player columns. One team per row: one player each. One player per row: joined into one name (e.g. First name + Last name). */
   players: number[];
+  /**
+   * T8 batch 5: the optional Category column. One player per row: that player's category. One team
+   * per row: one category per player, in player order, separated by commas. Absent or null: none.
+   */
+  category?: number | null;
 };
 export type Column = { index: number; label: string; sample: string };
 
@@ -26,6 +31,7 @@ const TEAM_HEADER = /^(team|teams|team name|team\/barangay|barangay\/team|team o
 const PLAYER_HEADER = /^((player|players|member|members|partner|participant|participants|athlete|captain|kalahok|name|names|pangalan|full name|complete name|player name|player's name|name of player)( ?#? ?\d+)?( name)?|first name|given name|last name|surname|family name|middle name|middle initial|m\.?i|apelyido)$/;
 const OTHER_HEADER = /^(no|#|number|count|contact|contact no|contact number|phone|phone no|mobile|mobile no|mobile number|cell|cellphone|email|e-mail|email address|age|edad|birthday|gender|sex|paid|payment|bayad|fee|amount|remarks|notes?|category|division|event|level|skill|skill level|dupr|rating|seed|shirt|shirt size|size|date|time|address|city|municipality|status|signature|registered|registration)$/;
 const isNumbering = (s: string) => /^\d{1,3}[.)]?$/.test(s.trim());
+const CATEGORY_HEADER = /^(category|categories|player category|level|levels|skill|skill level|division|kategorya|antas)$/;
 const kind = (text: string) => {
   const h = norm(text);
   if (!h) return null;
@@ -85,11 +91,12 @@ export function withHeader(grid: Grid, mapping: Mapping, on: boolean, detected: 
   const header = on ? detected ?? firstRow(grid) : null;
   const width = columns(grid, header).length;
   const team = mapping.team !== null && mapping.team < width ? mapping.team : null;
-  return { ...mapping, header, team, players: mapping.players.filter((p) => p < width && p !== team) };
+  const category = mapping.category != null && mapping.category < width && mapping.category !== team ? mapping.category : null;
+  return { ...mapping, header, team, players: mapping.players.filter((p) => p < width && p !== team && p !== category), ...(category !== null ? { category } : { category: undefined }) };
 }
 
 /** Detects the header, the team and player columns, and whether rows are teams or players. */
-export function detectMapping(grid: Grid): Mapping {
+export function detectMapping(grid: Grid, { category: withCategory = false }: { category?: boolean } = {}): Mapping {
   const header = findHeader(grid.rows);
   const cols = columns(grid, header);
   const data = dataRows(grid, header);
@@ -107,6 +114,9 @@ export function detectMapping(grid: Grid): Mapping {
       team = cols.find((c) => !players.includes(c.index) && kind(cells[c.index]?.text ?? "") === null)?.index ?? null;
     }
     if (!players.length) players = cols.filter((c) => c.index !== team && kind(cells[c.index]?.text ?? "") !== "other").map((c) => c.index);
+    // T8 batch 5: a "Category" or "Level" heading is offered as the category column (used only when the event has categories).
+    const category = !withCategory ? undefined : cols.find((c) => c.index !== team && !players.includes(c.index) && CATEGORY_HEADER.test(norm(cells[c.index]?.text ?? "")))?.index;
+    if (category !== undefined) return { header, team, players, category, layout: guessLayout(grid, header, team, players) };
   } else {
     // No header: skip a numbering column; the first text column is the team, the rest are players.
     const text = cols.filter((c) => !data.every((r) => !r.cells[c.index]?.text.trim() || isNumbering(r.cells[c.index].text)));
@@ -146,10 +156,13 @@ const original = (row: SourceRow) => row.cells.map((c) => c.text).join(" | ");
 /** The preview rows for a table under a mapping. Unmapped columns are left out on purpose: the organizer chose them. */
 export function applyMapping(grid: Grid, mapping: Mapping): UploadRow[] {
   const data = dataRows(grid, mapping.header);
-  return mapping.layout === "players" && mapping.team !== null ? byPlayer(data, mapping.team, mapping.players) : byTeam(data, mapping);
+  return mapping.layout === "players" && mapping.team !== null ? byPlayer(data, mapping.team, mapping.players, mapping.category ?? null) : byTeam(data, mapping);
 }
 
-function byTeam(data: SourceRow[], { team, players: columns }: Mapping): UploadRow[] {
+/** One team per row: the category cell lists one category per player, in player order. */
+const splitCategories = (text: string) => text.split(/[,;/|\r\n]+/).map((c) => c.trim());
+
+function byTeam(data: SourceRow[], { team, players: columns, category }: Mapping): UploadRow[] {
   return data.flatMap((row) => {
     const mapped = [team, ...columns].map((i) => (i === null ? undefined : row.cells[i]));
     if (!mapped.some((c) => c?.text.trim())) return [];
@@ -161,11 +174,17 @@ function byTeam(data: SourceRow[], { team, players: columns }: Mapping): UploadR
     let name = team === null ? "" : value(row.cells[team]);
     if (/\r|\n/.test(name)) { name = ""; flags.push("layout"); }
     if (players.some((p) => /\r|\n/.test(p))) flags.push("layout");
-    return [{ entry: { name, players: players.flatMap((p) => p.split(/\r?\n/)) }, source: row.source, original: original(row), issues: [...new Set(flags)], reviewed: false }];
+    const names = players.flatMap((p) => p.split(/\r?\n/));
+    const entry: UploadRow["entry"] = { name, players: names };
+    if (category != null) {
+      const cells = splitCategories(value(row.cells[category]));
+      entry.categories = names.map((_, i) => cells[i] || null);
+    }
+    return [{ entry, source: row.source, original: original(row), issues: [...new Set(flags)], reviewed: false }];
   });
 }
 
-function byPlayer(data: SourceRow[], team: number, columns: number[]): UploadRow[] {
+function byPlayer(data: SourceRow[], team: number, columns: number[], category: number | null): UploadRow[] {
   const groups: UploadRow[] = [];
   const byName = new Map<string, UploadRow>();
   let current: UploadRow | null = null;
@@ -187,7 +206,15 @@ function byPlayer(data: SourceRow[], team: number, columns: number[]): UploadRow
       current = { entry: { name: "", players: [] }, source: row.source, original: "", issues: ["layout"], reviewed: false };
       groups.push(current);
     }
-    if (player) current.entry.players.push(...player.split(/\r?\n/));
+    if (player) {
+      const names = player.split(/\r?\n/);
+      if (category !== null) {
+        // The row's category belongs to its player; rows before it without one stay unset.
+        const label = value(row.cells[category]).trim() || null;
+        current.entry.categories = [...current.entry.players.map((_, i) => current!.entry.categories?.[i] ?? null), ...names.map(() => label)];
+      }
+      current.entry.players.push(...names);
+    }
     if (/\r|\n/.test(player)) flags.push("layout");
     current.original = current.original ? `${current.original}\n${original(row)}` : original(row);
     current.issues = [...new Set([...current.issues, ...flags])];

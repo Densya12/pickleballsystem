@@ -4,13 +4,16 @@ import { refresh } from "next/cache";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import { getT } from "@/lib/i18n/server";
 import type { Dictionary } from "@/lib/i18n/dictionary";
-import { entryErrors, type RosterEntry } from "@/lib/tournament/roster";
+import { entryErrors, entryPayload, type RosterEntry } from "@/lib/tournament/roster";
 
 export type TournamentResult = { error?: string; id?: string };
 export type DraftInput = { name: string; date: string; courts: string };
 
 function errorMessage(message: string, t: Dictionary) {
   if (message.includes("tournament_stale")) return t.tournament.stale;
+  if (message.includes("tournament_archived")) return t.tournament.management.readOnly;
+  if (message.includes("invalid_player_categories")) return t.tournamentTeams.categoriesRefused;
+  if (message.includes("invalid_team_composition")) return t.tournamentTeams.ruleRefused;
   if (message.includes("tournament_roster_limit")) return t.tournament.limit;
   if (message.includes("not_draft")) return t.tournament.locked;
   if (message.includes("not_found")) return t.tournament.notFound;
@@ -40,9 +43,11 @@ export async function saveDraftAction(id: string | null, revision: number, input
 export async function saveTeamAction(tournamentId: string, revision: number, entry: RosterEntry, teamId?: string): Promise<TournamentResult> {
   const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
   if (entryErrors(entry).length) return { error: t.tournament.importInvalid };
+  const payload = entryPayload(entry);
   const { error } = await db.rpc("admin_save_tournament_team", {
-    p_tournament_id: tournamentId, p_revision: revision, p_name: entry.name.trim(),
-    p_players: entry.players.map((p) => p.trim()), p_team_id: teamId,
+    p_tournament_id: tournamentId, p_revision: revision, p_name: payload.name,
+    // T8 batch 5: one category (or null) per player; without any, the team keeps none.
+    p_players: payload.players, p_team_id: teamId, p_player_categories: payload.categories as string[] | undefined,
   });
   if (error) return { error: errorMessage(error.message, t) };
   refresh();
@@ -62,7 +67,42 @@ export async function importRosterAction(tournamentId: string, revision: number,
   if (!entries.length || entries.length > 64) return { error: t.tournament.limit };
   if (entries.some((e) => entryErrors(e).length)) return { error: t.tournament.importInvalid };
   const { error } = await db.rpc("admin_import_tournament_teams", { p_tournament_id: tournamentId, p_revision: revision,
-    p_rows: entries.map((e) => ({ name: e.name.trim(), players: e.players.map((p) => p.trim()) })),
+    p_rows: entries.map(entryPayload),
+  });
+  if (error) return { error: errorMessage(error.message, t) };
+  refresh();
+  return {};
+}
+
+export type CategoriesInput = {
+  /** Each label as typed, with the saved label it renames (null: a new one). */
+  labels: { from: string | null; label: string }[];
+  /** "Each team has…", or null for no rule. */
+  rule: Record<string, number> | null;
+};
+
+/**
+ * T8 batch 5 (RD-13): the event's categories and rule, through the event settings RPC with the
+ * saved name, date and courts. The revision guards against another screen's change.
+ */
+export async function saveCategoriesAction(id: string, revision: number, input: CategoriesInput): Promise<TournamentResult> {
+  const [db, t] = await Promise.all([requireTournamentAdmin(), getT()]);
+  const labels = input.labels.map((x) => ({ from: x.from, label: x.label.trim() }));
+  const keys = labels.map((x) => x.label.toLowerCase());
+  if (labels.length > 8 || labels.some((x) => ![...x.label].length || [...x.label].length > 40) || new Set(keys).size !== keys.length) {
+    return { error: t.tournamentTeams.categoriesRefused };
+  }
+  const rule = input.rule && Object.keys(input.rule).length ? input.rule : null;
+  if (rule && (Object.entries(rule).some(([label, n]) => !labels.some((x) => x.label === label) || !Number.isInteger(n) || n < 1 || n > 64)
+    || Object.values(rule).reduce((a, b) => a + b, 0) > 64)) return { error: t.tournamentTeams.ruleRefused };
+  const { data, error: readError } = await db.rpc("admin_get_tournament_state", { p_id: id });
+  const event = data?.[0];
+  if (readError || !event) return { error: t.tournament.notFound };
+  const renames = Object.fromEntries(labels.filter((x) => x.from !== null && x.from !== x.label).map((x) => [x.from as string, x.label]));
+  const { error } = await db.rpc("admin_update_tournament", {
+    p_id: id, p_revision: revision, p_name: event.name, p_event_date: event.event_date ?? undefined, p_court_count: event.court_count ?? undefined,
+    p_player_categories: labels.map((x) => x.label), p_team_composition: rule ?? undefined,
+    p_category_renames: Object.keys(renames).length ? renames : undefined,
   });
   if (error) return { error: errorMessage(error.message, t) };
   refresh();

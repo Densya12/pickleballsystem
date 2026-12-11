@@ -31,8 +31,8 @@ insert into rpc_checks values
  ('public.admin_create_tournament(text,date,integer)', $$select public.admin_create_tournament('Denied')$$),
  ('public.admin_list_tournaments()', $$select public.admin_list_tournaments()$$),
  ('public.admin_get_tournament(uuid)', $$select public.admin_get_tournament('d4400000-0000-0000-0000-000000000099')$$),
- ('public.admin_update_tournament(uuid,integer,text,date,integer)', $$select public.admin_update_tournament('d4400000-0000-0000-0000-000000000099',0,'Denied')$$),
- ('public.admin_save_tournament_team(uuid,integer,text,text[],uuid)', $$select public.admin_save_tournament_team('d4400000-0000-0000-0000-000000000099',0,'Denied',array['Player'])$$),
+ ('public.admin_update_tournament(uuid,integer,text,date,integer,jsonb,jsonb,jsonb)', $$select public.admin_update_tournament('d4400000-0000-0000-0000-000000000099',0,'Denied')$$),
+ ('public.admin_save_tournament_team(uuid,integer,text,text[],uuid,text[])', $$select public.admin_save_tournament_team('d4400000-0000-0000-0000-000000000099',0,'Denied',array['Player'])$$),
  ('public.admin_remove_tournament_team(uuid,integer,uuid)', $$select public.admin_remove_tournament_team('d4400000-0000-0000-0000-000000000099',0,'d4400000-0000-0000-0000-000000000098')$$),
  ('public.admin_import_tournament_teams(uuid,integer,jsonb)', $$select public.admin_import_tournament_teams('d4400000-0000-0000-0000-000000000099',0,'[]')$$);
 grant select on rpc_checks to authenticated, anon;
