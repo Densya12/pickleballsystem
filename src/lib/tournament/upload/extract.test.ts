@@ -5,6 +5,7 @@ import { strToU8, zipSync } from "fflate";
 import { extractRoster } from "./extract";
 import { excelFixture, pdfFixture, wordFixture } from "./fixtures";
 import { reviewError, UPLOAD_LIMITS, type UploadRow } from "./types";
+import { en, fil } from "@/lib/i18n/dictionary";
 const csv = (text:string) => strToU8(text);
 
 describe("T1b file extraction",() => {
@@ -86,5 +87,15 @@ describe("T1b file extraction",() => {
     expect(reviewError([...reviewed,...reviewed],[],false)).toBe("duplicates");
     expect(reviewError(reviewed,Array(64).fill({name:"Saved",players:["P"]}),true)).toBe("limit");
     expect(reviewError([{...reviewed[0],entry:{name:"",players:[]}}] as UploadRow[],[],true)).toBe("invalid");
+  });
+});
+
+describe("T8 batch 4: the upload hint states the real limits", () => {
+  it("file rows, teams and the 64-team draft cap match the code, in English and Taglish", () => {
+    expect(en.rosterUpload.limits).toContain(`${UPLOAD_LIMITS.sourceRows} rows in the file, ${UPLOAD_LIMITS.rows} teams`);
+    expect(en.rosterUpload.limits).toContain("A draft holds up to 64 teams");
+    expect(fil.rosterUpload.limits).toContain(`${UPLOAD_LIMITS.sourceRows} row sa file, ${UPLOAD_LIMITS.rows} team`);
+    expect(fil.rosterUpload.limits).toContain("Hanggang 64 team ang isang draft");
+    for (const t of [en, fil]) expect(t.rosterUpload.limits).not.toMatch(/extracted/);
   });
 });

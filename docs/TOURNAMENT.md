@@ -1,8 +1,9 @@
 # Tournament mode — design notes
 
-Status: T1, T1b, T2, T3, T4 and T5 are merged. T6 automated rehearsal is implemented for review;
-physical/venue verification is still pending. T7 usability remains planned (decision D44 in
-`docs/SPEC.md`). Originally written 2026-12-01. Details marked **Open** await organizer decisions.
+Status (Dec 11, 2026): T1 to T7, v22 and T8 batches 1–3 and 5 are merged; T8 batch 4 (the rules
+rehearsal) is for review. Physical/venue checks are still manual: see the event-day checklist in
+`docs/RUNBOOK.md` (section k). Originally written 2026-12-01 (decision D44 in `docs/SPEC.md`).
+Details marked **Open** await organizer decisions.
 
 ## Why
 
@@ -698,7 +699,37 @@ conflict stopped, as the scorer screen's explanation does), the Teams toast now 
 sticky Save footer, the T6 rehearsal (`qa/tournament/rehearsal.spec.ts`) runs on the T7 screens, and
 flake F-01 (Standings stage card locator scoped to the visible page).
 
-## T8 batch 1: per-game rules, game names and "Game over?"
+## T8 tournament rules (D47, batches 1–5)
+
+T8 makes a squad event like Kapatid Cup 2026 possible without making it the standard
+(`docs/design/t8-rules/PROPOSAL.md`, RD-1 to RD-15). Every setting is optional. With the
+defaults, an event behaves as it did in T7. Nothing in the code or the defaults names Kapatid; the
+tests call it "Dummy Cup".
+
+### What each setting does
+
+| Setting | Where | What it does | Default |
+| --- | --- | --- | --- |
+| Scoring presets, incl. **Best of 5 to 11** | Setup › Scoring | Points, win by and games to win the match. Rally or side-out is under More options. | Chosen by the desk; play can't start until "Organizers confirmed these rules" is ticked |
+| **Games** list: a name and its own scoring per game | Setup › Scoring › Games | A game can have a name ("Game 1 · Intermediate Doubles") and its own points, win by and rally / side-out ("Game 5 · Deciding game · to 21"). Games without their own rules follow the event's. "Deciding game" names the last game. | No names; every game the same |
+| **"Game over?"** for one game | The game's sheet in the Games list | The game doesn't end at its target. The scorer's phone asks "Game over?" ("Game over" or "Keep playing") and asks again after each new winning score. "Not over? Reopen game" until the next game starts or the result is sent. | Off |
+| **"Game over?" for every game** | Setup › Scoring › More options | The same question for every game of the match. | Off |
+| **Scoring by stage** | Standings › Confirm knockout › Change rules | The knockout uses its own scoring, with the same Games list. "Copy event scoring" starts from the event's. | The event's scoring |
+| **Tiebreakers**, up to 7, each once | Standings › Confirm knockout › Change rules | After wins, the order the table uses. T8 adds **Game difference** (games won − lost) and **Head-to-head (2 teams)** (only when exactly two teams share the win total; with three or more the next criterion decides, no restart). A tie left after the last one is decided by the director's tie order (the "committee", Standings › Exceptions). | T4's five; no G± |
+| **G±** column | Standings, phone board, TV Pools | Shows only when Game difference is in the order. | Hidden |
+| **First knockout round: never two teams from the same pool** | Confirm knockout › Change rules | The bracket, a typed draw and Draw for me all refuse a same-pool pair ("Same pool (A)"). | On for new rules; saved rules keep T4 behaviour |
+| **Pool winners play runners-up** | Confirm knockout › Change rules (with 2 per pool) | Refuses two pool winners in one first-round match ("Both pool winners"). | Off |
+| **Later rounds: Fixed bracket / Draw each round** | Confirm knockout › Change rules | Draw each round: every later round except the final and third place starts empty ("Drawn after the quarterfinals" on the boards). When a round is done, Standings says "Draw the semifinals". | Fixed bracket |
+| **Seeds: Enter a draw / Draw for me** | Confirm knockout, step 2 | Type the first round from the bowl, or let the app draw on the desk's device. Problems show in words under each match; Review won't go on until they're fixed. | Suggested seed order |
+| **Draw the next round** | Standings › Draw the … | Enter the pairs in the order drawn (physical), or Draw for me (app). Reason, Preview, Confirm; the audit says which. "Redraw" until a match of that round is called. | — |
+| **Third-place match** | Confirm knockout › Change rules | The semifinal losers play for third. | Off |
+| **Player categories** (0–8 labels) | Setup › Teams › Player categories | One label per player: from the file's Category column, "Name (Label)" in Paste, or a select per player in Add one team / Edit. Only on drafts: they can't change after the draw. | None |
+| **"Each team has…"** rule | Setup › Teams › Player categories | E.g. 3 Intermediate + 3 Beginner. A team that breaks it gets a warning in words ("2 Intermediate, 4 Beginner — rule says 3 + 3") on screen 09's checks and the roster. It never blocks Save. | Off |
+
+Public boards: game names, the deciding game's target, G± and "Drawn after…" are public.
+Player categories never are. Player names stay behind the board's opt-in.
+
+### Batch 1: per-game rules, game names and "Game over?"
 
 Draft D47, RD-1 to RD-15 (`docs/design/t8-rules/PROPOSAL.md`). Migrations
 `20261212120000_tournament_game_rules` and `20261212120100_tournament_player_categories` (the
@@ -727,7 +758,7 @@ categories columns only; nothing reads them until batch 5). pgTAP `45_tournament
   `end` flag, so the boards count games won from finished games only while a match is played (as the
   desk does).
 
-## T8 batch 2: game difference and head-to-head (2 teams)
+### Batch 2: game difference and head-to-head (2 teams)
 
 Draft D47, RD-5 to RD-7. Migration `20261213120000_tournament_game_difference` (replaces
 `t4_validate_rules`, `t4_pool` and `t5_derived` from their latest bodies; only marked lines differ).
@@ -750,7 +781,7 @@ pgTAP `47_tournament_game_difference`.
   unchanged. `src/lib/tournament/advancement/rules.ts` keeps `PRESET_TIEBREAKERS` (T4's five) apart
   from `TIEBREAKERS` (all seven).
 
-## T8 batch 3: knockout draws
+### Batch 3: knockout draws
 
 Draft D47, RD-8 to RD-12. Migration `20261214120000_tournament_knockout_draw` (replaces
 `t4_validate_rules` from 20261213120000, `t4_apply` and `t4_propagate` from 20261208120000 and
@@ -783,6 +814,107 @@ Draft D47, RD-8 to RD-12. Migration `20261214120000_tournament_knockout_draw` (r
   A later result correction still flags as before.
 - **Public**: until the draw, the phone board and the TV show "Drawn after the quarterfinals" (TL
   "Bubunutin pagkatapos ng quarterfinals"); the public source is `{"draw":true}` with no team.
+
+### Batch 4: the rules rehearsal and the TV pool tables
+
+No migration. Spec: `e2e/tournament-rules-rehearsal.spec.ts` (default suite). It runs the full
+Kapatid-style event from the proposal like the T6 rehearsal: most matches through the RPC
+helpers (one local transaction per match), the key steps through the v22 screens.
+
+- **The event.** 32 teams of 6 ("Dummy Barangay Team 01" … "Team 32") uploaded from a CSV with
+  a Category column. Labels Intermediate / Beginner with the 3 + 3 rule. Team 07 is 2 + 4: one
+  advisory on screen 09, and Save still saves all 32. 8 pools of 4, top 2 go on.
+- **Scoring.** Best of 5, side-out to 11 win by 2. Setup › Scoring names game 1 "Intermediate
+  Doubles", and makes game 5 the "Deciding game", rally to 21 with "Game over?".
+- **The scorer's phone.** The desk calls Team 05 v Team 06 from Courts. The phone plays it to 2–2,
+  then game 5 to 21–19 ("Keep playing"), 22–20 ("Keep playing") and 23–21 ("Game over"). One
+  point is tapped while offline ("1 point not sent yet") and syncs when the phone is back.
+- **Tiebreakers.** Head-to-head (2 teams) → game difference → point difference, then the
+  committee. Pool C is a 3-way tie on 2 wins that game difference splits (09 +4, 11 +3, 10 +2).
+  Pool D stays tied on everything, and the director's tie order (14, 15, 13, 16) decides it.
+- **Knockout.** Round of 16 by "Enter a draw" with winners v runners-up: 01 v 02 is refused
+  ("Same pool (A)", and Review says "Fix the problems under the matches first."), then corrected.
+  Quarterfinals drawn by hand, semifinals by Draw for me (the audit says physical, then app).
+  Third place and final played; the champion shows on the phone board and the TV.
+- **The TV**, manual the whole time: opens on Courts; Now calling over Courts on the desk's call;
+  the court card shows "Team 05" (screen readers hear "Dummy Barangay Team 05"); game names
+  while the match is played; "Drawn after the round of 16" (8) and "… quarterfinals" (4) on the
+  bracket's second page; then ← → through every view and page at 1920×1080 and 1280×720 with
+  `expectSlideFits` (now in `e2e/support/tv.ts`, shared with the T5 spec).
+- **Archive.** Setup › Archive tournament: the desk says it's archived and offers no calls; the
+  phone board and the TV still open, with the champion.
+- **A second test** fills the TV with long names that share no first word ("Alpha Dummy
+  Riverside Heights Volunteers" …) and checks the Pools fallback below at both sizes.
+
+The names end in "Team 01" because a card keeps a word with a letter (`names.ts`): with plain
+"Dummy Barangay 01" the card would show "Barangay 01".
+
+**TV pool tables (changed in batch 4, Kenji's decision of Dec 11, 2026).** The rehearsal found that
+real-length names ("Dummy Barangay Team 01", "Barangay San Nicolas") wrapped to 3 lines in the TV's
+pool tables, so each table showed places 1–2 and cut 3–4, at 1080p and 720p. Two changes:
+
+1. The TV pool tables hide the event's shared prefix with the court cards' rule (`cardNames`):
+   "Dummy Barangay Team 01" shows as "Team 01", "Barangay San Nicolas" as "San Nicolas". The full
+   name is still in the row for screen readers. The phone board's Pools, the desk's Standings and
+   the bracket keep full names. This changes the v22-9 note below for the TV pool tables only.
+2. Safety net: if a pool table would still cut rows (long names with nothing shared), the TV
+   measures it and drops to 2 pools a page, then 1, keeping the same pool on screen
+   (`TvBoard` in `src/lib/tournament/public-board/Board.tsx`; the grid carries
+   `data-pools-per-page`). With the long names above it ends at 1 a page (Pools · 1 / 8).
+
+The upload hint now states the real limits (it used to say "100 extracted rows"): up to 200 rows
+in the file, 100 teams per file, and 64 teams in a draft (`UPLOAD_LIMITS` in
+`src/lib/tournament/upload/types.ts`; a unit test in `extract.test.ts` keeps the words and the
+numbers together).
+
+Run it alone: `npx playwright test e2e/tournament-rules-rehearsal.spec.ts --workers=1 --retries=0`
+(against a running `npm run start`). Screenshots go to `test-results/t8-b4/`. The event-day
+checklist for helpers is in `docs/RUNBOOK.md` (section k).
+
+### Batch 5: player categories (RD-13)
+
+The columns came in batch 1 (`20261212120100_tournament_player_categories`). Migration
+`20261216120000_tournament_player_categories_rpcs` lets the RPCs read and write them. pgTAP:
+`51_tournament_player_categories_rpcs`.
+
+| Function | Started from | Change |
+|---|---|---|
+| `admin_update_tournament` | `20261205120000_tournament_drafts` | dropped and recreated with optional `p_player_categories`, `p_team_composition`, `p_category_renames` |
+| `admin_save_tournament_team` | `20261205120000_tournament_drafts` | dropped and recreated with optional `p_player_categories` |
+| `admin_import_tournament_teams` | `20261205120000_tournament_drafts` | optional `"categories"` per row |
+| `admin_get_tournament_state` | `20261206120000_tournament_pool_draw` | a team carries `categories` only when it has some |
+| `private.t8_team_categories` | new | checks one roster's labels |
+
+- **Rules.** An event has 0–8 labels, checked by `t8_valid_categories`: 1–40 characters, no repeats
+  in any case. The optional rule ("Each team has… 3 Intermediate + 3 Beginner") uses those labels,
+  each with a count of 1 or more (`t8_valid_composition`). There is no stored team size, so the
+  rule's total must be 64 or less (the roster limit).
+- **A player's label** matches the event's labels in any case and is stored in the event's spelling.
+  An unknown label, or a list whose length differs from the players', refuses the whole save or
+  import (`invalid_player_categories`). Blank means "not set". A team whose labels are all blank
+  stores `null`, the same as a legacy team.
+- **Rename and remove.** `p_category_renames` (`{"old":"new"}`) carries the saved teams' labels across
+  a rename. A removed label becomes "not set" on every team.
+- **Only on drafts.** The writes go through `lock_tournament_draft`. An archived event refuses them
+  with `tournament_archived`, even before the draft check.
+- **The rule only warns.** A team that breaks it saves. Setup › Teams shows a warning chip in
+  words ("2 Intermediate, 4 Beginner — rule says 3 + 3"). Screen 09's checks list it as a problem,
+  and Save stays open.
+- **Screens.**
+  - Setup › Teams has a "Player categories" section (`CategoryFields.tsx`): add, rename and remove
+    labels, and the "Each team has…" switch with a stepper per label.
+  - "Add one team" and the review's open row have one select per player.
+  - Upload asks for a Category column in the mapping only when the event has labels. It works in
+    both layouts (a team's cell may list several, split on `,` `;` `/` `|`).
+  - Paste reads "Name (Label)" for known labels only.
+  - The code is in `src/lib/tournament/roster.ts` (`compositionCheck`, `compositionText`) and
+    `src/lib/tournament/upload/layout.ts` (`Mapping.category`).
+- **Public.** No public function changed. Categories never reach the board or the TV, with or
+  without player names (pgTAP 51 checks it).
+
+Specs: `e2e/t8-categories.spec.ts`. The behaviour test sets the labels and a rule, uploads a file
+with a Category column, sees one advisory, saves, and fixes the team from Teams. The `@fit` test
+covers Teams with the categories section and one chip. Screenshots go to `test-results/v22/t8-b5/`.
 
 ## v22-2 shared chrome (D48)
 
@@ -1018,7 +1150,9 @@ Court-card names (TV and phone board): when every team in the event starts with 
 word(s), the cards hide them ("Barangay San Nicolas" → "San Nicolas"; case and trailing
 punctuation are ignored, so "Brgy." = "brgy"). Every name keeps a word with a letter ("Team 1"
 stays whole). The full name stays for screen readers on the card, and everywhere else
-(Standings, Pools, the bracket, Now calling, Up next). The rule is `cardNames` in
+(Standings, Pools, the bracket, Now calling, Up next). **Changed in T8 batch 4:** the TV's pool
+tables use the same rule, with a fewer-pools-a-page safety net (see T8 › Batch 4); the phone
+board's Pools and the desk's Standings keep full names. The rule is `cardNames` in
 `src/lib/tournament/public-board/names.ts`. On the TV a team name may use 2 lines. If either
 name on a card needs more, both drop one type step, and only then end in "…". A called court
 shows one "vs" on the net between the two names.
@@ -1027,51 +1161,6 @@ Specs: `e2e/v22-board-tv.spec.ts` (@fit for screen 11 and the TV at 1280×720 an
 2, 6, 8, 12, 16 and 17 courts, EN and TL, light and dark; behaviour for the board display and
 Back to event). The TV specs that stepped the slide clock now use the buttons and keys.
 Screenshots go to `test-results/v22/v22-9/`.
-
-## T8 batch 5: player categories (RD-13)
-
-The columns came in batch 1 (`20261212120100_tournament_player_categories`). Migration
-`20261216120000_tournament_player_categories_rpcs` lets the RPCs read and write them. pgTAP:
-`51_tournament_player_categories_rpcs`.
-
-| Function | Started from | Change |
-|---|---|---|
-| `admin_update_tournament` | `20261205120000_tournament_drafts` | dropped and recreated with optional `p_player_categories`, `p_team_composition`, `p_category_renames` |
-| `admin_save_tournament_team` | `20261205120000_tournament_drafts` | dropped and recreated with optional `p_player_categories` |
-| `admin_import_tournament_teams` | `20261205120000_tournament_drafts` | optional `"categories"` per row |
-| `admin_get_tournament_state` | `20261206120000_tournament_pool_draw` | a team carries `categories` only when it has some |
-| `private.t8_team_categories` | new | checks one roster's labels |
-
-- **Rules.** An event has 0–8 labels, checked by `t8_valid_categories`: 1–40 characters, no repeats
-  in any case. The optional rule ("Each team has… 3 Intermediate + 3 Beginner") uses those labels,
-  each with a count of 1 or more (`t8_valid_composition`). There is no stored team size, so the
-  rule's total must be 64 or less (the roster limit).
-- **A player's label** matches the event's labels in any case and is stored in the event's spelling.
-  An unknown label, or a list whose length differs from the players', refuses the whole save or
-  import (`invalid_player_categories`). Blank means "not set". A team whose labels are all blank
-  stores `null`, the same as a legacy team.
-- **Rename and remove.** `p_category_renames` (`{"old":"new"}`) carries the saved teams' labels across
-  a rename. A removed label becomes "not set" on every team.
-- **Only on drafts.** The writes go through `lock_tournament_draft`. An archived event refuses them
-  with `tournament_archived`, even before the draft check.
-- **The rule only warns.** A team that breaks it saves. Setup › Teams shows a warning chip in
-  words ("2 Intermediate, 4 Beginner — rule says 3 + 3"). Screen 09's checks list it as a problem,
-  and Save stays open.
-- **Screens.**
-  - Setup › Teams has a "Player categories" section (`CategoryFields.tsx`): add, rename and remove
-    labels, and the "Each team has…" switch with a stepper per label.
-  - "Add one team" and the review's open row have one select per player.
-  - Upload asks for a Category column in the mapping only when the event has labels. It works in
-    both layouts (a team's cell may list several, split on `,` `;` `/` `|`).
-  - Paste reads "Name (Label)" for known labels only.
-  - The code is in `src/lib/tournament/roster.ts` (`compositionCheck`, `compositionText`) and
-    `src/lib/tournament/upload/layout.ts` (`Mapping.category`).
-- **Public.** No public function changed. Categories never reach the board or the TV, with or
-  without player names (pgTAP 51 checks it).
-
-Specs: `e2e/t8-categories.spec.ts`. The behaviour test sets the labels and a rule, uploads a file
-with a Category column, sees one advisory, saves, and fixes the team from Teams. The `@fit` test
-covers Teams with the categories section and one chip. Screenshots go to `test-results/v22/t8-b5/`.
 
 ## Open questions (asked to the organizers)
 

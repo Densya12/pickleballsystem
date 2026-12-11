@@ -43,6 +43,11 @@ describe("tvPages (v22 §6, UD-12)", () => {
     expect(courts(8)).toEqual([[1, 2, 3, 4, 5, 6, 7, 8]]);
     expect(courts(16)).toEqual([Array.from({ length: 16 }, (_, i) => i + 1)]);
   });
+  it("fewer pools a page when they don't fit (T8 batch 4): 2 a page, then 1", () => {
+    const pools = (perPage: number) => tvPages(board(), false, perPage).filter((x) => x.view === "pools").map((x) => x.items);
+    expect(pools(2)).toEqual([[1, 2], [3, 4], [5]]);
+    expect(pools(1)).toEqual([[1], [2], [3], [4], [5]]);
+  });
   it("17 courts: two pages (9 + 8), busy courts first, in number order on each page", () => {
     const pages = courts(17, { matches: [match("m1", "n", "s", { status: "playing", court: 17, games: [{ a: 1, b: 0 }] })] });
     expect(pages.map((x) => x.length)).toEqual([9, 8]);
@@ -310,6 +315,32 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     const banner = screen.getByRole("region", { name: "Now calling" });
     expect(banner.className).toContain("motion-reduce:transition-none");
     expect(banner.className.split(" ").filter((c) => c.includes("translate") || c.includes("transition")).every((c) => c.startsWith("motion-"))).toBe(true);
+  });
+
+  it("TV pool tables hide the shared prefix like the court cards (T8 batch 4); screen readers get the full name", () => {
+    const b = board();
+    render(<TournamentBoard code="c" initial={{ ...b, teams: b.teams.map((x) => ({ ...x, name: `Dummy Barangay ${x.name}` })) }} tv />);
+    show("Pools");
+    const poolA = screen.getByRole("region", { name: "Pool A" });
+    expect(within(poolA).getByText("North")).toHaveAttribute("aria-hidden");
+    expect(within(poolA).getByText("Dummy Barangay North")).toHaveClass("sr-only");
+    expect(within(poolA).queryByText(/^Dummy Barangay/, { ignore: ".sr-only" })).not.toBeInTheDocument();
+  });
+
+  it("a pool table that would cut rows drops the TV to 2 pools a page, then 1, on the same pool (T8 batch 4)", () => {
+    // jsdom has no layout: every pool table reports more content than room, so the TV steps down to 1 a page.
+    const tall = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) { return this.matches("section[aria-label^='Pool ']") ? 400 : 0; });
+    const room = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (this: HTMLElement) { return this.matches("section[aria-label^='Pool ']") ? 230 : 0; });
+    try {
+      render(<TournamentBoard code="c" initial={board()} tv />);
+      show("Pools");
+      expect(document.querySelector("[data-pools-per-page]")).toHaveAttribute("data-pools-per-page", "1");
+      expect(screen.getAllByRole("region", { name: /^Pool [A-E]$/ }).map((x) => x.getAttribute("aria-label"))).toEqual(["Pool A"]);
+      expect(screen.getByTestId("tv-page")).toHaveTextContent("Pools · 1 / 5");
+    } finally {
+      tall.mockRestore();
+      room.mockRestore();
+    }
   });
 
   it("Pools and progress: the stage bar, Live courts and 4 pools a page with Qualifies", () => {

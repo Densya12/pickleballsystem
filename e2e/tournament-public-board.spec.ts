@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { makePlatformAdmin } from './support/db';
 import { signInFrom, uniqueEmail } from './support/organizer';
 import { localAdminRpc, sqlLiteral as q } from './support/tournament';
+import { expectSlideFits } from './support/tv';
 import type { DeskMatch, DeskState } from '../src/lib/tournament/desk';
 import type { PublicBoard } from '../src/lib/tournament/public-board/types';
 import type { AdvancementState } from '../src/lib/tournament/advancement/types';
@@ -66,42 +67,6 @@ async function finish(e: string, id: string, m: DeskMatch) {
     `select to_jsonb(public.admin_tournament_desk(${q(id)},${revision},'call',${q(JSON.stringify({ match: mid, court: 1 }))}::jsonb))`,
     score('start'), score('point', { side, delta: 1 }), score('point', { side, delta: 1 }), score('finalize'),
   ].join(';\n'));
-}
-/**
- * T7-QA-01 and the v15 TV board: every court card, pool table, bracket card and
- * section on screen (the Follow view's QR section too) sits fully inside the
- * viewport (1920×1080 or 1280×720), shows all its content (nothing cut off
- * inside it), and stays clear of the header, the footer and the controls row.
- */
-async function expectSlideFits(tv: Page) {
-  const { width, height } = tv.viewportSize()!;
-  // Measure at rest: the Now calling banner slides in with a CSS transition (real time, not the test clock).
-  await tv.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => null))));
-  const slideName = await tv.locator('main').getAttribute('data-view');
-  const header = await tv.locator('main > header').boundingBox();
-  const footer = await tv.locator('main > footer').boundingBox();
-  // v22 §6: the controls row is always there, at the bottom.
-  const bar = await tv.getByRole('navigation', { name: /^(TV controls|Mga control ng TV)$/ }).boundingBox();
-  const cards = tv.locator('main').locator('[data-court], [data-bracket-node], section[aria-label]');
-  const count = await cards.count();
-  expect(count).toBeGreaterThan(0);
-  const clear = (box: { x: number; y: number; width: number; height: number }, other: typeof box | null) =>
-    !other || box.x + box.width <= other.x || box.y + box.height <= other.y || box.x >= other.x + other.width || box.y >= other.y + other.height;
-  for (let i = 0; i < count; i++) {
-    const card = cards.nth(i);
-    const box = await card.boundingBox();
-    expect(box, `${slideName} ${width}×${height} card ${i} has no box: ${(await card.evaluate(el => el.outerHTML)).slice(0, 300)}`).not.toBeNull();
-    if (!box) return;
-    const where = `${slideName} ${width}×${height} card ${i} (${await card.getAttribute('aria-label')}): ${JSON.stringify(box)}`;
-    expect(box.x, where).toBeGreaterThanOrEqual(0); expect(box.y, where).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width, where).toBeLessThanOrEqual(width); expect(box.y + box.height, where).toBeLessThanOrEqual(height);
-    expect(clear(box, header), `${where} overlaps the header`).toBe(true);
-    expect(clear(box, footer), `${where} overlaps the footer`).toBe(true);
-    expect(clear(box, bar), `${where} is covered by the controls`).toBe(true);
-    const inner = await card.evaluate(el => ({ scroll: [el.scrollWidth, el.scrollHeight], client: [el.clientWidth, el.clientHeight] }));
-    expect(inner.scroll[1] <= inner.client[1] + 1 && inner.scroll[0] <= inner.client[0] + 1, `${where} cuts off its content: ${JSON.stringify(inner)}`).toBe(true);
-  }
-  expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
 }
 /** The TV's page of a view with pages, e.g. "Pools · 1 / 2", in the footer. */
 const indicator = (tv: Page) => tv.getByTestId('tv-page');
