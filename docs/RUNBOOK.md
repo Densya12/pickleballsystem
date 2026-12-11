@@ -221,8 +221,6 @@ the printed contact sheet, never in this file (the repo is public). How the sett
   block Save, so a helper must look at them. A file may have up to 200 rows: with one player per
   row that's 32 teams of 6; for bigger lists put one team per row (players in one cell).
 - [ ] **Check the categories before the draw.** After the draw, teams and categories can't change.
-- [ ] **Setup** (it opens once the draw is done, so do it the same day as the draw): Scoring (the
-  Games list, Game over?, and tick "Organizers confirmed these rules"), Rest and Courts.
 - [ ] **Scorer accounts**: each scorer opens the app on their own phone and signs in once. The desk
   can only assign an email that has signed in (otherwise: "No signed-in account found for that
   email"). Then Setup › Scorers: one email per court.
@@ -238,6 +236,8 @@ the printed contact sheet, never in this file (the repo is public). How the sett
 
 - [ ] **Do the draw only when the organizers confirm the final team list** (this can be the day
   before). After the draw, teams and categories can't change.
+- [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring (the Games
+  list, Game over?, and tick "Organizers confirmed these rules"), Rest and Courts.
 
 ### The day before
 
