@@ -341,16 +341,16 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     await stage(page, "confirm_knockout").getByRole("link", { name: "Confirm knockout" }).click();
     await expect(page).toHaveURL(new RegExp(`${base}/standings/knockout\\?step=1$`));
     await page.getByRole("button", { name: "Change rules" }).click();
-    const slot = (n: number) => page.getByLabel(`Tiebreaker order ${n}`, { exact: true });
-    await slot(1).selectOption({ label: "Head-to-head (2 teams)" });
-    await slot(2).selectOption({ label: "Game difference" });
-    await slot(3).selectOption({ label: "All-game point difference" });
+    const slot = (n: number) => page.getByLabel(`Check ${n}`, { exact: true });
+    await slot(1).selectOption({ label: "Winner between 2 tied teams" });
+    await slot(2).selectOption({ label: "Games won minus lost" });
+    await slot(3).selectOption({ label: "Point gap, all games" });
     await slot(4).selectOption({ label: "Do not use" });
     await slot(4).selectOption({ label: "Do not use" });
     await expect(page.getByRole("switch", { name: /never two teams from the same pool/ })).toBeChecked();
-    await page.getByRole("switch", { name: /Pool winners play runners-up/ }).check();
+    await page.getByRole("switch", { name: /Pool winners play pool second places/ }).check();
     await page.getByRole("radio", { name: "Draw each round" }).check();
-    await page.getByLabel("Include a third-place match").check();
+    await page.getByLabel("Play a match for third place").check();
     await page.screenshot({ path: `${OUT}/rules.png`, fullPage: true });
     await page.getByRole("dialog", { name: "Rules", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
     await review(page, REASON, "Preview rules", "Confirm rules");
@@ -371,7 +371,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     const poolC = page.getByRole("table", { name: "Pool C", exact: true }).filter({ visible: true });
     await expect(poolC.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");
     await poolC.getByRole("button", { name: `Tiebreak detail for ${team(11)}` }).click();
-    await expect(poolC.locator("dl")).toContainText("Game difference");
+    await expect(poolC.locator("dl")).toContainText("Games won minus lost");
 
     // ── 9. Standings › Exceptions › Pool D · Tie order: the director's order (14, 15, 13, 16) ──
     await page.goto(`${base}/standings/exceptions`);
@@ -387,21 +387,21 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     // ── 10. Round of 16 from a bowl: Enter a draw, winners v runners-up ──
     await page.goto(`${base}/standings/knockout?step=2`);
     await expect(page.getByText("Step 2 of 3")).toBeVisible();
-    await page.getByRole("tab", { name: "Enter a draw" }).click();
+    await page.getByRole("tab", { name: "From a bowl draw" }).click();
     const pick = (k: number, sideName: "first" | "second", n: number) => page.getByLabel(`Match ${k}, ${sideName} team`, { exact: true }).selectOption(ids.get(team(n))!);
     const bowl: [number, number][] = [[1, 2], [5, 11], [9, 15], [14, 18], [17, 22], [21, 26], [25, 30], [29, 6]];
     for (const [k, [a, b]] of bowl.entries()) { await pick(k + 1, "first", a); await pick(k + 1, "second", b); }
     const drawMatch = (k: number) => page.locator(`[data-draw-match="${k}"]`);
     // 01 v 02 are both from Pool A: refused in words, and Review won't go on.
-    await expect(drawMatch(1)).toContainText("Same pool (A)");
+    await expect(drawMatch(1)).toContainText("Both from Pool A");
     await page.screenshot({ path: `${OUT}/r16-same-pool.png`, fullPage: true });
-    await page.getByRole("button", { name: "Review bracket" }).click();
+    await page.getByRole("button", { name: "Review the matchups" }).click();
     await expect(page.getByText("Fix the problems under the matches first.")).toBeVisible();
     // Corrected from the bowl: 01 v 06 and 29 v 02.
     await pick(1, "second", 6);
     await pick(8, "second", 2);
-    await expect(page.getByText(/Same pool|Both pool winners|in two matches/)).toHaveCount(0);
-    await page.getByRole("button", { name: "Review bracket" }).click();
+    await expect(page.getByText(/Both from Pool|Both won their pool|in two matches/)).toHaveCount(0);
+    await page.getByRole("button", { name: "Review the matchups" }).click();
     await expect(page.getByText("Step 3 of 3")).toBeVisible();
     await review(page, REASON, "Preview the bracket", "Confirm knockout");
     await expect(page).toHaveURL(new RegExp(`${base}/standings\\?done=knockout$`));

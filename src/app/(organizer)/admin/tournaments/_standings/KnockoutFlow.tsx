@@ -81,17 +81,25 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
     ? { points: ev.points, margin: ev.margin, games: ev.games, format: ev.format === "rally" ? ("rally" as const) : ("side_out" as const), confirm_end: !!desk?.confirm_end, per_game: desk?.per_game ?? [] }
     : null;
 
+  // Polish batch A: the reason starts filled in for the step (editable, still required and logged).
+  const changeNames = (r: AdvancementRules) => differences(r).map((k) => ({ tiebreakers: d.ties, exceptions: d.exceptions, replacement: d.replacement, pairing: d.pairing, unequal: d.unequal, third_place: d.third, stages: d.stages, avoid_same_pool: d.avoidSamePool, different_positions: d.differentPositions, knockout_draw: d.laterRounds })[k as "stages"]);
+  const poolsDone = state.pools.length > 0 && state.pools.every((p) => p.complete);
+  const defaultReason = step === 1 ? s.defaultReason.rules(poolsDone, changeNames(rules).join(", "))
+    : step === 3 ? s.defaultReason.bracket(changeNames(state.rules).join(", "))
+      : undefined;
+
   const review = useReview(state.id, (after, kind) => {
     setState(after);
     if (kind === "rules") { setRules(after.rules); setEdited(false); setEditing(false); setToast(Date.now()); go(2); }
     if (kind === "bracket") { try { sessionStorage.removeItem(storageKey(state.id)); } catch { /* ignore */ } router.push(`${base}/standings?done=knockout`); }
-  });
+  }, defaultReason);
 
   // Moving between steps starts the next one fresh (no preview carried over).
   const [seenStep, setSeenStep] = useState(step);
   if (seenStep !== step) {
     setSeenStep(step);
     review.reset();
+    review.clearReason();
   }
 
   const names = new Map(state.qualifiers.map((q) => [q.team, q]));
@@ -174,9 +182,10 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
 
       {step === 1 && <>
         <div className="flex flex-col gap-1 rounded-group bg-surface p-4">
+          <p className="text-footnote text-secondary">{s.rulesIntro}</p>
           <p className="font-semibold">{s.presetLine(rules.preset)}</p>
           <p className="text-footnote text-muted">{d.version}: {rules.version}</p>
-          <p className="text-footnote">{changes.length ? s.changed(changes.map((k) => ({ tiebreakers: d.ties, exceptions: d.exceptions, replacement: d.replacement, pairing: d.pairing, unequal: d.unequal, third_place: d.third, stages: d.stages, avoid_same_pool: d.avoidSamePool, different_positions: d.differentPositions, knockout_draw: d.laterRounds })[k as "stages"]).join(" · ")) : s.noChanges}</p>
+          <p className="text-footnote">{changes.length ? s.changed(changeNames(rules).join(" · ")) : s.noChanges}</p>
           <a className="text-footnote underline underline-offset-2" href={rules.source} target="_blank" rel="noreferrer">{d.source}</a>
         </div>
         <ListGroup>

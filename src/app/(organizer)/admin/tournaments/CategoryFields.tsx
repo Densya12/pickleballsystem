@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { Button, Input, Notice, Section, Stepper, Toggle } from "@/components/ui";
-import { AlertIcon } from "@/components/ui/icons";
+import { AlertIcon, CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import { compositionText, type CompositionCheck, type EventCategories } from "@/lib/tournament/roster";
@@ -10,12 +10,16 @@ import { saveCategoriesAction } from "./actions";
 
 const selectClass = "min-h-11 w-full rounded-control border border-field bg-surface px-3 text-body text-ink focus-visible:outline-3 focus-visible:outline-focus";
 type Row = { key: number; from: string | null; label: string };
+/** RD-13: up to 8 categories (the RPC refuses more). */
+const MAX_CATEGORIES = 8;
 let nextKey = 0;
 
 /**
  * T8 batch 5 (RD-13): Setup › Teams › "Player categories" (none by default), add, rename and
  * remove, and the optional "Each team has…" rule. The rule only warns. Saved through the event
  * settings RPC; a rename carries into the saved teams there.
+ * Polish batch A: quick-pick chips (Beginner, Intermediate, Advanced) add a common label in one
+ * tap; typing still works, the limit stays 8, and a label already in the list can't be added again.
  */
 export function CategoriesForm({ tournamentId, revision, categories, onSaved }: {
   tournamentId: string; revision: number; categories: EventCategories; onSaved: (text: string) => void;
@@ -37,6 +41,13 @@ export function CategoriesForm({ tournamentId, revision, categories, onSaved }: 
     if (!length || length > 40) return m.labelInvalid;
     return keys.indexOf(keys[i]) !== i ? m.labelRepeated : undefined;
   };
+  const full = rows.length >= MAX_CATEGORIES;
+  function addRow(label: string, focus: boolean) {
+    const key = nextKey++;
+    setRows((all) => [...all, { key, from: null, label }]);
+    setCounts((c) => new Map(c).set(key, 0));
+    if (focus) requestAnimationFrame(() => document.getElementById(`${id}-label-${key}`)?.focus());
+  }
   const total = rows.reduce((n, row) => n + (counts.get(row.key) ?? 0), 0);
   const ruleError = !ruleOn || !rows.length ? undefined : total === 0 ? m.ruleEmpty : total > 64 ? m.ruleTooBig : undefined;
   const show = tried !== null;
@@ -71,13 +82,22 @@ export function CategoriesForm({ tournamentId, revision, categories, onSaved }: 
               onClick={() => setRows((all) => all.filter((x) => x.key !== row.key))}>{t.remove}</Button>
           </div>
         ))}
-        <Button variant="outline" size="md" className="self-start" disabled={rows.length >= 8}
-          onClick={() => {
-            const key = nextKey++;
-            setRows((all) => [...all, { key, from: null, label: "" }]);
-            setCounts((c) => new Map(c).set(key, 0));
-            requestAnimationFrame(() => document.getElementById(`${id}-label-${key}`)?.focus());
-          }}>{m.addCategory}</Button>
+        <div className="flex flex-col gap-2" role="group" aria-labelledby={`${id}-quick`}>
+          <p id={`${id}-quick`} className="text-footnote font-medium text-secondary">{m.quickAddLabel}</p>
+          <div className="flex flex-wrap gap-2">
+            {m.commonCategories.map((label) => {
+              const added = keys.includes(label.toLowerCase());
+              return (
+                <Button key={label} variant="chip" size="sm" disabled={added || full} data-quick-category={label}
+                  aria-label={added ? m.quickAdded(label) : m.quickAdd(label)} onClick={() => addRow(label, false)}>
+                  {added ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
+                  {label}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+        <Button variant="outline" size="md" className="self-start" disabled={full} onClick={() => addRow("", true)}>{m.addCategory}</Button>
         {rows.length > 0 && <>
           <Toggle label={m.ruleLabel} description={m.ruleHint} checked={ruleOn} onCheckedChange={setRuleOn} />
           {ruleOn && (

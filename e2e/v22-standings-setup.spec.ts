@@ -121,11 +121,11 @@ test("v22-7 Setup and the knockout Rules, Seeds, Review, and round draw fit", { 
   }, SIZES));
   problems.push(...await checkMatrix(page, BATCH, "knockout-seeds", `${base}/standings/knockout?step=2`, async (locale) => {
     const fil = locale === "fil";
-    const enter = page.getByRole("tab", { name: fil ? "Ilagay ang bunutan" : "Enter a draw" });
+    const enter = page.getByRole("tab", { name: fil ? "Mula sa bunutan" : "From a bowl draw" });
     await enter.click();
     await expect(page.locator("[data-draw-match]")).toHaveCount(4);
     await expectNoOverflow(page, "Manual first-round pair pickers");
-    await page.getByRole("tab", { name: fil ? "Ayon sa seed" : "Seed order" }).click();
+    await page.getByRole("tab", { name: fil ? "Ayon sa puwesto sa pool" : "By pool finish" }).click();
   }, SIZES));
   problems.push(...await checkMatrix(page, BATCH, "knockout-review", `${base}/standings/knockout?step=3`, async (locale) => {
     const fil = locale === "fil";

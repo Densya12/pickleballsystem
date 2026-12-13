@@ -3,7 +3,14 @@ export type ShellData = {
   clubName: string;
   /** The organizer's name, or the email when there is no name. */
   userLabel: string;
-  role: "owner" | "organizer" | "admin" | "scorer";
+  /** The email, shown under the name for an account without a club. */
+  email?: string;
+  /**
+   * "account": signed in with no club, no admin role and no assigned event yet
+   * (e.g. a scorer before the draw). Home and Settings send it to Create a club,
+   * so the sidebar shows Tournaments and the account with Sign out.
+   */
+  role: "owner" | "organizer" | "admin" | "scorer" | "account";
   isScorer?: boolean;
   isAdmin: boolean;
 };

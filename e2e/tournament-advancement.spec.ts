@@ -44,15 +44,15 @@ test('T4: rules review, manually adjusted two-team final, assigned scorer, synch
  test.setTimeout(100_000);await page.setViewportSize({width:390,height:844});const {email,id}=await setup(page);
  await expect(stage(page,'confirm_knockout')).toContainText('Pool play is done.');
  await confirmRules(page,id,'Dummy organizer rules reviewed',async()=>{
-  await page.getByText('Scoring by stage',{exact:true}).click();await page.getByLabel('Stage',{exact:true}).first().selectOption('final');await page.getByLabel('Points to win',{exact:true}).fill('3');await page.getByLabel('Winning margin',{exact:true}).fill('1');await page.getByLabel('Games needed to win',{exact:true}).fill('1');await page.getByLabel('Point format',{exact:true}).selectOption('rally');await page.getByRole('button',{name:'Set stage scoring'}).click();
+  await page.getByText('Different scoring for knockout rounds',{exact:true}).click();await page.getByLabel('Round',{exact:true}).first().selectOption('final');await page.getByLabel('Points to win',{exact:true}).fill('3');await page.getByLabel('Win by',{exact:true}).fill('1');await page.getByLabel('Games needed to win',{exact:true}).fill('1');await page.getByLabel('Scoring type',{exact:true}).selectOption('rally');await page.getByRole('button',{name:'Save for this round'}).click();
  });
  expect((await model(email,id)).rules.stages.final.points).toBe(3);expect((await model(email,id)).rules_confirmed).toBe(true);
  // Step 2: the suggested bracket is filled in; tap two slots to swap them.
  const qualifiers=(await model(email,id)).qualifiers;
- await expect(page.getByRole('button',{name:new RegExp(`^Slot 1: ${qualifiers[0].name} `)})).toBeVisible();
- await page.getByRole('button',{name:/^Slot 1: /}).click();await expect(page.getByRole('button',{name:/^Slot 1: /})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:/^Slot 2: /}).click();
- await expect(page.getByRole('button',{name:new RegExp(`^Slot 1: ${qualifiers[1].name} `)})).toBeVisible();
- await page.getByRole('button',{name:'Review bracket'}).click();await expect(page.getByText('Step 3 of 3')).toBeVisible();
+ await expect(page.getByRole('button',{name:new RegExp(`^Place 1: ${qualifiers[0].name} `)})).toBeVisible();
+ await page.getByRole('button',{name:/^Place 1: /}).click();await expect(page.getByRole('button',{name:/^Place 1: /})).toHaveAttribute('aria-pressed','true');await page.getByRole('button',{name:/^Place 2: /}).click();
+ await expect(page.getByRole('button',{name:new RegExp(`^Place 1: ${qualifiers[1].name} `)})).toBeVisible();
+ await page.getByRole('button',{name:'Review the matchups'}).click();await expect(page.getByText('Step 3 of 3')).toBeVisible();
  await page.getByLabel('Reason',{exact:true}).fill('Dummy bracket');await page.getByRole('button',{name:'Preview the bracket'}).click();await expect(page.getByRole('region',{name:'What changes'})).toBeVisible();expect((await model(email,id)).nodes).toHaveLength(0);
  await page.getByLabel('I checked what changes and confirm it').check();await page.getByRole('button',{name:'Confirm knockout',exact:true}).click();
  await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings\\?done=knockout$`));await expect(page.getByText('Knockout confirmed.')).toBeVisible();

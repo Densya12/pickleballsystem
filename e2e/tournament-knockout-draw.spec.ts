@@ -80,7 +80,7 @@ test("Knockout draw: same-pool and winner-v-winner pairs refused in words, Draw 
   await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings/knockout\\?step=1$`));
   await page.getByRole("button", { name: "Change rules" }).click();
   await expect(page.getByRole("switch", { name: /never two teams from the same pool/ })).toBeChecked();
-  await page.getByRole("switch", { name: /Pool winners play runners-up/ }).check();
+  await page.getByRole("switch", { name: /Pool winners play pool second places/ }).check();
   await page.getByRole("radio", { name: "Draw each round" }).check();
   await page.screenshot({ path: "test-results/t8-draw-rules-en-light.png", fullPage: true });
   await page.getByRole("dialog", { name: "Rules", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
@@ -91,25 +91,25 @@ test("Knockout draw: same-pool and winner-v-winner pairs refused in words, Draw 
 
   // Step 2, Enter a draw: a same-pool pair and two pool winners are refused in words.
   const ids = new Map((await state(email, id)).teams.map((t) => [t.name, t.id]));
-  await page.getByRole("tab", { name: "Enter a draw" }).click();
+  await page.getByRole("tab", { name: "From a bowl draw" }).click();
   const pick = (label: string, k: string) => page.getByLabel(label, { exact: true }).selectOption(ids.get(team(k))!);
   await pick("Match 1, first team", "A1");
   await pick("Match 1, second team", "A2");
   await pick("Match 2, first team", "B1");
   await pick("Match 2, second team", "C1");
   const match = (n: number) => page.locator(`[data-draw-match="${n}"]`);
-  await expect(match(1)).toContainText("Same pool (A)");
-  await expect(match(2)).toContainText("Both pool winners");
+  await expect(match(1)).toContainText("Both from Pool A");
+  await expect(match(2)).toContainText("Both won their pool");
   await page.screenshot({ path: "test-results/t8-draw-enter-conflicts-en-light.png", fullPage: true });
-  await page.getByRole("button", { name: "Review bracket" }).click();
-  await expect(page.getByText("Choose a team or Bye for every place.")).toBeVisible();
+  await page.getByRole("button", { name: "Review the matchups" }).click();
+  await expect(page.getByText("Choose a team or Free pass for every place.")).toBeVisible();
 
   // Draw for me: a valid random draw, shown before Review.
   await page.getByRole("button", { name: "Draw for me" }).click();
   await expect(page.getByText("The app made this draw on this device. Check it, then review.")).toBeVisible();
-  await expect(page.getByText(/Same pool|Both pool winners|in two matches/)).toHaveCount(0);
+  await expect(page.getByText(/Both from Pool|Both won their pool|in two matches/)).toHaveCount(0);
   await page.screenshot({ path: "test-results/t8-draw-for-me-en-light.png", fullPage: true });
-  await page.getByRole("button", { name: "Review bracket" }).click();
+  await page.getByRole("button", { name: "Review the matchups" }).click();
   await expect(page.getByText("Step 3 of 3")).toBeVisible();
   await review(page, "Dummy app draw", "Preview the bracket", "Confirm knockout");
   await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings\\?done=knockout$`));

@@ -98,24 +98,31 @@ describe("Confirm knockout (PD-11)", () => {
   it("step 1 with confirmed rules goes on to seeds", () => {
     render(<KnockoutFlow initial={model()} step={1} />);
     expect(screen.getByText("Step 1 of 3")).toBeInTheDocument();
-    expect(screen.getByText("No changes")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to seeds" }));
+    expect(screen.getByText("Standard rules, nothing changed")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Next: matchups" }));
     expect(push).toHaveBeenCalledWith("/admin/tournaments/event/standings/knockout?step=2");
   });
 
   it("step 2 fills the bracket in and swaps two slots by tapping them", () => {
     sessionStorage.clear();
     render(<KnockoutFlow initial={model()} step={2} />);
-    const slot1 = screen.getByRole("button", { name: /^Slot 1: North/ });
-    const slot2 = screen.getByRole("button", { name: /^Slot 2: / });
-    const second = slot2.getAttribute("aria-label")!.replace("Slot 2: ", "");
+    const slot1 = screen.getByRole("button", { name: /^Place 1: North/ });
+    const slot2 = screen.getByRole("button", { name: /^Place 2: / });
+    const second = slot2.getAttribute("aria-label")!.replace("Place 2: ", "");
     fireEvent.click(slot1);
     expect(slot1).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(slot2);
-    expect(screen.getByRole("button", { name: `Slot 1: ${second}` })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Slot 2: North/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Review bracket" }));
+    expect(screen.getByRole("button", { name: `Place 1: ${second}` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Place 2: North/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review the matchups" }));
     expect(push).toHaveBeenCalledWith("/admin/tournaments/event/standings/knockout?step=3");
+  });
+
+  it("step 1 explains the rules in plain words", () => {
+    render(<KnockoutFlow initial={model()} step={1} />);
+    expect(screen.getByText("These decide who goes through when teams are tied, and who plays whom. Most events keep the standard rules.")).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Rules");
+    expect(screen.getByText("Matchups")).toBeInTheDocument();
   });
 
   it("is done once the bracket exists", () => {
@@ -124,17 +131,76 @@ describe("Confirm knockout (PD-11)", () => {
   });
 });
 
+describe("Confirm knockout: the reason starts filled in (polish batch A)", () => {
+  const reasonField = () => screen.getByLabelText("Reason") as HTMLTextAreaElement;
+
+  it("step 1, pool play done, standard rules: a plain default, editable, and what is sent is what the field shows", async () => {
+    render(<KnockoutFlow initial={model({ rules_confirmed: false })} step={1} />);
+    expect(reasonField()).toHaveValue("Pool play finished. Confirming the standard knockout rules.");
+    expect(screen.getByText("Filled in for you. Change it if you like; it’s kept in the decisions log.")).toBeInTheDocument();
+
+    rpc.mockResolvedValueOnce({ data: { before: model(), after: model(), token: "fingerprint" }, error: null });
+    fireEvent.change(reasonField(), { target: { value: "Captains agreed at 9:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Preview rules" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("admin_preview_tournament_advancement", expect.objectContaining({
+      p_kind: "rules", p_args: expect.objectContaining({ reason: "Captains agreed at 9:00" }),
+    })));
+  });
+
+  it("stays required: an emptied reason is refused before the server is asked", async () => {
+    render(<KnockoutFlow initial={model({ rules_confirmed: false })} step={1} />);
+    fireEvent.change(reasonField(), { target: { value: "" } });
+    expect(reasonField()).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: "Preview rules" }));
+    expect(await screen.findByText("Enter a reason.")).toBeInTheDocument();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("step 1 says so when the rules were changed, and follows a change made in the sheet", () => {
+    render(<KnockoutFlow initial={model({ rules_confirmed: false, rules: { ...structuredClone(PRESET), third_place: true } })} step={1} />);
+    expect(reasonField()).toHaveValue("Pool play finished. Confirming the knockout rules with changes: Play a match for third place.");
+    fireEvent.click(screen.getByRole("button", { name: "Change rules" }));
+    fireEvent.click(screen.getByLabelText("Play a match for third place"));
+    expect(reasonField()).toHaveValue("Pool play finished. Confirming the standard knockout rules.");
+  });
+
+  it("step 1 before pool play ends does not claim it finished", () => {
+    const pools = model().pools.map((p) => ({ ...p, complete: false }));
+    render(<KnockoutFlow initial={model({ rules_confirmed: false, pools })} step={1} />);
+    expect(reasonField()).toHaveValue("Confirming the standard knockout rules before pool play ends.");
+  });
+
+  it("step 3: the saved rules (and their change), sent as shown with the bracket", async () => {
+    sessionStorage.clear();
+    render(<KnockoutFlow initial={model({ rules: { ...structuredClone(PRESET), third_place: true } })} step={3} />);
+    const text = "Pool play finished. Confirming the knockout with the saved rules (changed: Play a match for third place).";
+    expect(reasonField()).toHaveValue(text);
+    rpc.mockResolvedValueOnce({ data: { before: model(), after: model(), token: "fingerprint" }, error: null });
+    fireEvent.click(screen.getByRole("button", { name: "Preview the bracket" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("admin_preview_tournament_advancement", expect.objectContaining({
+      p_kind: "bracket", p_args: expect.objectContaining({ reason: text }),
+    })));
+  });
+
+  it("other reviews (Exceptions, draws) keep an empty one-line reason", () => {
+    render(<Harness />);
+    expect(screen.getByLabelText("Reason")).toHaveValue("");
+    expect(screen.getByLabelText("Reason").tagName).toBe("INPUT");
+    expect(screen.getByText("Kept in the decisions log.")).toBeInTheDocument();
+  });
+});
+
 describe("Scoring by stage (T8, draft D47)", () => {
   it("Copy event scoring fills the stage form with the event's rules and its games; Set stage scoring keeps them", () => {
     const onChange = vi.fn();
     const event = { points: 11, margin: 2, games: 3, format: "side_out" as const, confirm_end: false, per_game: [{ game: 5, name: "Deciding game", points: 21, confirm_end: true }] };
     render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={onChange} event={event} />);
-    fireEvent.click(screen.getByText("Scoring by stage"));
+    fireEvent.click(screen.getByText("Different scoring for knockout rounds"));
     fireEvent.click(screen.getByRole("button", { name: "Copy event scoring" }));
     expect(screen.getByLabelText("Games needed to win")).toHaveValue(3);
     expect(screen.getAllByRole("button", { name: /^Game \d/ })).toHaveLength(5);
     expect(screen.getByRole("button", { name: /^Game 5 · Deciding game/ })).toHaveTextContent("to 21 · win by 2 · Side-out · Game over? asked");
-    fireEvent.click(screen.getByRole("button", { name: "Set stage scoring" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save for this round" }));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
       stages: { final: { points: 11, margin: 2, games: 3, format: "side_out", per_game: [{ game: 5, name: "Deciding game", points: 21, confirm_end: true }] } },
     }));
@@ -153,7 +219,7 @@ describe("Pool table", () => {
     expect(within(screen.getByTestId("standing-Rizal")).getByText("Not eligible")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Tiebreak detail for North" }));
     expect(screen.getByRole("button", { name: "Tiebreak detail for North" })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("Head-to-head wins in original tied group")).toBeInTheDocument();
+    expect(screen.getByText("Wins vs the tied teams")).toBeInTheDocument();
   });
   it.each([
     [1, "Top team in each pool advances.", "North"],
@@ -184,9 +250,9 @@ describe("Pool table", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tiebreak detail for North" }));
     const detail = container.querySelector("dl")!;
     const pairs = [...detail.querySelectorAll("dt")].map((dt) => `${dt.textContent}: ${dt.nextElementSibling?.textContent}`);
-    expect(pairs).toEqual(expect.arrayContaining(["Games: 6–2", "Separated by: Game difference", "Head-to-head (2 teams): 0", "Game difference: 4"]));
+    expect(pairs).toEqual(expect.arrayContaining(["Games: 6–2", "Separated by: Games won minus lost", "Winner between 2 tied teams: 0", "Games won minus lost: 4"]));
     fireEvent.click(screen.getByRole("button", { name: "Tiebreak detail for South" }));
-    expect(screen.getByText("Separated by").nextElementSibling).toHaveTextContent("Head-to-head (2 teams)");
+    expect(screen.getByText("Separated by").nextElementSibling).toHaveTextContent("Winner between 2 tied teams");
   });
 });
 
@@ -194,13 +260,13 @@ describe("Tiebreaker order (T8 batch 2)", () => {
   it("offers 7 slots with the new labels, each tiebreaker once", () => {
     const onChange = vi.fn();
     render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={onChange} />);
-    const slots = [1, 2, 3, 4, 5, 6, 7].map((n) => screen.getByLabelText(`Tiebreaker order ${n}`));
-    expect(screen.queryByLabelText("Tiebreaker order 8")).not.toBeInTheDocument();
+    const slots = [1, 2, 3, 4, 5, 6, 7].map((n) => screen.getByLabelText(`Check ${n}`));
+    expect(screen.queryByLabelText("Check 8")).not.toBeInTheDocument();
     const options = (el: HTMLElement) => within(el).getAllByRole("option").map((o) => o.textContent);
     // The preset fills 1–5: slot 6 offers only the two new ones (and "Do not use").
-    expect(options(slots[5])).toEqual(["Do not use", "Game difference", "Head-to-head (2 teams)"]);
+    expect(options(slots[5])).toEqual(["Do not use", "Games won minus lost", "Winner between 2 tied teams"]);
     // A slot keeps its own choice and leaves out the others' choices.
-    expect(options(slots[0])).toEqual(["Do not use", "Head-to-head wins in original tied group", "Game difference", "Head-to-head (2 teams)"]);
+    expect(options(slots[0])).toEqual(["Do not use", "Wins vs the tied teams", "Games won minus lost", "Winner between 2 tied teams"]);
     fireEvent.change(slots[5], { target: { value: "game_difference" } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
       tiebreakers: ["head_to_head", "point_difference", "tied_point_difference", "next_highest_difference", "points_scored", "game_difference"],
@@ -209,7 +275,7 @@ describe("Tiebreaker order (T8 batch 2)", () => {
   it("Do not use removes a tiebreaker and moves the later ones up", () => {
     const onChange = vi.fn();
     render(<RulesForm rules={{ ...structuredClone(PRESET), tiebreakers: ["head_to_head_pair", "game_difference", "point_difference"] }} locked={false} onChange={onChange} />);
-    fireEvent.change(screen.getByLabelText("Tiebreaker order 1"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Check 1"), { target: { value: "" } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ tiebreakers: ["game_difference", "point_difference"] }));
   });
 });
@@ -232,7 +298,7 @@ describe("Knockout pairing options (T8 batch 3, RD-8/RD-9)", () => {
     const { rerender } = render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={onChange} />);
     const samePool = screen.getByRole("switch", { name: /never two teams from the same pool/ });
     expect(samePool).toBeChecked(); // cross_pool without the key: T4 already refuses same-pool pairs.
-    expect(screen.queryByRole("switch", { name: /Pool winners play runners-up/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: /Pool winners play pool second places/ })).not.toBeInTheDocument();
     fireEvent.click(samePool);
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ avoid_same_pool: false }));
     fireEvent.click(screen.getByRole("radio", { name: "Draw each round" }));
@@ -240,12 +306,12 @@ describe("Knockout pairing options (T8 batch 3, RD-8/RD-9)", () => {
 
     rerender(<RulesForm rules={{ ...structuredClone(PRESET), pairing: "manual" }} locked={false} perPool={2} onChange={onChange} />);
     expect(screen.getByRole("switch", { name: /never two teams from the same pool/ })).not.toBeChecked(); // legacy manual
-    fireEvent.click(screen.getByRole("switch", { name: /Pool winners play runners-up/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /Pool winners play pool second places/ }));
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ different_positions: true }));
 
     rerender(<RulesForm rules={structuredClone(PRESET)} locked perPool={2} onChange={onChange} />);
     expect(screen.getByRole("switch", { name: /never two teams from the same pool/ })).toBeDisabled();
-    expect(screen.getByRole("switch", { name: /Pool winners play runners-up/ })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: /Pool winners play pool second places/ })).toBeDisabled();
     expect(screen.getByRole("radio", { name: "Draw each round" })).toBeDisabled();
   });
   it("new rules start with the same-pool rule on", () => {
@@ -259,37 +325,37 @@ describe("Enter a draw / Draw for me (T8 batch 3, RD-10)", () => {
   it("Match N: [Team] vs [Team] with the conflicts in words; Review waits until they're fixed", () => {
     sessionStorage.clear();
     render(<KnockoutFlow initial={model()} step={2} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Enter a draw" }));
+    fireEvent.click(screen.getByRole("tab", { name: "From a bowl draw" }));
     const pick = (label: string, team: string) => fireEvent.change(screen.getByLabelText(label), { target: { value: team } });
     pick("Match 1, first team", "North");
     pick("Match 1, second team", "South");
-    expect(screen.getByText("Same pool (A)")).toBeInTheDocument();
+    expect(screen.getByText("Both from Pool A")).toBeInTheDocument();
     pick("Match 2, first team", "North");
     expect(screen.getByText("North is in two matches")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Review bracket" }));
-    expect(screen.getByText("Choose a team or Bye for every place.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review the matchups" }));
+    expect(screen.getByText("Choose a team or Free pass for every place.")).toBeInTheDocument();
     pick("Match 2, second team", "West");
-    fireEvent.click(screen.getByRole("button", { name: "Review bracket" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review the matchups" }));
     expect(push).not.toHaveBeenCalled();
     pick("Match 1, second team", "West");
     pick("Match 2, first team", "East");
     pick("Match 2, second team", "South");
-    expect(screen.queryByText(/Same pool|two matches/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Review bracket" }));
+    expect(screen.queryByText(/Both from Pool|two matches/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review the matchups" }));
     expect(push).toHaveBeenCalledWith("/admin/tournaments/event/standings/knockout?step=3");
     expect(JSON.parse(sessionStorage.getItem("t7-knockout-slots:event")!)).toEqual(["North", "West", "East", "South"]);
   });
   it("Draw for me fills a valid draw on this device and says so", () => {
     sessionStorage.clear();
     render(<KnockoutFlow initial={model()} step={2} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Enter a draw" }));
+    fireEvent.click(screen.getByRole("tab", { name: "From a bowl draw" }));
     const spy = vi.spyOn(crypto, "getRandomValues");
     fireEvent.click(screen.getByRole("button", { name: "Draw for me" }));
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
     const chosen = ["Match 1, first team", "Match 1, second team", "Match 2, first team", "Match 2, second team"].map((l) => (screen.getByLabelText(l) as HTMLSelectElement).value);
     expect([...chosen].sort()).toEqual(["East", "North", "South", "West"]);
-    expect(screen.queryByText(/Same pool|two matches/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Both from Pool|two matches/)).not.toBeInTheDocument();
     expect(screen.getByText("The app made this draw on this device. Check it, then review.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Match 1, first team"), { target: { value: chosen[1] } });
     expect(screen.queryByText("The app made this draw on this device. Check it, then review.")).not.toBeInTheDocument();
