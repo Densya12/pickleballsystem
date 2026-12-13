@@ -15,7 +15,8 @@
     "test:db": "supabase test db",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "test:tournament:rehearsal": "node qa/tournament/preflight.mjs && playwright test --config playwright.tournament.config.ts rehearsal.spec.ts",
-    "test:tournament:load": "node qa/tournament/preflight.mjs && playwright test --config playwright.tournament.config.ts load.spec.ts"
+    "test:tournament:load": "node qa/tournament/preflight.mjs && playwright test --config playwright.tournament.config.ts load.spec.ts",
+    "test:tournament:scale": "node qa/tournament/preflight.mjs && playwright test --config playwright.tournament.config.ts scale.spec.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
