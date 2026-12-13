@@ -12,8 +12,8 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
   const began = Date.now(), email = uniqueEmail('t6-desk'); makePlatformAdmin(email);
   await signInFrom(page, '/admin/tournaments', email);
   const name = `T6 COMPRESSED TEST — 32 teams ${Date.now()}`;
-  // T7: "+ New" opens a short sheet; the draft opens on its home.
-  await page.getByRole('button', { name: 'New', exact: true }).click();
+  // "New tournament" (the + icon button) opens a short sheet; the draft opens on its home.
+  await page.getByRole('button', { name: 'New tournament', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: 'New tournament draft' });
   await sheet.getByLabel('Tournament name', { exact: true }).fill(name);
   await sheet.getByRole('button', { name: 'Create draft', exact: true }).click();
@@ -23,7 +23,7 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
   // Teams: Paste a list, preview, Save 32 teams (T7 step 13; same import RPC).
   const roster = Array.from({ length: 32 }, (_, i) => `T6 Barangay ${String(i + 1).padStart(2, '0')} | Dummy ${i + 1} A | Dummy ${i + 1} B`).join('\n');
   await page.getByRole('link', { name: 'Add teams', exact: true }).click();
-  await page.getByRole('button', { name: 'Paste a list', exact: true }).click();
+  await page.getByRole('tab', { name: 'Paste', exact: true }).click();
   await page.getByLabel('Roster text', { exact: true }).fill(roster);
   await page.getByRole('button', { name: 'Preview roster', exact: true }).click();
   await expect(page.getByRole('form', { name: 'Check the teams' }).getByText('32 teams · 64 players · 0 problems', { exact: true })).toBeVisible();
@@ -59,9 +59,9 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
   await expect(visible(page.getByRole('status')).filter({ hasText: 'Courts saved.' })).toBeVisible();
   const settings = await deskState(email, id);
   expect([settings.court_count, settings.rest, settings.points, settings.margin, settings.needed, settings.confirmed]).toEqual([2, 0, 3, 1, 1, true]);
-  // Arrivals (T7 step 10): every team marked here, one switch each.
+  // Arrivals (T7 step 10): every team marked here, one checkbox each.
   await page.goto(`${home}/desk/arrivals`);
-  for (const team of settings.teams) await page.getByRole('switch', { name: `Here: ${team.name}`, exact: true }).check();
+  for (const team of settings.teams) await visible(page.getByRole('checkbox', { name: `Here: ${team.name}`, exact: true })).check();
   await expect.poll(async () => (await deskState(email, id)).teams.filter(t => t.arrived).length).toBe(32);
   const initial = await advancement(email, id), initialDesk = await deskState(email, id);
   // T7: the knockout rules are confirmed in Standings › Confirm knockout, after pool play.
@@ -90,10 +90,14 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
       await expect(row).toContainText(emails[i]);
       await expect.poll(async () => (await deskState(email, id)).assignments.length).toBe(i + 1);
     }
-    // Board page (T7 step 14): the Publish switch saves at once.
-    await page.goto(`/admin/tournaments/${id}/board`); await page.getByRole('switch', { name: 'Publish the board', exact: true }).click();
-    await expect(page.getByRole('img', { name: 'Scan to open the public tournament board', exact: true })).toBeVisible();
-    const path = new URL((await page.getByRole('link', { name: 'Open phone board', exact: true }).getAttribute('href'))!).pathname;
+    // Board page (T7 step 14): the Published switch saves at once; the QR sits in its own sheet.
+    await page.goto(`/admin/tournaments/${id}/board`); await page.getByRole('switch', { name: 'Published', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Board published.' })).toBeVisible();
+    await page.getByRole('button', { name: 'Show QR code', exact: true }).click();
+    const qr = page.getByRole('dialog', { name: 'Board QR code', exact: true });
+    await expect(qr.getByRole('img', { name: 'Scan to open the public tournament board', exact: true })).toBeVisible();
+    await qr.getByRole('button', { name: 'Close', exact: true }).click();
+    const path = new URL((await page.getByRole('link', { name: 'Open TV view (opens in a new tab)', exact: true }).getAttribute('href'))!).pathname.replace(/\/tv$/, '');
     await Promise.all([s1.goto(`/tournaments/${id}`), s2.goto(`/tournaments/${id}`), phone.goto(path), tv.goto(`${path}/tv`)]);
     async function runStage(pool: boolean) {
       let firstBatch = true;
@@ -105,13 +109,15 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
         const second = scheduled.find(m => ![first.team_a, first.team_b].includes(m.team_a) && ![first.team_a, first.team_b].includes(m.team_b));
         if (second) batch.push(second);
         if (firstBatch) {
-          // Courts (T7 step 9): Choose another match › Call to Court N, for the planned match.
+          // Courts (T7 step 9): ⋯ More › Choose another match › Call to Court N, for the planned match.
           await page.goto(`/admin/tournaments/${id}/desk`);
           for (let i = 0; i < batch.length; i++) {
             const court = visible(page.getByRole('region', { name: `Court ${i + 1}`, exact: true }));
-            await court.getByRole('button', { name: 'Choose another match', exact: true }).click();
-            const choose = page.getByRole('dialog', { name: `Choose a match for Court ${i + 1}` });
-            await choose.locator('li').filter({ hasText: `${batch[i].name_a} vs ${batch[i].name_b}` }).getByRole('button', { name: `Call to Court ${i + 1}`, exact: true }).click();
+            const choose = page.getByRole('dialog', { name: `Court ${i + 1}`, exact: true });
+            const pick = court.getByRole('button', { name: 'Choose match', exact: true });
+            if (await pick.isVisible()) await pick.click();
+            else { await court.getByRole('button', { name: `More for Court ${i + 1}`, exact: true }).click(); await choose.getByRole('button', { name: 'Choose another match', exact: true }).click(); }
+            await choose.locator('li').filter({ hasText: batch[i].name_a }).filter({ hasText: batch[i].name_b }).getByRole('button', { name: `Call to Court ${i + 1}`, exact: true }).click();
             await expect(court).toHaveAttribute('data-state', 'called');
             expect((await deskState(email, id)).fixtures.find(f => f.id === batch[i].id)?.status).toBe('called');
           }
@@ -226,7 +232,7 @@ test('T6: actual third-place contest uses semifinal losers, independent of the f
     return score(email, id, mid, 'finalize');
   }
   for (const m of (await deskState(email, id)).fixtures) await finish(m.id, 1);
-  await confirmRules(page, id, 'T6 separate bronze exercise — provisional test rules', async () => { await visible(page.getByLabel('Include a third-place match')).check(); });
+  await confirmRules(page, id, 'T6 separate bronze exercise — provisional test rules', async () => { await visible(page.getByLabel('Play a match for third place')).check(); });
   expect((await advancement(email, id)).rules.third_place).toBe(true);
   await confirmBracket(page, 'T6 separate bronze exercise — provisional test rules');
   const semis = (await deskState(email, id)).fixtures.filter(m => m.stage === 'semifinal');
@@ -242,7 +248,7 @@ test('T6: actual third-place contest uses semifinal losers, independent of the f
   const path = await publish(email, id), context = await browser.newContext(), phone = await context.newPage();
   try {
     // T7 phone board: rounds side by side; the third-place contest is its own card.
-    await phone.goto(path); await phone.getByRole('button', { name: 'Bracket', exact: true }).click();
+    await phone.goto(path); await phone.getByRole('tab', { name: 'Bracket', exact: true }).click();
     await expect(phone.getByRole('region', { name: 'Bracket', exact: true }).getByText('Third place · 2', { exact: true })).toBeVisible();
     const data = (await (await phone.request.get(`${path}/data`)).json()).board as PublicBoard;
     expect(data.matches.filter(m => m.stage !== 'pool')).toHaveLength(4); expect(data.matches.find(m => m.stage === 'third_place')?.winner).toBe(ref(bronze.team_b));
@@ -265,7 +271,7 @@ test('T6: exact circular ties remain public until explicit director decisions se
   expect((await advancement(email, id)).qualification_issue).toBe('pool_unsettled');
   const path = await publish(email, id), context = await browser.newContext(), phone = await context.newPage();
   try {
-    await phone.goto(path); await phone.getByRole('button', { name: 'Pools', exact: true }).click();
+    await phone.goto(path); await phone.getByRole('tab', { name: 'Pools', exact: true }).click();
     await expect(phone.getByText('Unresolved tie — director decision required', { exact: true })).toHaveCount(6);
     // Standings › Exceptions › Pool A/B · Tie order (T7 step 12), each a reviewed change.
     await page.goto(`/admin/tournaments/${id}/standings/exceptions`);

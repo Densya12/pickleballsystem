@@ -34,13 +34,17 @@ export async function review(scope: Page | Locator, reason: string, preview: str
 export async function confirmRules(page: Page, id: string, reason: string, edit?: () => Promise<void>) {
   await page.goto(`/admin/tournaments/${id}/standings/knockout?step=1`);
   await expect(visible(page.getByText('Step 1 of 3', { exact: true }))).toBeVisible();
-  if (edit) { await visible(page.getByRole('button', { name: 'Change rules', exact: true })).click(); await edit(); }
+  if (edit) {
+    // "Change rules" opens the Rules sheet; Done closes it before the review below.
+    await visible(page.getByRole('button', { name: 'Change rules', exact: true })).click(); await edit();
+    await page.getByRole('dialog', { name: 'Rules', exact: true }).getByRole('button', { name: 'Done', exact: true }).click();
+  }
   await review(page, reason, 'Preview rules', 'Confirm rules');
   await expect(visible(page.getByText('Step 2 of 3', { exact: true }))).toBeVisible();
 }
 /** Steps 2 and 3: the suggested cross-pool bracket, then its review. */
 export async function confirmBracket(page: Page, reason: string) {
-  await visible(page.getByRole('button', { name: 'Review bracket', exact: true })).click();
+  await visible(page.getByRole('button', { name: 'Review the matchups', exact: true })).click();
   await expect(visible(page.getByText('Step 3 of 3', { exact: true }))).toBeVisible();
   await review(page, reason, 'Preview the bracket', 'Confirm knockout');
   await expect(visible(page.getByText('Knockout confirmed.', { exact: true }))).toBeVisible();
