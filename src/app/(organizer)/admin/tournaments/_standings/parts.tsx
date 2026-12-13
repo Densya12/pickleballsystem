@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Card, FormFooter, Input, ListGroup, Notice } from "@/components/ui";
-import { CheckIcon } from "@/components/ui/icons";
+import { AlertIcon, CheckIcon } from "@/components/ui/icons";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
@@ -314,7 +314,11 @@ export function ReviewBlock({ review, kind, args, previewLabel, confirmLabel, cu
       {previewed && <ImpactSummary review={review} />}
       {stale && <Notice kind="error">{s.stale}</Notice>}
       <Card className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
-        <Input id={`${id}-reason`} label={s.reason} hint={s.reasonHint} maxLength={500} value={review.reason} onChange={(e) => review.setReason(e.target.value)} error={review.errors.reason} />
+        {review.prefilled ? (
+          <ReasonArea id={`${id}-reason`} label={s.reason} hint={s.reasonPrefilledHint} value={review.reason} onChange={review.setReason} error={review.errors.reason} />
+        ) : (
+          <Input id={`${id}-reason`} label={s.reason} hint={s.reasonHint} maxLength={500} value={review.reason} onChange={(e) => review.setReason(e.target.value)} error={review.errors.reason} />
+        )}
         {review.askDirector && (
           <label className="flex items-start gap-3 text-body">
             <input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={review.director} onChange={(e) => review.setDirector(e.target.checked)} />
@@ -350,3 +354,36 @@ export function ReviewBlock({ review, kind, args, previewLabel, confirmLabel, cu
   );
 }
 
+
+/**
+ * A prefilled reason (Confirm knockout): a few lines, so the whole sentence
+ * shows on a phone and is easy to edit. Same label, hint and error as Input.
+ */
+function ReasonArea({ id, label, hint, value, onChange, error }: { id: string; label: string; hint: string; value: string; onChange: (value: string) => void; error?: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-footnote font-medium text-secondary">{label}</label>
+      <textarea
+        id={id}
+        rows={3}
+        maxLength={500}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={[`${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ")}
+        className={cn(
+          "w-full rounded-control border bg-surface px-3.5 py-3 text-body text-ink",
+          "focus:border-ink focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus",
+          error ? "border-danger" : "border-field",
+        )}
+      />
+      <p id={`${id}-hint`} className="text-footnote text-muted">{hint}</p>
+      {error && (
+        <p id={`${id}-error`} className="flex items-start gap-1.5 text-footnote font-medium text-danger">
+          <AlertIcon className="mt-px size-4 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
+    </div>
+  );
+}

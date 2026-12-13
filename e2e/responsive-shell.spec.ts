@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addWalkIn, openShowQr, SESSION_URL, startSession } from "./support/live";
-import { expectHomeClub, signInWithNewClub } from "./support/organizer";
+import { expectHomeClub, signInNewOrganizer, signInWithNewClub, uniqueEmail } from "./support/organizer";
 
 // W1 / D39: the responsive shell. Phones (< 640 px) as before; tablets a wider
 // column with the same bottom tab bar; desktop (>= 1024 px) a left sidebar.
@@ -198,6 +198,30 @@ test("tablet: the + sheet floats 8 px above the bottom, at most 560 px wide and 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("navigation", { name: "Session" }).getByRole("button", { name: "Add players" })).toBeFocused();
+});
+
+test("signed in, no club, desktop: the sidebar shows the account and Sign out, not a loading skeleton", async ({ page }) => {
+  test.setTimeout(90_000);
+  // A scorer before the draw: signed in, no club, no admin role, no event yet.
+  const email = uniqueEmail("d39-noclub");
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await signInNewOrganizer(page, email);
+  await page.goto("/tournaments");
+  await expect(page.getByRole("heading", { level: 1, name: "My tournaments" })).toBeVisible();
+
+  const shell = sidebar(page).filter({ visible: true });
+  const user = shell.locator("[data-sidebar-user]");
+  await expect(user.getByText(email, { exact: true })).toBeVisible();
+  await expect(shell.locator(".skeleton")).toHaveCount(0);
+  const menu = shell.getByRole("navigation", { name: "Main menu" });
+  await expect(menu.getByRole("link", { name: "Tournaments" })).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByRole("link").first()).toHaveAccessibleName("Tournaments");
+  await expect(menu.locator(".section-label")).toHaveText("Tournaments");
+  await expect(menu.getByRole("link", { name: "Home" })).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: "Settings" })).toHaveCount(0);
+
+  await user.getByRole("button", { name: "Sign out" }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
 });
 
 test("screenshots: Home, Courts and Settings, light and dark, at 390x844, 768x1024 and 1440x900", async ({ page }) => {

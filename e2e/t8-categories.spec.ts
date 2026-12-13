@@ -35,8 +35,11 @@ test("T8 batch 5: set categories and a rule, upload a Category column, see one a
   await form.getByRole("button", { name: m.addCategory }).click();
   await expect(form.getByRole("textbox", { name: m.categoryLabel(1) })).toBeFocused();
   await form.getByRole("textbox", { name: m.categoryLabel(1) }).fill("Intermediate");
-  await form.getByRole("button", { name: m.addCategory }).click();
-  await form.getByRole("textbox", { name: m.categoryLabel(2) }).fill("Beginner");
+  // Polish batch A: the second label comes from a quick-pick chip (one tap); a chip already in the list is disabled.
+  await expect(form.getByRole("button", { name: m.quickAdded("Intermediate") })).toBeDisabled();
+  await form.getByRole("button", { name: m.quickAdd("Beginner") }).click();
+  await expect(form.getByRole("textbox", { name: m.categoryLabel(2) })).toHaveValue("Beginner");
+  await expect(form.getByRole("button", { name: m.quickAdded("Beginner") })).toBeDisabled();
   await form.getByRole("switch", { name: m.ruleLabel }).check();
   for (let i = 0; i < 3; i++) {
     await form.getByRole("button", { name: m.more("Intermediate") }).click();

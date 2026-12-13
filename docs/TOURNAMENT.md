@@ -714,17 +714,22 @@ tests call it "Dummy Cup".
 | **Games** list: a name and its own scoring per game | Setup › Scoring › Games | A game can have a name ("Game 1 · Intermediate Doubles") and its own points, win by and rally / side-out ("Game 5 · Deciding game · to 21"). Games without their own rules follow the event's. "Deciding game" names the last game. | No names; every game the same |
 | **"Game over?"** for one game | The game's sheet in the Games list | The game doesn't end at its target. The scorer's phone asks "Game over?" ("Game over" or "Keep playing") and asks again after each new winning score. "Not over? Reopen game" until the next game starts or the result is sent. | Off |
 | **"Game over?" for every game** | Setup › Scoring › More options | The same question for every game of the match. | Off |
-| **Scoring by stage** | Standings › Confirm knockout › Change rules | The knockout uses its own scoring, with the same Games list. "Copy event scoring" starts from the event's. | The event's scoring |
-| **Tiebreakers**, up to 7, each once | Standings › Confirm knockout › Change rules | After wins, the order the table uses. T8 adds **Game difference** (games won − lost) and **Head-to-head (2 teams)** (only when exactly two teams share the win total; with three or more the next criterion decides, no restart). A tie left after the last one is decided by the director's tie order (the "committee", Standings › Exceptions). | T4's five; no G± |
+| **Different scoring for knockout rounds** (was "Scoring by stage") | Standings › Confirm knockout › Change rules | The knockout uses its own scoring, with the same Games list. "Copy event scoring" starts from the event's. | The event's scoring |
+| **How ties are broken** (tiebreakers), up to 7, each once | Standings › Confirm knockout › Change rules | After wins, the order the table uses ("Check 1", "Check 2", …). T8 adds **Games won minus lost** (game difference) and **Winner between 2 tied teams** (only when exactly two teams share the win total; with three or more the next criterion decides, no restart). A tie left after the last one is decided by the director's tie order (the "committee", Standings › Exceptions). | T4's five; no G± |
 | **G±** column | Standings, phone board, TV Pools | Shows only when Game difference is in the order. | Hidden |
-| **First knockout round: never two teams from the same pool** | Confirm knockout › Change rules | The bracket, a typed draw and Draw for me all refuse a same-pool pair ("Same pool (A)"). | On for new rules; saved rules keep T4 behaviour |
-| **Pool winners play runners-up** | Confirm knockout › Change rules (with 2 per pool) | Refuses two pool winners in one first-round match ("Both pool winners"). | Off |
-| **Later rounds: Fixed bracket / Draw each round** | Confirm knockout › Change rules | Draw each round: every later round except the final and third place starts empty ("Drawn after the quarterfinals" on the boards). When a round is done, Standings says "Draw the semifinals". | Fixed bracket |
-| **Seeds: Enter a draw / Draw for me** | Confirm knockout, step 2 | Type the first round from the bowl, or let the app draw on the desk's device. Problems show in words under each match; Review won't go on until they're fixed. | Suggested seed order |
+| **First matches: never two teams from the same pool** | Confirm knockout › Change rules | The bracket, a typed draw and Draw for me all refuse a same-pool pair ("Both from Pool A"). | On for new rules; saved rules keep T4 behaviour |
+| **Pool winners play pool second places** | Confirm knockout › Change rules (with 2 per pool) | Refuses two pool winners in one first-round match ("Both won their pool"). | Off |
+| **Later rounds: Set from the start / Draw each round** | Confirm knockout › Change rules | Draw each round: every later round except the final and third place starts empty ("Drawn after the quarterfinals" on the boards). When a round is done, Standings says "Draw the semifinals". | Set from the start |
+| **Matchups: From a bowl draw / Draw for me** | Confirm knockout, step 2 | Type the first round from the bowl, or let the app draw on the desk's device. Problems show in words under each match; Review won't go on until they're fixed. | By pool finish (suggested order) |
 | **Draw the next round** | Standings › Draw the … | Enter the pairs in the order drawn (physical), or Draw for me (app). Reason, Preview, Confirm; the audit says which. "Redraw" until a match of that round is called. | — |
-| **Third-place match** | Confirm knockout › Change rules | The semifinal losers play for third. | Off |
-| **Player categories** (0–8 labels) | Setup › Teams › Player categories | One label per player: from the file's Category column, "Name (Label)" in Paste, or a select per player in Add one team / Edit. Only on drafts: they can't change after the draw. | None |
+| **Play a match for third place** | Confirm knockout › Change rules | The semifinal losers play for third. | Off |
+| **Player categories** (0–8 labels) | Setup › Teams › Player categories | Quick add chips (Beginner, Intermediate, Advanced) add a common label in one tap; any other label can be typed. One label per player: from the file's Category column, "Name (Label)" in Paste, or a select per player in Add one team / Edit. Only on drafts: they can't change after the draw. | None |
 | **"Each team has…"** rule | Setup › Teams › Player categories | E.g. 3 Intermediate + 3 Beginner. A team that breaks it gets a warning in words ("2 Intermediate, 4 Beginner — rule says 3 + 3") on screen 09's checks and the roster. It never blocks Save. | Off |
+
+Confirm knockout's three steps are **Rules → Matchups → Review** (the plain-language copy of
+polish batch A; PD-11's "Seeds" step is now "Matchups"). Each step's Reason starts filled in
+("Pool play finished. Confirming the knockout with the saved rules.", and it names any rule changed
+from the standard); it stays required, editable, and is logged as typed.
 
 Public boards: game names, the deciding game's target, G± and "Drawn after…" are public.
 Player categories never are. Player names stay behind the board's opt-in.

@@ -179,7 +179,7 @@ Who may create clubs, invite links and the `/admin` page: [docs/ops/invite-only.
 | `e2e/` | Playwright tests; helpers in `e2e/support/`. |
 | `docs/design/` | Design source of truth (`v5/`). |
 | `docs/qa/` | QA notes and screenshots (`img/`). |
-| `docs/ops/` | Operations notes (invite-only organizers). |
+| `docs/ops/` | Operations notes (invite-only organizers) and one-off scripts (purge test tournaments, section l). |
 
 ## j. Working without Claude
 
@@ -227,10 +227,6 @@ the printed contact sheet, never in this file (the repo is public). How the sett
 - [ ] **Platform admins** (the people who run the desk) are added only by Kenji in Supabase
   dashboard › SQL Editor ([docs/ops/invite-only.md](ops/invite-only.md)), never through the app or
   the repo.
-- [ ] **Publish the board**: the event's Public board › Published. Set its Language and Theme (the
-  TV always uses these). Turn on Player names only if the players agreed.
-- [ ] **Print the QR posters**: Public board › Show QR code. Scan a printed poster with two
-  different phones, from where people will stand.
 
 ### The draw
 
@@ -240,6 +236,13 @@ the printed contact sheet, never in this file (the repo is public). How the sett
   list, Game over?, and tick "Organizers confirmed these rules"), Rest and Courts.
 - [ ] **Assign the scorers**: Setup › Scorers, one email per court (each scorer must have signed in
   once, see "A week before").
+- [ ] **Publish the board**: the event's Public board › Published (it only opens once the draw is
+  done). Set its Language and Theme (the TV always uses these). Turn on Player names only if the
+  players agreed.
+- [ ] **Print the QR posters**: Public board › Show QR code (it appears once the board is
+  published). Scan a printed poster with two different phones, from where people will stand.
+  **Test the printer the day before**: if the draw is the day before the event, the posters are
+  printed that same day, so the printer must already work.
 
 ### The day before
 
@@ -281,3 +284,49 @@ for rules, ties and the draw; the venue contact for power and Wi-Fi.
   board still opens.
 - [ ] **Back up the database** again (section d).
 - [ ] Unpublish the board (Public board › Published off) when the organizers no longer want it public.
+
+## l. Removing test tournaments from production (one-off)
+
+The app deletes only **drafts**. A drawn event can only be archived, which keeps it, its scores and its
+public board. To remove **test** events for good (drawn and archived ones too), Kenji runs
+[docs/ops/purge-test-tournaments.sql](ops/purge-test-tournaments.sql) by hand in the Supabase
+dashboard › SQL Editor. It's never for a real event: archive those.
+
+What it does, in order:
+1. It reads the ids you list and nothing else: no names, no patterns, no "all".
+2. It shows what it would remove, event by event.
+3. It deletes everything in one transaction.
+4. It checks that every listed event is gone and that nothing else changed.
+5. Unless you switch one marked line to `commit`, it rolls back.
+
+To run it:
+
+1. **Back up first** (section d), into `~/pilaball-backups/<date>/`.
+2. **Collect the ids.** Open each test event in the live app; the id is the long code in the address
+   (`…/admin/tournaments/<id>/…`). Write them down with their names, on paper or in a note outside the
+   repo.
+3. **Make a copy** of the file outside the repo folder (e.g. `~/pilaball-backups/<date>/purge.sql`)
+   and paste the ids into step ① of the copy, one per line, replacing the example line. Never commit
+   a copy with ids in it.
+4. **Dry run.** Paste the whole copy into a new SQL Editor tab and click Run. The editor asks you to
+   confirm a destructive query: confirm, because this run ends in `rollback`. The result is one row
+   per id, with "DRY RUN: checks passed, nothing deleted". **Read every name**: each one must be a
+   test event. Also check the counts (teams, fixtures, score actions, publications).
+5. **For real.** In ⑧ change the one line `rollback;` to `commit;` and run it again. Each row now
+   says "DELETED: checks passed and committed".
+6. **Check the app**: the events are gone from Tournaments, and their public board links say
+   "This board is not available".
+
+If it stops with an error, nothing was deleted. Run `rollback;` on its own in the editor, then read
+the message:
+- "replace the example id" or "no tournament has the id …": fix the list.
+- "a listed event changed since the plan was read": someone used the event while the script ran.
+  Run it again.
+- "this script is out of date": a newer migration added a table that points at tournaments. Don't
+  run it; ask for an update.
+- "purge check failed …": don't commit. Keep the message and ask.
+
+Archived events: the v22-4 archive guard refuses any change to an archived event, its delete included.
+Inside the transaction the script first clears `archived_at` (the app's own Restore), then deletes.
+Nobody else ever sees the event reopened, and a failure or a dry run rolls that back too. The guard
+itself isn't switched off.

@@ -97,7 +97,7 @@ export function RulesForm({ rules, locked, onChange, event = null, perPool = nul
         <ListGroup>
           {/* T8 batch 2: up to 7 slots, one per tiebreaker; a key chosen in another slot isn't offered again. */}
           {TIEBREAKERS.map((_, i) => (
-            <li key={i} className="px-4 py-2.5"><SelectField label={`${d.ties} ${i + 1}`} value={rules.tiebreakers[i] ?? ""} onChange={(v) => {
+            <li key={i} className="px-4 py-2.5"><SelectField label={d.tieN(i + 1)} value={rules.tiebreakers[i] ?? ""} onChange={(v) => {
               const next = [...rules.tiebreakers];
               if (v) next[i] = v as (typeof TIEBREAKERS)[number]; else next.splice(i, 1);
               onChange({ ...rules, tiebreakers: next.filter(Boolean) });

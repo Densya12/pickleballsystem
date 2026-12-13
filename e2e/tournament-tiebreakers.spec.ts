@@ -87,19 +87,19 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   await page.locator('[data-stage="confirm_knockout"]').filter({ visible: true }).getByRole("link", { name: "Confirm knockout" }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings/knockout\\?step=1$`));
   await page.getByRole("button", { name: "Change rules" }).click();
-  const slot = (n: number) => page.getByLabel(`Tiebreaker order ${n}`, { exact: true });
+  const slot = (n: number) => page.getByLabel(`Check ${n}`, { exact: true });
   await expect(slot(7)).toBeVisible();
-  await expect(page.getByLabel("Tiebreaker order 8", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Check 8", { exact: true })).toHaveCount(0);
   // Each tiebreaker once: slot 6 offers only the two that aren't used yet.
-  await expect(slot(6).getByRole("option")).toHaveText(["Do not use", "Game difference", "Head-to-head (2 teams)"]);
-  await slot(1).selectOption({ label: "Head-to-head (2 teams)" });
-  await slot(2).selectOption({ label: "Game difference" });
-  await slot(3).selectOption({ label: "All-game point difference" });
+  await expect(slot(6).getByRole("option")).toHaveText(["Do not use", "Games won minus lost", "Winner between 2 tied teams"]);
+  await slot(1).selectOption({ label: "Winner between 2 tied teams" });
+  await slot(2).selectOption({ label: "Games won minus lost" });
+  await slot(3).selectOption({ label: "Point gap, all games" });
   await slot(4).selectOption({ label: "Do not use" });
   await slot(4).selectOption({ label: "Do not use" });
   await expect(slot(4)).toHaveValue("");
   // Slot 1 keeps its own choice and offers only what the others don't use.
-  await expect(slot(1).getByRole("option")).toHaveText(["Do not use", "Head-to-head wins in original tied group", "Point difference within original tied group", "Difference against next win tier", "Total points scored", "Head-to-head (2 teams)"]);
+  await expect(slot(1).getByRole("option")).toHaveText(["Do not use", "Wins vs the tied teams", "Point gap vs the tied teams", "Point gap vs the group above", "Total points scored", "Winner between 2 tied teams"]);
   await page.screenshot({ path: "test-results/t8-tiebreakers-rules-en-light.png", fullPage: true });
   await page.getByRole("dialog", { name: "Rules", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
   await page.getByLabel("Reason", { exact: true }).fill("Dummy Kapatid tiebreakers");
@@ -119,13 +119,13 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   const gd = (scope: ReturnType<Page["locator"]>) => scope.locator("tbody > tr[data-testid]").evaluateAll((rows) => rows.map((r) => r.querySelector("td:last-child")!.textContent));
   expect(await gd(a)).toEqual(["+2", "+2", "+1", "-2", "-3"]);
   await a.getByRole("button", { name: "Tiebreak detail for Dummy B" }).click();
-  expect(await detail(a)).toEqual(expect.arrayContaining(["Games: 6–4", "Separated by: Game difference", "Head-to-head (2 teams): 0", "Game difference: 2"]));
+  expect(await detail(a)).toEqual(expect.arrayContaining(["Games: 6–4", "Separated by: Games won minus lost", "Winner between 2 tied teams: 0", "Games won minus lost: 2"]));
   await page.screenshot({ path: "test-results/t8-tiebreakers-standings-en-light.png", fullPage: true });
   await page.getByRole("combobox", { name: "Choose a pool" }).selectOption("2");
   const b = pool(page, "B");
   expect(await names(b)).toEqual(["Dummy X", "Dummy W", "Dummy Y", "Dummy Z"]);
   await b.getByRole("button", { name: "Tiebreak detail for Dummy X" }).click();
-  expect(await detail(b)).toEqual(expect.arrayContaining(["Games: 5–4", "Separated by: Head-to-head (2 teams)"]));
+  expect(await detail(b)).toEqual(expect.arrayContaining(["Games: 5–4", "Separated by: Winner between 2 tied teams"]));
 
   // Taglish, dark: the same table and labels.
   const tl = await themed(browser, page, "dark", "fil");
@@ -135,7 +135,7 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
     const ta = pool(p, "A");
     await expect(ta.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");
     await ta.getByRole("button", { name: "Detalye ng tiebreak ng Dummy C" }).click();
-    expect(await detail(ta)).toEqual(expect.arrayContaining(["Games: 5–4", "Pinaghiwalay gamit ang: Game difference", "Head-to-head (2 team lang): 0"]));
+    expect(await detail(ta)).toEqual(expect.arrayContaining(["Games: 5–4", "Pinaghiwalay gamit ang: Games: panalo bawas talo", "Nanalo sa 2 tablang team: 0"]));
     await p.screenshot({ path: "test-results/t8-tiebreakers-standings-tl-dark.png", fullPage: true });
   } finally {
     await tl.close();

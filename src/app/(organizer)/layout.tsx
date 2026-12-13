@@ -32,12 +32,15 @@ async function getShellData(): Promise<ShellData | null> {
   const user = await getAuthUser();
   if (!user) return null;
   const { membership, isAdmin, scorerEvents } = await getOrganizerAccess(user.id);
-  if (!membership && !isAdmin && !scorerEvents.length) return null;
   const t = await getT();
+  // Signed in with no club, no admin role and no assigned event: still a shell (the
+  // account and Sign out). null would leave the sidebar's loading skeleton up for good.
+  const account = !membership && !isAdmin && !scorerEvents.length;
   return {
     clubName: membership?.club.name ?? (isAdmin ? t.admin.title : t.tournamentCourts.myTournaments),
     userLabel: user.name ?? user.email ?? "",
-    role: membership?.role ?? (isAdmin ? "admin" : "scorer"),
+    email: user.email ?? undefined,
+    role: membership?.role ?? (isAdmin ? "admin" : account ? "account" : "scorer"),
     isAdmin,
     isScorer: scorerEvents.length > 0,
   };

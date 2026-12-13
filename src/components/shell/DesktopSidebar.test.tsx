@@ -6,6 +6,7 @@ import type { ShellData, SidebarSessionInfo } from "./types";
 
 let pathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("@/app/(organizer)/settings/actions", () => ({ signOutAction: vi.fn() }));
 
 const ID = "44444444-4444-4444-4444-444444444444";
 const SHELL: ShellData = { clubName: "Pasig Paddlers", userLabel: "Kenji", role: "owner", isAdmin: false };
@@ -114,6 +115,38 @@ describe("DesktopSidebar (D39)", () => {
     renderSidebar(null);
     expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
     expect(screen.queryByText("Owner")).not.toBeInTheDocument();
+  });
+
+  it("signed in with no club (no admin, no event yet): the account with its email and Sign out, never a skeleton", () => {
+    pathname = "/tournaments";
+    const { container } = renderSidebar({ clubName: "My tournaments", userLabel: "Joy Reyes", email: "joy@example.com", role: "account", isAdmin: false, isScorer: false });
+    const user = container.querySelector("[data-sidebar-user]") as HTMLElement;
+    expect(user.querySelector(".skeleton")).toBeNull();
+    expect(container.querySelector("[data-desktop-sidebar] .skeleton")).toBeNull();
+    expect(within(user).getByText("Joy Reyes")).toBeInTheDocument();
+    expect(within(user).getByText("joy@example.com")).toBeInTheDocument();
+    expect(within(user).getByRole("button", { name: "Sign out" })).toHaveAttribute("type", "submit");
+    const nav = screen.getByRole("navigation", { name: "Main menu" });
+    expect(within(nav).getByRole("link", { name: "Tournaments" })).toHaveAttribute("aria-current", "page");
+    // The section is Tournaments, not Club, and Tournaments is the first item.
+    expect(within(nav).getByText("Tournaments", { selector: ".section-label" })).toBeInTheDocument();
+    expect(within(nav).queryByText("Club")).not.toBeInTheDocument();
+    expect(within(nav).getAllByRole("link")[0]).toHaveAccessibleName("Tournaments");
+    // Home, Settings and Members would only send this account to Create a club.
+    expect(within(nav).queryByRole("link", { name: "Home" })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Members" })).not.toBeInTheDocument();
+  });
+
+  it("an account with only an email shows it once", () => {
+    const { container } = renderSidebar({ clubName: "My tournaments", userLabel: "joy@example.com", email: "joy@example.com", role: "account", isAdmin: false });
+    const user = container.querySelector("[data-sidebar-user]") as HTMLElement;
+    expect(within(user).getAllByText("joy@example.com")).toHaveLength(1);
+  });
+
+  it("club staff get no Sign out in the sidebar (it lives in Settings)", () => {
+    renderSidebar();
+    expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
   });
 
   it("below 1024 px there is no session block at all (the tab bar has the +)", () => {

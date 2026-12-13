@@ -11,6 +11,7 @@ import { GearIcon, GridIcon, HomeIcon, ListIcon, MoreIcon, PlusIcon, UsersIcon, 
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { useSidebarEventValue, useSidebarSessionValue } from "./SidebarContext";
+import { signOutAction } from "@/app/(organizer)/settings/actions";
 import { initialOf, type ShellData, type SidebarEventInfo, type SidebarSessionInfo } from "./types";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -66,7 +67,7 @@ export function isAddPlayersShortcut(event: Pick<KeyboardEvent, "key" | "metaKey
  * club (Home, Members, Settings, Admin for admins), the open session (live:
  * Add players, Courts, Queue, Payments, Games & standings, Session settings;
  * ended: the summary), and the signed-in organizer. `shell` is null while it
- * loads.
+ * loads; an account without a club gets role "account", never null.
  */
 export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
   const t = useT();
@@ -96,14 +97,17 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
       </div>
 
       <nav aria-label={t.nav.mainMenu} className="px-3">
-        <p className="section-label mb-1 px-3">{shell?.role === "admin" ? t.admin.title : shell?.role === "scorer" ? t.tournament.title : t.settings.club}</p>
+        <p className="section-label mb-1 px-3">{shell?.role === "admin" ? t.admin.title : shell?.role === "scorer" || shell?.role === "account" ? t.tournament.title : t.settings.club}</p>
         <ul className="flex flex-col gap-0.5">
-          <Item href="/" icon={<HomeIcon />} label={t.nav.home} active={main === "home"} />
+          {/* An account without a club: Home only redirects to Create a club, so Tournaments comes first. */}
+          {shell?.role !== "account" && <Item href="/" icon={<HomeIcon />} label={t.nav.home} active={main === "home"} />}
           {(!shell || shell.role === "owner" || shell.role === "organizer") && (
             <Item href="/members" icon={<UsersIcon />} label={t.nav.members} active={main === "members"} />
           )}
-          <Item href="/settings" icon={<GearIcon />} label={t.nav.settings} active={main === "settings"} />
-          {shell?.isScorer && !shell.isAdmin && (
+          {shell?.role !== "account" && (
+            <Item href="/settings" icon={<GearIcon />} label={t.nav.settings} active={main === "settings"} />
+          )}
+          {(shell?.isScorer || shell?.role === "account") && !shell.isAdmin && (
             <Item href="/tournaments" icon={null} label={t.tournament.title} active={pathname.startsWith("/tournaments")} indent />
           )}
           {shell?.isAdmin && <>
@@ -122,10 +126,22 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
             <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-subtle font-semibold text-ink">
               {initialOf(shell.userLabel)}
             </span>
-            <span className="flex min-w-0 flex-col">
+            <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-footnote font-medium">{shell.userLabel}</span>
-              <span className="text-footnote text-muted">{shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : shell.role === "scorer" ? t.tournamentDesk.scorer : t.settings.organizer}</span>
+              {shell.role === "account" ? (
+                shell.email && shell.email !== shell.userLabel && <span className="truncate text-footnote text-muted">{shell.email}</span>
+              ) : (
+                <span className="text-footnote text-muted">{shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : shell.role === "scorer" ? t.tournamentDesk.scorer : t.settings.organizer}</span>
+              )}
             </span>
+            {shell.role === "account" && (
+              // No club, so Settings (and its Sign out) isn't reachable: Sign out lives here.
+              <form action={signOutAction} className="shrink-0">
+                <Button type="submit" variant="danger" size="sm">
+                  {t.settings.signOut}
+                </Button>
+              </form>
+            )}
           </>
         ) : (
           <SkeletonLine width={140} />
