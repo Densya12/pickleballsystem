@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, ListGroup, ListRow, RowText, Section, SegmentedTabs } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
-import { callOrder, courtNumbers, courtStatus, latestResults, matchOnCourt, suggestions } from "@/lib/tournament/courts";
+import { callOrder, courtNumbers, courtStatus, latestResults, matchOnCourt, resultLine, suggestions } from "@/lib/tournament/courts";
 import { ChooseMatchSheet } from "./ChooseMatchSheet";
 import { CourtCard } from "./CourtCard";
 import { useDesk } from "./DeskContext";
@@ -87,7 +87,7 @@ export function CourtsPanel() {
                   <ListRow key={m.id} href={`${base}/matches/${m.id}`}>
                     <RowText
                       title={c.vs(m.name_a, m.name_b)}
-                      detail={`${m.games.map((g) => `${g.a}–${g.b}`).join(" · ")}${m.winner ? ` · ${c.won}: ${m.winner === m.team_a ? m.name_a : m.name_b}` : ""}`}
+                      detail={resultLine(m, c)}
                     />
                   </ListRow>
                 ))}
@@ -101,3 +101,4 @@ export function CourtsPanel() {
     </div>
   );
 }
+

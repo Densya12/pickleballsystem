@@ -19,7 +19,10 @@ export type SegmentedTabsProps<V extends string> = {
 export function SegmentedTabs<V extends string>({ label, value, options, onValueChange, panelId, scrollable, className }: SegmentedTabsProps<V>) {
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  return <div role="tablist" aria-label={label} className={cn("flex w-fit max-w-full min-w-0 gap-1 rounded-full bg-chip p-1", scrollable && "overflow-x-auto", className)}>
+  // Batch C (P2-2): a label never breaks inside a word. Each tab is at least as wide as its longest word
+  // (normal wrapping, content-based width), and when even that doesn't fit (360 px at 200 % text) whole
+  // tabs wrap to a second row. 26 px is the capsule's radius at its 52 px height.
+  return <div role="tablist" aria-label={label} className={cn("flex w-fit max-w-full min-w-0 flex-wrap gap-1 rounded-[26px] bg-chip p-1", scrollable && "flex-nowrap overflow-x-auto", className)}>
     {options.map((option, i) => <button
       key={option.value} ref={(node) => { refs.current[i] = node; }}
       id={`${id}-${option.value}`} type="button" role="tab" aria-selected={value === option.value}
@@ -39,7 +42,7 @@ export function SegmentedTabs<V extends string>({ label, value, options, onValue
         onValueChange(options[next].value);
       }}
       className={cn(
-        "touch-target min-h-11 min-w-0 flex-1 rounded-full px-3 py-1 text-center text-subhead font-medium [overflow-wrap:anywhere] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:opacity-50",
+        "touch-target min-h-11 flex-auto rounded-full px-3 py-1 text-center text-subhead font-medium [overflow-wrap:normal] break-normal hyphens-none focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:opacity-50",
         scrollable && "shrink-0 flex-none whitespace-nowrap",
         value === option.value ? "bg-segment text-ink shadow-chip" : "text-secondary",
       )}

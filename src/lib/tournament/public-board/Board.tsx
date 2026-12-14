@@ -11,7 +11,10 @@ import { setPageTheme } from '@/lib/theme/theme';
 import { boardDisplay, displayLocale, type BoardDisplay, type PublicBoard } from './types';
 import { useBoard } from './useBoard';
 import { BRACKET_PER_COLUMN, BracketView, CourtsView, courtList, PoolTable, PoolsView, useNames } from './views';
-import { CALL_SECONDS, chunk, courtDensity, courtGrid, courtPages, nextHere, newCalls, upNextStrip, type Call } from './tv-model';
+import { CALL_SECONDS, chunk, courtDensity, courtGrid, courtPages, GROUP_SECONDS, mergeCalls, nextHere, newCalls, stillCalled, upNextStrip, type Call } from './tv-model';
+
+/** The Now calling banner: the calls shown, the calls waiting for the next banner (Batch C). */
+type Calls = { shown: Call[]; waiting: Call[]; grouping: boolean; group: number; key: number };
 import { AdvanceLine, FollowSlide, LiveCourts, NowCalling, StageBar, StageLine, TvCourt } from './tv';
 
 type View = 'courts' | 'pools' | 'bracket';
@@ -135,12 +138,14 @@ function PhoneBoard({ code, board, delayed, checkedAt, refresh, back }: BoardPro
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 bg-page p-4 text-body text-ink [overflow-wrap:anywhere]">
       {back && board && <nav aria-label={p.adminBar}><BackLink href={back.href} label={p.backToEvent(board.event.name)} /></nav>}
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      {/* The name keeps at least 9rem beside the theme and language controls; when they don't fit (200 % text on a
+          phone) the controls wrap below on the right instead of squeezing the name to one letter a line (Batch C). */}
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-36 flex-col gap-1">
           <h1 className="text-title1">{board?.event.name ?? p.title}</h1>
           {board?.event.date && <p className="text-footnote text-muted">{board.event.date}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
+        <div className="ml-auto flex shrink-0 items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
       </header>
       <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tvHref={`/t/${code}/tv${deskQuery(back)}`} />
       {!board ? <Unavailable /> : <>
@@ -209,7 +214,8 @@ const isTyping = (target: EventTarget | null) => target instanceof HTMLElement &
  * always at the bottom: Courts · Pools · Follow · Bracket (aria-pressed), page
  * buttons when a view has pages, Fullscreen and the phone board. ← → step
  * through views and pages; Home goes back to Courts. A desk call shows the Now
- * calling banner over the current view for CALL_SECONDS without changing it.
+ * calling banner over the header for CALL_SECONDS without changing the view;
+ * calls close together share one banner (Batch C).
  */
 function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: BoardProps & { link?: string; qr?: string | null }) {
   const p = useT().publicBoard;
@@ -218,20 +224,38 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
   const [full, setFull] = useState(false);
   const [fullError, setFullError] = useState(false);
 
-  // Now calling: each match the desk calls after the TV opened joins a queue; the first shows for CALL_SECONDS.
+  // Now calling (Batch C, P2-1). One banner at a time, for CALL_SECONDS. Calls that arrive within
+  // GROUP_SECONDS of it appearing join it ("Courts 1–8"); later ones wait, together, for the next banner.
+  // A call drops out as soon as its match starts, finishes or is cancelled, waiting or shown, so the TV
+  // never announces a stale call. `group` restarts the joining window (a new banner); `key` restarts
+  // the display time (calls were added).
   const [seen, setSeen] = useState(board);
-  const [queue, setQueue] = useState<Call[]>([]);
+  const [calls, setCalls] = useState<Calls>({ shown: [], waiting: [], grouping: false, group: 0, key: 0 });
   if (board !== seen) {
     setSeen(board);
     const fresh = newCalls(seen, board);
-    if (fresh.length) setQueue(q => [...q, ...fresh.filter(c => !q.some(x => x.ref === c.ref))]);
+    const live = (list: Call[]) => list.filter(c => stillCalled(board, c));
+    const shown = live(calls.shown), waiting = live(calls.waiting);
+    const join = calls.grouping && shown.length > 0;
+    let next: Calls = { ...calls, shown: join ? mergeCalls(shown, fresh) : shown, waiting: join ? waiting : mergeCalls(waiting, fresh) };
+    if (next.shown.length > shown.length) next.key++;
+    if (!next.shown.length && next.waiting.length) next = { shown: next.waiting, waiting: [], grouping: true, group: calls.group + 1, key: calls.key + 1 };
+    if (!next.shown.length) next.grouping = false;
+    if (JSON.stringify(next) !== JSON.stringify(calls)) setCalls(next);
   }
-  const call = queue[0] ?? null;
+  const showing = calls.shown.length > 0;
   useEffect(() => {
-    if (!call) return;
-    const timer = setTimeout(() => setQueue(q => q.slice(1)), CALL_SECONDS * 1000);
+    if (!showing) return;
+    const timer = setTimeout(() => setCalls(c => ({ ...c, grouping: false })), GROUP_SECONDS * 1000);
     return () => clearTimeout(timer);
-  }, [call]);
+  }, [calls.group, showing]);
+  useEffect(() => {
+    if (!showing) return;
+    const timer = setTimeout(() => setCalls(c => c.waiting.length
+      ? { shown: c.waiting, waiting: [], grouping: true, group: c.group + 1, key: c.key + 1 }
+      : { ...c, shown: [], grouping: false }), CALL_SECONDS * 1000);
+    return () => clearTimeout(timer);
+  }, [calls.key, showing]);
 
   // Safety net (T8 batch 4): a pool table that would cut rows (long names with no shared
   // prefix) drops the TV to 2 pools a page, then 1, keeping the same pool on screen.
@@ -278,7 +302,12 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
     <main className="flex flex-col overflow-hidden bg-page px-8 pt-5 pb-4 text-title3 text-ink [overflow-wrap:anywhere]" data-view={page?.view ?? 'none'}
       style={{ zoom, height: `calc(100dvh / ${zoom})` }}>
       <header className="mb-3 flex shrink-0 items-center justify-between gap-8">
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="relative flex min-w-0 flex-1 flex-col gap-1">
+          {/* Now calling sits over the event name and live status, never over courts, pools or the bracket (Batch C).
+              Calls are announced politely; the region stays in the page so screen readers hear each new one. */}
+          <div aria-live="polite" aria-atomic="true" className={cn('pointer-events-none absolute inset-0 z-10', showing && 'bg-page')}>
+            {board && showing && <NowCalling key={calls.group} board={board} calls={calls.shown} />}
+          </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <h1 className="text-large-title">{board?.event.name ?? p.title}</h1>
             {board && <Champion board={board} tv />}
@@ -301,8 +330,6 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
       </header>
 
       <div className="relative flex min-h-0 flex-1 flex-col">
-        {/* Calls are announced politely; the region stays in the page so screen readers hear each new one. Over the view, so nothing moves. */}
-        <div aria-live="polite" aria-atomic="true" className="absolute inset-x-0 top-0 z-10">{board && call && <NowCalling key={`${call.ref}-${call.court}`} board={board} call={call} />}</div>
         <div className="min-h-0 min-w-0 flex-1">
           {!board ? <Unavailable /> : <>
             {page?.view === 'courts' && <CourtsPage board={board} items={page.items} />}

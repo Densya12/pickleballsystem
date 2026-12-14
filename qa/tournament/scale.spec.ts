@@ -86,6 +86,8 @@ const CONFIG = {
   tapPauseMs: 80,
   /** Timings slower than this at p95 are flagged in the report. */
   slowP95Ms: 1000,
+  /** Batch C: seconds of the idle traffic window after the final. */
+  idleSeconds: 60,
 };
 
 const en = dictionaries.en;
@@ -188,6 +190,8 @@ function sequence(hi: number, lo: number, P: number, keep: boolean): ('W' | 'L')
 }
 
 type Sample = { key: string; ms: number; who: string };
+/** One response's size: `wire` as received (headers + body, compressed if the server compressed it), `decoded` its JSON length. */
+type Bytes = { key: string; who: string; t: number; wire: number; decoded?: number; source?: string | null };
 type Problem = { who: string; kind: string; text: string; at: string };
 type Check = { name: string; ok: boolean; detail?: string; shot?: string };
 type LedgerRow = { id: string; stage: string; court: number; a: string; b: string; winner: string; kind: Kind; games: { a: number; b: number }[]; ms: number; undo: number; fix: number; keep: number; gameOver: number };
@@ -199,7 +203,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
   const began = Date.now();
   const phases: Record<string, number> = {};
   const mark = (name: string) => { phases[name] = Math.round((Date.now() - began) / 1000); };
-  const samples: Sample[] = [], problems: Problem[] = [], checks: Check[] = [], ledger: LedgerRow[] = [];
+  const samples: Sample[] = [], problems: Problem[] = [], checks: Check[] = [], ledger: LedgerRow[] = [], bytes: Bytes[] = [];
   const uiCalls: number[] = [];
   const observations: string[] = [];
 
@@ -222,6 +226,18 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
       if (!key) return;
       const ms = req.timing().responseEnd;
       if (ms > 0) samples.push({ key, ms, who });
+      // Traffic (Batch C): what each browser downloads. The board data also records its JSON size and,
+      // after Batch C, whether the server answered from its own copy (x-board-source: cache) or asked the database.
+      const t = (Date.now() - began) / 1000, rpcName = rpc?.[1] ?? key;
+      void req.sizes().then(async size => {
+        const row: Bytes = { key: rpcName, who, t, wire: size.responseHeadersSize + size.responseBodySize };
+        if (/\/t\/[^/]+\/data/.test(url)) {
+          const res = await req.response();
+          row.decoded = (await res?.body().catch(() => null))?.length;
+          row.source = (await res?.headerValue('x-board-source').catch(() => null)) ?? null;
+        }
+        bytes.push(row);
+      }).catch(() => undefined);
     });
     const at = () => `${Math.round((Date.now() - began) / 1000)}s`;
     p.on('console', m => { if (m.type() === 'error') problems.push({ who, kind: 'console error', text: m.text().slice(0, 300), at: at() }); });
@@ -597,6 +613,46 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
       }
     }
 
+    /**
+     * Traffic per browser in two windows: busy (pool play, 8 courts scoring) and idle (after the final,
+     * every page still open, nothing changing). KB per hour = bytes in the window ÷ its seconds × 3600:
+     * the polls run in real time (every 2 s), so this is a real-time rate; only how often something
+     * changes is faster than at a real event, so "busy" is the upper bound and "idle" the lower bound.
+     * Database side of the board: what /t/[code]/data asked Supabase for (the whole answer when it went to
+     * the database; about 150 bytes when it answered from its own copy).
+     */
+    function traffic() {
+      const win = (from?: number, to?: number) => (from === undefined || to === undefined ? null : { from, to, seconds: to - from });
+      const windows = { busy: win(phases['pools start'], phases['pools done']), idle: win(phases['idle start'], phases['idle end']) };
+      const group = (who: string) => (/^scorer/.test(who) ? 'scorer phone (each)' : /^phone/.test(who) ? 'phone board (each)' : who);
+      const members = (g: string) => new Set(bytes.filter(b => group(b.who) === g).map(b => b.who)).size;
+      const out: Record<string, unknown> = {};
+      for (const [name, w] of Object.entries(windows)) {
+        if (!w || w.seconds <= 0) continue;
+        const inWin = bytes.filter(b => b.t >= w.from && b.t < w.to);
+        const rows: Record<string, unknown> = {};
+        for (const g of [...new Set(inWin.map(b => group(b.who)))].sort()) {
+          const mine = inWin.filter(b => group(b.who) === g), n = members(g) || 1;
+          const sum = mine.reduce((x, b) => x + b.wire, 0) / n;
+          const byKey = Object.fromEntries([...new Set(mine.map(b => b.key))].sort().map(k => {
+            const ks = mine.filter(b => b.key === k);
+            return [k, { requests: Math.round(ks.length / n), kbPerRequest: +(ks.reduce((x, b) => x + b.wire, 0) / ks.length / 1024).toFixed(1) }];
+          }));
+          const board = mine.filter(b => b.decoded !== undefined);
+          rows[g] = {
+            kbPerHour: Math.round(sum / 1024 / w.seconds * 3600), requests: Math.round(mine.length / n), byKey,
+            ...(board.length ? {
+              boardJsonKbPerHour: Math.round(board.reduce((x, b) => x + (b.decoded ?? 0), 0) / n / 1024 / w.seconds * 3600),
+              boardDatabaseKbPerHour: Math.round(board.reduce((x, b) => x + (b.source === 'cache' ? 150 : (b.decoded ?? 0)), 0) / n / 1024 / w.seconds * 3600),
+              boardAnsweredFromCopy: board.filter(b => b.source === 'cache').length,
+            } : {}),
+          };
+        }
+        out[name] = { ...w, perBrowser: rows };
+      }
+      return out;
+    }
+
     /** The JSON report: written at the end, and also when the run stops early. */
     async function writeReport(aborted: string | null) {
       const final = await light(email, id);
@@ -630,6 +686,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
         environment: { node: process.version, platform: `${os.platform()} ${os.release()}`, cpus: os.cpus().length, cpu: os.cpus()[0]?.model, memoryGb: Math.round(os.totalmem() / 2 ** 30), baseURL, browsers: { scorers: CONFIG.courts, desk: 1, deskTabs: 2, tv: 1, phones: 3 } },
         teamsUploadMs: uploadMs, counts, timings,
         requestsByBrowser: Object.fromEntries([...new Set(samples.map(x => x.who))].sort().map(w => [w, Object.fromEntries([...new Set(samples.filter(x => x.who === w).map(x => x.key))].sort().map(k => [k, samples.filter(x => x.who === w && x.key === k).length]))])),
+        traffic: traffic(),
         bannerStale, checks, problems: grouped, observations, tvPools, tvBracket,
         ledger: ledger.map(l => ({ ...l, a: nameOf.get(l.a), b: nameOf.get(l.b), winner: nameOf.get(l.winner) })),
       };
@@ -857,6 +914,15 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
       await phones[2].screenshot({ path: `${OUT}/31-phone-bracket-final.png`, fullPage: true });
       await page.screenshot({ path: `${OUT}/32-desk-end.png`, fullPage: true });
       mark('end');
+
+      // ── Idle traffic: every page open on its main view, nothing changing, for CONFIG.idleSeconds ──
+      await page.goto(`${base}/desk`);
+      await Promise.all([phones[0], phones[1], phones[2]].map(async p => { await p.getByRole('tab', { name: 'Courts', exact: true }).click(); }));
+      await tv.getByRole('navigation', { name: 'TV controls' }).getByRole('button', { name: 'Courts', exact: true }).click();
+      await sleep(5000);
+      mark('idle start');
+      await sleep(CONFIG.idleSeconds * 1000);
+      mark('idle end');
 
     } catch (e) {
       aborted = String((e as Error).message ?? e).replace(/\u001b\[[0-9;]*m/g, '').split('\n').filter(Boolean).slice(0, 6).join(' | ');

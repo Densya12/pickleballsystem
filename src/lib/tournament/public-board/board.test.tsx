@@ -296,17 +296,68 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(view()).toBe("pools");
   });
 
-  it("calls in a row queue up, lowest court first; calls made before the TV opened aren't announced", () => {
+  it("calls made together share one banner, lowest court first; calls made before the TV opened aren't announced (Batch C)", () => {
     vi.useFakeTimers();
     const { rerender } = render(<TournamentBoard code="c" initial={called(1, ["m9", "n", "e", 5])} tv />);
     expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
     rerender(<TournamentBoard code="c" initial={called(2, ["m9", "n", "e", 5], ["m4", "s", "w", 4], ["m3", "e", "w", 2])} tv />);
-    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Go to Court 2");
-    act(() => { vi.advanceTimersByTime(10_000); });
-    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Go to Court 4");
+    const banner = screen.getByRole("region", { name: "Now calling" });
+    expect(banner).toHaveTextContent("Courts 2 and 4");
+    expect(banner).toHaveTextContent("Teams, go to your courts");
+    // Screen readers hear each court and match.
+    expect(within(banner).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Court 2: East vs West", "Court 4: South vs West"]);
     act(() => { vi.advanceTimersByTime(10_000); });
     expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
     expect(view()).toBe("courts");
+  });
+
+  it("calls within 5 s of the banner join it and get the full 10 s; later ones wait together for the next banner", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<TournamentBoard code="c" initial={board()} tv />);
+    rerender(<TournamentBoard code="c" initial={called(2, ["m1", "n", "s", 1])} tv />);
+    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Go to Court 1");
+    act(() => { vi.advanceTimersByTime(3_000); });
+    rerender(<TournamentBoard code="c" initial={called(3, ["m1", "n", "s", 1], ["m2", "e", "w", 2])} tv />);
+    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Courts 1 and 2");
+    act(() => { vi.advanceTimersByTime(3_000); });
+    // 6 s after the banner appeared: too late to join; m3 and m4 wait.
+    rerender(<TournamentBoard code="c" initial={called(4, ["m1", "n", "s", 1], ["m2", "e", "w", 2], ["m3", "n", "e", 3])} tv />);
+    rerender(<TournamentBoard code="c" initial={called(5, ["m1", "n", "s", 1], ["m2", "e", "w", 2], ["m3", "n", "e", 3], ["m4", "s", "w", 4])} tv />);
+    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Courts 1 and 2");
+    // m2 joined at 3 s, so the banner stays until 13 s.
+    act(() => { vi.advanceTimersByTime(6_900); });
+    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Courts 1 and 2");
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Courts 3 and 4");
+    act(() => { vi.advanceTimersByTime(10_000); });
+    expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
+  });
+
+  it("a call whose match started, finished or was cancelled drops out at once, shown or waiting (no stale calls)", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<TournamentBoard code="c" initial={board()} tv />);
+    rerender(<TournamentBoard code="c" initial={called(2, ["m1", "n", "s", 1], ["m2", "e", "w", 2])} tv />);
+    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Courts 1 and 2");
+    const playing = (version: number, ...rest: [string, string, string, number][]) => board({
+      version, matches: [...board().matches, match("m1", "n", "s", { status: "playing", court: 1 }), ...rest.map(([ref, a, b, court]) => match(ref, a, b, { status: "called", court }))],
+    });
+    rerender(<TournamentBoard code="c" initial={playing(3, ["m2", "e", "w", 2])} tv />);
+    expect(screen.getByRole("region", { name: "Now calling" })).toHaveTextContent("Go to Court 2");
+    act(() => { vi.advanceTimersByTime(6_000); });
+    // m3 waits; then it starts before its turn: never announced. m2 starts too: the banner goes at once.
+    rerender(<TournamentBoard code="c" initial={playing(4, ["m2", "e", "w", 2], ["m3", "n", "e", 3])} tv />);
+    rerender(<TournamentBoard code="c" initial={board({ version: 5, matches: [...board().matches, match("m1", "n", "s", { status: "playing", court: 1 }), match("m2", "e", "w", { status: "playing", court: 2 }), match("m3", "n", "e", { status: "playing", court: 3 })] })} tv />);
+    expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(20_000); });
+    expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
+  });
+
+  it("the banner sits over the header, never over the view (Batch C)", () => {
+    const { rerender } = render(<TournamentBoard code="c" initial={board()} tv />);
+    rerender(<TournamentBoard code="c" initial={called(2, ["m3", "e", "w", 2])} tv />);
+    const banner = screen.getByRole("region", { name: "Now calling" });
+    expect(banner.closest("header")).not.toBeNull();
+    expect(document.querySelector("main > header + div")?.contains(banner)).toBe(false);
   });
 
   it("with reduced motion the banner appears without sliding in", () => {

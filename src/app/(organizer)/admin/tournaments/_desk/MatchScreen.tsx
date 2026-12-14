@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BackLink, Button, FormFooter, Input, Notice, PageShell, SaveButton, SavedToast, Section, Stepper } from "@/components/ui";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useLocale, useT } from "@/lib/i18n/client";
@@ -22,7 +22,9 @@ export function MatchScreen({ matchId }: { matchId: string }) {
   const c = t.tournamentCourts;
   const d = t.tournamentDesk;
   const locale = useLocale();
-  const { state, online, items, busy, act, discard, archived } = useDesk();
+  const { state, online, items, busy, act, discard, archived, watchAudit } = useDesk();
+  // Batch C: the desk's polls include the score log (this match's history) only while this page is open.
+  useEffect(() => watchAudit(), [watchAudit]);
   const place = usePlace();
   const actor = useActor();
   const [cancelled, setCancelled] = useState<number | null>(null);

@@ -15,7 +15,8 @@ export async function expectSlideFits(tv: Page) {
   const footer = await tv.locator('main > footer').boundingBox();
   // v22 §6: the controls row is always there, at the bottom.
   const bar = await tv.getByRole('navigation', { name: /^(TV controls|Mga control ng TV)$/ }).boundingBox();
-  const cards = tv.locator('main').locator('[data-court], [data-bracket-node], section[aria-label]');
+  // The Now calling banner (data-call) lives in the header; it is checked below, not as a card.
+  const cards = tv.locator('main').locator('[data-court], [data-bracket-node], section[aria-label]:not([data-call])');
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
   const clear = (box: { x: number; y: number; width: number; height: number }, other: typeof box | null) =>
@@ -33,6 +34,18 @@ export async function expectSlideFits(tv: Page) {
     expect(clear(box, bar), `${where} is covered by the controls`).toBe(true);
     const inner = await card.evaluate(el => ({ scroll: [el.scrollWidth, el.scrollHeight], client: [el.clientWidth, el.clientHeight] }));
     expect(inner.scroll[1] <= inner.client[1] + 1 && inner.scroll[0] <= inner.client[0] + 1, `${where} cuts off its content: ${JSON.stringify(inner)}`).toBe(true);
+  }
+  // Batch C (P2-1): Now calling sits inside the header and never covers a court card, pool table or bracket card.
+  const banner = tv.locator('main section[data-call]');
+  if (await banner.count()) {
+    const box = (await banner.boundingBox())!;
+    expect(header, 'a header to hold Now calling').not.toBeNull();
+    const inside = box.x >= header!.x - 1 && box.y >= header!.y - 1 && box.x + box.width <= header!.x + header!.width + 1 && box.y + box.height <= header!.y + header!.height + 1;
+    expect(inside, `${slideName} ${width}×${height}: Now calling ${JSON.stringify(box)} stays inside the header ${JSON.stringify(header)}`).toBe(true);
+    for (let i = 0; i < count; i++) {
+      const other = await cards.nth(i).boundingBox();
+      expect(clear(box, other), `${slideName} ${width}×${height}: Now calling covers card ${i} (${await cards.nth(i).getAttribute('aria-label')})`).toBe(true);
+    }
   }
   expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
 }

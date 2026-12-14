@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OutboxItem } from "@/lib/outbox/rules";
-import { blocker, callOrder, gameState, gamesWon, maxGames, shownScore, suggestions, validResult } from "./courts";
+import { blocker, callOrder, gameState, gamesWon, maxGames, resultLine, shownScore, suggestions, validResult } from "./courts";
 import type { DeskMatch, DeskState, Rules } from "./desk";
 
 const rules = { points: 11, margin: 2, games: 2, format: "side_out" };
@@ -135,5 +135,18 @@ describe("T8: per-game rules and Game over?", () => {
     expect(validResult([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 20, b: 18 }], bo3)).toBe(false);
     expect(validResult([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 11, b: 3 }], bo3)).toBe(false);
     expect(validResult([{ a: 11, b: 3 }, { a: 5, b: 14 }, { a: 21, b: 3 }], bo3)).toBe(false);
+  });
+});
+
+describe("resultLine (desk Latest results, Batch C P3-3)", () => {
+  const words = { won: "Won", wonBy: { forfeit: "Won by forfeit", withdrawal: "Won by withdrawal", retirement: "Won by retirement" } };
+  it("played: the games, then the winner", () => {
+    const m = match("north", "south", { status: "finished", games: [{ a: 11, b: 4 }, { a: 11, b: 9 }] });
+    expect(resultLine({ ...m, winner: m.team_a }, words)).toBe("11–4 · 11–9 · Won: NORTH");
+  });
+  it("decided at the desk: says how, with no stray separator", () => {
+    const m = match("north", "south", { status: "finished", games: [] });
+    expect(resultLine({ ...m, winner: m.team_b, administrative_kind: "forfeit" }, words)).toBe("Won by forfeit: SOUTH");
+    expect(resultLine({ ...m, winner: m.team_a, administrative_kind: "withdrawal", games: [{ a: 5, b: 3 }] }, words)).toBe("5–3 · Won by withdrawal: NORTH");
   });
 });

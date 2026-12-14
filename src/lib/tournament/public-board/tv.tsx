@@ -4,7 +4,7 @@ import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { CardName, courtList, useNames } from './views';
-import { active, advanceLine, currentStage, nextHere, stageProgress, type Call, type CourtDensity, type Stage } from './tv-model';
+import { active, advanceLine, courtsText, currentStage, nextHere, stageProgress, type Call, type CourtDensity, type Stage } from './tv-model';
 import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types';
 
 /**
@@ -142,24 +142,38 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
  * Court N" 28 px, the court number 120 px). The caller puts it inside a
  * polite live region; with reduced motion it appears without sliding in.
  */
-export function NowCalling({ board, call }: { board: PublicBoard; call: Call }) {
+/**
+ * Now calling (Batch C, P2-1): over the header, never over the courts, pools or bracket. One call:
+ * the teams, "Go to Court N" and the court number. Several called together: "Courts 1–8" and "Teams,
+ * go to your courts" (the court cards show who); screen readers hear every court and match.
+ */
+export function NowCalling({ board, calls }: { board: PublicBoard; calls: Call[] }) {
   const p = useT().publicBoard;
   const { name, place } = useNames(board);
-  const m = board.matches.find(x => x.ref === call.ref);
-  if (!m) return null;
+  const shown = calls.flatMap(c => { const m = board.matches.find(x => x.ref === c.ref); return m ? [{ c, m }] : []; });
+  if (!shown.length) return null;
+  const one = shown.length === 1 ? shown[0] : null;
   return (
-    <section aria-label={p.nowCalling} data-call={call.ref} style={{ zoom: 1.25 }}
-      className="flex items-center gap-5 rounded-card bg-warn-dot px-5 py-2 text-on-accent shadow-float motion-safe:transition motion-safe:duration-300 motion-safe:starting:-translate-y-4 motion-safe:starting:opacity-0 motion-reduce:transition-none">
+    <section aria-label={p.nowCalling} data-call={shown.map(x => x.c.ref).join(' ')} data-courts={shown.map(x => x.c.court).join(' ')}
+      className="flex h-full items-center gap-5 rounded-card bg-warn-dot px-5 py-1 text-on-accent shadow-float motion-safe:transition motion-safe:duration-300 motion-safe:starting:-translate-y-4 motion-safe:starting:opacity-0 motion-reduce:transition-none">
       <p className="w-24 shrink-0 text-body leading-tight font-bold tracking-wide uppercase">{p.nowCalling}</p>
       <span aria-hidden className="w-1 self-stretch rounded-full bg-current opacity-30" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <p className="line-clamp-2 text-large-title font-bold">{name(m.a)} {p.versus} {name(m.b)}</p>
-        <p className="text-body font-bold">{p.goTo(call.court)} · {place(m)}</p>
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        {one ? <>
+          <p className="line-clamp-2 text-title1 leading-tight font-bold">{name(one.m.a)} {p.versus} {name(one.m.b)}</p>
+          <p className="text-body font-bold">{p.goTo(one.c.court)} · {place(one.m)}</p>
+        </> : <>
+          <p className="text-large-title leading-tight font-bold">{p.callCourts(courtsText(shown.map(x => x.c.court), p.listAnd))}</p>
+          <p className="text-body font-bold">{p.goToCourts}</p>
+          <ul className="sr-only">{shown.map(({ c, m }) => <li key={c.ref}>{p.callLine(c.court, name(m.a), name(m.b))}</li>)}</ul>
+        </>}
       </div>
-      <p aria-hidden className="flex shrink-0 flex-col items-center font-bold">
-        <span className="text-footnote uppercase">{p.court}</span>
-        <span className="text-display-court">{call.court}</span>
-      </p>
+      {one && (
+        <p aria-hidden className="flex shrink-0 flex-col items-center font-bold leading-none">
+          <span className="text-footnote uppercase">{p.court}</span>
+          <span className="text-display-court leading-none">{one.c.court}</span>
+        </p>
+      )}
     </section>
   );
 }
