@@ -888,6 +888,9 @@ isOneToOne: false
 "swap_sides":
 { Args: { "p_court_id": string,"p_other_id": string,"p_player_id": string }; Returns: undefined
                            },
+"tournament_desk_poll":
+{ Args: { "p_audit"?: boolean,"p_id": string,"p_known"?: Json }; Returns: Json
+                           },
 "tournament_desk_state":
 { Args: { "p_id": string }; Returns: Json
                            },

@@ -126,6 +126,34 @@ export function currentStage(stages: Stage[]): number {
 /** A desk call to announce. */
 export type Call = { ref: string; court: number };
 
+/** Calls closer together than this (from the moment a banner appears) share it (Batch C, P2-1). */
+export const GROUP_SECONDS = 5;
+
+/** A call is still worth announcing only while its match waits on that court: started, finished or cancelled calls drop out. */
+export const stillCalled = (board: PublicBoard | null, call: Call) =>
+  !!board?.matches.some(m => m.ref === call.ref && m.status === 'called' && m.court === call.court);
+
+/** Adds calls to a list once each, lowest court first. */
+export const mergeCalls = (list: Call[], more: Call[]) =>
+  [...list, ...more.filter(c => !list.some(x => x.ref === c.ref && x.court === c.court))].sort((x, y) => x.court - y.court);
+
+/** Court numbers as ranges, for "Courts 1–8" or "Courts 1–3, 5 and 7": [[1, 3], [5, 5], [7, 7]]. */
+export function courtRanges(courts: number[]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const n of [...new Set(courts)].sort((x, y) => x - y)) {
+    const last = out.at(-1);
+    if (last && n === last[1] + 1) last[1] = n; else out.push([n, n]);
+  }
+  return out;
+}
+
+/** "1–8", "1 and 2", "1, 3 and 5", "1–3, 5 and 7–9" (Taglish: "at"). */
+export function courtsText(courts: number[], and: string) {
+  // Two neighbours read better as "1 and 2" than "1–2"; three or more make a range.
+  const parts = courtRanges(courts).flatMap(([a, b]) => (a === b ? [String(a)] : b === a + 1 ? [String(a), String(b)] : [`${a}–${b}`]));
+  return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${and} ${parts.at(-1)}`;
+}
+
 /**
  * The matches the desk called since the last snapshot, lowest court first. A
  * match called before the TV opened isn't announced (it already shows

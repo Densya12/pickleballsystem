@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button, Input, ListGroup, ListRow, Notice, RowText, SaveButton, SavedToast, Section } from "@/components/ui";
 import { ArchiveIcon, ClockIcon, GridIcon, ListIcon, UsersIcon } from "@/components/ui/icons";
 import { EventIcon } from "@/components/nav/EventIcon";
@@ -194,7 +194,9 @@ export function ScoreLog() {
   const f = t.tournamentFlow;
   const d = t.tournamentDesk;
   const locale = useLocale();
-  const { state, userId } = useDesk();
+  const { state, userId, watchAudit } = useDesk();
+  // Batch C: the desk's polls include the score log only while this page is open.
+  useEffect(() => watchAudit(), [watchAudit]);
   if (!state) return null;
   const when = new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", { dateStyle: "medium", timeStyle: "short" });
   const who = (actor: string | null) => (actor === userId ? f.logYou : state.assignments.find((s) => s.user === actor)?.email ?? f.logDesk);

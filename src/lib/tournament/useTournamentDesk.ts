@@ -5,6 +5,7 @@ import {addToOutbox,emptyOutbox,loadOutbox,patchOutboxItem,removeFromOutbox,subs
 import {replayOutbox,type OutboxItem} from '@/lib/outbox/rules';
 import type {Json} from '@/lib/supabase/database.types';
 import type {DeskMatch,DeskState} from './desk';
+import {DeskCopy,type DeskPollResponse} from './deskPoll';
 function subscribeOnline(cb:()=>void){window.addEventListener('online',cb);window.addEventListener('offline',cb);return()=>{window.removeEventListener('online',cb);window.removeEventListener('offline',cb);};}
 export function nextScoreRevision(match:DeskMatch,items:OutboxItem[]) {
  const last=items.filter(i=>i.args.match===match.id).at(-1);
@@ -19,9 +20,13 @@ export function useTournamentDesk(initial:DeskState,userId:string){
  const online=useSyncExternalStore(subscribeOnline,()=>navigator.onLine,()=>true);
  const running=useRef(false);
  const acceptedRevisions=useRef(new Map<string,number>());
- const refresh=useCallback(async()=>{
+ // Batch C (P1): poll with tournament_desk_poll. The copy sends the fingerprints it holds and gets back
+ // only what changed (or "unchanged"). The score log comes only while a page that shows it is open.
+ const copy=useState(()=>new DeskCopy(initial))[0];
+ const auditWatchers=useRef(0);
+ const poll=useCallback(async()=>{
   if(!navigator.onLine)return;
-  const {data,error}=await db.rpc('tournament_desk_state',{p_id:initial.id});
+  const {data,error}=await db.rpc('tournament_desk_poll',{p_id:initial.id,p_known:copy.knownFor() as unknown as Json,p_audit:auditWatchers.current>0}).abortSignal(AbortSignal.timeout(10_000));
   if(error){
    if(/forbidden|not_drawn|JWT|permission|token/i.test(error.message)){
     setState(null);
@@ -29,11 +34,27 @@ export function useTournamentDesk(initial:DeskState,userId:string){
    }
    return;
   }
-  const latest=data as unknown as DeskState;
+  const latest=copy.apply(data as unknown as DeskPollResponse);
+  if(!latest)return;
   for(const match of latest.fixtures)acceptedRevisions.current.set(match.id,Math.max(match.score_revision,acceptedRevisions.current.get(match.id)??0));
   setState(previous=>({...latest,fixtures:latest.fixtures.map(match=>{const old=previous?.fixtures.find(f=>f.id===match.id);return old&&old.score_revision>match.score_revision?{...old,ineligible:match.ineligible}:match;})}));
   return latest;
- },[db,initial.id,key]);
+ },[db,initial.id,key,copy]);
+ // One refresh at a time (each gives up after 10 s, so a lost request never blocks the next): a request while one runs queues one more after it (never two waiting), so an
+ // older answer can't land after a newer one and every caller gets an answer from after its request.
+ const chain=useRef<Promise<unknown>>(Promise.resolve());
+ const queued=useRef<Promise<DeskState|undefined>|null>(null);
+ const refresh=useCallback(()=>{
+  if(queued.current)return queued.current;
+  const next=chain.current.catch(()=>undefined).then(()=>{queued.current=null;return poll();});
+  queued.current=next;chain.current=next;
+  return next;
+ },[poll]);
+ /** For a page that shows the score log: polls include it while the page is open. Returns the cleanup. */
+ const watchAudit=useCallback(()=>{
+  auditWatchers.current++;void refresh().catch(()=>{});
+  return()=>{auditWatchers.current--;};
+ },[refresh]);
  const replay=useCallback(async()=>{
   if(!navigator.onLine || running.current)return;
   running.current=true;
@@ -83,5 +104,5 @@ export function useTournamentDesk(initial:DeskState,userId:string){
   }catch{return 'error';}finally{setBusy(false);}
  }
  function discard(match:string){for(const i of loadOutbox(key).filter(i=>i.args.match===match))removeFromOutbox(key,i.id);void refresh();}
- return{state,online,items,busy,score,desk,discard,refresh};
+ return{state,online,items,busy,score,desk,discard,refresh,watchAudit};
 }

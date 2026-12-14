@@ -58,7 +58,8 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
   return (
     <article data-court={court} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className={cn(card, 'flex flex-col gap-3')}>
-      <div className="flex items-center justify-between gap-2">
+      {/* The chip wraps below "Court 1" rather than breaking it ("Cou / rt 1") at 200 % text (Batch C). */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <h2 className="text-title3">{p.courtN(court)}</h2>
         <span className={cn(chip, status === 'playing' ? 'bg-accent-soft text-on-accent-soft' : status === 'called' ? 'bg-warn text-warn' : 'bg-chip text-secondary')}>{p.chip[status]}</span>
       </div>

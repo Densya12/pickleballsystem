@@ -22,6 +22,7 @@ export const TEXT_SIZES = [100, 200] as const;
  * What doesn't fit on screen, in words. Empty when everything fits:
  * - the page doesn't scroll sideways;
  * - every control (link, button, field, switch, tab) is fully inside the viewport;
+ * - a tab's label never breaks inside a word (Batch C);
  * - no text is cut: a text line never ends past the viewport, and never past an ancestor that
  *   clips it (overflow hidden/clip), unless that ancestor cuts on purpose with an ellipsis or a
  *   line clamp (truncate, line-clamp-*), or the text sits in a horizontal scroller (tables).
@@ -72,6 +73,21 @@ export async function overflowIssues(page: Page): Promise<string[]> {
       const r = el.getBoundingClientRect();
       // Native checkboxes drawn as switches sit inside their row; the row is the control people see.
       if (r.left < -1 || r.right > W + 1) issues.push(`control outside the screen: ${describe(el)} at ${Math.round(r.left)}–${Math.round(r.right)} of ${W}`);
+    }
+
+    // Batch C (P2-2): a tab label may wrap between words, never inside one ("Court / s").
+    for (const tab of document.querySelectorAll("[role=tab]")) {
+      if (hidden(tab)) continue;
+      const words = document.createTreeWalker(tab, NodeFilter.SHOW_TEXT);
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        for (const m of (node.textContent ?? "").matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, m.index!);
+          range.setEnd(node, m.index! + m[0].length);
+          const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+          if (lines.size > 1) issues.push(`tab label breaks inside a word: ${describe(tab)} ("${m[0]}" on ${lines.size} lines)`);
+        }
+      }
     }
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {

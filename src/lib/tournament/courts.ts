@@ -205,3 +205,12 @@ export function validResult(games: Game[], rules: Rules | null): boolean {
 /** A correction is a complete record: its "Game over?" games count as confirmed (as the database stores them). */
 export const confirmed = (games: Game[], rules: Rules) =>
   games.map((g, i) => (gameRules(rules, i + 1).confirm_end ? { ...g, end: true } : g));
+
+/**
+ * A latest-results line: the games, then the winner. A result decided at the desk says how
+ * ("Won by forfeit: …", Batch C P3-3); no stray " · " when no game was played.
+ */
+export function resultLine(m: DeskMatch, words: { won: string; wonBy: Record<"forfeit" | "withdrawal" | "retirement", string> }) {
+  const winner = m.winner ? `${m.administrative_kind ? words.wonBy[m.administrative_kind] : words.won}: ${m.winner === m.team_a ? m.name_a : m.name_b}` : "";
+  return [m.games.map((g) => `${g.a}–${g.b}`).join(" · "), winner].filter(Boolean).join(" · ");
+}

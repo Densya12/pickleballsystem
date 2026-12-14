@@ -27,6 +27,16 @@ describe("v22 chrome", () => {
     fireEvent.keyDown(here, { key: "Home" });
     expect(all).toHaveFocus();
   });
+  it("labels never break inside a word: normal wrapping, tabs as wide as their words, whole tabs wrap (Batch C, P2-2)", () => {
+    render(<Tabs />);
+    const list = screen.getByRole("tablist", { name: "Show" });
+    expect(list.className).toContain("flex-wrap");
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab.className).not.toContain("anywhere");
+      expect(tab.className).not.toMatch(/(^|\s)(min-w-0|flex-1)(\s|$)/);
+      expect(tab.className).toContain("[overflow-wrap:normal]");
+    }
+  });
   it("search has a real label, preserves normal input changes and does not depend on its placeholder", () => {
     const change = vi.fn();
     render(<SearchField label="Search teams" placeholder="Team or player" onChange={change} />);

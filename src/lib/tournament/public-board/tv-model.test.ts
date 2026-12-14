@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { advanceLine, courtDensity, courtGrid, courtPages, currentStage, newCalls, nextHere, qualifiersPerPool, stageProgress, upNextStrip } from "./tv-model";
+import { advanceLine, courtDensity, courtGrid, courtPages, courtRanges, courtsText, currentStage, mergeCalls, newCalls, nextHere, qualifiersPerPool, stageProgress, stillCalled, upNextStrip } from "./tv-model";
 import type { PublicBoard, PublicMatch } from "./types";
 
 const match = (ref: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
@@ -92,5 +92,28 @@ describe("newCalls (Now calling)", () => {
     expect(newCalls(null, after)).toEqual([]);
     const sentBack = board({ matches: [match("old"), match("x", { status: "called", court: 4 }), match("y", { status: "called", court: 2 })] });
     expect(newCalls(sentBack, after)).toEqual([{ ref: "old", court: 1 }]);
+  });
+});
+
+describe("Now calling groups (Batch C, P2-1)", () => {
+  it("court lists read as ranges", () => {
+    expect(courtRanges([3, 1, 2, 5, 8, 7, 7])).toEqual([[1, 3], [5, 5], [7, 8]]);
+    expect(courtsText([1, 2, 3, 4, 5, 6, 7, 8], "and")).toBe("1–8");
+    expect(courtsText([1, 3, 5], "and")).toBe("1, 3 and 5");
+    expect(courtsText([1, 2, 3, 5, 7, 8, 9], "at")).toBe("1–3, 5 at 7–9");
+    expect(courtsText([1, 2], "and")).toBe("1 and 2");
+    expect(courtsText([1, 2, 5], "and")).toBe("1, 2 and 5");
+    expect(courtsText([4], "and")).toBe("4");
+  });
+  it("a call stays only while its match waits on that court", () => {
+    const b = board({ matches: [match("a", { status: "called", court: 1 }), match("b", { status: "playing", court: 2 }), match("c", { status: "finished", court: 3 })] });
+    expect(stillCalled(b, { ref: "a", court: 1 })).toBe(true);
+    expect(stillCalled(b, { ref: "a", court: 2 })).toBe(false);
+    expect(stillCalled(b, { ref: "b", court: 2 })).toBe(false);
+    expect(stillCalled(b, { ref: "c", court: 3 })).toBe(false);
+    expect(stillCalled(null, { ref: "a", court: 1 })).toBe(false);
+  });
+  it("merging keeps each call once, lowest court first", () => {
+    expect(mergeCalls([{ ref: "x", court: 4 }], [{ ref: "y", court: 2 }, { ref: "x", court: 4 }])).toEqual([{ ref: "y", court: 2 }, { ref: "x", court: 4 }]);
   });
 });

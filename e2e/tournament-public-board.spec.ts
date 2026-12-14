@@ -373,8 +373,9 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
         await expect(banner).toContainText(tl ? `Pumunta na sa Court ${court}` : `Go to Court ${court}`);
         await expect(tv.locator('[aria-live="polite"]').filter({ has: banner })).toHaveCount(1);
         await expect(tv.locator('main')).toHaveAttribute('data-view', 'pools');
-        // The loudest thing on screen: its court number is bigger than a court's score (64 px on 720p).
-        expect(await px(banner.getByText(String(court), { exact: true }))).toBeGreaterThan(64 * scale);
+        // Batch C: the banner now sits over the header so it never covers a court, pool or bracket; there its
+        // court number is as big as a court's score (64 px on 720p), on the orange banner, and no smaller.
+        expect(await px(banner.getByText(String(court), { exact: true }))).toBeGreaterThanOrEqual(64 * scale - 0.5);
         await expectSlideFits(tv);
         await tv.screenshot({ path: `test-results/t7-tv-now-calling-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
         // After 10 s it hides; the view never changed.

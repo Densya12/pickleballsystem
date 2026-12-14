@@ -47,6 +47,8 @@ const en = {
   gameOf: (i: number, of: number) => `Game ${i} of ${of}`,
   games: (a: number, b: number) => `games ${a}–${b}`,
   won: "Won",
+  /** Batch C (P3-3): a result decided at the desk, not on court, says how. */
+  wonBy: { forfeit: "Won by forfeit", withdrawal: "Won by withdrawal", retirement: "Won by retirement" },
   waiting: "Waiting to play",
   seeAll: (n: number) => `See all ${n}`,
   showFewer: "Show fewer",
@@ -191,6 +193,7 @@ const fil: typeof en = {
   gameOf: (i, of) => `Game ${i} ng ${of}`,
   games: (a, b) => `games ${a}–${b}`,
   won: "Panalo",
+  wonBy: { forfeit: "Panalo by forfeit", withdrawal: "Panalo by withdrawal", retirement: "Panalo by retirement" },
   waiting: "Naghihintay maglaro",
   seeAll: (n) => `Ipakita lahat (${n})`,
   showFewer: "Ipakita ang mas kaunti",
