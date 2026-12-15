@@ -93,9 +93,9 @@ export function RulesForm({ rules, locked, onChange, event = null, perPool = nul
 
   return (
     <div className="flex min-w-0 flex-col gap-5 [overflow-wrap:anywhere]">
-      <Section id={`${id}-ties`} label={d.ties} footer={`${d.subset} ${d.tieHint}`}>
+      <Section id={`${id}-ties`} label={d.ties} footer={`${d.subset} ${d.tieHint} ${d.quotientHint}`}>
         <ListGroup>
-          {/* T8 batch 2: up to 7 slots, one per tiebreaker; a key chosen in another slot isn't offered again. */}
+          {/* One slot per tiebreaker. A key chosen in another slot is omitted. */}
           {TIEBREAKERS.map((_, i) => (
             <li key={i} className="px-4 py-2.5"><SelectField label={d.tieN(i + 1)} value={rules.tiebreakers[i] ?? ""} onChange={(v) => {
               const next = [...rules.tiebreakers];

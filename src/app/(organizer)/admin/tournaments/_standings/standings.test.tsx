@@ -257,21 +257,35 @@ describe("Pool table", () => {
 });
 
 describe("Tiebreaker order (T8 batch 2)", () => {
-  it("offers 7 slots with the new labels, each tiebreaker once", () => {
+  it("offers 9 slots with the new labels, each tiebreaker once", () => {
     const onChange = vi.fn();
     render(<RulesForm rules={structuredClone(PRESET)} locked={false} onChange={onChange} />);
-    const slots = [1, 2, 3, 4, 5, 6, 7].map((n) => screen.getByLabelText(`Check ${n}`));
-    expect(screen.queryByLabelText("Check 8")).not.toBeInTheDocument();
+    const slots = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => screen.getByLabelText(`Check ${n}`));
+    expect(screen.queryByLabelText("Check 10")).not.toBeInTheDocument();
     const options = (el: HTMLElement) => within(el).getAllByRole("option").map((o) => o.textContent);
-    // The preset fills 1–5: slot 6 offers only the two new ones (and "Do not use").
-    expect(options(slots[5])).toEqual(["Do not use", "Games won minus lost", "Winner between 2 tied teams"]);
+    // The preset fills 1–5: slot 6 offers only the four optional criteria (and "Do not use").
+    expect(options(slots[5])).toEqual(["Do not use", "Games won minus lost", "Winner between 2 tied teams", "Point quotient, all games", "Game quotient, all games"]);
     // A slot keeps its own choice and leaves out the others' choices.
-    expect(options(slots[0])).toEqual(["Do not use", "Wins vs the tied teams", "Games won minus lost", "Winner between 2 tied teams"]);
+    expect(options(slots[0])).toEqual(["Do not use", "Wins vs the tied teams", "Games won minus lost", "Winner between 2 tied teams", "Point quotient, all games", "Game quotient, all games"]);
     fireEvent.change(slots[5], { target: { value: "game_difference" } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
       tiebreakers: ["head_to_head", "point_difference", "tied_point_difference", "next_highest_difference", "points_scored", "game_difference"],
     }));
   });
+  it("has localised quotient labels and hints", async () => {
+    const { advancement } = await import("@/lib/i18n/dict/advancement");
+    expect(advancement.en.criteria).toMatchObject({
+      point_quotient: "Point quotient, all games",
+      game_quotient: "Game quotient, all games",
+    });
+    expect(advancement.fil.criteria).toMatchObject({
+      point_quotient: "Point quotient, lahat ng games",
+      game_quotient: "Game quotient, lahat ng games",
+    });
+    expect(advancement.en.quotientHint).toContain("points won ÷ points lost");
+    expect(advancement.fil.quotientHint).toContain("puntos na nakuha ÷ puntos na ibinigay");
+  });
+
   it("Do not use removes a tiebreaker and moves the later ones up", () => {
     const onChange = vi.fn();
     render(<RulesForm rules={{ ...structuredClone(PRESET), tiebreakers: ["head_to_head_pair", "game_difference", "point_difference"] }} locked={false} onChange={onChange} />);

@@ -4,7 +4,7 @@ export const RULE_SOURCE='https://usapickleball.org/docs/rules/USAP-Official-Rul
 /** T4's five, in the preset's order. */
 export const PRESET_TIEBREAKERS=['head_to_head','point_difference','tied_point_difference','next_highest_difference','points_scored'] as const;
 /** T8 batch 2 (draft D47, RD-5): also game difference, and head-to-head only when exactly two teams are tied. Up to 7, each once. */
-export const TIEBREAKERS=[...PRESET_TIEBREAKERS,'game_difference','head_to_head_pair'] as const;
+export const TIEBREAKERS=[...PRESET_TIEBREAKERS,'game_difference','head_to_head_pair','point_quotient','game_quotient'] as const;
 export type Tiebreaker=typeof TIEBREAKERS[number];
 /** T8 batch 3 (RD-8 to RD-12): avoid_same_pool, different_positions and knockout_draw are optional; absent means T4 (see the helpers below). */
 export type AdvancementRules={preset:string;version:string;source:string;implemented_rules:string[];verified_on:string;tiebreakers:Tiebreaker[];exceptions:'exclude_entry'|'retain_results';replacement:'next_eligible'|'director';pairing:'cross_pool'|'manual';unequal:'pool_positions';third_place:boolean;stages:Record<string,StageScoring>;avoid_same_pool?:boolean;different_positions?:boolean;knockout_draw?:'fixed'|'each_round'};

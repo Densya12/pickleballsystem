@@ -113,3 +113,32 @@ Findings (TUX-xx) and decisions (PD-x) are from `docs/qa/2026-12-tournament-ux-a
 - "Record a forfeit…" from the court card's ⋯ menu and the match page (TUX-06, second half).
 - A shorter team picker than the 32-team dropdown.
 - PD-B on Arrivals.
+
+## Batch Tiebreak quotients
+
+Organizers can add **Point quotient, all games** or **Game quotient, all games** anywhere in
+Setup › Knockout rules › How ties are broken. The standard preset still uses its original five
+criteria. Saved events use their existing order until an organizer previews and confirms a change.
+
+Point quotient divides the points won by the points lost across counted pool games. Game quotient
+divides the games won by the games lost. A team with zero points lost or zero games lost ranks ahead
+of any finite quotient for that criterion. Two teams with a zero denominator stay tied on that
+criterion, and the next selected criterion can separate them. Tiebreak detail shows three decimals
+or `∞`. The database uses higher precision to rank, so rounding on screen does not create ties.
+
+Both options reuse the pool totals that already account for forfeits and withdrawals under the
+selected exceptions policy. Migration `20261218120000_tournament_tiebreak_quotients.sql` extends the
+current rule validator and pool ranking. The existing advancement preview and confirmation apply
+when a change affects qualification.
+
+### Local verification
+
+- Lint completed with two existing warnings in `work/`. Typecheck and build passed.
+- Unit tests passed (1,086 across 101 files). Database tests passed (2,394 across 53 files,
+  including 22 quotient assertions). The locally generated database types matched the tracked types.
+- The focused tiebreaker browser test passed. The default browser suite passed all 149 tests
+  without retries. The full fit suite passed all 28 cases, including both new labels in the
+  English and Taglish native selects at 390 px.
+- The tournament rehearsal passed all six cases. Its new four-team pool changes the second
+  qualifier when point quotient replaces the standard tiebreak order. The 32-team scale run
+  passed all 24 checks.

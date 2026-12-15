@@ -1,6 +1,6 @@
 import type {DeskMatch} from '../desk';
 import type {AdvancementRules,Qualifier} from './rules';
-export type Standing={team:string;name:string;played:number;wins:number;losses:number;scored:number;conceded:number;difference:number;games_won:number;games_lost:number;game_difference:number;eligible:boolean;rank:number|null;metrics:number[];unresolved:boolean;decided_by:string;director_position:number|null};
+export type Standing={team:string;name:string;played:number;wins:number;losses:number;scored:number;conceded:number;difference:number;games_won:number;games_lost:number;game_difference:number;eligible:boolean;rank:number|null;metrics:(number | "Infinity")[];unresolved:boolean;decided_by:string;director_position:number|null};
 export type StandingPool={id:string;number:number;rows:Standing[];complete:boolean;basis:string};
 /** T8 batch 3: a source of a later round in a draw-each-round bracket is {draw:true} until that round is drawn. */
 export type BracketSource={seed?:number;bye?:boolean;node?:string;outcome?:string;draw?:boolean};

@@ -83,15 +83,15 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   expect(await names(pool(page, "A"))).toEqual(["Dummy D", "Dummy A", "Dummy B", "Dummy C", "Dummy E"]);
   await expect(page.getByRole("columnheader", { name: "Game difference" })).toHaveCount(0);
 
-  // Confirm knockout › Change rules: 7 slots; Head-to-head (2 teams) → Game difference → Point difference, then the director.
+  // Confirm knockout › Change rules: 9 slots; Head-to-head (2 teams) → Game difference → Point difference, then the director.
   await page.locator('[data-stage="confirm_knockout"]').filter({ visible: true }).getByRole("link", { name: "Confirm knockout" }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}/standings/knockout\\?step=1$`));
   await page.getByRole("button", { name: "Change rules" }).click();
   const slot = (n: number) => page.getByLabel(`Check ${n}`, { exact: true });
-  await expect(slot(7)).toBeVisible();
-  await expect(page.getByLabel("Check 8", { exact: true })).toHaveCount(0);
-  // Each tiebreaker once: slot 6 offers only the two that aren't used yet.
-  await expect(slot(6).getByRole("option")).toHaveText(["Do not use", "Games won minus lost", "Winner between 2 tied teams"]);
+  await expect(slot(9)).toBeVisible();
+  await expect(page.getByLabel("Check 10", { exact: true })).toHaveCount(0);
+  // Each tiebreaker once: slot 6 offers only the four that aren't used yet.
+  await expect(slot(6).getByRole("option")).toHaveText(["Do not use", "Games won minus lost", "Winner between 2 tied teams", "Point quotient, all games", "Game quotient, all games"]);
   await slot(1).selectOption({ label: "Winner between 2 tied teams" });
   await slot(2).selectOption({ label: "Games won minus lost" });
   await slot(3).selectOption({ label: "Point gap, all games" });
@@ -99,7 +99,7 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   await slot(4).selectOption({ label: "Do not use" });
   await expect(slot(4)).toHaveValue("");
   // Slot 1 keeps its own choice and offers only what the others don't use.
-  await expect(slot(1).getByRole("option")).toHaveText(["Do not use", "Wins vs the tied teams", "Point gap vs the tied teams", "Point gap vs the group above", "Total points scored", "Winner between 2 tied teams"]);
+  await expect(slot(1).getByRole("option")).toHaveText(["Do not use", "Wins vs the tied teams", "Point gap vs the tied teams", "Point gap vs the group above", "Total points scored", "Winner between 2 tied teams", "Point quotient, all games", "Game quotient, all games"]);
   await page.screenshot({ path: "test-results/t8-tiebreakers-rules-en-light.png", fullPage: true });
   await page.getByRole("dialog", { name: "Rules", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
   await page.getByLabel("Reason", { exact: true }).fill("Dummy Kapatid tiebreakers");
@@ -176,4 +176,32 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
   } finally {
     await Promise.all([phoneContext.close(), tvContext.close()]);
   }
+  // Quotients are selectable in any position and retain decimals in the standings detail.
+  await page.goto(`/admin/tournaments/${id}/standings/knockout?step=1`);
+  await page.getByRole("button", { name: "Change rules" }).click();
+  const rules = page.getByRole("dialog", { name: "Rules", exact: true });
+  await rules.getByLabel("Check 1", { exact: true }).selectOption("point_quotient");
+  await rules.getByLabel("Check 2", { exact: true }).selectOption("game_quotient");
+  for (const n of [1, 2]) {
+    expect(await rules.getByLabel(`Check ${n}`, { exact: true }).evaluate((select: HTMLSelectElement) => {
+      const style = getComputedStyle(select);
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const available = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+      return ctx.measureText(select.selectedOptions[0].text).width <= available;
+    })).toBe(true);
+  }
+  await rules.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByLabel("Reason", { exact: true }).fill("Dummy quotient check");
+  await page.getByRole("button", { name: "Preview rules", exact: true }).click();
+  await page.getByLabel("I checked what changes and confirm it").check();
+  await page.getByRole("button", { name: "Confirm rules", exact: true }).click();
+  await expect(page).toHaveURL(/knockout\?step=2$/);
+  await page.goto(`/admin/tournaments/${id}/standings`);
+  const quotients = pool(page, "A");
+  await quotients.getByRole("button", { name: "Tiebreak detail for Dummy B" }).click();
+  expect(await detail(quotients)).toEqual(expect.arrayContaining([
+    "Separated by: Point quotient, all games", "Point quotient, all games: 1.162", "Game quotient, all games: 1.500",
+  ]));
+
 });
