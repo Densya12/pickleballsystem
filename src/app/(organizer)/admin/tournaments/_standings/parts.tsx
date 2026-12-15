@@ -92,7 +92,12 @@ export function PoolTable({ pool, state, perPool, showTitle = true }: {
                         <dt>{d.conceded}</dt><dd>{r.conceded}</dd>
                         {byGames && <><dt>{s.games}</dt><dd>{s.record(r.games_won, r.games_lost)}</dd></>}
                         {r.eligible && !r.unresolved && <><dt>{d.decided}</dt><dd>{r.decided_by === "director" ? d.directorOrder : r.decided_by === "wins" ? d.wins : d.criteria[r.decided_by as keyof typeof d.criteria] ?? r.decided_by}</dd></>}
-                        {state.rules.tiebreakers.map((k, i) => <FragmentRow key={k} term={d.criteria[k]} value={r.metrics[i]} />)}
+                        {state.rules.tiebreakers.map((key, i) => {
+                          const metric = r.metrics[i];
+                          const quotient = key === "point_quotient" || key === "game_quotient";
+                          const value = metric === "Infinity" ? "∞" : quotient ? metric?.toFixed(3) : metric;
+                          return <FragmentRow key={key} term={d.criteria[key]} value={value} />;
+                        })}
                         {r.director_position && <><dt>{d.directorOrder}</dt><dd>{r.director_position}</dd></>}
                       </dl>
                     </td>

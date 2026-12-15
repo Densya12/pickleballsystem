@@ -110,8 +110,22 @@ test("v22-7 Setup and the knockout Rules, Seeds, Review, and round draw fit", { 
     await change.click();
     const sheet = page.getByRole("dialog", { name: "Rules", exact: true });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("combobox")).toHaveCount(10);
+    await expect(sheet.getByRole("combobox")).toHaveCount(12);
     const width = page.viewportSize()!.width;
+    for (const [index, key] of ["point_quotient", "game_quotient"].entries()) {
+      const n = index + 1;
+      const slot = sheet.getByLabel(fil ? `Ika-${n} na titingnan` : `Check ${n}`, { exact: true });
+      await slot.selectOption(key);
+      if (width === 390 && text === 100) {
+        expect(await slot.evaluate((select: HTMLSelectElement) => {
+          const style = getComputedStyle(select);
+          const canvas = document.createElement("canvas").getContext("2d")!;
+          canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const available = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+          return canvas.measureText(select.selectedOptions[0].text).width <= available;
+        })).toBe(true);
+      }
+    }
     const theme = await page.locator("html").getAttribute("data-theme");
     await expectNoOverflow(page, `Knockout rules sheet, ${width}, ${locale}, ${theme}, ${text}%`);
     await page.screenshot({ path: shotPath(BATCH, `rules-sheet-${width}-${locale}-${theme}-${text}`) });

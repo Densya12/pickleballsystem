@@ -342,3 +342,41 @@ test('T6: qualifier-changing corrections cancel unstarted calls and require dire
   for (let n = 0; n < 3; n++) await score(email, id, final.id, 'point', { side: 'a', delta: 1 }); await score(email, id, final.id, 'finalize');
   expect((await advancement(email, id)).champion).toBe(retained.team_a);
 });
+
+test('Quotient rehearsal: point quotient settles a three-way pool tie and selects the qualifiers', async ({ page, baseURL }) => {
+  assertLocal(baseURL);
+  const { seed, score } = await import('./support');
+  const email = uniqueEmail('quotient-rehearsal');
+  makePlatformAdmin(email);
+  await signInFrom(page, '/admin/tournaments', email);
+  const id = await seed(email, 4, 1, 2, 11);
+  const { teams, fixtures } = await deskState(email, id);
+  const teamIds = [...teams].sort((a, b) => a.name.localeCompare(b.name)).map(t => t.id);
+  // A, B, and C each win twice. B has the greater point gap (+9 vs +8),
+  // but A's 22/14 beats B's 25/16. C has the highest quotient at 22/11.
+  const results = [[0, 1, 3], [1, 2, 0], [2, 0, 0], [0, 3, 0], [1, 3, 5], [2, 3, 0]];
+  for (const [winner, loser, lostPoints] of results) {
+    const match = fixtures.find(f => [f.team_a, f.team_b].includes(teamIds[winner]) && [f.team_a, f.team_b].includes(teamIds[loser]))!;
+    await op(email, id, 'call', { match: match.id, court: 1 });
+    const started = await score(email, id, match.id, 'start');
+    const side = match.team_a === teamIds[winner] ? 'a' : 'b';
+    const points = [...Array<'a' | 'b'>(lostPoints).fill(side === 'a' ? 'b' : 'a'), ...Array<'a' | 'b'>(11).fill(side)];
+    const save = (revision: number, kind: string, args: object) =>
+      `select public.tournament_score(${q(match.id)},${revision},gen_random_uuid(),${q(kind)},${q(JSON.stringify(args))}::jsonb)`;
+    await localAdminRpc(email, [
+      ...points.map((side, i) => save(started.score_revision + i, 'point', { side, delta: 1 })),
+      save(started.score_revision + points.length, 'finalize', {}),
+    ].join(';\n'));
+  }
+  const standard = await advancement(email, id);
+  expect(standard.pools[0].rows.map(r => r.team)).toEqual([teamIds[2], teamIds[1], teamIds[0], teamIds[3]]);
+
+  const args = q(JSON.stringify({ rules: { ...standard.rules, tiebreakers: ['point_quotient'] }, reason: 'Dummy point quotient rehearsal' }));
+  const preview = await localAdminRpc<{ token: string }>(email, `select public.admin_preview_tournament_advancement(${q(id)},'rules',${args}::jsonb)`);
+  await localAdminRpc(email, `select public.admin_confirm_tournament_advancement(${q(id)},${q(preview.token)},gen_random_uuid(),'rules',${args}::jsonb,true)`);
+  const saved = await advancement(email, id);
+  expect(saved.pools[0].rows.slice(0, 3).map(r => [r.team, r.decided_by])).toEqual(
+    [2, 0, 1].map(i => [teamIds[i], 'point_quotient']),
+  );
+  expect(saved.qualifiers.map(q => q.team)).toEqual([teamIds[2], teamIds[0]]);
+});
