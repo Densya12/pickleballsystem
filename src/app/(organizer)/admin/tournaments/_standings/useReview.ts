@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n/client";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 import type { AdvancementState, Impact } from "@/lib/tournament/advancement/types";
+import { errorText, isError } from "@/lib/tournament/errors";
 
 export type Reviewed = { impact: Impact; kind: string; args: Json; key: string; request: string };
 export type ReviewErrors = { reason?: string; ack?: string; form?: string };
@@ -36,7 +37,8 @@ export function useReview(id: string, onDone?: (after: AdvancementState, kind: s
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(0);
 
-  const message = (raw: string) => Object.entries(d.errors).find(([key]) => raw.includes(key))?.[1] ?? d.error;
+  // T1 (TUX-01): exact codes. "advancement_rules_required" used to show the "rules_required" words.
+  const message = (raw: string) => errorText(raw, d.errors, d.error);
   const payload = (args: Record<string, unknown>) => ({ ...args, reason: reason.trim(), ...(director ? { director: reason.trim() } : {}) }) as unknown as Json;
   const keyOf = (kind: string, args: Json) => `${kind}:${JSON.stringify(args)}`;
 
@@ -74,7 +76,7 @@ export function useReview(id: string, onDone?: (after: AdvancementState, kind: s
         p_id: id, p_expected: reviewed.impact.token, p_request: reviewed.request, p_kind: reviewed.kind, p_args: reviewed.args, p_confirm: true,
       });
       if (error) {
-        if (error.message.includes("director_resolution_required")) setAskDirector(true);
+        if (isError(error.message, "director_resolution_required")) setAskDirector(true);
         setErrors({ form: message(error.message) });
         return false;
       }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import { isError } from "@/lib/tournament/errors";
 import { settingsOf, settingsSave, type DeskSettings } from "@/lib/tournament/settings";
 import { useDesk, useDeskMessage } from "./DeskContext";
 
@@ -38,7 +39,7 @@ export function useSettingsSave() {
     const failure = await desk("settings", plan.args, plan.revision);
     setPending(false);
     if (failure) {
-      if (failure.includes("tournament_stale")) {
+      if (isError(failure, "tournament_stale")) {
         setStale(true);
         setError(f.stale);
       } else setError(failure === "offline" || /fetch|network/i.test(failure) ? f.networkError : message(failure));

@@ -338,7 +338,14 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
 
     // ── 8. Standings › Confirm knockout: the rules (tiebreakers, same pool, winners v runners-up, draw each round, third place) ──
     await page.goto(`${base}/standings`);
-    await stage(page, "confirm_knockout").getByRole("link", { name: "Confirm knockout" }).click();
+    // T1 (TUX-05): Pool D is still tied under the standard rules, so Confirm knockout waits; "Needs a
+    // decision" lists the knockout rules first (changing the tiebreakers there settles Pool C).
+    await expect(stage(page, "confirm_knockout")).toContainText("Pool play is done. Decide these first.");
+    await expect(stage(page, "confirm_knockout").getByRole("link", { name: "Confirm knockout" })).toHaveCount(0);
+    const decide = visible(page.getByRole("region", { name: "Needs a decision", exact: true }));
+    await expect(decide.getByRole("link").first()).toContainText("Knockout rules");
+    await expect(decide).toContainText("Pool D · Tie to decide");
+    await decide.getByRole("link").first().click();
     await expect(page).toHaveURL(new RegExp(`${base}/standings/knockout\\?step=1$`));
     await page.getByRole("button", { name: "Change rules" }).click();
     const slot = (n: number) => page.getByLabel(`Check ${n}`, { exact: true });

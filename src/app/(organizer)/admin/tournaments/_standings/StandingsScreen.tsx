@@ -4,12 +4,14 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, ListGroup, ListRow, RowText, SavedToast, SegmentedTabs } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { ChevronDownUpIcon } from "@/components/ui/icons";
+import { knockoutClear, needsDecision, poolMatchesLeft } from "@/lib/tournament/advancement/decisions";
 import { roundDraw } from "@/lib/tournament/advancement/knockout-draw";
 import { poolsOnlyResult, type AdvancementState } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import { tournamentStage } from "@/lib/tournament/stage";
 import { DeskFrame } from "../_desk/DeskFrame";
 import { useDesk } from "../_desk/DeskContext";
+import { DecisionList } from "./DecisionList";
 import { BracketView, namesOf, PoolTable } from "./parts";
 import { useAdvancement } from "./useAdvancement";
 
@@ -46,12 +48,19 @@ export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial
   const draw = stage.next.kind === "knockout" ? roundDraw(state) : null;
   const plural = (k: string) => t.advancement.roundsPlural[k] ?? k;
   const next = stage.next;
+  // T1 (TUX-05): what needs the director across every pool; the matches left join it near the end of pool play.
+  const left = poolMatchesLeft(state);
+  const all = archived ? [] : needsDecision(state, { left: left > 0 && left <= 3 });
+  // Confirm knockout only when nothing needs a decision (the server would refuse it in step 2). The
+  // knockout rules alone don't count: Confirm knockout starts with them, so they aren't listed twice.
+  const clear = knockoutClear(all);
+  const decisions = next.kind === "confirm_knockout" && clear ? [] : all;
   const text = (() => {
     if (draw?.mode === "ready") return s.stage.drawReady(plural(draw.previous), plural(draw.stage));
     switch (next.kind) {
       case "set_rules": return s.stage.rules;
       case "pool_play": return s.stage.pool(next.done, next.total);
-      case "confirm_knockout": return s.stage.poolDone;
+      case "confirm_knockout": return clear ? s.stage.poolDone : s.decideFirst;
       case "knockout": return s.stage.knockout(next.round ? t.advancement.labels[next.round] : f.steps.knockout);
       // Advancement matches carry team IDs, not names: name the champion from the standings (after any forfeit).
       case "champion": return s.stage.champion((state.champion && namesOf(state).get(state.champion)) || next.name);
@@ -63,7 +72,7 @@ export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial
   const action =
     draw?.mode === "ready" ? { href: `${base}/standings/draw`, label: s.drawRound(plural(draw.stage)) }
     : next.kind === "set_rules" ? { href: `${base}/setup/scoring`, label: s.setRules }
-      : next.kind === "confirm_knockout" ? { href: `${base}/standings/knockout?step=1`, label: s.confirmKnockout }
+      : next.kind === "confirm_knockout" && clear ? { href: `${base}/standings/knockout?step=1`, label: s.confirmKnockout }
         : next.kind === "review" ? { href: `${base}/standings/exceptions#review-matches`, label: s.reviewChanges }
           : draw?.mode === "redraw" ? { href: `${base}/standings/draw`, label: s.redrawRound(plural(draw.stage)) }
             : null;
@@ -92,6 +101,8 @@ export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial
         {!archived && text && !action && stage.step !== "results" && (
           <p className="text-subhead text-secondary [overflow-wrap:anywhere]" data-stage={next.kind}>{text}</p>
         )}
+
+        <DecisionList items={decisions} base={base} />
 
         {selected === "pools" && shown && (
           <section aria-label={s.pools} className="flex min-w-0 flex-col gap-3">

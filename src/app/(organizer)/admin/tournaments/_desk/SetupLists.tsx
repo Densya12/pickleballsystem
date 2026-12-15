@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button, Input, ListGroup, ListRow, Notice, RowText, SaveButton, SavedToast, Section } from "@/components/ui";
 import { ArchiveIcon, ClockIcon, GridIcon, ListIcon, UsersIcon } from "@/components/ui/icons";
 import { EventIcon } from "@/components/nav/EventIcon";
@@ -22,8 +22,16 @@ function useRulesText() {
   };
 }
 
-/** Setup tab: rows showing the current value, each opening a short form (PD-1, PD-14). */
-export function SetupPanel() {
+/** The knockout rules as the Setup row shows them (T1, TUX-01, PD-A). */
+export type KnockoutRulesStatus = { drawn: boolean; confirmed: boolean; changed: boolean };
+
+/**
+ * Setup tab: rows showing the current value, each opening a short form (PD-1, PD-14).
+ * T1 (TUX-01, PD-A): "Knockout rules" opens Confirm knockout step 1 any time after the draw, so the
+ * director can confirm them before the event and record a forfeit during pool play. The page streams
+ * that one row in (`knockoutRow`, a Suspense slot); the rest of the panel shows at once.
+ */
+export function SetupPanel({ knockoutRow }: { knockoutRow?: ReactNode }) {
   const t = useT();
   const f = t.tournamentFlow;
   const locale = useLocale();
@@ -51,6 +59,7 @@ export function SetupPanel() {
             <ListRow href={archived ? undefined : `${base}/setup/scoring`} icon={<ListIcon />} iconTone="ink">
               <RowText title={f.setupRows.scoring} detail={`${rules(state)} · ${state.confirmed ? f.confirmed : f.notConfirmed}`} />
             </ListRow>
+            {knockoutRow ?? <KnockoutRulesRow />}
             <ListRow href={archived ? undefined : `${base}/setup/rest`} icon={<ClockIcon />} iconTone="ink" value={restText}>
               <RowText title={f.setupRows.rest} />
             </ListRow>
@@ -100,6 +109,24 @@ export function SetupPanel() {
         {archive && <TournamentActionSheet event={archive} kind="archive" onClose={() => setArchive(null)} />}
       </div>
     </DeskFrame>
+  );
+}
+
+/** "Knockout rules · Standard · Not confirmed yet": warn until confirmed; opens step 1 once drawn. No status while loading. */
+export function KnockoutRulesRow({ status }: { status?: KnockoutRulesStatus }) {
+  const t = useT();
+  const { state, archived } = useDesk();
+  const base = `/admin/tournaments/${state?.id}`;
+  const k = t.tournamentStandings.knockoutRules;
+  const f = t.tournamentFlow;
+  const detail = !status ? undefined
+    : !status.drawn ? `${k.notConfirmed} · ${k.afterDraw}`
+      : `${status.changed ? k.changed : k.standard} · ${status.confirmed ? f.confirmed : k.notConfirmed}`;
+  const href = archived || !status?.drawn ? undefined : `${base}/standings/knockout?step=1&from=setup`;
+  return (
+    <ListRow href={href} icon={<EventIcon destination="standings" />} iconTone="ink" data-knockout-rules={status ? (status.confirmed ? "confirmed" : "pending") : "loading"}>
+      <RowText title={f.setupRows.knockout} detail={detail} detailTone={status && !status.confirmed ? "warn" : "muted"} />
+    </ListRow>
   );
 }
 

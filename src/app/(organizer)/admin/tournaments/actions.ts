@@ -4,21 +4,25 @@ import { refresh } from "next/cache";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import { getT } from "@/lib/i18n/server";
 import type { Dictionary } from "@/lib/i18n/dictionary";
+import { errorText } from "@/lib/tournament/errors";
 import { entryErrors, entryPayload, type RosterEntry } from "@/lib/tournament/roster";
 
 export type TournamentResult = { error?: string; id?: string };
 export type DraftInput = { name: string; date: string; courts: string };
 
+/** T1 (TUX-01): exact database codes, never a part of one (see errors.ts). */
 function errorMessage(message: string, t: Dictionary) {
-  if (message.includes("tournament_stale")) return t.tournament.stale;
-  if (message.includes("tournament_archived")) return t.tournament.management.readOnly;
-  if (message.includes("invalid_player_categories")) return t.tournamentTeams.categoriesRefused;
-  if (message.includes("invalid_team_composition")) return t.tournamentTeams.ruleRefused;
-  if (message.includes("tournament_roster_limit")) return t.tournament.limit;
-  if (message.includes("not_draft")) return t.tournament.locked;
-  if (message.includes("not_found")) return t.tournament.notFound;
-  if (message.includes("invalid_tournament_roster")) return t.tournament.importInvalid;
-  return t.tournament.error;
+  return errorText(message, {
+    tournament_stale: t.tournament.stale,
+    tournament_archived: t.tournament.management.readOnly,
+    invalid_player_categories: t.tournamentTeams.categoriesRefused,
+    invalid_team_composition: t.tournamentTeams.ruleRefused,
+    tournament_roster_limit: t.tournament.limit,
+    tournament_not_draft: t.tournament.locked,
+    tournament_not_found: t.tournament.notFound,
+    tournament_team_not_found: t.tournament.notFound,
+    invalid_tournament_roster: t.tournament.importInvalid,
+  }, t.tournament.error);
 }
 
 export async function saveDraftAction(id: string | null, revision: number, input: DraftInput): Promise<TournamentResult> {
@@ -116,11 +120,12 @@ export async function confirmDrawAction(id: string, revision: number, requestId:
     p_id: id, p_revision: revision, p_request_id: requestId, p_qualifiers: qualifiers, p_pools: pools,
   });
   if (error) {
-    if (error.message.includes("invalid_tournament_draw")) return { error: t.tournament.configError };
-    if (error.message.includes("tournament_draw_conflict")) return { error: t.tournament.drawConflict };
-    if (error.message.includes("tournament_stale")) return { error: t.tournament.stale };
-    if (error.message.includes("tournament_not_draft")) return { error: t.tournament.locked };
-    return { error: t.tournament.drawError };
+    return { error: errorText(error.message, {
+      invalid_tournament_draw: t.tournament.configError,
+      tournament_draw_conflict: t.tournament.drawConflict,
+      tournament_stale: t.tournament.stale,
+      tournament_not_draft: t.tournament.locked,
+    }, t.tournament.drawError) };
   }
   refresh();
   return {};

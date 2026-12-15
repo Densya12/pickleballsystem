@@ -6,6 +6,7 @@ import {replayOutbox,type OutboxItem} from '@/lib/outbox/rules';
 import type {Json} from '@/lib/supabase/database.types';
 import type {DeskMatch,DeskState} from './desk';
 import {DeskCopy,type DeskPollResponse} from './deskPoll';
+import {isError} from './errors';
 function subscribeOnline(cb:()=>void){window.addEventListener('online',cb);window.addEventListener('offline',cb);return()=>{window.removeEventListener('online',cb);window.removeEventListener('offline',cb);};}
 export function nextScoreRevision(match:DeskMatch,items:OutboxItem[]) {
  const last=items.filter(i=>i.args.match===match.id).at(-1);
@@ -28,7 +29,8 @@ export function useTournamentDesk(initial:DeskState,userId:string){
   if(!navigator.onLine)return;
   const {data,error}=await db.rpc('tournament_desk_poll',{p_id:initial.id,p_known:copy.knownFor() as unknown as Json,p_audit:auditWatchers.current>0}).abortSignal(AbortSignal.timeout(10_000));
   if(error){
-   if(/forbidden|not_drawn|JWT|permission|token/i.test(error.message)){
+   // T1: our two codes exactly; the regex is only for platform messages ("JWT expired", "permission denied").
+   if(isError(error.message,'tournament_forbidden')||isError(error.message,'tournament_not_drawn')||/JWT|permission|token/i.test(error.message)){
     setState(null);
     for(const i of loadOutbox(key))patchOutboxItem(key,i.id,{blocked:'tournament_forbidden'});
    }

@@ -1,20 +1,24 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { BackLink, PageShell } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { useDesk } from "../_desk/DeskContext";
 import { SyncChip } from "../_desk/SyncChip";
+import { backFor, knockoutFrom } from "./knockoutBack";
 
-/** A Standings sub-page: "‹ Standings" and the sync chip, its title, no tab bar (Confirm sits at the bottom). */
+/** A Standings sub-page: "‹ Standings" (or where it was opened from) and the sync chip, its title, no tab bar. */
 export function StandingsSubPage({ titleKey, children }: { titleKey: "knockoutTitle" | "exceptionsTitle" | "drawTitle"; children: ReactNode }) {
   const t = useT();
   const { state, online, items } = useDesk();
+  const from = knockoutFrom(useSearchParams().get("from"));
   if (!state) return null;
+  const back = backFor(from, state.id, t);
   return (
     <PageShell
       title={t.tournamentStandings[titleKey]}
-      top={<><BackLink href={`/admin/tournaments/${state.id}/standings`} label={t.tournamentFlow.tabs.standings} /><SyncChip online={online} items={items} /></>}
+      top={<><BackLink href={back.href} label={back.label} /><SyncChip online={online} items={items} /></>}
     >
       {children}
     </PageShell>
