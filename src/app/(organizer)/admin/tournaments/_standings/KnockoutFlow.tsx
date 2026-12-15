@@ -9,10 +9,14 @@ import { cn } from "@/lib/cn";
 import { bracketSize, differences, suggestSlots, validSlots, type AdvancementRules } from "@/lib/tournament/advancement/rules";
 import { randomFirstRound, slotConflicts, type PairConflict } from "@/lib/tournament/advancement/knockout-draw";
 import type { AdvancementState } from "@/lib/tournament/advancement/types";
+import { errorText } from "@/lib/tournament/errors";
 import { poolLabel } from "@/lib/tournament/draw";
 import { ReviewBlock } from "./parts";
 import { useOptionalDesk } from "../_desk/DeskContext";
 import { PairFields, RulesForm } from "./RulesForm";
+import { backFor, type KnockoutFrom } from "./knockoutBack";
+import { DecisionList } from "./DecisionList";
+import { needsDecision } from "@/lib/tournament/advancement/decisions";
 import { useAdvancement } from "./useAdvancement";
 import { useReview } from "./useReview";
 
@@ -48,7 +52,7 @@ function parseSlots(raw: string | null, state: AdvancementState): (string | null
  * Team vs Team) or by "Draw for me" (random on this device, shown before
  * Review); conflicts show in words under each match, in both modes.
  */
-export function KnockoutFlow({ initial, step, perPool = null }: { initial: AdvancementState; step: KnockoutStep; perPool?: number | null }) {
+export function KnockoutFlow({ initial, step, perPool = null, from }: { initial: AdvancementState; step: KnockoutStep; perPool?: number | null; from?: KnockoutFrom }) {
   const t = useT();
   const s = t.tournamentStandings;
   const d = t.advancement;
@@ -73,7 +77,9 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
   const [appDrew, setAppDrew] = useState(false);
   const [slotError, setSlotError] = useState<string | null>(null);
   const [toast, setToast] = useState<number | null>(null);
-  const go = (next: KnockoutStep) => router.push(`${base}/standings/knockout?step=${next}`);
+  // T1 (TUX-01): moving between steps keeps where step 1 was opened from (Setup, Exceptions, the draw).
+  const go = (next: KnockoutStep) => router.push(`${base}/standings/knockout?step=${next}${from ? `&from=${from}` : ""}`);
+  const back = backFor(from, state.id, t);
   // T8: "Copy event scoring" in the stage form; the per-game rules come from the desk's state.
   const desk = useOptionalDesk()?.state;
   const ev = state.event_scoring;
@@ -90,7 +96,8 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
 
   const review = useReview(state.id, (after, kind) => {
     setState(after);
-    if (kind === "rules") { setRules(after.rules); setEdited(false); setEditing(false); setToast(Date.now()); go(2); }
+    // T1 (TUX-01): during pool play, confirming the rules stays here (the matchups wait for the pools).
+    if (kind === "rules") { setRules(after.rules); setEdited(false); setEditing(false); setToast(Date.now()); if (after.pools.length > 0 && after.pools.every((p) => p.complete)) go(2); }
     if (kind === "bracket") { try { sessionStorage.removeItem(storageKey(state.id)); } catch { /* ignore */ } router.push(`${base}/standings?done=knockout`); }
   }, defaultReason);
 
@@ -107,7 +114,7 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
     const q = team ? names.get(team) : null;
     return q ? `${q.name} · ${t.tournament.pool(poolLabel(q.pool - 1))} #${q.position}` : d.bye;
   };
-  const message = (raw: string) => Object.entries(d.errors).find(([key]) => raw.includes(key))?.[1] ?? d.error;
+  const message = (raw: string) => errorText(raw, d.errors, d.error);
   const saved = state.rules;
   const conflictText = (c: PairConflict) => (c.kind === "same_pool" ? s.conflict.same_pool(poolLabel(c.pool - 1)) : s.conflict.same_position(c.position));
   const size = bracketSize(state.qualifiers.length);
@@ -197,16 +204,21 @@ export function KnockoutFlow({ initial, step, perPool = null }: { initial: Advan
         </BottomSheet>
         {state.rules_confirmed && !edited ? <>
           <Notice kind="success">{s.rulesConfirmed}</Notice>
-          <Button size="lg" fullWidth onClick={() => go(2)}>{s.continueSeeds}</Button>
+          {poolsDone ? <Button size="lg" fullWidth onClick={() => go(2)}>{s.continueSeeds}</Button> : <>
+            <Notice kind="info">{s.knockoutRules.duringPools}</Notice>
+            <Button href={back.href} size="lg" fullWidth>{back.button}</Button>
+          </>}
         </> : (
           <ReviewBlock review={review} kind="rules" args={{ rules }} previewLabel={s.previewRules} confirmLabel={s.confirmRules} currentToken={state.token} sticky />
         )}
       </>}
 
       {step === 2 && <>
-        {state.qualification_issue ? (
+        {state.qualification_issue ? <>
           <Notice kind="info">{message(state.qualification_issue)} {s.notReady}</Notice>
-        ) : <>
+          {/* T1 (TUX-05): name the pools and where each is fixed. */}
+          <DecisionList items={needsDecision(state, { left: true })} base={base} />
+        </> : <>
           <SegmentedTabs<"seeds" | "draw">
             label={s.seedMode}
             className="w-full sm:w-fit"

@@ -375,7 +375,9 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
   await page.screenshot({ path: `${OUT}/04-rules-sheet.png`, fullPage: true });
   await rulesSheet.getByRole('button', { name: 'Done', exact: true }).click();
   await review(page, REASON, 'Preview rules', 'Confirm rules');
-  await expect(page).toHaveURL(/knockout\?step=2$/);
+  // T1 (TUX-01): confirmed before play, step 1 stays: outcomes can be recorded now; the matchups wait for the pools.
+  await expect(visible(page.getByText(en.tournamentStandings.knockoutRules.duringPools, { exact: true }))).toBeVisible();
+  await expect(page).toHaveURL(/knockout\?step=1$/);
   let model = await advancement(email, id);
   expect(model.rules.tiebreakers).toEqual([...CONFIG.tiebreakers]);
   expect([model.rules.pairing, model.rules.avoid_same_pool ?? model.rules.pairing === 'cross_pool', model.rules.different_positions ?? false, model.rules.knockout_draw ?? 'fixed', model.rules.third_place])

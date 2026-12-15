@@ -158,6 +158,33 @@ const en = {
   previewDraw: "Preview the draw",
   confirmDraw: "Confirm the draw",
   drawDone: "Draw confirmed.",
+
+  // T1 (TUX-01, PD-A): the knockout rules, confirmed any time after the draw and before the knockout
+  knockoutRules: {
+    title: "Knockout rules",
+    standard: "Standard",
+    changed: "Changed",
+    notConfirmed: "Not confirmed yet",
+    afterDraw: "You can confirm them after the draw",
+    confirm: "Confirm knockout rules",
+    firstForOutcome: "Confirm the knockout rules first. Then you can record a withdrawal, retirement or forfeit.",
+    duringPools: "You can now record a withdrawal, retirement or forfeit. The matchups open when pool play is done.",
+  },
+  backTo: { setup: "Back to Setup", exceptions: "Back to Exceptions", draw: "Back to the draw", standings: "Back to Standings" },
+  // T1 (TUX-05): what needs the director, across every pool
+  needsDecision: "Needs a decision",
+  decideFirst: "Pool play is done. Decide these first.",
+  decision: {
+    tie: "Tie to decide",
+    review: (n: number) => (n === 1 ? "1 match to review" : `${n} matches to review`),
+    replacement: "Choose replacement qualifiers",
+    left: (n: number) => (n === 1 ? "1 match left" : `${n} matches left`),
+    more: (n: number) => `and ${n} more`,
+  },
+  // T1 (TUX-06): the affected match
+  chooseMatch: "Choose a match",
+  played: (score: string) => `played ${score}`,
+  matchStatus: { playing: "playing", called: "called", scheduled: "not played yet" },
 };
 
 const fil: typeof en = {
@@ -306,6 +333,30 @@ const fil: typeof en = {
   previewDraw: "I-preview ang bunutan",
   confirmDraw: "I-confirm ang bunutan",
   drawDone: "Na-confirm ang bunutan.",
+
+  knockoutRules: {
+    title: "Knockout rules",
+    standard: "Standard",
+    changed: "May binago",
+    notConfirmed: "Hindi pa naka-confirm",
+    afterDraw: "Puwede mo itong i-confirm pagkatapos ng draw",
+    confirm: "I-confirm ang knockout rules",
+    firstForOutcome: "I-confirm muna ang knockout rules. Pagkatapos, puwede ka nang magtala ng withdrawal, retirement o forfeit.",
+    duringPools: "Puwede ka nang magtala ng withdrawal, retirement o forfeit. Bubukas ang mga laban kapag tapos na ang pool play.",
+  },
+  backTo: { setup: "Bumalik sa Setup", exceptions: "Bumalik sa Exceptions", draw: "Bumalik sa draw", standings: "Bumalik sa Standings" },
+  needsDecision: "Kailangan ng desisyon",
+  decideFirst: "Tapos na ang pool play. Pagpasyahan muna ang mga ito.",
+  decision: {
+    tie: "Tabla, kailangang pagpasyahan",
+    review: (n) => (n === 1 ? "1 match na ire-review" : `${n} match na ire-review`),
+    replacement: "Pumili ng pamalit na qualifier",
+    left: (n) => (n === 1 ? "1 match pa ang natitira" : `${n} match pa ang natitira`),
+    more: (n) => `at ${n} pa`,
+  },
+  chooseMatch: "Pumili ng match",
+  played: (score) => `nalaro na ${score}`,
+  matchStatus: { playing: "naglalaro", called: "natawag na", scheduled: "hindi pa nalalaro" },
 };
 
 export const tournamentStandings = { en, fil };

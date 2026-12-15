@@ -75,6 +75,8 @@ const en = {
     log: "Score log",
     logValue: "Latest 100 changes",
     toDecide: "Rules still to decide",
+    /** T1 (TUX-01, PD-A): the knockout rules, confirmed any time after the draw and before the knockout. */
+    knockout: "Knockout rules",
   },
   notSet: "Not set yet",
   confirmed: "Confirmed",
@@ -230,6 +232,7 @@ const fil: typeof en = {
     log: "Score log",
     logValue: "Pinakabagong 100 pagbabago",
     toDecide: "Rules na pagdedesisyunan pa",
+    knockout: "Knockout rules",
   },
   notSet: "Hindi pa naka-set",
   confirmed: "Confirmed",

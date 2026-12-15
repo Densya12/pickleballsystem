@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { SavedToast, Section } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { ListGroup, ListRow, Notice, RowText, SavedToast, Section } from "@/components/ui";
 import { useLocale, useT } from "@/lib/i18n/client";
+import { affectedMatches, defaultMatch } from "@/lib/tournament/advancement/decisions";
 import type { AdvancementState, StandingPool } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import { useActor } from "../_desk/labels";
@@ -12,6 +13,23 @@ import { useAdvancement } from "./useAdvancement";
 import { useReview } from "./useReview";
 
 type Shared = { state: AdvancementState; onDone: (after: AdvancementState) => void };
+type Match = AdvancementState["matches"][number];
+
+/** A pool's tie order or replacement opens when a "Needs a decision" link points at it (T1, TUX-05). */
+function useOpenOnHash(id: string) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const open = () => {
+      if (window.location.hash !== `#${id}` || !ref.current) return;
+      ref.current.open = true;
+      ref.current.scrollIntoView({ block: "start" });
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [id]);
+  return ref;
+}
 
 /**
  * T7 step 12 (D46): Standings › Exceptions. Withdrawals, retirements and
@@ -96,11 +114,29 @@ function OutcomeSection({ state, onDone }: Shared) {
   const [team, setTeam] = useState(state.pools[0]?.rows[0]?.team ?? "");
   const [kind, setKind] = useState<"withdrawal" | "retirement" | "forfeit">("withdrawal");
   const [stage, setStage] = useState<"pool" | "knockout">("pool");
-  const matches = state.matches.filter((m) => m.team_a === team || m.team_b === team);
+  const matches = affectedMatches(state.matches, team);
   const [match, setMatch] = useState("");
-  const chosen = matches.some((m) => m.id === match) ? match : matches[0]?.id ?? "";
+  // T1 (TUX-06): a choice is kept while it's in the team's list; otherwise the next unplayed match.
+  const chosen = matches.some((m) => m.id === match) ? match : defaultMatch(matches);
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); review.reset(); };
   const name = (id: string) => names.get(id) ?? "—";
+  const status = (m: Match) => (m.status === "finished" ? s.played(scoreText(m.games).replaceAll(" · ", ", ")) : s.matchStatus[m.status]);
+  const k = s.knockoutRules;
+  // T1 (TUX-01, PD-A): every outcome needs the knockout rules (the server says advancement_rules_required).
+  if (!state.rules_confirmed) {
+    return (
+      <Section id="outcome" label={s.outcome}>
+        <div className="flex flex-col gap-3">
+          <Notice kind="info">{k.firstForOutcome}</Notice>
+          <ListGroup>
+            <ListRow href={`/admin/tournaments/${state.id}/standings/knockout?step=1&from=exceptions`} data-knockout-rules="pending">
+              <RowText title={k.title} detail={k.notConfirmed} detailTone="warn" />
+            </ListRow>
+          </ListGroup>
+        </div>
+      </Section>
+    );
+  }
   return (
     <Section id="outcome" label={s.outcome}>
       <div className="flex flex-col gap-4">
@@ -119,7 +155,8 @@ function OutcomeSection({ state, onDone }: Shared) {
         )}
         {kind !== "withdrawal" && (
           <SelectField label={d.match} value={chosen} onChange={edit(setMatch)}>
-            {matches.map((m) => <option key={m.id} value={m.id}>{name(m.team_a)} vs {name(m.team_b)} · {d.labels[m.stage ?? "pool"]}</option>)}
+            {chosen === "" && <option value="" disabled>{s.chooseMatch}</option>}
+            {matches.map((m) => <option key={m.id} value={m.id}>{name(m.team_a)} vs {name(m.team_b)} · {d.labels[m.stage ?? "pool"]} · {status(m)}</option>)}
           </SelectField>
         )}
         <ReviewBlock
@@ -163,8 +200,9 @@ function TieOrder({ pool, state, onDone }: Shared & { pool: StandingPool }) {
   const eligible = pool.rows.filter((r) => r.eligible);
   const [order, setOrder] = useState(eligible.map((r) => r.team));
   const title = t.tournament.pool(poolLabel(pool.number - 1));
+  const ref = useOpenOnHash(`tie-order-${pool.number}`);
   return (
-    <details className="rounded-group bg-surface px-4 py-2">
+    <details ref={ref} id={`tie-order-${pool.number}`} className="scroll-mt-4 rounded-group bg-surface px-4 py-2">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{title} · {s.tieOrder}</summary>
       <div className="flex flex-col gap-3 pb-3">
         {!pool.complete && <p className="text-footnote text-muted">{s.poolIncomplete}</p>}
@@ -193,8 +231,9 @@ function Replacement({ pool, q, state, onDone }: Shared & { pool: StandingPool; 
   const review = useReview(state.id, onDone);
   const eligible = pool.rows.filter((r) => r.eligible);
   const [teams, setTeams] = useState(eligible.slice(0, q).map((r) => r.team));
+  const ref = useOpenOnHash(`replacement-${pool.number}`);
   return (
-    <details className="rounded-group bg-surface px-4 py-2">
+    <details ref={ref} id={`replacement-${pool.number}`} className="scroll-mt-4 rounded-group bg-surface px-4 py-2">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{t.tournament.pool(poolLabel(pool.number - 1))} · {s.replacement}</summary>
       <div className="flex flex-col gap-3 pb-3">
         {Array.from({ length: q }, (_, i) => (

@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n/client";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 import type { DeskState } from "@/lib/tournament/desk";
+import { errorText } from "@/lib/tournament/errors";
 import { useTournamentDesk } from "@/lib/tournament/useTournamentDesk";
 
 import type { ManageEvent } from "../TournamentActions";
@@ -62,5 +63,5 @@ export const useOptionalDesk = (): Desk | null => useContext(DeskContext);
 export function useDeskMessage() {
   const t = useT();
   const d = t.tournamentDesk;
-  return (raw: string) => Object.entries(d.errors).find(([code]) => raw.includes(code))?.[1] ?? (raw === "offline" ? d.offline : d.error);
+  return (raw: string) => errorText(raw, d.errors, raw === "offline" ? d.offline : d.error);
 }
