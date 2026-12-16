@@ -29,15 +29,18 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
   await expect(page.getByRole('form', { name: 'Check the teams' }).getByText('32 teams · 64 players · 0 problems', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Save 32 teams', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Teams · 32 teams', exact: true })).toBeVisible();
-  // Draw: 8 pools, 2 advancing, manual preview, then lock.
+  // Draw: 8 pools, 2 advancing, enter the dummy bowl order, then lock.
   await page.goto(`${home}/draw`);
   await page.getByRole('spinbutton', { name: 'Number of pools', exact: true }).fill('8');
   await page.getByRole('spinbutton', { name: 'Teams advancing per pool', exact: true }).fill('2');
-  await page.getByRole('button', { name: 'Manual preview', exact: true }).click();
-  await expect(visible(page.getByRole('status')).filter({ hasText: 'pool matches' })).toHaveText('48 pool matches · 16 teams will qualify');
-  await page.getByRole('button', { name: 'Review and confirm draw', exact: true }).click();
+  await page.getByRole('button', { name: 'Enter the bowl draw', exact: true }).click();
+  for (const row of roster.split('\n')) await page.getByRole('button', { name: `Place ${row.split(' | ')[0]}`, exact: true }).click();
+  await expect(visible(page.getByRole('status')).filter({ hasText: 'placed' })).toHaveText('32/32 placed');
+  await page.getByRole('button', { name: 'Review the draw', exact: true }).click();
+  await page.getByRole('button', { name: 'Lock the draw', exact: true }).click();
   await page.getByRole('dialog', { name: 'Lock this draw?' }).getByRole('button', { name: 'Confirm and lock draw', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`${home}$`));
+  await expect(page.getByRole('link', { name: /Confirm the knockout rules/ }).filter({ visible: true })).toBeVisible();
+  await page.goto(home);
   await expect(visible(page.getByText('Set the scoring rules before the first match.', { exact: true }))).toBeVisible();
   // Setup (T7 step 8): Custom scoring 3 / win by 1 / 1 game, no rest, 2 courts.
   await page.goto(`${home}/setup/scoring`);

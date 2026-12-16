@@ -1,20 +1,23 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { DrawPlaces } from "./DrawPlaces";
 import { DrawView } from "./DrawView";
 
-it("T2 manual controls have distinct associated labels when cached draw views coexist", () => {
-  const props = {
-    teams: [{ id: "a", name: "Dummy A", players: ["Ana"] }, { id: "b", name: "Dummy B", players: ["Bea"] }],
-    pools: [{ number: 1, team_ids: ["a","b"] }],
-    fixtures: [{ pool_number: 1, round_number: 1, team_a: "a", team_b: "b" }],
-    onSwap: vi.fn(),
-  };
-  render(<><DrawView {...props} /><DrawView {...props} /></>);
-  const selects = screen.getAllByRole("combobox") as HTMLSelectElement[];
-  expect(new Set(selects.map((s) => s.id)).size).toBe(4);
-  for (const select of selects) {
-    expect(select.labels).toHaveLength(1);
-    expect(select.labels![0].control).toBe(select);
-    expect(select).toHaveAccessibleName(/Pool A, slot [12]/);
-  }
+it("exposes the active place by name and allows selecting an empty place or returning a team", () => {
+  const select = vi.fn();
+  render(<DrawPlaces sizes={[2, 2]} slots={["Dummy A", null, null, null]} active={1} label={(id) => id} onPlace={select} />);
+  const pool = screen.getByRole("region", { name: "Pool A" });
+  expect(within(pool).getByRole("button", { name: "A2: next empty place" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(within(pool).getByRole("button", { name: "A1: Return Dummy A" }));
+  fireEvent.click(screen.getByRole("button", { name: "B2: empty place" }));
+  expect(select.mock.calls).toEqual([[0], [3]]);
+});
+
+it("keeps saved pools and round-robin matches read-only", () => {
+  render(<DrawView teams={[{ id: "a", name: "Dummy A", players: ["Ana"] }, { id: "b", name: "Dummy B", players: ["Bea"] }]}
+    pools={[{ number: 1, team_ids: ["a", "b"] }]}
+    fixtures={[{ pool_number: 1, round_number: 1, team_a: "a", team_b: "b" }]} />);
+  const pool = screen.getByRole("region", { name: "Pool A" });
+  expect(within(pool).getByText("Dummy A vs Dummy B")).toBeInTheDocument();
+  expect(within(pool).queryByRole("combobox")).toBeNull();
 });

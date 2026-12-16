@@ -19,6 +19,7 @@ const subscribeHash = (change: () => void) => {
   window.addEventListener("hashchange", change);
   return () => window.removeEventListener("hashchange", change);
 };
+const noSubscribe = () => () => {};
 
 export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial: AdvancementState; done?: string; poolsOnly?: boolean; perPool?: number }) {
   const t = useT();
@@ -28,6 +29,8 @@ export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial
   const { state: desk, archived } = useDesk();
   const [pool, setPool] = useState(initial.pools[0]?.number);
   const [view, setView] = useState<"pools" | "knockout">();
+  // The native picker can change before React can retain its selection.
+  const pickerReady = useSyncExternalStore(noSubscribe, () => true, () => false);
   const hasBracketAnchor = useSyncExternalStore(subscribeHash, () => window.location.hash === "#bracket", () => false);
   const selected = poolsOnly ? "pools" : view ?? (hasBracketAnchor || done === "knockout" || done === "draw" ? "knockout" : "pools");
   useEffect(() => {
@@ -108,7 +111,7 @@ export function StandingsScreen({ initial, done, poolsOnly, perPool }: { initial
           <section aria-label={s.pools} className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
               <label className="relative inline-flex max-w-full items-center">
-                <select aria-label={s.poolPicker} value={shown.number} onChange={(e) => setPool(Number(e.target.value))}
+                <select aria-label={s.poolPicker} disabled={!pickerReady} value={shown.number} onChange={(e) => setPool(Number(e.target.value))}
                   className="min-h-11 max-w-full appearance-none rounded-control bg-transparent pr-7 text-title3 text-ink focus-visible:outline-3 focus-visible:outline-focus">
                   {state.pools.map((p) => <option key={p.id} value={p.number}>{t.tournament.pool(poolLabel(p.number - 1))}</option>)}
                 </select>

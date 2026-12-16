@@ -232,6 +232,12 @@ the printed contact sheet, never in this file (the repo is public). How the sett
 
 - [ ] **Do the draw only when the organizers confirm the final team list** (this can be the day
   before). After the draw, teams and categories can't change.
+- [ ] **Test the projector the day before the draw.** Connect the laptop and set the projector
+  to **Extended display**. In Draw › Enter the bowl draw, open **Open presentation view** in
+  a new window of the same browser and profile. If it opens as a tab, move the tab to a new
+  window. Drag that window onto the projector and make it fullscreen. Keep the entry window
+  on the laptop. Use a dummy draw to place and undo a team, and check the team names from
+  where the barangay captains will sit.
 - [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring (the Games
   list, Game over?, and tick "Organizers confirmed these rules"), Rest and Courts.
 - [ ] **Assign the scorers**: Setup › Scorers, one email per court (each scorer must have signed in
