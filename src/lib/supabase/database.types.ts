@@ -547,14 +547,14 @@ isOneToOne: true
                   ]
                 },"tournament_teams": {
                   Row: {
-                    "arrived_at": string | null,"created_at": string,"id": string,"name": string,"player_categories": (string)[] | null,"players": (string)[],"tournament_id": string
+                    "arrived_at": string | null,"created_at": string,"id": string,"name": string,"player_categories": (string)[] | null,"players": (string)[],"present_players": (number)[] | null,"tournament_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"player_categories"?: (string)[] | null,"players": (string)[],"tournament_id": string
+                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"player_categories"?: (string)[] | null,"players": (string)[],"present_players"?: (number)[] | null,"tournament_id": string
                   }
                   Update: {
-                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"player_categories"?: (string)[] | null,"players"?: (string)[],"tournament_id"?: string
+                    "arrived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"player_categories"?: (string)[] | null,"players"?: (string)[],"present_players"?: (number)[] | null,"tournament_id"?: string
                   }
                   Relationships: [
                     {

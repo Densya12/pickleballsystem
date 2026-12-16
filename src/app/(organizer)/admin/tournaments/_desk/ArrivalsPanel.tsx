@@ -1,129 +1,193 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { UndoButton } from "@/components/session/UndoButton";
+import { useIsDesktop } from "@/components/shell/useIsDesktop";
 import { FeedbackBanner } from "@/components/session/FeedbackBanner";
-import { FloatingToast } from "@/components/session/FloatingToast";
-import { SearchField, StatusChip } from "@/components/ui";
-import { useLocale, useT } from "@/lib/i18n/client";
+import { Button, SearchField } from "@/components/ui";
 import { CheckIcon } from "@/components/ui/icons";
+import { useT } from "@/lib/i18n/client";
+import { cn } from "@/lib/cn";
+import { arrivalOrder, attendanceState, presentPlayers, rosterPositions } from "@/lib/tournament/attendance";
 import { isActive } from "@/lib/tournament/courts";
 import { poolLabel } from "@/lib/tournament/draw";
+import { cardNames } from "@/lib/tournament/public-board/names";
 import { useDesk } from "./DeskContext";
+import { useCompletionFold } from "./useCompletionFold";
 
 export type RosterInfo = { id: string; players: string[]; pool: number | null };
+type StatusFilter = ReturnType<typeof attendanceState> | "all" | "incomplete";
 const UNDO_MS = 30_000;
-/** When an Undo offer made now ends (called from the change handler, not during render). */
 const undoDeadline = () => Date.now() + UNDO_MS;
-
-/** Search ignores case and accents ("Peña" matches "pena"), on team and player names. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export function ArrivalsPanel({ roster, selected }: { roster: RosterInfo[]; selected?: string }) {
   const t = useT();
-  const locale = useLocale();
   const c = t.tournamentCourts;
-  const d = t.tournamentDesk;
-  const searchId = useId();
+  const a = c.attendance;
   const { state, busy, online, act, archived } = useDesk();
-  const selectedName = state?.teams.find((team) => team.id === selected)?.name ?? "";
   const [search, setSearch] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ team: string; arrived: boolean; text: string; deadline: number } | null>(null);
-  // Show the pending check-in until the desk refreshes the saved roster.
-  const [pending, setPending] = useState<Record<string, boolean>>({});
-  if (!state) return null;
-  const info = new Map(roster.map((r) => [r.id, r]));
-  const arrivalTime = new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
-  const q = fold((search ?? selectedName).trim());
-  const shown = state.teams.filter((team) => {
-    if (selected && search === null) return team.id === selected;
-    if (!q) return true;
-    return [team.name, ...(info.get(team.id)?.players ?? [])].some((name) => fold(name).includes(q));
+  const [pool, setPool] = useState<number | null>(null);
+  const desktop = useIsDesktop();
+  const [statusChoice, setStatus] = useState<StatusFilter | null>(null);
+  const status = desktop && statusChoice === "incomplete" ? "all" : statusChoice ?? (desktop ? "all" : "incomplete");
+  const grouped = !desktop && status === "incomplete";
+  const [completedOpen, setCompletedOpen] = useState<boolean | null>(null);
+  const [opened, setOpened] = useState<string[]>([]);
+  const [activity, setActivity] = useState(0);
+  const [undo, setUndo] = useState<{ id: string; before: number[]; after: number[]; deadline: number } | null>(null);
+  const cards = useRef(new Map<string, HTMLLIElement>());
+  const infos = new Map(roster.map((team) => [team.id, team]));
+  const teams = (state?.teams ?? []).map((team) => {
+    const info = infos.get(team.id);
+    const players = info?.players ?? [];
+    return { ...team, players, pool: info?.pool ?? null, present: presentPlayers(team, players) };
   });
+  const complete = teams.filter((team) => attendanceState(team.present.length, team.players.length) === "complete").map((team) => team.id);
+  const folded = useCompletionFold(complete, grouped, cards);
+  const [order, setOrder] = useState(() => arrivalOrder(teams));
+  const sort = useEffectEvent(() => setOrder(arrivalOrder(teams)));
+  useEffect(() => {
+    const timer = window.setInterval(() => sort(), UNDO_MS);
+    return () => window.clearInterval(timer);
+  }, [activity]);
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), Math.max(0, undo.deadline - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
+  const shortName = cardNames(teams.map((team) => team.name));
+  const selectedName = teams.find((team) => team.id === selected)?.name ?? "";
+  const query = fold((search ?? selectedName).trim());
+  const positions = new Map(order.map((id, index) => [id, index]));
+  const filtered = teams.filter((team) =>
+    (pool === null || team.pool === pool)
+    && (selected && search === null ? team.id === selected
+      : [team.name, ...team.players].some((name) => fold(name).includes(query)))
+  ).sort((left, right) => (positions.get(left.id) ?? Infinity) - (positions.get(right.id) ?? Infinity));
+  const completed = grouped ? filtered.filter((team) => folded.has(team.id)) : [];
+  const shown = filtered.filter((team) => {
+    if (grouped) return !folded.has(team.id);
+    if (status === "all") return true;
+    const kind = attendanceState(team.present.length, team.players.length);
+    return status === "incomplete" ? kind !== "complete" : kind === status;
+  });
+  const showCompleted = completedOpen ?? Boolean(query);
+  const pools = [...new Set(teams.flatMap((team) => team.pool === null ? [] : [team.pool]))].sort((left, right) => left - right);
   const disabled = archived || busy || !online;
 
-  async function mark(team: { id: string; name: string }, arrived: boolean) {
-    setPending((p) => ({ ...p, [team.id]: arrived }));
-    const error = await act("arrival", { team: team.id, arrived });
-    setPending((p) => Object.fromEntries(Object.entries(p).filter(([id]) => id !== team.id)));
-    if (!error) setToast({ team: team.id, arrived, text: arrived ? c.markedHere(team.name) : c.markedNotHere(team.name), deadline: undoDeadline() });
+  async function mark(id: string, before: number[], after: number[], offerUndo = true) {
+    setActivity((value) => value + 1);
+    const error = await act("attendance", { team: id, expected: before, present: after });
+    if (!error) setUndo(offerUndo ? { id, before, after, deadline: undoDeadline() } : null);
+  }
+
+  const active = new Set((state?.fixtures ?? []).filter(isActive).flatMap((match) => [match.team_a, match.team_b]));
+  const undoTeam = undo && teams.find((team) => team.id === undo.id);
+  const offer = undo && undoTeam && {
+    deadline: undo.deadline,
+    disabled: disabled || (active.has(undo.id) && !undo.before.length) || String(undoTeam.present) !== String(undo.after),
+    onUndo: () => void mark(undo.id, undo.after, undo.before, false),
+  };
+  const feedback = undoTeam && offer && <FeedbackBanner text={a.saved(undoTeam.name)} onClose={() => setUndo(null)} undo={offer} />;
+  const compactUndo = undoTeam && offer && <>
+    <span role="status" className="sr-only">{a.saved(undoTeam.name)}</span>
+    <UndoButton key={offer.deadline} {...offer} />
+  </>;
+  const undoOffList = undo && !shown.some((team) => team.id === undo.id)
+    && !(showCompleted && completed.some((team) => team.id === undo.id));
+
+  if (!state) return null;
+  function renderCard(team: typeof teams[number]) {
+    const kind = attendanceState(team.present.length, team.players.length);
+    const onCourt = active.has(team.id);
+    const expanded = kind === "partial" || opened.includes(team.id);
+    const players = rosterPositions(team.players);
+    const missing = team.players.filter((_, index) => !team.present.includes(index + 1));
+    return (
+      <li key={team.id} aria-label={team.name} tabIndex={-1} data-attendance={kind}
+        ref={(element) => { if (element) cards.current.set(team.id, element); else cards.current.delete(team.id); }}
+        className="min-w-0 scroll-mt-16 rounded-group bg-surface px-3 [overflow-wrap:anywhere] focus-visible:outline-3 focus-visible:outline-focus lg:py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" aria-label={a.details(team.name)} aria-expanded={expanded}
+            className="min-h-11 min-w-[min(100%,7rem)] flex-1 rounded-control text-left"
+            onClick={() => {
+              setActivity((n) => n + 1);
+              setOpened((current) => current.includes(team.id) ? current.filter((id) => id !== team.id) : [...current, team.id]);
+            }}>
+            <span className="block font-semibold">{shortName(team.name)}</span>
+            <span className={cn("block text-footnote", kind === "complete" ? "font-semibold text-on-accent-soft" : "text-secondary")}>
+              {team.pool ? `${t.tournament.pool(poolLabel(team.pool - 1))} · ` : ""}
+              {kind === "partial" ? a.partial(team.present.length, players.length, missing)
+                : <span className={kind === "complete" ? "rounded-full bg-success px-2" : undefined}>{team.present.length}/{players.length} · {a.label[kind]}</span>}
+            </span>
+          </button>
+          {!desktop && undo?.id === team.id && compactUndo}
+          {kind !== "complete" && <Button size="md" variant="lime" aria-label={a.allHereFor(team.name)}
+            disabled={disabled || !players.length} onClick={() => void mark(team.id, team.present, players)}>{a.allHere}</Button>}
+        </div>
+        {desktop && undo?.id === team.id && feedback}
+        {expanded && <div className="flex flex-wrap gap-1 pb-1 lg:pb-0 lg:pt-1">
+          {team.players.map((name, index) => {
+            const position = index + 1;
+            const here = team.present.includes(position);
+            const next = here ? team.present.filter((n) => n !== position)
+              : [...team.present, position].sort((left, right) => left - right);
+            return <Button key={position} size="sm" variant={here ? "primary" : "chip"} aria-pressed={here}
+              disabled={disabled || (onCourt && here && team.present.length === 1)}
+              onClick={() => void mark(team.id, team.present, next)}>{here && <CheckIcon className="size-4 shrink-0" />}{name}</Button>;
+          })}
+          {onCourt && <p className="w-full text-footnote text-secondary">{a.active}</p>}
+        </div>}
+      </li>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <SearchField id={searchId} label={c.search} value={search ?? selectedName} onChange={(e) => setSearch(e.target.value)} autoComplete="off" />
-
-      {shown.length === 0 && <p className="text-muted">{c.noMatch}</p>}
-      {([false, true] as const).map((arrived) => {
-        const group = shown.filter((team) => !!team.arrived === arrived);
-        const id = `${searchId}-${arrived ? "here" : "waiting"}`;
-        return (
-          <section key={id} aria-labelledby={id} className="flex flex-col gap-2">
-            <h2 id={id} className="px-1 text-title3">{arrived ? c.here : c.notHere} · {group.length}</h2>
-            {group.length > 0 && (
-              <ul className="divide-y divide-hairline rounded-group bg-surface">
-                {group.map((team) => {
-                  const onCourt = state.fixtures.find((f) => isActive(f) && (f.team_a === team.id || f.team_b === team.id));
-                  const details = info.get(team.id);
-                  const pool = details?.pool;
-                  const detail = [...(pool ? [t.tournament.pool(poolLabel(pool - 1))] : []), ...(details?.players ?? [])];
-                  if (team.arrived) detail.push(c.arrivedAt(arrivalTime.format(Date.parse(team.arrived))));
-                  const on = pending[team.id] ?? !!team.arrived;
-                  return (
-                    <li key={team.id} aria-label={team.name} className="flex items-center gap-3 px-4 py-3">
-                      <div className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
-                        <span className="font-semibold">{team.name}</span>
-                        {detail.length > 0 && <span className="text-footnote text-muted">{detail.join(" · ")}</span>}
-                        {onCourt && (
-                          <span className="mt-1 flex flex-wrap items-center gap-2 text-footnote text-secondary">
-                            <StatusChip kind={onCourt.status === "called" ? "called" : "playing"} />
-                            {c.onCourt(onCourt.court_number)} · {c.busyHint}
-                          </span>
-                        )}
-                      </div>
-                      <label className="relative grid size-[44px] shrink-0 place-items-center has-[:disabled]:opacity-60">
-                        <input
-                          type="checkbox"
-                          aria-label={c.hereFor(team.name)}
-                          checked={on}
-                          disabled={disabled || !!onCourt || team.id in pending}
-                          onChange={(e) => void mark(team, e.target.checked)}
-                          className="peer absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-                        />
-                        <span aria-hidden="true" className="pointer-events-none grid size-[28px] place-items-center rounded-full border border-field text-transparent peer-checked:border-transparent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
-                          <CheckIcon className="size-4" />
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
-      <div className="space-y-1 text-footnote text-muted">
-        <p>{c.arrivalFootnote}</p>
-        <p>{d.arrivalHint}</p>
+    <div className="@container flex min-w-0 flex-col gap-2 lg:gap-3" onPointerDownCapture={() => setActivity((n) => n + 1)}>
+      <p className="text-headline" aria-live="polite">
+        {a.count(complete.length, teams.length,
+          teams.reduce((total, team) => total + team.present.length, 0), teams.reduce((total, team) => total + team.players.length, 0))}
+      </p>
+      <SearchField label={c.search} value={search ?? selectedName} onChange={(event) => { setSearch(event.target.value); setCompletedOpen(null); setActivity((n) => n + 1); }} autoComplete="off"
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") return;
+          const first = shown[0] ?? (showCompleted ? completed[0] : undefined);
+          const card = first && cards.current.get(first.id);
+          card?.focus({ preventScroll: true });
+          card?.scrollIntoView({ block: "center" });
+        }} />
+      <div className="flex min-w-0 flex-col items-start gap-2 @min-[20rem]:flex-row @min-[20rem]:items-center lg:flex-wrap lg:justify-between">
+        <div role="group" aria-label={a.pools} className="flex w-full min-w-0 gap-1 overflow-x-auto p-1 @min-[20rem]:w-0 @min-[20rem]:flex-1 lg:w-auto lg:flex-none lg:flex-wrap lg:overflow-visible">
+          {[null, ...pools].map((value) => <Button key={value ?? "all"} variant={value === pool ? "primary" : "chip"} size="sm"
+            className="shrink-0 whitespace-nowrap" aria-pressed={value === pool} onClick={() => { setPool(value); setCompletedOpen(null); setOrder(arrivalOrder(teams)); }}>
+            {value === null ? a.allPools : poolLabel(value - 1)}
+          </Button>)}
+        </div>
+        <div className="flex min-h-11 max-w-full shrink-0 flex-wrap items-center gap-2">
+          <select aria-label={c.filter} value={status} onChange={(event) => {
+            setStatus(event.target.value as StatusFilter);
+            setCompletedOpen(null);
+            setOrder(arrivalOrder(teams));
+          }} className="min-h-11 max-w-full rounded-control border border-field bg-surface px-3 text-subhead">
+            {Object.entries(a.label).filter(([value]) => !desktop || value !== "incomplete").map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          {!desktop && undoOffList && compactUndo}
+        </div>
       </div>
-
-      <FloatingToast kind="arrival" aboveTabBar>
-        {toast && (
-          <FeedbackBanner
-            key={toast.deadline}
-            text={toast.text}
-            onClose={() => setToast(null)}
-            undo={{
-              deadline: toast.deadline,
-              disabled,
-              onUndo: () => {
-                const team = state.teams.find((x) => x.id === toast.team);
-                setToast(null);
-                if (team) void act("arrival", { team: team.id, arrived: !toast.arrived });
-              },
-            }}
-          />
-        )}
-      </FloatingToast>
+      {desktop && undoOffList && feedback}
+      {shown.length === 0 && completed.length === 0 && <p className="text-muted">{c.noMatch}</p>}
+      <ul className="grid grid-cols-1 items-start gap-0.5 lg:grid-cols-2 lg:gap-2 xl:grid-cols-3">
+        {shown.map(renderCard)}
+      </ul>
+      {completed.length > 0 && <div className="min-w-0">
+        <Button variant="chip" size="md" fullWidth aria-expanded={showCompleted} onClick={() => setCompletedOpen(!showCompleted)}>
+          {a.completeCount(completed.length)}
+        </Button>
+        {showCompleted && <ul className="mt-2 grid min-w-0 gap-2">{completed.map(renderCard)}</ul>}
+      </div>}
+      <p className="text-footnote text-muted">{a.hint} {t.tournamentDesk.arrivalHint}</p>
     </div>
   );
 }

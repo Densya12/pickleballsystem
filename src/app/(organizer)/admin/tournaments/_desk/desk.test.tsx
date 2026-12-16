@@ -118,27 +118,39 @@ describe("Arrivals (step 10)", () => {
   ];
   it("groups by arrival and searches players without accents", () => {
     render(inDesk(<ArrivalsPanel roster={roster} />));
-    const waiting = screen.getByRole("region", { name: "Not here yet · 1" });
-    expect(within(waiting).getByRole("listitem", { name: "West" })).toHaveTextContent("Pool B");
-    expect(within(screen.getByRole("region", { name: "Here · 3" })).getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByRole("combobox")).toHaveValue("incomplete");
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("WestPool B");
+    expect(screen.getByRole("button", { name: "3 complete" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("3/4 teams complete · 3/4 players")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Search team or player"), { target: { value: "pena" } });
     expect(screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"))).toEqual(["North"]);
   });
 
-  it("a check circle marks a team here, then Undo marks it back", async () => {
+  it("All here marks the full roster, then Undo restores the previous positions", async () => {
+    mock.desk.mockImplementationOnce(async () => {
+      const west = mock.state!.teams.find((team) => team.id === "West")!;
+      west.arrived = "2026-12-05T08:00:00Z";
+      west.present_players = [1];
+      return null;
+    });
     render(inDesk(<ArrivalsPanel roster={roster} />));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Here: West" }));
-    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("arrival", { team: "West", arrived: true }));
-    expect(await screen.findByText("West marked here")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "All here: West" }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("attendance", { team: "West", expected: [], present: [1] }));
+    expect(await screen.findByText("Attendance saved for West")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Undo/ }));
-    await waitFor(() => expect(mock.desk).toHaveBeenLastCalledWith("arrival", { team: "West", arrived: false }));
+    await waitFor(() => expect(mock.desk).toHaveBeenLastCalledWith("attendance", { team: "West", expected: [1], present: [] }));
   });
 
-  it("a team on court can't change, and says why", () => {
+  it("protects the last checked-in player while the team is on court", () => {
     mock.state = state(true, [fixture("p", "North", "South", { status: "playing", court_number: 1, games: [{ a: 0, b: 0 }], scoring_rules: rules })]);
     render(inDesk(<ArrivalsPanel roster={roster} />));
-    expect(screen.getByRole("checkbox", { name: "Here: North" })).toBeDisabled();
-    expect(within(screen.getByRole("listitem", { name: "North" })).getByText(/On Court 1/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "3 complete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Players: North" }));
+    const player = screen.getByRole("button", { name: "Ana Peña" });
+    expect(player).toBeDisabled();
+    expect(player).toHaveAttribute("aria-pressed", "true");
+    expect(player.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
+    expect(screen.getByText(/Keep at least one player checked in/)).toBeInTheDocument();
   });
 });
 

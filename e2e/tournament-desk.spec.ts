@@ -35,9 +35,11 @@ test('T3: phone desk configures, checks arrival, calls; two scorer devices sync,
  const {email,id}=await setup(page);
  await configure(page);
  const saved=await snapshot(email,id);expect([saved.court_count,saved.rest,saved.points,saved.margin,saved.needed,saved.format,saved.confirmed]).toEqual([2,0,3,1,1,'side_out',true]);
- await tab(page,'Arrivals').click();await expect(page.getByRole('heading',{level:1,name:'Arrivals'})).toBeVisible();await expect(page.getByText('0 of 4 teams are here')).toBeVisible();
- // Use the arrival checkboxes, waiting for each saved revision before the next tap (T7 step 10).
- for(let n=0;n<4;n++){const off=page.getByRole('checkbox',{name:/^Here: /,checked:false}).first();const name=(await off.getAttribute('aria-label'))!.replace('Here: ','');await off.check();await expect.poll(async()=> (await snapshot(email,id)).teams.filter(t=>t.arrived).length).toBe(n+1);await expect(page.getByText(`${name} marked here`)).toBeVisible();await expect(page.getByText(`${n+1} of 4 teams are here`)).toBeVisible();}
+ await tab(page,'Arrivals').click();await expect(page.getByRole('heading',{level:1,name:'Arrivals'})).toBeVisible();await expect(page.getByText('0/4 teams complete · 0/4 players')).toBeVisible();
+ for (let n=1;n<=4;n++){
+  await page.getByRole('button',{name:/^All here: /}).first().click();
+  await expect(page.getByText(`${n}/4 teams complete · ${n}/4 players`)).toBeVisible();
+ }
  let state=await snapshot(email,id);const [one,two]=state.fixtures.filter(f=>f.round_number===1);
  // Each free court suggests a different match; Call puts it on that court (PD-2).
  await tab(page,'Courts').click();

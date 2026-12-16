@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 import { blocker, courtStatus, gameState, gamesWon, maxGames, shownScore } from "@/lib/tournament/courts";
 import type { DeskMatch } from "@/lib/tournament/desk";
+import { partialAttendanceLabel } from "./attendance-label";
 import { useDesk } from "./DeskContext";
 import { useBlockerText, useNow, usePlace, useSpeak } from "./labels";
 
@@ -33,6 +34,7 @@ export function CourtCard({ court, match, suggestion, waiting, onChoose }: {
   const chooseInFooter = !archived && !match && !suggestion;
   const hasMenu = Boolean(match || suggestion);
   const teams = match ?? suggestion;
+  const attendance = teams ? partialAttendanceLabel(teams, c.attendance) : "";
   const shown = match?.status === "playing" ? shownScore(match, items) : null;
   const game = shown && match ? gameState(shown.games, match.scoring_rules) : null;
   const firstBlocked = waiting.find((m) => m.ineligible);
@@ -79,6 +81,8 @@ export function CourtCard({ court, match, suggestion, waiting, onChoose }: {
           </ul>
         ) : !archived && <p className="text-body">{why}</p>}
 
+        {attendance && <p id={`${titleId}-attendance`} className="text-footnote font-semibold text-warn">{attendance}</p>}
+
         {shown && shown.waiting > 0 && !shown.blocked && (
           <p className="text-footnote font-medium text-secondary">
             {shown.unsent.a + shown.unsent.b ? c.notSent(shown.unsent.a + shown.unsent.b) : c.changesNotSent(shown.waiting)}
@@ -94,7 +98,7 @@ export function CourtCard({ court, match, suggestion, waiting, onChoose }: {
               </p>}
               {chooseInFooter && <Button variant="chip" size="sm" onClick={onChoose}>{c.chooseMatch}</Button>}
               {suggestion && kind === "free" && (
-                <Button variant="lime" size="sm" aria-label={c.callTo(court)} disabled={busy || !online} onClick={() => void act("call", { match: suggestion.id, court })}>{c.call}</Button>
+                <Button variant="lime" size="sm" aria-label={c.callTo(court)} aria-describedby={attendance ? `${titleId}-attendance` : undefined} disabled={busy || !online} onClick={() => void act("call", { match: suggestion.id, court })}><span>{c.call}{attendance && <span className="block text-footnote">{attendance}</span>}</span></Button>
               )}
               {match?.status === "called" && (
                 <Button variant="lime" size="sm" aria-label={c.startMatch} disabled={items.some((i) => i.args.match === match.id)} onClick={() => score(match, "start")}>{c.start}</Button>

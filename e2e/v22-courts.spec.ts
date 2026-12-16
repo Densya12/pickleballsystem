@@ -106,17 +106,25 @@ for (const courts of [1, 6]) {
       await all.tap();
     }, SIZES);
 
-    problems.push(...await checkMatrix(page, BATCH, `arrivals-${suffix}`, `${url}/arrivals`, async (locale) => {
-      const fil = locale === "fil";
+    problems.push(...await checkMatrix(page, BATCH, `arrivals-${suffix}`, `${url}/arrivals`, async () => {
       const arrived = courts === 1 ? 2 : 6;
-      await expect(page.getByRole("region", { name: `${fil ? "Wala pa" : "Not here yet"} · ${8 - arrived}`, exact: true }).getByRole("listitem")).toHaveCount(8 - arrived);
-      const here = page.getByRole("region", { name: `${fil ? "Nandito" : "Here"} · ${arrived}`, exact: true });
-      await expect(here.getByRole("listitem")).toHaveCount(arrived);
-      const check = here.getByRole("checkbox", { name: `${fil ? "Nandito" : "Here"}: ${LONG_TEAM}` });
-      await expect(check).toBeChecked();
-      if (courts > 1) await expect(check).toBeDisabled();
-      const box = (await check.boundingBox())!;
-      expect([box.width, box.height]).toEqual([44, 44]);
+      const status = page.getByRole("combobox");
+      const desktop = page.viewportSize()!.width >= 1024;
+      await expect(status).toHaveValue(desktop ? "all" : "incomplete");
+      if (!desktop) {
+        const completed = page.getByRole("button", { name: new RegExp(`^${arrived} (complete|kumpleto)$`) });
+        await expect(completed).toHaveAttribute("aria-expanded", "false");
+        await expect(page.locator("[data-attendance=complete]")).toHaveCount(0);
+        await completed.click();
+      }
+      await expect(page.locator("[data-attendance=absent]")).toHaveCount(8 - arrived);
+      await expect(page.locator("[data-attendance=complete]")).toHaveCount(arrived);
+      const card = page.getByRole("listitem", { name: LONG_TEAM, exact: true });
+      await card.getByRole("button", { name: `Players: ${LONG_TEAM}` }).click();
+      const player = card.getByRole("button", { name: "Dummy player 1", exact: true });
+      await expect(player).toHaveAttribute("aria-pressed", "true");
+      if (courts > 1) await expect(player).toBeDisabled();
+      expect((await player.boundingBox())!.height).toBeGreaterThanOrEqual(36);
     }, SIZES));
     expect(problems).toEqual([]);
   });
