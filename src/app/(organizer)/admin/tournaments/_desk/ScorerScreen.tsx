@@ -1,5 +1,6 @@
 "use client";
 
+import { partialAttendanceLabel } from "./attendance-label";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BackLink, BottomSheet, Button, Notice, PageShell } from "@/components/ui";
@@ -49,6 +50,7 @@ export function ScorerScreen({ initial, userId, court: wanted }: { initial: Desk
     return <PageShell title={state.name} top={top}><p>{c.noCourts}</p></PageShell>;
   }
   const match = matchOnCourt(state, court);
+  const attendance = match ? partialAttendanceLabel(match, c.attendance) : "";
   const next = state.admin && !match ? suggestions(state).get(court) : undefined;
 
   const place = match?.stage && match.stage !== "pool"
@@ -75,6 +77,7 @@ export function ScorerScreen({ initial, userId, court: wanted }: { initial: Desk
             ))}
           </div>
         )}
+        {attendance && <Notice kind="warning">{attendance}</Notice>}
         {match && shown ? (
           <ScorePad key={match.id} match={match} flow={flow} shown={shown} />
         ) : (

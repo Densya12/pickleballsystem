@@ -42,27 +42,28 @@ test("Arrivals search, check-in groups and Undo; Courts says why by name, choose
   // Search matches player names too; groups show who is here and who is still expected.
   await page.getByLabel("Search team or player").fill("carlo");
   await expect(list.getByRole("listitem")).toHaveCount(1);
-  await expect(list.getByRole("listitem", { name: "East" })).toContainText("Carlo");
+  await page.getByLabel("Search team or player").press("Enter");
+  await expect(list.getByRole("listitem", { name: "East" })).toBeFocused();
   await page.getByLabel("Search team or player").fill("");
   await expect(list.getByRole("listitem")).toHaveCount(4);
-  await expect(list.getByRole("region", { name: "Not here yet · 4" }).getByRole("listitem")).toHaveCount(4);
+  await expect(list.locator("[data-attendance=absent]")).toHaveCount(4);
 
   // Mark North here, then Undo it from the toast (D18: Undo for 30 seconds).
-  await page.getByRole("checkbox", { name: "Here: North" }).check();
-  await expect(page.getByText("North marked here")).toBeVisible();
-  await expect(page.getByText("1 of 4 teams are here")).toBeVisible();
+  await page.getByRole("button", { name: "All here: North" }).click();
+  await expect(page.getByText("Attendance saved for North")).toBeVisible();
+  await expect(page.getByText("1/4 teams complete · 1/4 players")).toBeVisible();
   expect(await arrived(email, id)).toEqual(["North"]);
   await page.getByRole("button", { name: /^Undo/ }).click();
-  await expect(page.getByText("0 of 4 teams are here")).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "Here: North" })).not.toBeChecked();
+  await expect(page.getByText("0/4 teams complete · 0/4 players")).toBeVisible();
+  await expect(page.getByRole("button", { name: "All here: North" })).toBeEnabled();
   await expect.poll(() => arrived(email, id)).toEqual([]);
-  await expect(list.getByRole("region", { name: "Here · 0", exact: true })).toBeVisible();
-  await expect(list.getByRole("region", { name: "Not here yet · 4" }).getByRole("listitem")).toHaveCount(4);
+  await expect(list.locator("[data-attendance=complete]")).toHaveCount(0);
+  await expect(list.locator("[data-attendance=absent]")).toHaveCount(4);
 
   // Only North and South are here: Court 1 suggests their match; Court 2 says who it waits for.
-  await page.getByRole("checkbox", { name: "Here: North" }).check();
+  await page.getByRole("button", { name: "All here: North" }).click();
   await expect.poll(() => arrived(email, id)).toEqual(["North"]);
-  await page.getByRole("checkbox", { name: "Here: South" }).check();
+  await page.getByRole("button", { name: "All here: South" }).click();
   await expect.poll(() => arrived(email, id)).toEqual(["North", "South"]);
   await tab(page, "Courts").click();
   await expect(court(page, 1)).toContainText("Coming up");

@@ -342,9 +342,24 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
   expect([settings.court_count, settings.rest, settings.points, settings.margin, settings.needed, settings.format, settings.confirmed]).toEqual([CONFIG.courts, CONFIG.restMinutes, 11, 2, 3, 'side_out', true]);
   for (let g = 1; g <= 5; g++) expect(gameRules(settings as unknown as Rules & { games: number }, g)).toEqual(gameRules(EVENT_RULES, g));
 
-  // ── 5. Arrivals: everyone except Pool H's fourth team (it never comes) ──
+  // ── 5. Arrivals: three short teams and one late team that never arrives in this scenario ──
   await page.goto(`${base}/desk/arrivals`);
-  for (const t of saved) if (num(t.name) !== forfeiter) await visible(page.getByRole('checkbox', { name: `Here: ${t.name}`, exact: true })).check();
+  const partialTeams = new Set([8, 13, 21].filter(number => number !== forfeiter));
+  if (partialTeams.size < 3) partialTeams.add(5);
+  for (const entry of saved) {
+    const number = num(entry.name);
+    if (number === forfeiter) continue;
+    const card = page.getByRole('listitem', { name: entry.name, exact: true });
+    const partial = partialTeams.has(number);
+    if (partial) await card.getByRole('button', { name: `Players: ${entry.name}` }).click();
+    await card.getByRole('button', { name: `All here: ${entry.name}`, exact: true }).click();
+    await expect(card).toHaveAttribute('data-attendance', 'complete');
+    if (partial) {
+      await card.getByRole('button', { name: entry.players[5], exact: true }).click();
+      await expect(card).toHaveAttribute('data-attendance', 'partial');
+    }
+  }
+  await expect(page.getByText('28/32 teams complete · 183/192 players')).toBeVisible();
   await expect.poll(async () => (await light(email, id)).teams.filter(t => t.arrived).length).toBe(CONFIG.teams - 1);
 
   // ── 6. Knockout rules before play (Standings › Confirm knockout, step 1) ──

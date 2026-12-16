@@ -80,9 +80,9 @@ test("T2 Courts show every absent team, the last fixture and the age of a call",
   await held.getByRole("link", { name: /Dummy C1/ }).click();
   await expect(page).toHaveURL(`${base}/desk/arrivals?team=${missing[0]}`);
   await expect(page.getByRole("searchbox", { name: "Search team or player" })).toHaveValue("Dummy C1");
-  await expect(page.getByRole("checkbox", { name: /^Here:/ })).toHaveCount(1);
-  await expect(page.getByRole("checkbox", { name: "Here: Dummy C1" })).not.toBeChecked();
-  await page.getByRole("checkbox", { name: "Here: Dummy C1" }).check();
+  await expect(page.getByRole("button", { name: /^All here:/ })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "All here: Dummy C1" })).toBeEnabled();
+  await page.getByRole("button", { name: "All here: Dummy C1" }).click();
   await expect.poll(async () => (await state(email, id)).teams.find((team) => team.id === missing[0])?.arrived).toBeTruthy();
   await tab("Courts");
   await expect(held.getByRole("link")).toHaveText([/Dummy C2.*3 matches held/]);
@@ -119,8 +119,8 @@ test("T2 Courts show every absent team, the last fixture and the age of a call",
   await page.goto(base);
   await hero.getByRole("link", { name: "Open Arrivals" }).click();
   await expect(page).toHaveURL(`${base}/desk/arrivals?team=${missing[1]}`);
-  await expect(page.getByRole("checkbox", { name: /^Here:/ })).toHaveCount(1);
-  await page.getByRole("checkbox", { name: "Here: Dummy C2" }).check();
+  await expect(page.getByRole("button", { name: /^All here:/ })).toHaveCount(1);
+  await page.getByRole("button", { name: "All here: Dummy C2" }).click();
   await expect.poll(async () => (await state(email, id)).fixtures.find((match) => match.id === last.id)?.ineligible).toBeNull();
   await tab("Overview");
   await hero.getByRole("link", { name: "Go to Courts" }).click();

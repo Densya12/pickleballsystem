@@ -70,9 +70,7 @@ export function DeskFrame({ tab, children, subtitle: caption, standingsStatus }:
   const count = (kind: typeof states[number]) => states.filter((value) => value === kind).length;
   const subtitle = tab === "courts"
     ? t.tournamentCourts.courtCounts(count("playing"), count("called"), count("free"))
-    : tab === "arrivals"
-      ? t.tournamentCourts.hereCount(state.teams.filter((team) => team.arrived).length, state.teams.length)
-      : caption;
+    : caption;
   return (
     <PageShell
       title={t.tournamentFlow.tabs[tab]}

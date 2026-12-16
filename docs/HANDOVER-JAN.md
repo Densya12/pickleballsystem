@@ -181,3 +181,66 @@ The 390 px before and after screenshots are in `test-results/v22/t2-courts/`.
   24 checks and reported a Playwright worker shutdown error.
 - After the last-match actions update, lint and typecheck passed again. All 1,091 unit tests,
   the 47/48 browser regression, and all three Courts and Overview fit cases passed.
+
+## Batch T3 — Compact Arrivals
+
+Arrivals shows one card per team, with its distinctive name, pool and attendance count. Open
+**Players** to mark individual arrivals, or tap **All here** for the full roster. Partial cards
+keep their player chips visible. Undo sits in the card flow so it can be reached without
+covering the teams below it. Search supports team and player names, and Enter focuses the first
+match. Pool and status filters re-sort the cards immediately. Otherwise the order refreshes
+after 30 seconds without attendance or search activity.
+
+Below 1024 px, Arrivals opens on **Not complete** and shows completed teams in an expandable
+row. A newly completed card stays in place until it scrolls out of view or reaches 30 seconds,
+with folding deferred during a pointer press or while the card has visible keyboard focus.
+The pool chips stay in one scrollable row. A checkmark and the pressed state identify players
+who are here. Laptop and desktop open on **All**.
+
+Under PD-B, the first checked-in player makes the team eligible for a call subject to the
+existing desk rules. Courts and the assigned scorer show the count and missing names.
+A late player can check in while their team is on court. A reserved team must retain at
+least one checked-in player. Public boards receive the spectator projection, which excludes
+attendance data.
+
+Migration `20261219120000_tournament_player_attendance.sql` stores one-based positions in
+`tournament_teams.present_players`. The draw locks the roster order, so player names and duplicate
+names can be kept separate from their positions. A null array represents the old team-level
+record. The authenticated platform-admin desk RPC updates the position array and keeps the
+existing `arrived_at` timestamp while the team has somebody present. The tournament revision
+and previous attendance are checked together under the existing tournament lock. The team
+table's existing RLS, revoked grants and archive trigger also protect the column.
+
+`tournament_desk_state` projects roster attendance to admins and partial-team warnings to
+authorized fixtures. The desk poll fingerprints those fields automatically. See
+`src/lib/tournament/attendance.ts` for count and ordering logic and
+`src/app/(organizer)/admin/tournaments/_desk/ArrivalsPanel.tsx` for the operator workflow.
+
+### Task 1b with the audit meter
+
+The meter used the same 31-team shuffle, interaction costs, and final Courts visit as the audit.
+Three teams checked in with five of six players. One team was still absent. The rehearsal
+stopped at **28/32 teams complete · 183/192 players**. Checking in one missing player afterward
+took one tap and zero scrolls on either screen.
+
+| Viewport | Audit baseline taps / scrolls / estimate | Initial T3 | Reviewed T3 |
+|---|---|---|---|
+| Phone | 31 / 33 / 73 s | 37 / 50 / 97 s | 37 / 27 / 74 s |
+| Laptop | 31 / 21 / 61 s | 37 / 13 / 60 s | 37 / 13 / 60 s |
+
+The six extra taps open three cards and uncheck one missing player in each. The reviewed phone
+layout cut 23 seconds from the initial T3 estimate and finished one second above the 73-second
+target. A repeat run of the old phone screen measured 31 taps, 38 scrolls, and 78 s.
+These are modeled interaction times.
+Screenshots, meter JSON and logs are in `test-results/t3-arrivals/`.
+
+### Local verification
+
+- Lint, typecheck and production build passed. Lint reported two existing warnings in `work/`.
+- Unit tests passed (1,093 across 102 files). pgTAP passed (2,417 across 54 files).
+- Full e2e passed all 151 tests with zero retries. All 28 fit cases passed.
+- Rehearsal passed all six cases. The 32-team scale run passed 24/24 checks after recording
+  three partial teams and one late team.
+- After the phone refinements, lint, typecheck, build, all 1,093 unit tests, all 10 touched
+  browser tests, and both Courts and Arrivals fit cases passed again. The 32-team scale
+  rerun passed 24/24 checks.

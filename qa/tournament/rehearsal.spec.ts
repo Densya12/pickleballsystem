@@ -61,7 +61,7 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
   expect([settings.court_count, settings.rest, settings.points, settings.margin, settings.needed, settings.confirmed]).toEqual([2, 0, 3, 1, 1, true]);
   // Arrivals (T7 step 10): every team marked here, one checkbox each.
   await page.goto(`${home}/desk/arrivals`);
-  for (const team of settings.teams) await visible(page.getByRole('checkbox', { name: `Here: ${team.name}`, exact: true })).check();
+  for (const team of settings.teams) await visible(page.getByRole('button', { name: `All here: ${team.name}`, exact: true })).click();
   await expect.poll(async () => (await deskState(email, id)).teams.filter(t => t.arrived).length).toBe(32);
   const initial = await advancement(email, id), initialDesk = await deskState(email, id);
   // T7: the knockout rules are confirmed in Standings › Confirm knockout, after pool play.

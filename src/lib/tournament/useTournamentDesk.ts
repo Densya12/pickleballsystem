@@ -39,7 +39,7 @@ export function useTournamentDesk(initial:DeskState,userId:string){
   const latest=copy.apply(data as unknown as DeskPollResponse);
   if(!latest)return;
   for(const match of latest.fixtures)acceptedRevisions.current.set(match.id,Math.max(match.score_revision,acceptedRevisions.current.get(match.id)??0));
-  setState(previous=>({...latest,fixtures:latest.fixtures.map(match=>{const old=previous?.fixtures.find(f=>f.id===match.id);return old&&old.score_revision>match.score_revision?{...old,ineligible:match.ineligible}:match;})}));
+  setState(previous=>({...latest,fixtures:latest.fixtures.map(match=>{const old=previous?.fixtures.find(f=>f.id===match.id);return old&&old.score_revision>match.score_revision?{...old,ineligible:match.ineligible,attendance:match.attendance}:match;})}));
   return latest;
  },[db,initial.id,key,copy]);
  // One refresh at a time (each gives up after 10 s, so a lost request never blocks the next): a request while one runs queues one more after it (never two waiting), so an

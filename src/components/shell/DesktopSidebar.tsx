@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { EventIcon } from "@/components/nav/EventIcon";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { AddPlayersSheet } from "@/components/session/AddPlayersSheet";
@@ -12,20 +12,8 @@ import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { useSidebarEventValue, useSidebarSessionValue } from "./SidebarContext";
 import { signOutAction } from "@/app/(organizer)/settings/actions";
+import { DESKTOP, useIsDesktop } from "./useIsDesktop";
 import { initialOf, type ShellData, type SidebarEventInfo, type SidebarSessionInfo } from "./types";
-
-const DESKTOP = "(min-width: 1024px)";
-
-function subscribeDesktop(onChange: () => void): () => void {
-  const media = window.matchMedia?.(DESKTOP);
-  media?.addEventListener?.("change", onChange);
-  return () => media?.removeEventListener?.("change", onChange);
-}
-
-/** True from 1024 px (false on the server and on phones/tablets). */
-function useIsDesktop(): boolean {
-  return useSyncExternalStore(subscribeDesktop, () => window.matchMedia?.(DESKTOP).matches ?? false, () => false);
-}
 
 const itemClass = (active: boolean) =>
   cn(
