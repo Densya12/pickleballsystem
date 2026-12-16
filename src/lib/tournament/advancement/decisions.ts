@@ -1,5 +1,19 @@
 import type { AdvancementState } from "./types";
 
+type ForfeitSelection = { team: string; match: string };
+
+export const forfeitQuery = (selection: ForfeitSelection) => new URLSearchParams(selection).toString();
+
+export function forfeitSelection(
+  matches: AdvancementState["matches"],
+  team: string | string[] | null | undefined,
+  match: string | string[] | null | undefined,
+): ForfeitSelection | undefined {
+  if (typeof team !== "string" || typeof match !== "string") return;
+  if (matches.some((m) => m.id === match && m.status !== "finished"
+    && m.ineligible !== "withdrawn" && (m.team_a === team || m.team_b === team))) return { team, match };
+}
+
 /*
  * T1 (TUX-05): what needs the director before the knockout, across every pool at once.
  *

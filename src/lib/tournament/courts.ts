@@ -41,10 +41,18 @@ export function suggestions(state: Pick<DeskState, "court_count" | "fixtures">):
 export type Blocker =
   | { kind: "arrival"; names: string[] }
   | { kind: "busy"; names: string[]; court: number | null }
-  | { kind: "rest"; names: string[]; minutes: number }
+  | { kind: "rest"; names: string[]; minutes: number; releases: { name: string; at: number }[] }
   | { kind: "withdrawn" | "review" | "state" | "other" };
 
 const teamName = (m: DeskMatch, team: string) => (team === m.team_a ? m.name_a : m.name_b);
+
+export function missingMatchTeams(state: Pick<DeskState, "teams">, match: DeskMatch) {
+  if (match.status !== "scheduled" || match.ineligible !== "arrival") return [];
+  return state.teams.filter((team) => !team.arrived && (team.id === match.team_a || team.id === match.team_b));
+}
+
+export const canActOnCourt = (match: DeskMatch) =>
+  match.status === "called" || (match.status === "scheduled" && !match.ineligible);
 
 /** When each team's rest ends (ms), from its last finished match (as the database counts it). */
 function restEnds(state: Pick<DeskState, "fixtures" | "rest">, team: string): number | null {
@@ -66,15 +74,23 @@ export function blocker(state: Pick<DeskState, "fixtures" | "teams" | "rest">, m
     case "busy": {
       const elsewhere = state.fixtures.filter((f) => f.id !== m.id && isActive(f) && sides.some((team) => team === f.team_a || team === f.team_b));
       const busy = sides.filter((team) => elsewhere.some((f) => f.team_a === team || f.team_b === team));
-      return { kind: "busy", names: (busy.length ? busy : sides).map((team) => teamName(m, team)), court: elsewhere[0]?.court_number ?? null };
+      // Name a court only when every reserved team is on that court.
+      const courts = new Set(elsewhere.map((f) => f.court_number));
+      return { kind: "busy", names: (busy.length ? busy : sides).map((team) => teamName(m, team)), court: courts.size === 1 ? elsewhere[0].court_number : null };
     }
     case "rest": {
-      const ends = sides.map((team) => ({ team, ends: restEnds(state, team) })).filter((x) => x.ends !== null && x.ends > now);
-      const latest = Math.max(now, ...ends.map((x) => x.ends!));
+      const ends = sides.flatMap((team) => {
+        const until = restEnds(state, team);
+        return until === null ? [] : [{ team, until }];
+      });
+      const active = ends.filter((x) => x.until > now);
+      const shown = active.length ? active : ends;
+      const until = shown.length ? Math.max(...shown.map((x) => x.until)) : null;
       return {
         kind: "rest",
-        names: (ends.length ? ends.map((x) => x.team) : sides).map((team) => teamName(m, team)),
-        minutes: Math.max(1, Math.ceil((latest - now) / 60_000)),
+        names: (shown.length ? shown.map((x) => x.team) : sides).map((team) => teamName(m, team)),
+        minutes: Math.max(1, Math.ceil(((until ?? now) - now) / 60_000)),
+        releases: shown.map(({ team, until }) => ({ name: teamName(m, team), at: until })),
       };
     }
     case "withdrawn":
@@ -91,6 +107,37 @@ export function callOrder(state: Pick<DeskState, "fixtures">): DeskMatch[] {
   const scheduled = state.fixtures.filter((m) => m.status === "scheduled");
   return [...scheduled.filter((m) => !m.ineligible), ...scheduled.filter((m) => m.ineligible)];
 }
+
+/** A separate queue for the desk. A chosen court already shows its own suggestion. */
+export function waitingToPlay(state: Pick<DeskState, "fixtures">, shownOnCourts: Iterable<DeskMatch>): DeskMatch[] {
+  const shown = new Set(Array.from(shownOnCourts, (match) => match.id));
+  const scheduled = state.fixtures.filter((m) => m.status === "scheduled" && m.ineligible !== "withdrawn" && !shown.has(m.id));
+  return [
+    ...scheduled.filter((m) => m.ineligible === "arrival"),
+    ...scheduled.filter((m) => m.ineligible && m.ineligible !== "arrival"),
+    ...scheduled.filter((m) => !m.ineligible),
+  ];
+}
+
+export function heldArrivals(state: Pick<DeskState, "fixtures" | "teams">) {
+  const held = new Map<string, { pools: Set<number>; matches: number }>();
+  for (const match of state.fixtures) {
+    if (match.status !== "scheduled" || match.ineligible !== "arrival") continue;
+    for (const id of [match.team_a, match.team_b]) {
+      const group = held.get(id) ?? { pools: new Set<number>(), matches: 0 };
+      if (match.pool_number) group.pools.add(match.pool_number);
+      group.matches++;
+      held.set(id, group);
+    }
+  }
+  return state.teams.flatMap((team) => {
+    const group = held.get(team.id);
+    return !team.arrived && group ? [{ id: team.id, name: team.name, ...group }] : [];
+  });
+}
+
+export const teamArrivalsHref = (id: string, team: string) =>
+  `/admin/tournaments/${id}/desk/arrivals?${new URLSearchParams({ team })}`;
 
 /** The latest finished matches, newest first. */
 export const latestResults = (state: Pick<DeskState, "fixtures">) =>

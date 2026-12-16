@@ -1,3 +1,7 @@
+import { status } from "./common";
+
+export const comingUp = { en: "Coming up", fil: "Susunod" };
+
 /**
  * T7 (D46) steps 9–11: the desk's Courts and Arrivals tabs, the Match screen
  * and the scorer screen. Words follow PD-16: team, match (a contest), game
@@ -9,10 +13,10 @@ const points = (n: number) => (n === 1 ? "1 point" : `${n} points`);
 
 const en = {
   // Court cards
-  status: { free: "Free", called: "Called", playing: "Playing", finished: "Finished", scheduled: "Waiting" },
+  status: { free: "Free", called: status.en.called, playing: "Playing", finished: "Finished", scheduled: "Waiting" },
   court: (n: number) => `Court ${n}`,
   vs: (a: string, b: string) => `${a} vs ${b}`,
-  upNext: "Up next",
+  upNext: comingUp.en,
   callTo: (n: number) => `Call to Court ${n}`,
   call: "Call",
   start: "Start",
@@ -24,7 +28,7 @@ const en = {
   noneLeft: "No matches left to call.",
   reasons: {
     arrival: (names: string[]) => `Waiting for ${and(names, "and")} to arrive`,
-    busy: (names: string[], court: number | null) => (court ? `${and(names, "and")} ${names.length > 1 ? "are" : "is"} on Court ${court}` : `${and(names, "and")} ${names.length > 1 ? "are" : "is"} on another court`),
+    busy: (names: string[], court: number | null) => `${and(names, "and")} ${names.length > 1 ? "are" : "is"} on ${court ? `Court ${court}` : "court"}`,
     rest: (names: string[], minutes: number) => `${and(names, "and")} ${names.length > 1 ? "rest" : "rests"} ${minutes} more min`,
     withdrawn: "A team has withdrawn",
     review: "Teams changed. Review it in Standings.",
@@ -50,12 +54,19 @@ const en = {
   /** Batch C (P3-3): a result decided at the desk, not on court, says how. */
   wonBy: { forfeit: "Won by forfeit", withdrawal: "Won by withdrawal", retirement: "Won by retirement" },
   waiting: "Waiting to play",
+  heldArrivals: "Held: team not here",
+  heldMatches: (n: number) => n === 1 ? "1 match held" : `${n} matches held`,
+  held: (reason: string) => `Held: ${reason}`,
+  waitingCourt: "Waiting for a free court",
+  readyToCall: "Ready to call",
+  restUntil: (name: string, time: string) => `${name} rests until ${time}`,
   seeAll: (n: number) => `See all ${n}`,
   showFewer: "Show fewer",
   latest: "Latest results",
   seeAllResults: "See all in Standings",
   noResults: "No results yet.",
   noneWaiting: "Nothing waiting to play.",
+  waitingOnCards: "The next matches are shown on the free court cards.",
   chooseMatch: "Choose match",
   chooseAnotherMatch: "Choose another match",
   chooseNext: "Choose who plays next",
@@ -134,7 +145,6 @@ const en = {
   notYet: "Not yet",
   waitingCall: (n: number) => `Waiting for the desk to call the next match on Court ${n}.`,
   suggestedNext: (a: string, b: string) => `Suggested next: ${a} vs ${b}`,
-  calledWaiting: "Called · waiting to start",
   conflict: (n: number) =>
     `${points(n)} from this phone ${n === 1 ? "wasn’t" : "weren’t"} saved because the desk changed the score. The score shown is the saved one. Check it and add the points again if they’re missing.`,
   showSaved: "Show the saved score",
@@ -155,10 +165,10 @@ const en = {
 
 const andTl = (names: string[]) => and(names, "at");
 const fil: typeof en = {
-  status: { free: "Bakante", called: "Tinawag", playing: "Naglalaro", finished: "Tapos na", scheduled: "Naghihintay" },
+  status: { free: "Bakante", called: status.fil.called, playing: "Naglalaro", finished: "Tapos na", scheduled: "Naghihintay" },
   court: (n) => `Court ${n}`,
   vs: (a, b) => `${a} vs ${b}`,
-  upNext: "Susunod",
+  upNext: comingUp.fil,
   callTo: (n) => `Tawagin sa Court ${n}`,
   call: "Tawagin",
   start: "Simulan",
@@ -170,7 +180,7 @@ const fil: typeof en = {
   noneLeft: "Wala nang match na tatawagin.",
   reasons: {
     arrival: (names) => `Hinihintay dumating ang ${andTl(names)}`,
-    busy: (names, court) => (court ? `Nasa Court ${court} ang ${andTl(names)}` : `Nasa ibang court ang ${andTl(names)}`),
+    busy: (names, court) => `Nasa ${court ? `Court ${court}` : "court"} ang ${andTl(names)}`,
     rest: (names, minutes) => `Nagpapahinga pa ang ${andTl(names)}, ${minutes} min pa`,
     withdrawn: "May team na nag-withdraw",
     review: "Nagbago ang teams. I-review sa Standings.",
@@ -195,12 +205,19 @@ const fil: typeof en = {
   won: "Panalo",
   wonBy: { forfeit: "Panalo by forfeit", withdrawal: "Panalo by withdrawal", retirement: "Panalo by retirement" },
   waiting: "Naghihintay maglaro",
+  heldArrivals: "Naka-hold: wala pa ang team",
+  heldMatches: (n) => `${n} match ang naka-hold`,
+  held: (reason) => `Naka-hold: ${reason}`,
+  waitingCourt: "Naghihintay ng bakanteng court",
+  readyToCall: "Puwede nang tawagin",
+  restUntil: (name, time) => `Nagpapahinga ang ${name} hanggang ${time}`,
   seeAll: (n) => `Ipakita lahat (${n})`,
   showFewer: "Ipakita ang mas kaunti",
   latest: "Pinakabagong results",
   seeAllResults: "Tingnan lahat sa Standings",
   noResults: "Wala pang result.",
   noneWaiting: "Walang naghihintay maglaro.",
+  waitingOnCards: "Nasa mga bakanteng court card ang susunod na matches.",
   chooseMatch: "Pumili ng match",
   chooseAnotherMatch: "Pumili ng ibang match",
   chooseNext: "Piliin kung sino ang susunod na maglalaro",
@@ -275,7 +292,6 @@ const fil: typeof en = {
   notYet: "Hindi pa",
   waitingCall: (n) => `Hinihintay ang desk na tumawag ng susunod na match sa Court ${n}.`,
   suggestedNext: (a, b) => `Mungkahing susunod: ${a} vs ${b}`,
-  calledWaiting: "Tinawag · hinihintay magsimula",
   conflict: (n) =>
     `Hindi na-save ang ${n} puntos mula sa phone na ito dahil binago ng desk ang score. Ang nakikita mo ay ang naka-save na score. I-check ito at idagdag ulit ang puntos kung kulang.`,
   showSaved: "Ipakita ang naka-save na score",

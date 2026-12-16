@@ -15,8 +15,8 @@ const DISPLAYS: { locale: Lang; theme: Theme }[] = [
 
 /**
  * A drawn, published event with `courts` courts: every court but the last has a called match with
- * long team names (two of every three started with a point, the third "Starting soon"); the last
- * court is free with "Next here".
+ * long team names (two of every three started with a point, the third "Called"); the last
+ * court is free with "Coming up".
  */
 /**
  * Team names. "long" (the fit matrix): two long styles with no shared first word, so the cards
@@ -299,8 +299,8 @@ test("v22-9 court cards hide the event's shared prefix (every team starts with B
       expect(n).not.toMatch(/^Barangay/);
       expect(full[i]).toBe(`Barangay ${n}`);
     }
-    // A called court ("Starting soon") has one "vs" between the names; a court in play has none.
-    const called = tv.locator("[data-court]").filter({ hasText: "Starting soon" }).first();
+    // A called court ("Called") has one "vs" between the names; a court in play has none.
+    const called = tv.locator("[data-court]").filter({ hasText: "Called" }).first();
     await expect(called.getByText("vs", { exact: true })).toHaveCount(1);
     await expect(tv.locator('[data-court="1"]').getByText("vs", { exact: true })).toHaveCount(0);
 

@@ -142,3 +142,42 @@ when a change affects qualification.
 - The tournament rehearsal passed all six cases. Its new four-team pool changes the second
   qualifier when point quotient replaces the standard tiebreak order. The 32-team scale run
   passed all 24 checks.
+
+## Batch T2 — Courts tells the truth
+
+- Courts and Overview name each absent team that is holding a scheduled match (TUX-02),
+  with its pool and held-match count. Tap a team to open its exact Arrivals entry. Check it
+  in using the existing team-level control, then return to Courts to see the updated waiting list.
+- Waiting to play starts with arrival holds and other blocked fixtures (TUX-18). Each row
+  names the teams and explains the hold, including the local Manila rest-until time or the wait
+  for a free court. Matches already suggested on a court card appear there once.
+- Called fixtures display their age, highlighted in amber at 10 minutes (PD-C). The director
+  still decides whether to wait, cancel the call, or record an outcome through Standings.
+- For the last three or fewer pool fixtures, Overview names the teams, pool and next
+  step. At 47/48, a last fixture held on arrival says which team isn't here (TUX-23).
+  **Open Arrivals** opens that team's check-in. **Record a forfeit** opens Exceptions with the
+  team, match, and outcome type selected. The director still reviews and confirms the outcome.
+- **Called** / **Tinawag** means a court has been assigned. **Coming up** / **Susunod**
+  means a suggested fixture. Desk, scorer, phone and TV use those words (TUX-12).
+- A team becomes eligible on team check-in, subject to the existing rest and reservation
+  rules (PD-B). Player-by-player attendance and its short-team warning are follow-up work.
+
+No migration. The waiting summary uses the existing eligibility reasons and arrival state.
+Courts refreshes them through the desk poll. The call clock uses the saved call timestamp.
+The 390 px before and after screenshots are in `test-results/v22/t2-courts/`.
+
+### Local verification
+
+- Lint completed with two existing warnings in `work/`. Typecheck and build passed.
+- Unit tests passed (1,089 across 101 files), and pgTAP passed (2,394 across 53 files).
+- The focused Courts, scorer and board run passed all nine tests. The rehearsal passed all six.
+- Full e2e passed all 150 cases with zero retries. The first attempt timed out during server
+  startup. The next passed 149 and could not reach the TV test through IPv4. The passing run used
+  a local server verified with both `localhost` and `127.0.0.1`.
+- Fit covered 28 of 28 cases across two runs. The initial run passed 26. The two cases interrupted
+  during a Mac lid-close sleep interval passed in a separate run. Both Courts fit cases passed
+  again after the final change to the reason shown for teams on different courts.
+- The scale retry exited successfully and passed all 24 checks. The initial run also passed all
+  24 checks and reported a Playwright worker shutdown error.
+- After the last-match actions update, lint and typecheck passed again. All 1,091 unit tests,
+  the 47/48 browser regression, and all three Courts and Overview fit cases passed.

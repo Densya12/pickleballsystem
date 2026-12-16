@@ -37,6 +37,8 @@ export function CourtCard({ court, match, suggestion, waiting, onChoose }: {
   const game = shown && match ? gameState(shown.games, match.scoring_rules) : null;
   const firstBlocked = waiting.find((m) => m.ineligible);
   const why = firstBlocked ? reasonText(blocker(state, firstBlocked, now)) : waiting.length ? c.nothingCallable : c.noneLeft;
+  const calledAt = match?.status === "called" && match.called_at ? Date.parse(match.called_at) : NaN;
+  const calledMinutes = Number.isFinite(calledAt) ? Math.max(0, Math.floor((now - calledAt) / 60_000)) : null;
 
   let meta;
   if (game && match && shown) {
@@ -44,8 +46,7 @@ export function CourtCard({ court, match, suggestion, waiting, onChoose }: {
     const name = game.name ? c.gameNamed(game.index, game.name) : c.gameOf(game.index, maxGames(match.scoring_rules));
     meta = `${name} · ${c.games(won.a, won.b)} · ${place(match)}`;
   } else if (match) {
-    const minutes = match.called_at ? Math.floor((now - Date.parse(match.called_at)) / 60_000) : 0;
-    meta = `${place(match)} · ${c.calledAgo(minutes)}`;
+    meta = place(match);
   } else if (suggestion) {
     meta = `${c.upNext} · ${place(suggestion)}`;
   }
@@ -87,7 +88,10 @@ export function CourtCard({ court, match, suggestion, waiting, onChoose }: {
         <div className="mt-auto">
           {(meta || chooseInFooter) && (
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline pt-3">
-              {meta && <p className="min-w-[min(100%,7rem)] flex-1 text-footnote text-muted">{meta}</p>}
+              {meta && <p className="min-w-[min(100%,7rem)] flex-1 text-footnote text-muted">
+                {meta}
+                {calledMinutes !== null && <> · <span className={cn(calledMinutes >= 10 && "font-semibold text-warn")}>{c.calledAgo(calledMinutes)}</span></>}
+              </p>}
               {chooseInFooter && <Button variant="chip" size="sm" onClick={onChoose}>{c.chooseMatch}</Button>}
               {suggestion && kind === "free" && (
                 <Button variant="lime" size="sm" aria-label={c.callTo(court)} disabled={busy || !online} onClick={() => void act("call", { match: suggestion.id, court })}>{c.call}</Button>

@@ -337,7 +337,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       // Rendered size in px (the TV scales its 1280×720 layout to the screen: 1.5× on 1080p).
       const px = async (l: import('@playwright/test').Locator) => (await l.boundingBox())!.height;
       const scale = size.height / 720;
-      // Courts: 6 courts on one 3 × 2 page; no QR in the header; Live · Pool play · progress; Up next below.
+      // Courts: 6 courts on one 3 × 2 page; no QR in the header; Live · Pool play · progress; Coming up below.
       await expect(tv.locator('main')).toHaveAttribute('data-view', 'courts'); await seen();
       await expect(indicator(tv)).toHaveCount(0);
       await expect(tv.locator('main > header').getByRole('img')).toHaveCount(0);
@@ -352,12 +352,12 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       expect(await px(scoreText)).toBeGreaterThanOrEqual(60 * scale);
       expect(await px(tv.locator('main h1'))).toBeGreaterThanOrEqual(30 * scale);
       await expect(tv.getByTestId(`public-score-${ref(picked[0].id)}`)).toHaveText('Game 1 · Games 0–0');
-      await expect(tv.getByTestId(`public-match-${ref(picked[2].id)}`).getByText(tl ? 'Magsisimula na' : 'Starting soon', { exact: true })).toBeVisible();
+      await expect(tv.getByTestId(`public-match-${ref(picked[2].id)}`).getByText(tl ? 'Tinawag' : 'Called', { exact: true })).toBeVisible();
       const free = tv.getByRole('article', { name: 'Court 6', exact: true });
       await expect(free.getByText(tl ? 'Bakante' : 'Free', { exact: true })).toBeVisible();
       // Never a dash for a score, on any court.
       for (const court of await tv.locator('[data-court]').all()) await expect(court).not.toContainText('—');
-      await expect(tv.locator('main > footer')).toContainText(tl ? 'Susunod ·' : 'Up next ·');
+      await expect(tv.locator('main > footer')).toContainText(tl ? 'Susunod ·' : 'Coming up ·');
       await expectSlideFits(tv);
       await tv.screenshot({ path: `test-results/t7-tv-courts-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
 

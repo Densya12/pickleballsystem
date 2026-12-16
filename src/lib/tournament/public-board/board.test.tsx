@@ -231,17 +231,17 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(within(one).getByText("5")).not.toHaveClass("text-accent");
     expect(within(one).getByText("North")).toBeInTheDocument();
     expect(screen.getByTestId("public-score-m1")).toHaveTextContent("Game 1 · Games 0–0");
-    // Called, no score yet: Starting soon, one "vs" between the two names, never a dash for a score.
+    // Called, no score yet: Called, one "vs" between the two names, never a dash for a score.
     const two = screen.getByRole("article", { name: "Court 2" });
-    expect(within(two).getByText("Starting soon")).toBeInTheDocument();
+    expect(within(two).getByText("Called")).toBeInTheDocument();
     expect(within(two).getAllByText("vs")).toHaveLength(1);
     expect(two).not.toHaveTextContent(/[–—]/);
     // A free court: dashed card with the match suggested next, then free courts without one say so.
     const three = screen.getByRole("article", { name: "Court 3" });
     expect(within(three).getByText("Free")).toBeInTheDocument();
-    expect(three).toHaveTextContent("Next hereSouth vs West");
+    expect(three).toHaveTextContent("Coming upSouth vs West");
     expect(screen.getByRole("article", { name: "Court 4" })).toHaveTextContent("No match called");
-    expect(document.querySelector("footer")).toHaveTextContent("Up next · South vs West");
+    expect(document.querySelector("footer")).toHaveTextContent("Coming up · South vs West");
     expect(document.querySelector("header")).toHaveTextContent("Pool play · 1 of 4 matches");
   });
 
@@ -258,7 +258,7 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(within(one).queryByText(/^Barangay/, { ignore: ".sr-only" })).not.toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Court 3" })).toHaveTextContent("South vs West");
     // The footer's Up next keeps the full names.
-    expect(document.querySelector("footer")).toHaveTextContent("Up next · Barangay South vs Barangay West");
+    expect(document.querySelector("footer")).toHaveTextContent("Coming up · Barangay South vs Barangay West");
     unmount();
     // The phone's court card too; its Pools table keeps the full names.
     render(<TournamentBoard code="c" initial={named()} />);

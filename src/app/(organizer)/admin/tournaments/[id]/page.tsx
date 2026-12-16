@@ -7,6 +7,9 @@ import { en, type Dictionary } from "@/lib/i18n/dictionary";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { requireTournamentAdmin } from "@/lib/tournament/admin";
 import type { DeskState } from "@/lib/tournament/desk";
+import { blockerText, matchPlace, matchPool } from "@/lib/tournament/court-labels";
+import { blocker, canActOnCourt, heldArrivals, missingMatchTeams, suggestions, teamArrivalsHref } from "@/lib/tournament/courts";
+import { forfeitQuery } from "@/lib/tournament/advancement/decisions";
 import type { SavedDraw } from "@/lib/tournament/draw";
 import type { RosterTeam } from "@/lib/tournament/roster";
 import { EventIcon } from "@/components/nav/EventIcon";
@@ -14,6 +17,7 @@ import { poolsOnlyResult, type AdvancementState } from "@/lib/tournament/advance
 import { STAGE_STEPS, tournamentStage, type NextAction } from "@/lib/tournament/stage";
 import { HomeSkeleton } from "../Skeleton";
 import { DeskTabBar } from "../_desk/DeskFrame";
+import { HeldArrivals } from "../_desk/HeldArrivals";
 import { readEventSummary } from "../event-data";
 import { TournamentEventMenu } from "../TournamentActions";
 
@@ -92,12 +96,35 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const onCourt = state?.fixtures.filter((match) => match.status === "called" || match.status === "playing") ?? [];
   const free = Math.max(0, (courts ?? 0) - onCourt.length);
   const arrived = state?.teams.filter((team) => team.arrived).length ?? 0;
+  const held = state && !archived ? heldArrivals(state) : [];
   const notHere = teams.length - arrived;
   const playing = onCourt.filter((match) => match.status === "playing").length;
   const done = management.matches_done;
   const total = management.matches_total;
-  const canCall = stage.next.kind === "pool_play" && free > 0;
+  const pendingPool = state?.fixtures.filter((match) =>
+    (match.stage ?? "pool") === "pool" && match.status !== "finished" && match.ineligible !== "withdrawn") ?? [];
+  const lastMatches = state && (stage.next.kind === "pool_play" || (stage.step === "pool" && stage.next.kind === "review"))
+    && pendingPool.length > 0 && pendingPool.length <= 3
+    ? pendingPool.map((match) => {
+      const why = blocker(state, match);
+      const missing = missingMatchTeams(state, match);
+      const detail = missing.length ? null : blockerText(t, locale, why, true);
+      const action = missing.length ? o.missingTeams(missing.map((team) => team.name))
+        : match.needs_review || why?.kind === "review" ? o.needsDecision
+        : match.status === "called" || match.status === "playing" ? t.status[match.status]
+        : detail ?? (free > 0 ? t.tournamentCourts.readyToCall : t.tournamentCourts.waitingCourt);
+      return { match, action, missing, detail: detail !== action ? detail : null };
+    })
+    : [];
+  const last = lastMatches.length === 1 ? lastMatches[0] : null;
+  const firstHold = lastMatches.find(({ missing }) => missing.length > 0);
+  const showNextButton = stage.next.kind !== "pool_play" || !lastMatches.length
+    || lastMatches.some(({ match }) => canActOnCourt(match));
+  const canCall = state && stage.next.kind === "pool_play" && !lastMatches.length && suggestions(state).size > 0;
   const description = nextText(t, stage.next);
+  const headline = last ? `${o.matchesLeft(1)}: ${matchPool(t, last.match.pool_number)} · ${last.action}`
+    : lastMatches.length ? o.matchesLeft(lastMatches.length)
+    : canCall ? o.free(free) : description;
   const label = stage.step === "results" ? f.chip.results
     : o.step(STAGE_STEPS.indexOf(stage.step) + 1, poolsOnly ? 4 : STAGE_STEPS.length, f.steps[stage.step]);
 
@@ -123,12 +150,32 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             <p className="flex items-center gap-2 text-footnote font-semibold text-on-hero/80">
               {drawn && stage.step !== "results" && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />}{label}
             </p>
-            <h2 className="text-title2">{canCall ? o.free(free) : description}</h2>
+            <h2 className="text-title2">{headline}</h2>
             {total > 0 && <Progress value={done} total={total} label={o.matches} hero />}
+            {lastMatches.length > 0 && <ul className="space-y-2 text-body">
+              {lastMatches.map(({ match, action, detail, missing }) => {
+                const context = last ? detail : [matchPlace(t, match), action, detail].filter(Boolean).join(" · ");
+                return <li key={match.id}>
+                  <span>{t.tournament.matchup(match.name_a, match.name_b)}</span>
+                  {context && <span className="block text-subhead text-on-hero/80">{context}</span>}
+                  {missing.map((team) => (
+                    <div key={team.id} className="mt-2 flex flex-wrap gap-2">
+                      <Button href={teamArrivalsHref(id, team.id)} size="md"
+                        variant={match === firstHold?.match && team === firstHold.missing[0] ? "lime" : "secondary"}>
+                        {missing.length > 1 ? `${o.openArrivals} · ${team.name}` : o.openArrivals}
+                      </Button>
+                      <Button href={`${base}/standings/exceptions?${forfeitQuery({ team: team.id, match: match.id })}`} variant="secondary" size="md">
+                        {missing.length > 1 ? `${o.recordForfeit} · ${team.name}` : o.recordForfeit}
+                      </Button>
+                    </div>
+                  ))}
+                </li>;
+              })}
+            </ul>}
             {canCall && <p className="text-body text-on-hero/80">{description}. {o.callNext}</p>}
-            <Button href={nextHref(id, stage.next)} variant="lime" className="mt-auto w-full lg:w-auto lg:self-start">
+            {showNextButton && <Button href={nextHref(id, stage.next)} variant={firstHold ? "secondary" : "lime"} className="mt-auto w-full lg:w-auto lg:self-start">
               {f.nextButton[stage.next.kind]}
-            </Button>
+            </Button>}
           </section>
         )}
         <div className={`grid min-w-0 auto-rows-fr grid-cols-2 gap-3 ${archived ? "lg:col-span-2 lg:grid-cols-4" : ""}`}>
@@ -137,6 +184,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <Stat label={f.tabs.courts} caption={o.playingNow} value={playing} total={courts ?? 0} desktop />
           <Stat label={f.setupRows.scorers} caption={o.assigned} value={state?.assignments.length ?? 0} total={courts ?? 0} desktop />
         </div>
+        {held.length > 0 && <div className="min-w-0 lg:col-span-2">
+          <HeldArrivals eventId={id} teams={held} t={t} />
+        </div>}
         <Card className="hidden min-w-0 lg:block">
           <h2 className="text-title3">{o.onCourt}</h2>
           {onCourt.length ? <ul className="mt-2 divide-y divide-separator">

@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { Button, ListGroup, ListRow, RowText, Section, SegmentedTabs } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
-import { callOrder, courtNumbers, courtStatus, latestResults, matchOnCourt, resultLine, suggestions } from "@/lib/tournament/courts";
+import { callOrder, courtNumbers, courtStatus, heldArrivals, latestResults, matchOnCourt, resultLine, suggestions, waitingToPlay } from "@/lib/tournament/courts";
 import { ChooseMatchSheet } from "./ChooseMatchSheet";
 import { CourtCard } from "./CourtCard";
 import { useDesk } from "./DeskContext";
+import { HeldArrivals } from "./HeldArrivals";
 import { usePlace, useReason } from "./labels";
 
 const PREVIEW = 5;
@@ -24,20 +25,23 @@ export function CourtsPanel() {
   const c = t.tournamentCourts;
   const { state, archived } = useDesk();
   const place = usePlace();
-  const reason = useReason();
+  const reason = useReason(true);
   const [choosing, setChoosing] = useState<number | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [all, setAll] = useState(false);
   if (!state) return null;
   const courts = courtNumbers(state).map((number) => ({ number, match: matchOnCourt(state, number) }));
   const visible = courts.filter(({ match }) => filter === "all" || courtStatus(match) === filter);
-  const suggested = suggestions(state);
-  const waiting = callOrder(state);
+  const suggested = archived ? new Map() : suggestions(state);
+  const callQueue = callOrder(state);
+  const waiting = waitingToPlay(state, suggested.values());
+  const hasFreeCourt = courts.some(({ match }) => !match);
   const results = latestResults(state);
   const base = `/admin/tournaments/${state.id}`;
 
   return (
     <div className="@container flex flex-col gap-4">
+      {!archived && <HeldArrivals eventId={state.id} teams={heldArrivals(state)} t={t} />}
       <SegmentedTabs label={c.filterCourts} value={filter} onValueChange={setFilter}
         className="max-sm:w-full [&>button]:flex-auto [&>button]:px-2"
         options={FILTERS.map((value) => ({ value, label: value === "all" ? c.filters.all : c.status[value] }))} />
@@ -48,8 +52,8 @@ export function CourtsPanel() {
               ? "grid grid-cols-1 gap-4"
               : "grid grid-cols-1 gap-4 @min-[38em]:grid-cols-2 @min-[50em]:grid-cols-3"}>
               {visible.map(({ number, match }) => (
-                <CourtCard key={number} court={number} match={match} waiting={waiting}
-                  suggestion={archived ? null : suggested.get(number) ?? null} onChoose={() => setChoosing(number)} />
+                <CourtCard key={number} court={number} match={match} waiting={callQueue}
+                  suggestion={suggested.get(number) ?? null} onChoose={() => setChoosing(number)} />
               ))}
             </div>
           ) : courts.length ? (
@@ -66,18 +70,20 @@ export function CourtsPanel() {
           <Section id="waiting-to-play" label={c.waiting}>
             {waiting.length ? <>
               <ListGroup>
-                {(all ? waiting : waiting.slice(0, PREVIEW)).map((m) => (
-                  <ListRow key={m.id} data-testid={`waiting-${m.id}`}>
-                    <RowText title={c.vs(m.name_a, m.name_b)} detail={`${place(m)}${m.ineligible ? ` · ${reason(m)}` : ""}`} />
-                  </ListRow>
-                ))}
+                {(all ? waiting : waiting.slice(0, PREVIEW)).map((m) => {
+                  const why = m.ineligible ? c.held(reason(m) ?? c.reasons.other)
+                    : archived ? null : hasFreeCourt ? c.readyToCall : c.waitingCourt;
+                  return <ListRow key={m.id} data-testid={`waiting-${m.id}`}>
+                    <RowText title={c.vs(m.name_a, m.name_b)} detail={[place(m), why].filter(Boolean).join(" · ")} />
+                  </ListRow>;
+                })}
               </ListGroup>
               {waiting.length > PREVIEW && (
                 <Button variant="ghost" size="md" className="mt-2 self-start" aria-expanded={all} onClick={() => setAll(!all)}>
                   {all ? c.showFewer : c.seeAll(waiting.length)}
                 </Button>
               )}
-            </> : <p className="text-muted">{c.noneWaiting}</p>}
+            </> : <p className="text-muted">{suggested.size ? c.waitingOnCards : c.noneWaiting}</p>}
           </Section>
 
           <Section id="latest-results" label={c.latest}>

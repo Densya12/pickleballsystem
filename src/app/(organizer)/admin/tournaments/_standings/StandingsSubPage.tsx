@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { BackLink, PageShell } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
+import { forfeitQuery } from "@/lib/tournament/advancement/decisions";
 import { useDesk } from "../_desk/DeskContext";
 import { SyncChip } from "../_desk/SyncChip";
 import { backFor, knockoutFrom } from "./knockoutBack";
@@ -12,9 +13,12 @@ import { backFor, knockoutFrom } from "./knockoutBack";
 export function StandingsSubPage({ titleKey, children }: { titleKey: "knockoutTitle" | "exceptionsTitle" | "drawTitle"; children: ReactNode }) {
   const t = useT();
   const { state, online, items } = useDesk();
-  const from = knockoutFrom(useSearchParams().get("from"));
+  const query = useSearchParams();
+  const from = knockoutFrom(query.get("from"));
   if (!state) return null;
-  const back = backFor(from, state.id, t);
+  const team = query.get("team");
+  const match = query.get("match");
+  const back = backFor(from, state.id, t, from === "exceptions" && team && match ? forfeitQuery({ team, match }) : "");
   return (
     <PageShell
       title={t.tournamentStandings[titleKey]}

@@ -65,7 +65,7 @@ test("Arrivals search, check-in groups and Undo; Courts says why by name, choose
   await page.getByRole("checkbox", { name: "Here: South" }).check();
   await expect.poll(() => arrived(email, id)).toEqual(["North", "South"]);
   await tab(page, "Courts").click();
-  await expect(court(page, 1)).toContainText("Up next");
+  await expect(court(page, 1)).toContainText("Coming up");
   await expect(court(page, 1).getByText("North", { exact: true })).toBeVisible();
   await expect(court(page, 1).getByText("South", { exact: true })).toBeVisible();
   await expect(court(page, 2)).toHaveAttribute("data-state", "free");
