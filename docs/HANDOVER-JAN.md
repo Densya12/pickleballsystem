@@ -244,3 +244,93 @@ Screenshots, meter JSON and logs are in `test-results/t3-arrivals/`.
 - After the phone refinements, lint, typecheck, build, all 1,093 unit tests, all 10 touched
   browser tests, and both Courts and Arrivals fit cases passed again. The 32-team scale
   rerun passed 24/24 checks.
+
+## Batch T4b — Encode the bowl draw (D44, TUX-22)
+
+The Kapatid Cup still draws the slips in person. **Draw › Enter the bowl draw** is the
+main way to enter those results. The format steppers show the fixture and qualifier
+counts before entry. They flag uneven pools and any pool that advances every team.
+
+Choose **Pool by pool** to fill A1–A4 before B1, or **One per pool** to fill A1, B1,
+C1 and so on before the second row. The lime slot is the next place. Tap any empty
+place to move there. Tap an assigned team to return its chip, or use **Undo last**.
+Available chips are ordered by distinctive team name and searchable by the full name.
+
+The browser saves progress per tournament and offers **Resume draw** after a reload.
+The draft belongs to the current tournament revision. Edits to the roster or event in
+another tab can make it stale. **Open presentation view** opens the live pool grid in
+a second tab of the same browser and profile. It updates from browser storage and
+requires the same admin access as Draw.
+
+In review, tap two teams to swap them and expand any pool to check its matchups.
+**Let the app draw** uses the same review and lock flow. **Lock the draw** saves the
+assignments and generates the matches through the existing
+`admin_confirm_tournament_draw` RPC. It locks team edits, pool assignments and draw
+settings. After successful confirmation the browser clears the draft and the saved
+Draw page offers **Confirm the knockout rules**. No migration is needed.
+
+The main entry screen is `DrawEditor.tsx` under
+`src/app/(organizer)/admin/tournaments/`. `src/lib/tournament/bowl-draw.ts` contains
+placement, undo and resume validation. `DrawPresentation.tsx` uses `useDrawSnapshot.ts`
+to listen for changes from the entry tab.
+
+### Encoding measurement
+
+| Browser viewport | Order | Team taps | Automated placement time |
+|---|---|---:|---:|
+| Laptop 1440×900 | Pool by pool | 32 | 1.33 s |
+| Phone 390×844 | One per pool | 32 | 1.34 s |
+
+The timing sums automated team-button interactions in the focused run. The final full
+browser run measured 1.06 s for each order. At the audit's 1.2 seconds per tap, the
+32 selection taps alone model 38.4 seconds. This excludes finding and reading
+the names, passing the bowl, reload, review and confirmation. The same local run resumed
+after team 16, swapped two teams, locked 48 pool fixtures and verified the saved assignments.
+The 1920×1080 and 1280×720 browser shots show all eight pools in one viewport.
+No physical projector or TV was used. Screenshots and check logs are in
+`test-results/t4b-draw/`.
+
+### Local verification
+
+- `npm run lint` passed with two existing warnings from untracked `work/` files.
+  `npm run typecheck` and `npm run build` passed.
+- `npm run test` passed all 1,098 tests across 103 files. The new tests cover cursor
+  order, return, swap, undo, storage failure and invalid or stale snapshots.
+- `npm run test:db` passed 2,417 assertions across 54 files on local Supabase.
+- `npm run test:e2e -- e2e/tournament-draw.spec.ts` passed all six browser tests.
+  `npm run test:fit -- e2e/tournament-draw.spec.ts` passed the Draw matrix at 360,
+  390, 430 and 1440 px in both languages and themes at 100% and 200% text.
+- The first full e2e run passed 151 of 152. The T8 rehearsal and its one-worker
+  rerun on this branch lost the Pool C selection immediately after navigation.
+  The same case passed on an unchanged build of main. Standings now enables
+  its native pool picker when the client has hydrated. The focused T8 rerun
+  passed with the original test steps and timeouts.
+- The full fit suite passed 29 cases, including the new Draw matrix.
+- `npm run test:tournament:rehearsal` passed all six tests. The main rehearsal
+  encoded 32 teams through the bowl screen, completed 48 pool and 15 knockout
+  fixtures, and matched the independently calculated standings and champion.
+- `npm run test:tournament:scale` passed 24/24 checks with 32 teams, eight scorers,
+  the desk, three phone boards and the TV.
+- The browser rerun that overlapped with scale passed 148 of 152. It timed out
+  on a scoring transition, a T8 scoring save, the TV bracket fit and the
+  tiebreaker test. The next full run passed 150 of 152, including those four.
+  Its two failures were in the draft suite. One timed out waiting for the
+  roster removal confirmation. The other encountered a local Supabase Auth
+  HTTP 500 at `/otp` because the transaction context was canceled. All three
+  draft cases passed on the next one-worker run.
+- Standings fit now scopes its assertions to visible controls and content
+  because Next.js can retain a hidden copy of the route. Both G± variants
+  and the Setup and knockout fit case passed again after narrowing those
+  locators.
+- The final sequential `npm run test:e2e` run passed 152/152 in 12.2 minutes
+  with zero retries. The draft, scoring, T8 and TV cases all passed.
+
+### Projector and phone follow-up
+
+- The projector fits the eight-pool draw at 1280×720 and 1920×1080, with team type
+  roughly 42 px and 56 px respectively. It uses the same distinctive-name rule as entry.
+- A new placement shows the team and pool for five seconds and highlights its slot.
+  Undo clears both. Reduced motion keeps the highlight and removes the entrance animation.
+- The phone uses a short **Presentation** label and keeps the placement order in the
+  sticky team controls below the header. The runbook covers the extended-display setup
+  and the day-before venue test.

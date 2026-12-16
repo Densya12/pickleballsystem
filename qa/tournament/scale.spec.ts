@@ -304,11 +304,13 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
   await page.goto(`${base}/draw`);
   await page.getByRole('spinbutton', { name: 'Number of pools', exact: true }).fill(String(CONFIG.pools));
   await page.getByRole('spinbutton', { name: 'Teams advancing per pool', exact: true }).fill(String(CONFIG.qualifiersPerPool));
-  await page.getByRole('button', { name: 'Manual preview', exact: true }).click();
+  await page.getByRole('button', { name: 'Enter the bowl draw', exact: true }).click();
+  for (const team of saved) await page.getByRole('button', { name: `Place ${team.name}`, exact: true }).click();
+  await page.getByRole('button', { name: 'Review the draw', exact: true }).click();
   await page.screenshot({ path: `${OUT}/02-draw-preview.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Review and confirm draw', exact: true }).click();
+  await page.getByRole('button', { name: 'Lock the draw', exact: true }).click();
   await page.getByRole('dialog', { name: 'Lock this draw?' }).getByRole('button', { name: 'Confirm and lock draw', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`${base}$`));
+  await expect(page.getByRole('link', { name: /Confirm the knockout rules/ }).filter({ visible: true })).toBeVisible();
   await expect.poll(async () => (await light(email, id)).fixtures.length).toBe(48);
   const drawn = await advancement(email, id);
   expect(drawn.pools).toHaveLength(CONFIG.pools);

@@ -398,3 +398,56 @@ html:has([data-top-bar]) {
     background: #fff;
   }
 }
+
+/* The projector type scales with both axes so two banks of four stay on screen. */
+.draw-projector {
+  min-height: 100%;
+  grid-template-rows: auto auto 1fr;
+  --projector-team: clamp(1.375rem, min(3.3vw, 5.84dvh), 3.5rem);
+}
+
+.draw-projector-banner {
+  min-height: clamp(3rem, 9dvh, 6rem);
+  font-size: clamp(1.375rem, min(3.3vw, 6.5dvh), 3.75rem);
+  line-height: 1.08;
+}
+
+.draw-projector-pools {
+  align-items: stretch;
+  gap: clamp(.5rem, 1.25vw, 1.5rem);
+}
+
+.draw-projector-pool {
+  display: flex;
+  flex-direction: column;
+}
+
+.draw-projector-pool-title {
+  font-size: clamp(1.375rem, min(2.5vw, 4.65dvh), 2.75rem);
+  line-height: 1.08;
+}
+
+.draw-projector-slots {
+  flex: 1;
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+
+.draw-projector-place {
+  min-height: 100%;
+}
+
+.draw-projector-team {
+  font-size: var(--projector-team);
+  line-height: 1.08;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .draw-projector-announcement {
+    animation: appear 160ms ease-out;
+  }
+
+  @keyframes draw-projector-appear {
+    from { opacity: .25; }
+    to { opacity: 1; }
+  }
+}

@@ -73,17 +73,18 @@ for (const byGames of [false, true]) {
     const name = byGames ? "by-games" : "by-points";
     expect(await checkMatrix(page, BATCH, `standings-pool-b-${name}`, `${base}/standings`, async (locale, text) => {
       const fil = locale === "fil";
-      const pool = page.getByRole("combobox", { name: fil ? "Pumili ng pool" : "Choose a pool" });
+      const pools = page.getByRole("region", { name: fil ? "Mga pool" : "Pools", exact: true }).filter({ visible: true });
+      const pool = pools.getByRole("combobox", { name: fil ? "Pumili ng pool" : "Choose a pool" });
       const theme = await page.locator("html").getAttribute("data-theme");
       const width = page.viewportSize()!.width;
       for (const [letter, number, teams, games] of [["A", "1", 5, 10], ["B", "2", 4, 6]] as const) {
         await pool.selectOption(number);
-        const table = page.getByRole("table", { name: `Pool ${letter}`, exact: true });
+        const table = pools.getByRole("table", { name: `Pool ${letter}`, exact: true });
         await expect(table.locator("[data-team-name]")).toHaveCount(teams);
         await expect(table.getByRole("columnheader", { name: "Game difference" })).toHaveCount(byGames ? 1 : 0);
         await expect(table.getByRole("row", { name: fil ? "Linya ng aabante" : "Advance line" })).toBeVisible();
-        await expect(page.getByText(fil ? `${games} sa ${games} ang nalaro` : `${games} of ${games} played`, { exact: true })).toBeVisible();
-        await expect(page.getByText(fil ? /Aabante ang top 2 team sa bawat pool/ : /Top 2 teams in each pool advance/)).toBeVisible();
+        await expect(pools.getByText(fil ? `${games} sa ${games} ang nalaro` : `${games} of ${games} played`, { exact: true })).toBeVisible();
+        await expect(pools.getByText(fil ? /Aabante ang top 2 team sa bawat pool/ : /Top 2 teams in each pool advance/)).toBeVisible();
         await expectNoOverflow(page, `Pool ${letter}, ${name}, ${width}, ${locale}, ${theme}, ${text}%`);
         if (letter === "A") await page.screenshot({ path: shotPath(BATCH, `standings-pool-a-${name}-${width}-${locale}-${theme}-${text}`), fullPage: true });
       }
@@ -143,7 +144,7 @@ test("v22-7 Setup and the knockout Rules, Seeds, Review, and round draw fit", { 
   }, SIZES));
   problems.push(...await checkMatrix(page, BATCH, "knockout-review", `${base}/standings/knockout?step=3`, async (locale) => {
     const fil = locale === "fil";
-    await page.getByLabel(fil ? "Dahilan" : "Reason", { exact: true }).fill("Dummy bracket review");
+    await page.getByRole("textbox", { name: fil ? "Dahilan" : "Reason", exact: true }).filter({ visible: true }).fill("Dummy bracket review");
     await page.getByRole("button", { name: fil ? "I-preview ang bracket" : "Preview the bracket" }).click();
     await expect(page.getByRole("region", { name: fil ? "Ang magbabago" : "What changes", exact: true })).toBeVisible();
   }, SIZES));
@@ -156,7 +157,7 @@ test("v22-7 Setup and the knockout Rules, Seeds, Review, and round draw fit", { 
     const fil = locale === "fil";
     await expect(page.locator("[data-draw-match]")).toHaveCount(2);
     await page.getByRole("button", { name: fil ? "Ang app ang bubunot" : "Draw for me" }).click();
-    await page.getByLabel(fil ? "Dahilan" : "Reason", { exact: true }).fill("Dummy round draw review");
+    await page.getByRole("textbox", { name: fil ? "Dahilan" : "Reason", exact: true }).filter({ visible: true }).fill("Dummy round draw review");
     await page.getByRole("button", { name: fil ? "I-preview ang bunutan" : "Preview the draw" }).click();
     await expect(page.getByRole("region", { name: fil ? "Ang magbabago" : "What changes", exact: true })).toBeVisible();
   }, SIZES));
