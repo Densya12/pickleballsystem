@@ -91,7 +91,7 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
       className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface [overflow-wrap:anywhere]', c.card)}>
       <div className="flex shrink-0 items-center justify-between gap-2">
         <h2 className={cn('min-w-0 truncate', c.title)}>{p.courtN(court)}</h2>
-        <span className={cn('inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap', c.pill, PILL[status])}>{p.tvChip[status]}</span>
+        <span className={cn('inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap', c.pill, PILL[status])}>{p.chip[status]}</span>
       </div>
       {m ? (
         // The drawn court is the scoreboard: each team on its own half, the score under its name.
@@ -115,7 +115,7 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
       ) : (
         <div className={cn('flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-control border-2 border-dashed border-quiet', c.free)}>
           {next ? <>
-            {density !== 'compact' && <span className={cn('text-muted', density === 'full' ? 'text-headline' : 'text-subhead')}>{p.nextHere}</span>}
+            {density !== 'compact' && <span className={cn('text-muted', density === 'full' ? 'text-headline' : 'text-subhead')}>{p.upcoming}</span>}
             <span className={cn('font-semibold', c.freeMatch)}>
               <CardName
                 full={(v => density === 'compact' ? p.nextShort(v) : v)(`${name(next.a)} ${p.versus} ${name(next.b)}`)}
@@ -205,7 +205,7 @@ export function StageBar({ board }: { board: PublicBoard }) {
   );
 }
 
-/** Every court in one list: the match (wrapping to two lines) and its score, Starting soon, or Free with what's next there. */
+/** Every court in one list: the match (wrapping to two lines) and its score, Called, or Free with what's next there. */
 export function LiveCourts({ board }: { board: PublicBoard }) {
   const p = useT().publicBoard;
   const { name } = useNames(board);
@@ -220,7 +220,7 @@ export function LiveCourts({ board }: { board: PublicBoard }) {
           const g = m?.games.at(-1);
           const after = next.get(n);
           const text = m ? `${name(m.a)} ${p.versus} ${name(m.b)}` : after ? p.nextShort(`${name(after.a)} ${p.versus} ${name(after.b)}`) : '';
-          const right = m ? (m.status === 'called' ? p.tvChip.called : g ? `${g.a} – ${g.b}` : p.tvChip.playing) : p.tvChip.free;
+          const right = m ? (m.status === 'called' ? p.chip.called : g ? `${g.a} – ${g.b}` : p.chip.playing) : p.chip.free;
           return (
             <li key={n} className="flex flex-1 items-center gap-3 py-1 text-headline">
               <span className="w-7 shrink-0 font-bold text-muted tabular-nums">{n}</span>

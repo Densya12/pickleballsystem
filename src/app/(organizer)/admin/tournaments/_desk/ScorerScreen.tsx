@@ -122,7 +122,7 @@ function ScorePad({ match: m, flow, shown }: { match: DeskMatch; flow: Flow; sho
     return (
       <div className="flex flex-col gap-4">
         <p className="text-title3 font-semibold [overflow-wrap:anywhere]">{c.vs(m.name_a, m.name_b)}</p>
-        <p className="text-muted">{c.calledWaiting}</p>
+        <p className="text-muted">{c.status.called}</p>
         <Button size="lg" fullWidth disabled={blocked || sending} onClick={() => flow.score(m, "start")}>{c.startMatch}</Button>
       </div>
     );

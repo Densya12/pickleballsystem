@@ -10,7 +10,7 @@ import { gameInfo, gamesWon, ranksByGames, type PublicBoard, type PublicMatch, t
 
 /**
  * T7 step 14 (D46, PD-12): what the phone board and the TV show. Courts
- * (the drawn court with both teams, the score, then Up next and Latest
+ * (the drawn court with both teams, the score, then Coming up and Latest
  * results), Pools (chips A–H, a compact table, Qualifies) and Bracket
  * (rounds side by side, round names, the champion). Read-only data from the
  * T5 snapshot; nothing here changes how it is computed.
@@ -116,7 +116,7 @@ function ResultRow({ board, m }: { board: PublicBoard; m: PublicMatch }) {
   );
 }
 
-/** Phone Courts: every court, then Up next (called and suggested), then Latest results. */
+/** Phone Courts: every court, then Coming up (called and suggested), then Latest results. */
 export function CourtsView({ board }: { board: PublicBoard }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const { name, place } = useNames(board);
@@ -135,7 +135,7 @@ export function CourtsView({ board }: { board: PublicBoard }) {
               const m = board.matches.find(m => m.ref === x.match);
               return m ? [<li key={m.ref} className="flex flex-col gap-0.5 px-4 py-3 [overflow-wrap:anywhere]">
                 <p className="font-semibold">{name(m.a)} {p.versus} {name(m.b)}</p>
-                <p className="text-footnote text-muted">{x.kind === 'called' ? `${p.called}${m.court ? ` · ${p.courtN(m.court)}` : ''}` : p.suggestion} · {place(m)}</p>
+                <p className="text-footnote text-muted">{x.kind === 'called' ? `${p.chip.called}${m.court ? ` · ${p.courtN(m.court)}` : ''}` : p.upcoming} · {place(m)}</p>
               </li>] : [];
             })}
           </ol>

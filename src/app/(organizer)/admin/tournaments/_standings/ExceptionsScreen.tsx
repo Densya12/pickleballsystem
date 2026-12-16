@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ListGroup, ListRow, Notice, RowText, SavedToast, Section } from "@/components/ui";
 import { useLocale, useT } from "@/lib/i18n/client";
-import { affectedMatches, defaultMatch } from "@/lib/tournament/advancement/decisions";
+import { affectedMatches, defaultMatch, forfeitQuery, forfeitSelection } from "@/lib/tournament/advancement/decisions";
 import type { AdvancementState, StandingPool } from "@/lib/tournament/advancement/types";
 import { poolLabel } from "@/lib/tournament/draw";
 import { useActor } from "../_desk/labels";
@@ -14,6 +14,7 @@ import { useReview } from "./useReview";
 
 type Shared = { state: AdvancementState; onDone: (after: AdvancementState) => void };
 type Match = AdvancementState["matches"][number];
+type Forfeit = ReturnType<typeof forfeitSelection>;
 
 /** A pool's tie order or replacement opens when a "Needs a decision" link points at it (T1, TUX-05). */
 function useOpenOnHash(id: string) {
@@ -37,7 +38,7 @@ function useOpenOnHash(id: string) {
  * replacements, then what was recorded and the decisions log. Each change is
  * the T4 preview → confirm, unchanged.
  */
-export function ExceptionsScreen({ initial, qualifiersPerPool }: { initial: AdvancementState; qualifiersPerPool: number }) {
+export function ExceptionsScreen({ initial, qualifiersPerPool, forfeit }: { initial: AdvancementState; qualifiersPerPool: number; forfeit?: Forfeit }) {
   const t = useT();
   const s = t.tournamentStandings;
   const d = t.advancement;
@@ -53,7 +54,7 @@ export function ExceptionsScreen({ initial, qualifiersPerPool }: { initial: Adva
 
   return (
     <div className="flex flex-col gap-8 [overflow-wrap:anywhere]">
-      <OutcomeSection state={state} onDone={onDone} />
+      <OutcomeSection state={state} onDone={onDone} forfeit={forfeit} />
 
       {toReview.length > 0 && <ReviewMatchesSection state={state} onDone={onDone} />}
 
@@ -105,17 +106,17 @@ export function ExceptionsScreen({ initial, qualifiersPerPool }: { initial: Adva
   );
 }
 
-function OutcomeSection({ state, onDone }: Shared) {
+function OutcomeSection({ state, onDone, forfeit }: Shared & { forfeit?: Forfeit }) {
   const t = useT();
   const s = t.tournamentStandings;
   const d = t.advancement;
   const review = useReview(state.id, onDone);
   const names = namesOf(state);
-  const [team, setTeam] = useState(state.pools[0]?.rows[0]?.team ?? "");
-  const [kind, setKind] = useState<"withdrawal" | "retirement" | "forfeit">("withdrawal");
+  const [team, setTeam] = useState(forfeit?.team ?? state.pools[0]?.rows[0]?.team ?? "");
+  const [kind, setKind] = useState<"withdrawal" | "retirement" | "forfeit">(forfeit ? "forfeit" : "withdrawal");
   const [stage, setStage] = useState<"pool" | "knockout">("pool");
   const matches = affectedMatches(state.matches, team);
-  const [match, setMatch] = useState("");
+  const [match, setMatch] = useState(forfeit?.match ?? "");
   // T1 (TUX-06): a choice is kept while it's in the team's list; otherwise the next unplayed match.
   const chosen = matches.some((m) => m.id === match) ? match : defaultMatch(matches);
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); review.reset(); };
@@ -129,7 +130,7 @@ function OutcomeSection({ state, onDone }: Shared) {
         <div className="flex flex-col gap-3">
           <Notice kind="info">{k.firstForOutcome}</Notice>
           <ListGroup>
-            <ListRow href={`/admin/tournaments/${state.id}/standings/knockout?step=1&from=exceptions`} data-knockout-rules="pending">
+            <ListRow href={`/admin/tournaments/${state.id}/standings/knockout?step=1&from=exceptions${forfeit ? `&${forfeitQuery(forfeit)}` : ""}`} data-knockout-rules="pending">
               <RowText title={k.title} detail={k.notConfirmed} detailTone="warn" />
             </ListRow>
           </ListGroup>

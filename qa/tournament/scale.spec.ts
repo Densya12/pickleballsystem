@@ -444,13 +444,13 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
     await phones[1].getByRole('tab', { name: 'Pools', exact: true }).click();
     await phones[2].getByRole('tab', { name: 'Bracket', exact: true }).click();
 
-    // ── 10. The desk before the first call: 8 free courts, each with one clear "Up next" ──
+    // ── 10. The desk before the first call: 8 free courts, each with one clear "Coming up" ──
     await page.goto(`${base}/desk`);
     const cards = () => visible(page.locator('section[data-court]'));
     await expect(cards()).toHaveCount(CONFIG.courts);
     await expect(page.getByRole('button', { name: /^Call to Court \d+$/ }).filter({ visible: true })).toHaveCount(CONFIG.courts, { timeout: 15_000 }).catch(() => undefined);
     const upNext = await cards().evaluateAll(els => els.map(el => ({ court: el.getAttribute('data-court'), state: el.getAttribute('data-state'), names: [...el.querySelectorAll('ul li span:first-child')].map(s => s.textContent ?? ''), meta: el.querySelector('p.text-footnote')?.textContent ?? '', call: !!el.querySelector('button[aria-label^="Call to Court"]') })));
-    await check('Desk: every free court shows its own "Up next" match with a Call button, no team twice', page, async () => {
+    await check('Desk: every free court shows its own "Coming up" match with a Call button, no team twice', page, async () => {
       expect(upNext.filter(c => c.call)).toHaveLength(CONFIG.courts);
       const names = upNext.flatMap(c => c.names);
       expect(new Set(names).size).toBe(names.length);

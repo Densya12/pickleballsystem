@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { affectedMatches, defaultMatch, knockoutClear, needsDecision, poolMatchesLeft } from "./decisions";
+import { affectedMatches, defaultMatch, forfeitSelection, knockoutClear, needsDecision, poolMatchesLeft } from "./decisions";
 import { PRESET } from "./rules";
 import type { AdvancementState, Standing, StandingPool } from "./types";
 
@@ -21,6 +21,17 @@ const state = (over: Partial<AdvancementState>): AdvancementState => ({
   id: "t", name: "Cup", revision: 1, token: "x", rules: PRESET, rules_confirmed: true,
   pools: [], qualifiers: [], qualification_issue: null, qualification_pending: false, bracket_confirmed: false, nodes: [],
   champion: null, matches: [], exceptions: [], audit: [], ...over,
+});
+
+it("prefills a forfeit only for an open event match and one of its participants", () => {
+  const open = match(1, { status: "scheduled" });
+  const finished = match(1);
+  const matches = [open, finished];
+  expect(forfeitSelection(matches, "b", open.id)).toEqual({ team: "b", match: open.id });
+  expect(forfeitSelection(matches, "other", open.id)).toBeUndefined();
+  expect(forfeitSelection(matches, ["a", "b"], open.id)).toBeUndefined();
+  expect(forfeitSelection(matches, "b", finished.id)).toBeUndefined();
+  expect(forfeitSelection(matches, "b", "other")).toBeUndefined();
 });
 
 describe("needsDecision (T1, TUX-05)", () => {

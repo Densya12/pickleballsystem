@@ -14,18 +14,20 @@ import { DeskFrame } from "../../../../_desk/DeskFrame";
  * so they are read once here; who is here comes from the live desk (2 s).
  */
 export const metadata: Metadata = { title: en.tournamentFlow.tabs.arrivals };
-export default function Page({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ team?: string | string[] }> };
+
+export default function Page({ params, searchParams }: Props) {
   return (
     <DeskFrame tab="arrivals">
       <Suspense fallback={<SkeletonRegion className="flex flex-col gap-4"><Skeleton height={48} className="w-full" /><SkeletonLine width="40%" /><Skeleton height={240} className="w-full" /></SkeletonRegion>}>
-        <Roster params={params} />
+        <Roster params={params} searchParams={searchParams} />
       </Suspense>
     </DeskFrame>
   );
 }
 
-async function Roster({ params }: { params: Promise<{ id: string }> }) {
-  const [db, { id }] = await Promise.all([requireTournamentAdmin(), params]);
+async function Roster({ params, searchParams }: Props) {
+  const [db, { id }, { team }] = await Promise.all([requireTournamentAdmin(), params, searchParams]);
   const { data, error } = await db.rpc("admin_get_tournament_state", { p_id: id });
   const event = data?.[0];
   if (error || !event) notFound();
@@ -35,5 +37,6 @@ async function Roster({ params }: { params: Promise<{ id: string }> }) {
     players: team.players,
     pool: pools.find((p) => p.team_ids.includes(team.id))?.number ?? null,
   }));
-  return <ArrivalsPanel roster={roster} />;
+  const selected = roster.find((entry) => entry.id === team)?.id;
+  return <ArrivalsPanel key={selected ?? "all"} roster={roster} selected={selected} />;
 }

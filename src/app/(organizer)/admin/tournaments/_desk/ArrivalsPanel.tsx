@@ -18,22 +18,24 @@ const undoDeadline = () => Date.now() + UNDO_MS;
 /** Search ignores case and accents ("Peña" matches "pena"), on team and player names. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
+export function ArrivalsPanel({ roster, selected }: { roster: RosterInfo[]; selected?: string }) {
   const t = useT();
   const locale = useLocale();
   const c = t.tournamentCourts;
   const d = t.tournamentDesk;
   const searchId = useId();
   const { state, busy, online, act, archived } = useDesk();
-  const [query, setQuery] = useState("");
+  const selectedName = state?.teams.find((team) => team.id === selected)?.name ?? "";
+  const [search, setSearch] = useState<string | null>(null);
   const [toast, setToast] = useState<{ team: string; arrived: boolean; text: string; deadline: number } | null>(null);
   // Show the pending check-in until the desk refreshes the saved roster.
   const [pending, setPending] = useState<Record<string, boolean>>({});
   if (!state) return null;
   const info = new Map(roster.map((r) => [r.id, r]));
   const arrivalTime = new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
-  const q = fold(query.trim());
+  const q = fold((search ?? selectedName).trim());
   const shown = state.teams.filter((team) => {
+    if (selected && search === null) return team.id === selected;
     if (!q) return true;
     return [team.name, ...(info.get(team.id)?.players ?? [])].some((name) => fold(name).includes(q));
   });
@@ -48,7 +50,7 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <SearchField id={searchId} label={c.search} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+      <SearchField id={searchId} label={c.search} value={search ?? selectedName} onChange={(e) => setSearch(e.target.value)} autoComplete="off" />
 
       {shown.length === 0 && <p className="text-muted">{c.noMatch}</p>}
       {([false, true] as const).map((arrived) => {
@@ -73,7 +75,7 @@ export function ArrivalsPanel({ roster }: { roster: RosterInfo[] }) {
                         {detail.length > 0 && <span className="text-footnote text-muted">{detail.join(" · ")}</span>}
                         {onCourt && (
                           <span className="mt-1 flex flex-wrap items-center gap-2 text-footnote text-secondary">
-                            <StatusChip kind="playing" />
+                            <StatusChip kind={onCourt.status === "called" ? "called" : "playing"} />
                             {c.onCourt(onCourt.court_number)} · {c.busyHint}
                           </span>
                         )}

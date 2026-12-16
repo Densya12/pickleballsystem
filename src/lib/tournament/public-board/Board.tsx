@@ -389,7 +389,7 @@ function CourtsPage({ board, items }: { board: PublicBoard; items: number[] }) {
 }
 
 /**
- * Courts pages: "Up next · A vs B · C vs D". Pools pages, for spectators: "Top 2
+ * Courts pages: "Coming up · A vs B · C vs D". Pools pages, for spectators: "Top 2
  * of each pool advance to the Round of 16" (once the number is known). The
  * director-review notice stays in the header.
  */

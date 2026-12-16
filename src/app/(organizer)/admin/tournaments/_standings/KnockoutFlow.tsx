@@ -52,7 +52,7 @@ function parseSlots(raw: string | null, state: AdvancementState): (string | null
  * Team vs Team) or by "Draw for me" (random on this device, shown before
  * Review); conflicts show in words under each match, in both modes.
  */
-export function KnockoutFlow({ initial, step, perPool = null, from }: { initial: AdvancementState; step: KnockoutStep; perPool?: number | null; from?: KnockoutFrom }) {
+export function KnockoutFlow({ initial, step, perPool = null, from, forfeit }: { initial: AdvancementState; step: KnockoutStep; perPool?: number | null; from?: KnockoutFrom; forfeit?: string }) {
   const t = useT();
   const s = t.tournamentStandings;
   const d = t.advancement;
@@ -78,8 +78,8 @@ export function KnockoutFlow({ initial, step, perPool = null, from }: { initial:
   const [slotError, setSlotError] = useState<string | null>(null);
   const [toast, setToast] = useState<number | null>(null);
   // T1 (TUX-01): moving between steps keeps where step 1 was opened from (Setup, Exceptions, the draw).
-  const go = (next: KnockoutStep) => router.push(`${base}/standings/knockout?step=${next}${from ? `&from=${from}` : ""}`);
-  const back = backFor(from, state.id, t);
+  const go = (next: KnockoutStep) => router.push(`${base}/standings/knockout?step=${next}${from ? `&from=${from}` : ""}${forfeit ? `&${forfeit}` : ""}`);
+  const back = backFor(from, state.id, t, forfeit);
   // T8: "Copy event scoring" in the stage form; the per-game rules come from the desk's state.
   const desk = useOptionalDesk()?.state;
   const ev = state.event_scoring;

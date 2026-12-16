@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OutboxItem } from "@/lib/outbox/rules";
-import { blocker, callOrder, gameState, gamesWon, maxGames, resultLine, shownScore, suggestions, validResult } from "./courts";
+import { blocker, callOrder, canActOnCourt, gameState, gamesWon, heldArrivals, maxGames, missingMatchTeams, resultLine, shownScore, suggestions, validResult, waitingToPlay } from "./courts";
 import type { DeskMatch, DeskState, Rules } from "./desk";
 
 const rules = { points: 11, margin: 2, games: 2, format: "side_out" };
@@ -42,6 +42,20 @@ describe("suggestions (PD-2)", () => {
 });
 
 describe("blocker: why a match waits, by team name", () => {
+  it("targets only the absent participants of an arrival hold", () => {
+    const held = match("n", "s", { ineligible: "arrival" });
+    const state = desk([held]);
+    state.teams[1].arrived = state.teams[2].arrived = null;
+    expect(missingMatchTeams(state, held).map(({ id }) => id)).toEqual(["s"]);
+    state.teams[0].arrived = null;
+    expect(missingMatchTeams(state, held).map(({ id }) => id)).toEqual(["n", "s"]);
+    expect(missingMatchTeams(state, { ...held, ineligible: "review" })).toEqual([]);
+    expect(canActOnCourt(held)).toBe(false);
+    expect(canActOnCourt({ ...held, ineligible: "rest" })).toBe(false);
+    expect(canActOnCourt({ ...held, ineligible: null })).toBe(true);
+    expect(canActOnCourt({ ...held, status: "called" })).toBe(true);
+    expect(canActOnCourt({ ...held, status: "playing" })).toBe(false);
+  });
   it("names the teams that haven't arrived", () => {
     const m = match("n", "s", { ineligible: "arrival" });
     const state = desk([m]);
@@ -53,12 +67,20 @@ describe("blocker: why a match waits, by team name", () => {
     const m = match("n", "s", { ineligible: "busy" });
     expect(blocker(desk([busy, m]), m)).toEqual({ kind: "busy", names: ["N"], court: 3 });
   });
+  it("names both reserved teams without assigning them to the same court", () => {
+    const north = match("n", "e", { status: "called", court_number: 1 });
+    const south = match("s", "w", { status: "playing", court_number: 2 });
+    const waiting = match("n", "s", { ineligible: "busy" });
+    expect(blocker(desk([north, south, waiting]), waiting)).toEqual({ kind: "busy", names: ["N", "S"], court: null });
+  });
   it("counts the rest minutes left from the team's last finish", () => {
     const now = Date.parse("2026-12-05T09:00:00Z");
     const done = match("n", "e", { status: "finished", finished_at: "2026-12-05T08:56:30Z", winner: "n" });
     const m = match("n", "s", { ineligible: "rest" });
     // 10 min rest from 8:56:30 ends at 9:06:30: 6.5 min left, shown as 7.
-    expect(blocker(desk([done, m]), m, now)).toEqual({ kind: "rest", names: ["N"], minutes: 7 });
+    expect(blocker(desk([done, m]), m, now)).toEqual({
+      kind: "rest", names: ["N"], minutes: 7, releases: [{ name: "N", at: Date.parse("2026-12-05T09:06:30Z") }],
+    });
   });
   it("is null for a callable match, and says the kind for the others", () => {
     expect(blocker(desk([]), match("n", "s"))).toBeNull();
@@ -68,6 +90,32 @@ describe("blocker: why a match waits, by team name", () => {
     const waiting = match("x", "y", { ineligible: "arrival" });
     const ready = match("n", "s");
     expect(callOrder(desk([waiting, ready])).map((m) => m.id)).toEqual([ready.id, waiting.id]);
+  });
+});
+
+describe("the desk's waiting list", () => {
+  it("shows arrival holds first, then other holds and ready matches, with no repeated suggestions", () => {
+    const ready = match("n", "s");
+    const onCard = match("n", "e");
+    const resting = match("s", "e", { ineligible: "rest" });
+    const absent = match("x", "y", { ineligible: "arrival" });
+    const withdrawn = match("n", "x", { ineligible: "withdrawn" });
+    const started = match("w", "y", { status: "called" });
+    expect(waitingToPlay(desk([ready, onCard, resting, absent, withdrawn, started]), [onCard]))
+      .toEqual([absent, resting, ready]);
+  });
+
+  it("names both absent teams and counts every fixture they hold without counting finished matches", () => {
+    const state = desk([
+      match("n", "s", { ineligible: "arrival", pool_number: 3 }),
+      match("s", "x", { ineligible: "arrival", pool_number: 3 }),
+      match("n", "x", { status: "finished" }),
+    ]);
+    state.teams[0].arrived = state.teams[1].arrived = null;
+    expect(heldArrivals(state)).toEqual([
+      { id: "n", name: "N", pools: new Set([3]), matches: 1 },
+      { id: "s", name: "S", pools: new Set([3]), matches: 2 },
+    ]);
   });
 });
 

@@ -3,7 +3,7 @@ import type { PublicBoard, PublicMatch } from './types';
 /**
  * The TV board (design v15; v22 §6, UD-12): what the TV shows, as plain data
  * (tested in tv-model.test.ts). Every court on one screen up to 16, the stage
- * progress, the free courts' "Next here" and the desk's new calls for the Now
+ * progress, the free courts' "Coming up" and the desk's new calls for the Now
  * calling banner.
  */
 export const active = (m: PublicMatch) => m.status === 'called' || m.status === 'playing';
@@ -47,7 +47,7 @@ export type CourtDensity = 'full' | 'dense' | 'compact';
 export const courtDensity = (n: number): CourtDensity => (n <= 8 ? 'full' : n <= 12 ? 'dense' : 'compact');
 
 /**
- * "Next here" for each free court: the desk's suggestions (up_next, not yet
+ * "Coming up" for each free court: the desk's suggestions (up_next, not yet
  * called) in their order, one per free court, lowest court number first.
  */
 export function nextHere(board: PublicBoard, courts: number[]): Map<number, PublicMatch> {
@@ -59,7 +59,7 @@ export function nextHere(board: PublicBoard, courts: number[]): Map<number, Publ
   return new Map(free.slice(0, waiting.length).map((court, i) => [court, waiting[i]]));
 }
 
-/** The suggestions that aren't on a court yet, for the footer's Up next strip. */
+/** The suggestions that aren't on a court yet, for the footer's Coming up strip. */
 export function upNextStrip(board: PublicBoard): PublicMatch[] {
   return board.up_next.filter(x => x.kind !== 'called')
     .map(x => board.matches.find(m => m.ref === x.match))
@@ -157,7 +157,7 @@ export function courtsText(courts: number[], and: string) {
 /**
  * The matches the desk called since the last snapshot, lowest court first. A
  * match called before the TV opened isn't announced (it already shows
- * "Starting soon"); a match called again after being sent back is.
+ * "Called"); a match called again after being sent back is.
  */
 export function newCalls(prev: PublicBoard | null, next: PublicBoard | null): Call[] {
   if (!prev || !next) return [];
