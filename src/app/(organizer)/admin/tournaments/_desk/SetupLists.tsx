@@ -11,6 +11,7 @@ import { TournamentActionSheet, type ManageEvent } from "../TournamentActions";
 import { useDesk, useDeskMessage } from "./DeskContext";
 import { DeskFrame } from "./DeskFrame";
 import { SetupPage } from "./SetupForms";
+import { RecentScorerPicker } from "./RecentScorerPicker";
 
 /** "Best of 3 to 11 · win by 2 · Side-out" */
 function useRulesText() {
@@ -138,6 +139,7 @@ function ScorerRow({ court, email, assigned, onSaved }: { court: number; email: 
   const message = useDeskMessage();
   const { desk, online } = useDesk();
   const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [value, setValue] = useState("");
   const [fieldError, setFieldError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
@@ -177,6 +179,13 @@ function ScorerRow({ court, email, assigned, onSaved }: { court: number; email: 
           void run(next, f.scorerSaved(court)).then((ok) => { if (ok) setEditing(false); });
         }}>
           <Input id={inputId} autoFocus label={f.scorerEmail} type="email" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} error={fieldError} />
+          <Button variant="outline" size="md" className="self-start" disabled={!online || pending} onClick={() => setPicking(true)}>{f.recentScorers}</Button>
+          {picking && <RecentScorerPicker onClose={() => setPicking(false)} onPick={(pickedEmail) => {
+            setValue(pickedEmail);
+            setFieldError(undefined);
+            setError(null);
+            setPicking(false);
+          }} />}
           {error && <Notice kind="error" data-form-error>{error}</Notice>}
           <div className="flex flex-wrap gap-2">
             <SaveButton pending={pending} label={f.saveScorer} size="md" fullWidth={false} />

@@ -334,3 +334,47 @@ No physical projector or TV was used. Screenshots and check logs are in
 - The phone uses a short **Presentation** label and keeps the placement order in the
   sticky team controls below the header. The runbook covers the extended-display setup
   and the day-before venue test.
+
+## Batch T4 — Scorer and Setup (D44, TUX-08/09/19/20, PD-F)
+
+- The scorer's game-end actions sit above Undo and Fix score in a fixed phone footer.
+  Winning scores use smaller digits. The confirmation sheets keep their final
+  action outside the scrolling score summary.
+- An offline scorer can end a game, move to the next one or confirm the final
+  result using the same ordered outbox as points. The device shows unsent changes
+  until replay succeeds. The server still validates every action and revision.
+- Setup › Scorers keeps email entry and adds **Recently signed in**. Search by
+  name or email and choose an account to fill the existing assignment form.
+  Each scorer signs in once at the dry run. The new migration
+  `20261220120000_tournament_recent_scorers.sql` adds an admin-checked read RPC
+  limited to 50 matching accounts from the last 14 days. The response includes
+  only display names and emails.
+- Game 5 has a **DreamBreaker** preset with Rally to 21, win by 2, and **Game over?**
+  enabled. Apply it in Game 5's editor and review or edit the fields before saving.
+- Setup › **Court names** opens the existing court count setting. The **Courts** tab
+  still opens the live desk.
+
+The 390×844 comparison used the audit's five-game scoring sequence, including Undo
+in Game 2. The original audit method reproduced **12 scrolls (1,232 px)** on main.
+That method reserves a 100 px bottom buffer. With actual visible tap targets on both
+versions, the same sequence took **3 scrolls (320 px) before and 0 after**. Both runs
+used 131 taps. Screenshots and check logs are under `test-results/t4-scorer-setup/`.
+Run `npm run test:fit -- e2e/tournament-game-rules.spec.ts e2e/v22-scorer-teams.spec.ts`
+to recheck reachability at 360, 390 and 430 px. The matrix covers both languages,
+light and dark themes, and 100% and 200% text. Run `npm run test:e2e --
+e2e/tournament-game-rules.spec.ts` to verify the picker, preset and offline replay.
+
+The first full browser run recorded 140 passes and 14 timeouts after the Mac entered
+lid sleep. The awake rerun passed 152 of 154. The projector test sampled 17 px before
+Chromium applied the resized popup's font. A focused diagnostic measured the transient
+17 px and then passed the original 55 px and 41 px minimums. The archive test matched
+a hidden copy of Setup's archive note. The assertions now wait for the projector's
+computed size and require exactly one visible archive note. Both cases passed three
+consecutive focused runs with those assertions.
+The next full run passed both cases and finished at 153 of 154. The Standings latency
+test matched the same progress counter in a hidden copy of the route. Its locator now
+reads the visible Pools region with the original timing threshold.
+
+Final local verification passed lint (two existing warnings in `work/`), typecheck,
+1,100 unit tests, the build, 2,426 pgTAP assertions, all 154 browser tests with zero
+retries, all 30 fit cases, all six rehearsal cases and 24 of 24 scale checks.

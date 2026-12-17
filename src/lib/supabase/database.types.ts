@@ -687,6 +687,11 @@ isOneToOne: false
 "admin_preview_tournament_advancement":
 { Args: { "p_args": Json,"p_id": string,"p_kind": string }; Returns: Json
                            },
+"admin_recent_tournament_scorers":
+{ Args: { "p_search"?: string }; Returns: {
+              "email": string,"name": string
+            }[]
+                           },
 "admin_remove_from_allowlist":
 { Args: { "p_email": string }; Returns: boolean
                            },

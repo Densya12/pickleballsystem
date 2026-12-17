@@ -74,7 +74,7 @@ test("Batch C: a finished match shows on the Standings tab within ~3 s (fetched 
   test.setTimeout(120_000);
   const { id, ids, fixture, score, call } = await event(page, 2);
   await page.goto(`/admin/tournaments/${id}/standings`);
-  const played = page.getByText(/^\d+ of 6 played$/);
+  const played = page.getByRole("region", { name: "Pools", exact: true }).getByText(/^\d+ of 6 played$/);
   await expect(played).toHaveText("0 of 6 played");
 
   const ms: number[] = [];

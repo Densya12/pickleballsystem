@@ -124,7 +124,8 @@ test("v22-4 Archive, read the desk, restore, and archive again from Setup", asyn
   await expect(page.getByRole("button", { name: /^All here:/ }).first()).toBeEnabled();
 
   await page.goto(`${base}/setup`);
-  await expect(page.getByText("Archived tournaments move to the Archived list. Scores stay saved.")).toBeVisible();
+  const archiveNote = page.getByText("Archived tournaments move to the Archived list. Scores stay saved.", { exact: true }).filter({ visible: true });
+  await expect(archiveNote).toHaveCount(1);
   await page.getByRole("button", { name: "Archive tournament", exact: true }).click();
   await confirm.getByRole("button", { name: "Archive", exact: true }).click();
   await expect(page.getByText(READ_ONLY, { exact: true })).toBeVisible();

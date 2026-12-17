@@ -1,7 +1,10 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
-import { makePlatformAdmin } from "./support/db";
-import { signInFrom, uniqueEmail } from "./support/organizer";
+import { makePlatformAdmin, setTestAccountName } from "./support/db";
+import { signInFrom, signInWithEmail, uniqueEmail } from "./support/organizer";
+import { checkMatrix, expectNoOverflow } from "./support/layout";
+import { dictionaries } from "../src/lib/i18n/dictionary";
+import { DREAMBREAKER_RULE } from "../src/lib/tournament/settings";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
 import type { DeskState, GameRule } from "../src/lib/tournament/desk";
 
@@ -243,4 +246,138 @@ test("Scorer phone: games 1–4 end by themselves; game 5 asks Game over?, Keep 
   } finally {
     await tl.close();
   }
+});
+
+test("T4: named recent account can be picked and assigned, with email still editable", async ({ page, browser }) => {
+  const { email, id } = await event(page);
+  const scorerEmail = uniqueEmail("t4-picker");
+  const signedIn = await browser.newContext();
+  try {
+    await signInWithEmail(await signedIn.newPage(), scorerEmail);
+    const dummyName = "Dummy Picker Peña";
+    setTestAccountName(scorerEmail, dummyName);
+    await page.goto(`/admin/tournaments/${id}/setup/scorers`);
+    await expect(page.getByText(/must sign in once/).filter({ visible: true })).toBeVisible();
+    const court = page.getByRole("listitem", { name: "Court 1", exact: true });
+    await court.getByRole("button", { name: "Assign", exact: true }).click();
+    await court.getByRole("button", { name: "Recently signed in" }).click();
+    const picker = page.getByRole("dialog", { name: "Recently signed in" });
+    await picker.getByRole("searchbox").fill(scorerEmail);
+    const account = picker.getByRole("button", { name: `${dummyName} ${scorerEmail}`, exact: true });
+    await expect(account).toBeVisible();
+    await account.click();
+    await expect(court.getByRole("textbox", { name: "Scorer’s email" })).toHaveValue(scorerEmail);
+    await court.getByRole("button", { name: "Save scorer" }).click();
+    await expect(court).toContainText(scorerEmail);
+    expect((await state(email, id)).assignments[0]).toMatchObject({ court: 1, email: scorerEmail });
+  } finally {
+    await signedIn.close();
+  }
+});
+
+test("T4: Play through best-of-five decisions on a phone and queue game end offline", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(PHONE);
+  const { email, id } = await event(page, []);
+  await page.goto(`/admin/tournaments/${id}/setup/scoring`);
+  await page.getByRole("button", { name: /^Game 5/, exact: false }).click();
+  const game = page.getByRole("dialog", { name: "Game 5", exact: true });
+  await game.getByRole("button", { name: "Use DreamBreaker preset" }).click();
+  await expect(game.getByLabel("Points to win a game")).toHaveValue("21");
+  await expect(game.getByLabel("Win by")).toHaveValue("2");
+  await expect(game.getByRole("radio", { name: "Rally" })).toBeChecked();
+  await expect(game.getByRole("switch", { name: /confirm the end/ })).toBeChecked();
+  await game.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect.poll(async () => (await state(email, id)).per_game).toEqual([DREAMBREAKER_RULE]);
+
+  const fixture = (await state(email, id)).fixtures.find((f) => !f.ineligible)!;
+  await desk(email, id, "call", { match: fixture.id, court: 1 });
+  await scoreMany(email, id, fixture.id, [["start"], ...points("a", 10)]);
+  const url = `/tournaments/${id}?court=1`;
+  await page.goto(url);
+  await expect(plus(page, fixture.name_a, 10)).toBeEnabled();
+  await page.context().setOffline(true);
+  await plus(page, fixture.name_a, 10).click();
+  for (let index = 2; index <= 5; index++) {
+    const label = `Start game ${index}`;
+    const advance = page.locator("[data-scorer-actions]").getByRole("button", { name: label, exact: true });
+    await expect(advance).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Fix score" })).toBeInViewport({ ratio: 1 });
+    if (index === 2) await page.screenshot({ path: "test-results/t4-scorer-setup/after-between-games-390.png" });
+    await advance.click();
+    const confirm = page.getByRole("dialog", { name: label }).getByRole("button", { name: label, exact: true });
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await confirm.click();
+    if (index === 2) {
+      await expect(page.getByText(/change not sent yet|changes not sent yet/)).toBeVisible();
+      expect((await match(email, id, fixture.id)).games).toEqual([{ a: 10, b: 0 }]);
+      await page.context().setOffline(false);
+    }
+    await expect.poll(async () => (await match(email, id, fixture.id)).games.length).toBe(index);
+    if (index < 5) {
+      await scoreMany(email, id, fixture.id, points(index % 2 === 0 ? "b" : "a", 11));
+      await page.reload();
+    }
+  }
+  await scoreMany(email, id, fixture.id, [...points("a", 20), ...points("b", 19)]);
+  await page.reload();
+  await expect(page.getByText(/DreamBreaker · to 21/)).toBeVisible();
+  await page.context().setOffline(true);
+  await plus(page, fixture.name_a, 20).click();
+  const end = page.getByRole("dialog", { name: "Game over?" }).getByRole("button", { name: "Game over", exact: true });
+  await expect(end).toBeInViewport({ ratio: 1 });
+  await end.click();
+  const send = page.locator("[data-scorer-actions]").getByRole("button", { name: "Send final result" });
+  await expect(send).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: "test-results/t4-scorer-setup/after-match-won-390.png" });
+  await send.click();
+  const final = page.getByRole("dialog", { name: "Send the final result?" }).getByRole("button", { name: "Send final result" });
+  await expect(final).toBeInViewport({ ratio: 1 });
+  await final.click();
+  await expect(send).toHaveCount(0);
+  expect((await match(email, id, fixture.id)).status).toBe("playing");
+  await page.context().setOffline(false);
+  await expect.poll(async () => (await match(email, id, fixture.id)).status).toBe("finished");
+});
+
+test("T4: game-end controls stay reachable at 360, 390 and 430 px at 100% and 200%", { tag: "@fit" }, async ({ page }) => {
+  test.setTimeout(180_000);
+  const { email, id } = await event(page, [DREAMBREAKER_RULE]);
+  const [first, deciding] = (await state(email, id)).fixtures.filter((f) => !f.ineligible).slice(0, 2);
+  await desk(email, id, "call", { match: first.id, court: 1 });
+  // Choose the only disjoint fixture to occupy court 2 while court 1 is active.
+  const other = (await state(email, id)).fixtures.find((f) => f.id !== first.id && !f.ineligible) ?? deciding;
+  await desk(email, id, "call", { match: other.id, court: 2 });
+  await scoreMany(email, id, first.id, [["start"], ...points("a", 11)]);
+  await scoreMany(email, id, other.id, [["start"], ...twoAll, ...points("a", 21), ...points("b", 19)]);
+  const actions = page.locator("[data-scorer-actions]");
+  const check = async (court: number) => checkMatrix(page, "t4-scorer-setup", court === 1 ? "next" : "game-over", `/tournaments/${id}?court=${court}`, async (locale) => {
+    const c = dictionaries[locale].tournamentCourts;
+    if (court === 1) {
+      await expect(actions.getByRole("button", { name: c.startGame(2), exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(actions.getByRole("button", { name: c.undo, exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(actions.getByRole("button", { name: c.fixScore, exact: true })).toBeInViewport({ ratio: 1 });
+      await actions.getByRole("button", { name: c.startGame(2), exact: true }).click();
+      const next = page.getByRole("dialog", { name: c.startGame(2), exact: true });
+      await expect(next.getByRole("button", { name: c.startGame(2), exact: true })).toBeInViewport({ ratio: 1 });
+    } else {
+      const end = page.getByRole("dialog", { name: c.gameOverTitle, exact: true });
+      await expect(end.getByRole("button", { name: c.gameOver, exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(end.getByRole("button", { name: c.keepPlaying, exact: true })).toBeInViewport({ ratio: 1 });
+    }
+    await expectNoOverflow(page, "scorer confirmation controls");
+  });
+  expect(await check(1)).toEqual([]);
+  expect(await check(2)).toEqual([]);
+  await scoreMany(email, id, other.id, [["end_game"]]);
+  expect(await checkMatrix(page, "t4-scorer-setup", "final", `/tournaments/${id}?court=2`, async (locale) => {
+    const c = dictionaries[locale].tournamentCourts;
+    const launch = actions.getByRole("button", { name: c.sendFinal, exact: true });
+    await expect(launch).toBeInViewport({ ratio: 1 });
+    await launch.click();
+    const final = page.getByRole("dialog", { name: c.finalTitle, exact: true });
+    await expect(final.getByRole("button", { name: c.sendFinal, exact: true })).toBeInViewport({ ratio: 1 });
+    await expectNoOverflow(page, "final result confirmation");
+  })).toEqual([]);
 });
