@@ -59,7 +59,7 @@ test('T6: 32-team normal-screen rehearsal, 48 pool + 15 knockout fixtures, indep
     await page.getByRole('button', { name: (await courtCount()) < 2 ? 'More courts' : 'Fewer courts', exact: true }).click();
   expect(await courtCount()).toBe(2);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(visible(page.getByRole('status')).filter({ hasText: 'Courts saved.' })).toBeVisible();
+  await expect(visible(page.getByRole('status')).filter({ hasText: 'Court settings saved.' })).toBeVisible();
   const settings = await deskState(email, id);
   expect([settings.court_count, settings.rest, settings.points, settings.margin, settings.needed, settings.confirmed]).toEqual([2, 0, 3, 1, 1, true]);
   // Arrivals (T7 step 10): every team marked here, one checkbox each.

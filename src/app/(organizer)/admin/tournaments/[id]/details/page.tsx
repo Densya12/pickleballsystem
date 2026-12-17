@@ -11,7 +11,7 @@ import { EventDetailsForm } from "../../EventDetailsForm";
 /**
  * T7: Event details. Editable while a draft (admin_update_tournament is
  * draft-only); after the draw it is read-only, reached from Setup, and the
- * number of courts changes in Setup › Courts.
+ * number of courts changes in Setup › Court names.
  */
 export const metadata: Metadata = { title: en.tournamentFlow.rows.details };
 export default function DetailsPage({ params }: { params: Promise<{ id: string }> }) {

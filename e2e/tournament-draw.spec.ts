@@ -160,9 +160,11 @@ for (const order of ["Pool by pool", "One per pool"] as const) {
         await presentation.setViewportSize(size);
         const lastPlace = slot(presentation, "H4");
         await expect(lastPlace).toBeInViewport({ ratio: 1 });
-        await expect(lastPlace).toContainText(teamName(32));
-        const teamTextSize = await lastPlace.locator("span").last().evaluate((name) => parseFloat(getComputedStyle(name).fontSize));
-        expect(teamTextSize).toBeGreaterThanOrEqual(size.width === 1920 ? 55 : 41);
+        const teamLabel = lastPlace.getByText(teamName(32), { exact: true });
+        await expect(teamLabel).toBeVisible();
+        // The popup can briefly report inherited type while Chromium applies the resized viewport.
+        await expect.poll(() => teamLabel.evaluate((name) => parseFloat(getComputedStyle(name).fontSize)))
+          .toBeGreaterThanOrEqual(size.width === 1920 ? 55 : 41);
         await expectNoOverflow(presentation, `draw presentation at ${size.width}`);
         await presentation.screenshot({ path: `${evidence}/presentation-${size.width}x${size.height}.png`, animations: "disabled", scale: "css" });
       }

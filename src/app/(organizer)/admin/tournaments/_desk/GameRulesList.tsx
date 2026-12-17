@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BottomSheet, Button, Input, ListGroup, ListRow, RadioGroup, RowText, SectionLabel, Toggle } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import type { GameRule } from "@/lib/tournament/desk";
-import { GAME_NAME_MAX, gameCount, rulesOutside, wholeIn, withGameRule, type ScoringFormat } from "@/lib/tournament/settings";
+import { DREAMBREAKER_RULE, GAME_NAME_MAX, gameCount, rulesOutside, wholeIn, withGameRule, type ScoringFormat } from "@/lib/tournament/settings";
 
 /** The match-wide rules a game follows unless it has its own. */
 export type GameRulesBase = { points: number; margin: number; needed: number; format: ScoringFormat; confirm_end: boolean };
@@ -16,7 +16,7 @@ export type GameRulesBase = { points: number; margin: number; needed: number; fo
  * follow "games needed"; rules for games past the end stay listed with Remove
  * and block Save (the caller shows `error`).
  */
-export function GameRulesList({ id, base, value, onChange, error }: { id: string; base: GameRulesBase; value: GameRule[]; onChange: (next: GameRule[]) => void; error?: string }) {
+export function GameRulesList({ id, base, value, onChange, error, dreamBreaker = false }: { id: string; base: GameRulesBase; value: GameRule[]; onChange: (next: GameRule[]) => void; error?: string; dreamBreaker?: boolean }) {
   const t = useT();
   const g = t.tournamentFlow.gameRules;
   const d = t.tournamentDesk;
@@ -67,6 +67,7 @@ export function GameRulesList({ id, base, value, onChange, error }: { id: string
         <GameSheet
           key={editing}
           game={editing}
+          dreamBreaker={dreamBreaker && editing === DREAMBREAKER_RULE.game}
           base={base}
           rule={value.find((r) => r.game === editing)}
           onClose={() => setEditing(null)}
@@ -77,7 +78,7 @@ export function GameRulesList({ id, base, value, onChange, error }: { id: string
   );
 }
 
-function GameSheet({ game, base, rule, onClose, onDone }: { game: number; base: GameRulesBase; rule?: GameRule; onClose: () => void; onDone: (rule: GameRule) => void }) {
+function GameSheet({ game, base, rule, onClose, onDone, dreamBreaker }: { game: number; dreamBreaker: boolean; base: GameRulesBase; rule?: GameRule; onClose: () => void; onDone: (rule: GameRule) => void }) {
   const t = useT();
   const g = t.tournamentFlow.gameRules;
   const f = t.tournamentFlow;
@@ -88,6 +89,7 @@ function GameSheet({ game, base, rule, onClose, onDone }: { game: number; base: 
   const [margin, setMargin] = useState(String(rule?.margin ?? base.margin));
   const [format, setFormat] = useState<ScoringFormat>(rule?.format === "rally" || (rule?.format === undefined && base.format === "rally") ? "rally" : "side_out");
   const [confirm, setConfirm] = useState(rule?.confirm_end ?? base.confirm_end);
+  const [presetApplied, setPresetApplied] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; points?: string; margin?: string }>({});
 
   function done() {
@@ -105,13 +107,27 @@ function GameSheet({ game, base, rule, onClose, onDone }: { game: number; base: 
       game,
       ...(trimmed && { name: trimmed }),
       ...(own && { points: p!, margin: m!, format }),
-      ...(confirm !== base.confirm_end && { confirm_end: confirm }),
+      ...((confirm !== base.confirm_end || rule?.confirm_end !== undefined || presetApplied) && { confirm_end: confirm }),
     });
   }
 
   return (
     <BottomSheet open onClose={onClose} title={g.game(game)} subtitle={g.sheetNote}>
       <div className="flex flex-col gap-4 px-1">
+        {dreamBreaker && <div className="flex flex-col items-start gap-1">
+          <Button variant="outline" size="md" onClick={() => {
+            const preset = DREAMBREAKER_RULE;
+            setName(preset.name);
+            setOwn(true);
+            setPoints(String(preset.points));
+            setMargin(String(preset.margin));
+            setFormat(preset.format);
+            setConfirm(preset.confirm_end);
+            setPresetApplied(true);
+            setErrors({});
+          }}>{g.dreamBreaker}</Button>
+          <p className="text-footnote text-secondary">{g.dreamBreakerHint}</p>
+        </div>}
         <Input label={g.name} hint={g.nameHint} name={`game-${game}-name`} value={name} maxLength={GAME_NAME_MAX + 10} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })); }} error={errors.name} />
         <Toggle label={g.ownScoring} description={g.ownScoringHint} checked={own} onCheckedChange={setOwn} />
         {own && (

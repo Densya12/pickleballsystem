@@ -239,7 +239,7 @@ the printed contact sheet, never in this file (the repo is public). How the sett
   on the laptop. Use a dummy draw to place and undo a team, and check the team names from
   where the barangay captains will sit.
 - [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring (the Games
-  list, Game over?, and tick "Organizers confirmed these rules"), Rest and Courts.
+  list, Game over?, and tick "Organizers confirmed these rules"), Rest and Court names.
 - [ ] **Assign the scorers**: Setup › Scorers, one email per court (each scorer must have signed in
   once, see "A week before").
 - [ ] **Publish the board**: the event's Public board › Published (it only opens once the draw is
@@ -251,6 +251,9 @@ the printed contact sheet, never in this file (the repo is public). How the sett
   printed that same day, so the printer must already work.
 
 ### The day before
+
+- [ ] **Ask all scorers to sign in at the dry run.** Use Setup › Scorers › Recently signed in
+  to assign the accounts to courts. Keep each scorer’s email handy for manual assignment.
 
 - [ ] **Back up the database** to `~/pilaball-backups/<date>/` (section d). Kenji types the password.
 - [ ] **Open the live app and sign in**, so the free Supabase project isn't paused (section f).

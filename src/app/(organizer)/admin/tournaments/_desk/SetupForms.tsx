@@ -117,6 +117,7 @@ export function ScoringForm() {
         )}
         <GameRulesList
           id="game-rules"
+          dreamBreaker
           base={{ ...shown, format, confirm_end: everyGame }}
           value={perGame}
           onChange={(next) => { setPerGame(next); setErrors((e) => ({ ...e, games: undefined })); }}
@@ -191,15 +192,16 @@ export function RestForm() {
   );
 }
 
-/** Setup › Courts. */
+/** Setup › Court names. */
 export function CourtsForm() {
-  const f = useT().tournamentFlow;
+  const t = useT();
+  const f = t.tournamentFlow;
   const flow = useSettingsSave();
   return (
     <SetupPage title={f.setupRows.courts}>
       <form key={flow.formKey} className="flex flex-col gap-6" onSubmit={(e) => { e.preventDefault(); void flow.save({ courts: Number(new FormData(e.currentTarget).get("courts")) }); }}>
         <Card className="flex flex-col gap-3">
-          <Stepper label={f.setupRows.courts} name="courts" min={1} max={64} defaultValue={flow.base.courts} decrementLabel={f.fewerCourts} incrementLabel={f.moreCourts} formatValue={f.courtsCount} />
+          <Stepper label={t.tournamentDesk.courts} name="courts" min={1} max={64} defaultValue={flow.base.courts} decrementLabel={f.fewerCourts} incrementLabel={f.moreCourts} formatValue={f.courtsCount} />
           <p className="text-footnote text-muted">{f.courtsHint}</p>
         </Card>
         <SettingsFooter flow={flow} toast={f.courtsSaved} />

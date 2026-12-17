@@ -327,6 +327,26 @@ describe("Setup forms (pattern C, PD-4)", () => {
     }), 4));
   });
 
+  it("T4: DreamBreaker fills Game 5 in one tap and can be edited before saving", async () => {
+    render(inDesk(<ScoringForm />));
+    fireEvent.click(screen.getByRole("radio", { name: /Best of 5 to 11/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Game 5/ }));
+    const sheet = within(sheetTitled("Game 5"));
+    fireEvent.click(sheet.getByRole("button", { name: "Use DreamBreaker preset", hidden: true }));
+    expect(sheet.getByLabelText("Name (optional)")).toHaveValue("DreamBreaker");
+    expect(sheet.getByLabelText("Points to win a game")).toHaveValue("21");
+    expect(sheet.getByLabelText("Win by")).toHaveValue("2");
+    expect(sheet.getByRole("radio", { name: "Rally", hidden: true })).toBeChecked();
+    expect(sheet.getByRole("switch", { name: /confirm the end of this game/, hidden: true })).toBeChecked();
+    fireEvent.change(sheet.getByLabelText("Win by"), { target: { value: "3" } });
+    fireEvent.click(sheet.getByRole("button", { name: "Done", hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("settings", expect.objectContaining({
+      points: 11, margin: 2, needed: 3, confirm_end: false,
+      per_game: [{ game: 5, name: "DreamBreaker", points: 21, margin: 3, format: "rally", confirm_end: true }],
+    }), 4));
+  });
+
   it("T8: rules for a game the match no longer has block Save with words, and can be removed", async () => {
     mock.state = { ...state(), needed: 3, per_game: [{ game: 5, name: "Deciding game" }] };
     render(inDesk(<ScoringForm />));

@@ -20,8 +20,8 @@ const court=(page:Page,n:number)=>page.getByRole('region',{name:`Court ${n}`,exa
 const plus=(page:Page,name:string,now:number)=>page.getByRole('button',{name:`Add a point for ${name}, now ${now}`,exact:true});
 /** T7: the desk's settings live in Setup, one short form each (pattern C). */
 async function configure(page:Page){
- await tab(page,'Setup').click();await page.getByRole('link',{name:/^Courts (Not set yet|\d)/}).filter({visible:true}).click();
- await page.getByRole('button',{name:'More courts'}).click();await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Courts saved.'})).toBeVisible();
+ await tab(page,'Setup').click();await page.getByRole('link',{name:/^Court names (Not set yet|\d)/}).filter({visible:true}).click();
+ await page.getByRole('button',{name:'More courts'}).click();await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Court settings saved.'})).toBeVisible();
  await page.getByRole('link',{name:'Setup',exact:true}).click();await page.getByRole('link',{name:/^Rest between matches/}).click();
  await page.getByRole('radio',{name:'No rest'}).check();await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Rest time saved.'})).toBeVisible();
  await page.getByRole('link',{name:'Setup',exact:true}).click();await page.getByRole('link',{name:/^Scoring rules/}).click();

@@ -126,3 +126,8 @@ export function withGameRule(perGame: GameRule[], rule: GameRule): GameRule[] {
 }
 
 export const GAME_NAME_MAX = 40;
+
+
+export const DREAMBREAKER_RULE = {
+  game: 5, name: "DreamBreaker", format: "rally", points: 21, margin: 2, confirm_end: true,
+} as const satisfies GameRule;
