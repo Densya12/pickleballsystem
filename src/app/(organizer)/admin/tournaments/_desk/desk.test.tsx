@@ -22,6 +22,9 @@ vi.mock("@/lib/tournament/useTournamentDesk", () => ({
   useTournamentDesk: () => ({ state: mock.state, items: mock.items, desk: mock.desk, score: mock.score, discard: mock.discard, online: true, busy: false, refresh: async () => mock.state }),
 }));
 vi.mock("../actions", () => ({ manageTournamentAction: vi.fn() }));
+// Line-ups: Setup › Scoring reads the event's player categories for a game's category rule.
+const categoriesChain = { eq: () => categoriesChain, select: () => categoriesChain, maybeSingle: async () => ({ data: { player_categories: ["Intermediate", "Beginner"] } }) };
+vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ rpc: () => categoriesChain }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/", useParams: () => ({}) }));
 
 const rules = { points: 11, margin: 2, games: 2, format: "side_out" };
@@ -338,12 +341,39 @@ describe("Setup forms (pattern C, PD-4)", () => {
     expect(sheet.getByLabelText("Win by")).toHaveValue("2");
     expect(sheet.getByRole("radio", { name: "Rally", hidden: true })).toBeChecked();
     expect(sheet.getByRole("switch", { name: /confirm the end of this game/, hidden: true })).toBeChecked();
+    // Line-ups (Kapatid Cup): the DreamBreaker is played by the whole team in a fixed order.
+    expect(sheet.getByRole("radio", { name: "Whole team in order", hidden: true })).toBeChecked();
     fireEvent.change(sheet.getByLabelText("Win by"), { target: { value: "3" } });
     fireEvent.click(sheet.getByRole("button", { name: "Done", hidden: true }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("settings", expect.objectContaining({
       points: 11, margin: 2, needed: 3, confirm_end: false,
-      per_game: [{ game: 5, name: "DreamBreaker", points: 21, margin: 3, format: "rally", confirm_end: true }],
+      per_game: [{ game: 5, name: "DreamBreaker", points: 21, margin: 3, format: "rally", confirm_end: true, lineup: "team" }],
+    }), 4));
+  });
+
+  it("Line-ups: a game says who plays it; a pair may have an advisory category rule from the event's categories", async () => {
+    render(inDesk(<ScoringForm />));
+    fireEvent.click(screen.getByRole("radio", { name: /Best of 5 to 11/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Game 3/ }));
+    const sheet = within(sheetTitled("Game 3"));
+    expect(sheet.getByRole("radio", { name: "None", hidden: true })).toBeChecked();
+    fireEvent.click(sheet.getByRole("radio", { name: "A pair", hidden: true }));
+    fireEvent.click(await sheet.findByRole("radio", { name: "One from each of two categories", hidden: true }));
+    fireEvent.click(sheet.getByRole("button", { name: "Done", hidden: true }));
+    expect(sheet.getByText("Choose a category.")).toBeInTheDocument();
+    const first = sheet.getByRole("group", { name: "First player", hidden: true });
+    const second = sheet.getByRole("group", { name: /^Second player/, hidden: true });
+    fireEvent.click(within(first).getByRole("radio", { name: "Intermediate", hidden: true }));
+    fireEvent.click(within(second).getByRole("radio", { name: "Intermediate", hidden: true }));
+    fireEvent.click(sheet.getByRole("button", { name: "Done", hidden: true }));
+    expect(sheet.getByText("Choose two different categories.")).toBeInTheDocument();
+    fireEvent.click(within(second).getByRole("radio", { name: "Beginner", hidden: true }));
+    fireEvent.click(sheet.getByRole("button", { name: "Done", hidden: true }));
+    expect(screen.getByRole("button", { name: /^Game 3/ })).toHaveTextContent("Pair · 1 Intermediate + 1 Beginner");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mock.desk).toHaveBeenCalledWith("settings", expect.objectContaining({
+      per_game: [{ game: 3, lineup: "pair", rule: { kind: "mixed", categories: ["Intermediate", "Beginner"] } }],
     }), 4));
   });
 

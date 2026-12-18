@@ -11,6 +11,7 @@ import { useReview } from "../_standings/useReview";
 import { useDesk } from "./DeskContext";
 import { SyncChip } from "./SyncChip";
 import { useActor, usePlace } from "./labels";
+import { MatchLineups, useLineupGames } from "./LineupView";
 
 /**
  * T7 step 9: one match (from a court's ⋯ or a result). Its score by game,
@@ -28,6 +29,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
   const place = usePlace();
   const actor = useActor();
   const [cancelled, setCancelled] = useState<number | null>(null);
+  const lineupGames = useLineupGames(state);
   if (!state) return null;
   const m = state.fixtures.find((x) => x.id === matchId);
   const back = <><BackLink href={`/admin/tournaments/${state.id}/desk`} label={t.tournamentFlow.tabs.courts} /><SyncChip online={online} items={items} /></>;
@@ -57,6 +59,13 @@ export function MatchScreen({ matchId }: { matchId: string }) {
           )}
         </Section>
 
+        {lineupGames.length > 0 && (
+          <Section id="match-lineups" label={t.lineups.title}>
+            <MatchLineups state={state} match={m} games={lineupGames} />
+            <Button href={`/admin/tournaments/${state.id}/matches/${m.id}/print`} variant="outline" size="md" className="mt-3 self-start">{t.lineups.print}</Button>
+          </Section>
+        )}
+
         {!archived && m.status === "called" && (
           <Button variant="danger-outline" size="md" disabled={busy || !online} onClick={() => void act("cancel", { match: m.id }).then((error) => { if (!error) setCancelled(Date.now()); })}>
             {c.cancelCall}
@@ -72,7 +81,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
               {history.map((a) => (
                 <li key={a.request_id} className="flex flex-col gap-0.5 px-4 py-3 text-footnote">
                   <p className="font-medium">{c.historyLine(d.actions[a.payload.kind as keyof typeof d.actions] ?? a.payload.kind, actor(a.actor))}</p>
-                  <p className="text-muted">{when.format(new Date(a.created_at))} · {a.before_value.games.map((g) => `${g.a}–${g.b}`).join(" · ") || "—"} → {a.after_value.games.map((g) => `${g.a}–${g.b}`).join(" · ") || "—"}</p>
+                  <p className="text-muted">{when.format(new Date(a.created_at))} · {(a.before_value?.games ?? []).map((g) => `${g.a}–${g.b}`).join(" · ") || "—"} → {(a.after_value?.games ?? []).map((g) => `${g.a}–${g.b}`).join(" · ") || "—"}</p>
                 </li>
               ))}
             </ol>

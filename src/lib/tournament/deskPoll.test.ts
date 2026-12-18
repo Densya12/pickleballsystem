@@ -24,6 +24,15 @@ describe("DeskCopy (tournament_desk_poll, Batch C)", () => {
     expect(copy.knownFor()).toEqual({ all: "A", meta: "m1", teams: "t1", audit: undefined, order: "o1", fixtures: { m1: "h1", m2: "h2" } });
   });
 
+  it("line-ups: their own part, kept while unchanged; null when switched off", () => {
+    const copy = new DeskCopy(state([]));
+    const lineups = { locked_at: null, auto: false, teams: { x: { players: ["Ana"], games: { "1": { p: [1], c: false } } } } };
+    expect(copy.apply({ kind: "changes", all: "A", hashes: { ...hashes({}), lineups: "l1" }, fixtures: [], meta, teams: [], ids: [], lineups })?.lineups).toEqual(lineups);
+    expect(copy.knownFor().lineups).toBe("l1");
+    expect(copy.apply({ kind: "changes", all: "B", hashes: { ...hashes({}), lineups: "l1", meta: "m2" }, fixtures: [], meta: { ...meta, revision: 2 } })?.lineups).toEqual(lineups);
+    expect(copy.apply({ kind: "changes", all: "C", hashes: { ...hashes({}), lineups: "l0" }, fixtures: [], lineups: null })?.lineups).toBeNull();
+  });
+
   it("unchanged: no new state", () => {
     const copy = new DeskCopy(state([]));
     copy.apply({ kind: "changes", all: "A", hashes: hashes({ m1: "h1" }), fixtures: [match("m1")], meta, teams: [], ids: ["m1"] });

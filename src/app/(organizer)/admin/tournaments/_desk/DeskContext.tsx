@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 import type { DeskState } from "@/lib/tournament/desk";
 import { errorText } from "@/lib/tournament/errors";
+import { eventCategories } from "@/lib/tournament/roster";
 import { useTournamentDesk } from "@/lib/tournament/useTournamentDesk";
 
 import type { ManageEvent } from "../TournamentActions";
@@ -58,6 +59,25 @@ export function useDesk(): Desk {
 
 /** The desk, where a screen can also render without it (the knockout rules form in tests). */
 export const useOptionalDesk = (): Desk | null => useContext(DeskContext);
+
+/**
+ * Line-ups: the event's player categories (Setup › Scoring's category rule). Loaded once on the page
+ * that needs them; empty while loading or when the event has none.
+ */
+export function useEventCategoryLabels(): string[] {
+  const { state } = useDesk();
+  const id = state?.id;
+  const [labels, setLabels] = useState<string[]>([]);
+  useEffect(() => {
+    if (!id) return;
+    let current = true;
+    void createClient().rpc("admin_list_tournaments").eq("id", id).select("player_categories").maybeSingle().then(({ data }) => {
+      if (current) setLabels(eventCategories(data?.player_categories, null).labels);
+    });
+    return () => { current = false; };
+  }, [id]);
+  return labels;
+}
 
 /** A desk error code in words (T3 codes, then offline / anything else). */
 export function useDeskMessage() {

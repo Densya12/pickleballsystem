@@ -9,6 +9,8 @@ export type PublicMatch = {
   rules: { points: number; margin: number; games: number; per_game?: PublicGameRule[] } | null;
   winner: string | null; finished_at: string | null; needs_review: boolean;
   outcome: { kind: string; reported_games: PublicGame[] | null } | null;
+  /** Line-ups: only for a match called or on court, after the lock, with player names public. Names only. */
+  lineup?: { game: number; a: string[] | null; b: string[] | null };
 };
 export type PublicGameRule = { game: number; name?: string; points?: number };
 /** draw (T8 batch 3): this side waits for the draw after the round before; no node or team is shown. */

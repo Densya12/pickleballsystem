@@ -4,16 +4,16 @@ import type { DeskMatch, DeskState } from "./desk";
  * Batch C (P1): the client's copy of the desk state for `tournament_desk_poll`.
  *
  * The server splits the state into parts and fingerprints each one (meta, teams, the score log,
- * the fixture order, every fixture). This copy remembers the fingerprints it holds and sends them
+ * the fixture order, every fixture, the line-ups). This copy remembers the fingerprints it holds and sends them
  * back with each poll; the answer is "unchanged", or only the parts and fixtures that differ.
  * `apply` merges an answer and returns the new full state (or null when nothing changed).
  */
-type Meta = Omit<DeskState, "teams" | "fixtures" | "audit">;
-type Hashes = { meta: string; teams: string; audit: string | null; order: string; fixtures: Record<string, string> };
+type Meta = Omit<DeskState, "teams" | "fixtures" | "audit" | "lineups">;
+type Hashes = { meta: string; teams: string; audit: string | null; order: string; fixtures: Record<string, string>; lineups?: string };
 export type DeskPollResponse =
   | { kind: "unchanged"; all: string }
-  | { kind: "changes"; all: string; hashes: Hashes; fixtures: DeskMatch[]; meta?: Meta; teams?: DeskState["teams"]; audit?: DeskState["audit"]; ids?: string[] };
-export type DeskPollKnown = { all?: string; meta?: string; teams?: string; audit?: string; order?: string; fixtures: Record<string, string> };
+  | { kind: "changes"; all: string; hashes: Hashes; fixtures: DeskMatch[]; meta?: Meta; teams?: DeskState["teams"]; audit?: DeskState["audit"]; lineups?: DeskState["lineups"]; ids?: string[] };
+export type DeskPollKnown = { all?: string; meta?: string; teams?: string; audit?: string; order?: string; lineups?: string; fixtures: Record<string, string> };
 
 export class DeskCopy {
   private known: DeskPollKnown = { fixtures: {} };
@@ -53,10 +53,12 @@ export class DeskCopy {
       ...(response.meta ?? {}),
       teams: response.teams ?? this.state.teams,
       audit: response.audit ?? this.state.audit,
+      // Line-ups: their own part; null (switched off) is an answer too.
+      lineups: "lineups" in response ? response.lineups ?? null : this.state.lineups,
       fixtures: fixtures as DeskMatch[],
     };
     // The score log's fingerprint is kept while no page asks for it, so asking again only downloads it if it changed.
-    this.known = { all: response.all, meta: hashes.meta, teams: hashes.teams, audit: hashes.audit ?? this.known.audit, order: hashes.order, fixtures: fixtureHashes };
+    this.known = { all: response.all, meta: hashes.meta, teams: hashes.teams, audit: hashes.audit ?? this.known.audit, order: hashes.order, lineups: hashes.lineups, fixtures: fixtureHashes };
     return this.state;
   }
 

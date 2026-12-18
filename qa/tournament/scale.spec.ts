@@ -59,6 +59,17 @@ const CONFIG = {
       // PENDING Konsi: G5 points (21 here).
       { game: 5, name: 'DreamBreaker (singles, all 6)', points: 21, margin: 2, format: 'rally' as const, confirm_end: true },
     ],
+    /**
+     * Line-ups (who plays each game), set in Setup › Scoring › each game: a pair with its category rule,
+     * the DreamBreaker the whole team in order. `places` are roster positions (1–3 Intermediate, 4–6 Beginner).
+     */
+    lineups: {
+      1: { kind: 'A pair', rule: ['Both from one category', 'Intermediate'], places: [1, 2] },
+      2: { kind: 'A pair', rule: ['Both from one category', 'Beginner'], places: [4, 5] },
+      3: { kind: 'A pair', rule: ['One from each of two categories', 'Intermediate', 'Beginner'], places: [1, 4] },
+      4: { kind: 'A pair', rule: ['One from each of two categories', 'Intermediate', 'Beginner'], places: [3, 6] },
+      5: { kind: 'Whole team in order', rule: null, places: [6, 1, 5, 2, 4, 3] },
+    } as Record<number, { kind: string; rule: string[] | null; places: number[] }>,
   },
   /**
    * Knockout rounds with their own scoring. A round not listed plays like the pools.
@@ -335,6 +346,14 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
       await sheet.getByRole('radio', { name: g.format === 'rally' ? 'Rally' : 'Side-out' }).check();
       if (g.confirm_end) await sheet.getByRole('switch', { name: /confirm the end of this game/ }).check();
     }
+    // Line-ups: who plays this game, and a pair's category rule (advisory).
+    const lineup = CONFIG.scoring.lineups[g.game];
+    await sheet.getByRole('radio', { name: lineup.kind, exact: true }).check();
+    if (lineup.rule) {
+      await sheet.getByRole('radio', { name: lineup.rule[0], exact: true }).check();
+      await sheet.getByRole('group', { name: lineup.rule.length === 2 ? 'Category' : 'First player', exact: true }).getByRole('radio', { name: lineup.rule[1], exact: true }).check();
+      if (lineup.rule.length === 3) await sheet.getByRole('group', { name: 'Second player', exact: true }).getByRole('radio', { name: lineup.rule[2], exact: true }).check();
+    }
     await sheet.getByRole('button', { name: 'Done', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -363,6 +382,31 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
   }
   await expect(page.getByText('28/32 teams complete · 183/192 players')).toBeVisible();
   await expect.poll(async () => (await light(email, id)).teams.filter(t => t.arrived).length).toBe(CONFIG.teams - 1);
+
+  // ── 5b. Line-ups: every team's line-ups pasted at once (Setup › Line-ups › Paste), then locked ──
+  await page.goto(`${base}/setup/lineups/paste`);
+  const pasted = ['Team\tGame\tPlayers', ...saved.flatMap(t => Object.entries(CONFIG.scoring.lineups).map(([game, l]) =>
+    `${t.name}\tG${game}\t${l.places.map(p => t.players[p - 1]).join(' & ')}`))];
+  const lineupStart = Date.now();
+  await page.getByLabel('Line-ups', { exact: true }).fill(pasted.join('\n'));
+  await page.getByRole('button', { name: 'Check rows', exact: true }).click();
+  await check(`Line-ups paste: ${CONFIG.teams * 5} rows ready, no errors`, page, () => expect(page.getByText(`${CONFIG.teams * 5} rows ready to save.`)).toBeVisible());
+  await page.getByRole('button', { name: `Save ${CONFIG.teams * 5} line-ups`, exact: true }).click();
+  await expect(page.getByText(`${CONFIG.teams * 5} line-ups saved.`)).toBeVisible();
+  await page.goto(`${base}/setup/lineups`);
+  await check('Line-ups: every team has every game and every rule is met', page, () => expect(page.getByText('Every team has every game, and every rule is met.')).toBeVisible());
+  await page.getByRole('button', { name: 'Lock line-ups', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Lock line-ups?' }).getByRole('button', { name: 'Lock line-ups', exact: true }).click();
+  await expect(page.locator('[data-lineups-status=locked]')).toBeVisible();
+  const lineupMs = Date.now() - lineupStart;
+  await page.screenshot({ path: `${OUT}/03b-lineups-locked.png`, fullPage: true });
+  // `light` leaves the line-ups out, so read that block of the desk state on its own.
+  const locked = await localAdminRpc<NonNullable<DeskState['lineups']>>(email, `select public.tournament_desk_state(${q(id)})->'lineups'`);
+  await check('Line-ups saved for 32 teams × 5 games and locked by hand', null, async () => {
+    expect(locked.locked_at).toBeTruthy();
+    expect(locked.auto).toBe(false);
+    expect(Object.values(locked.teams ?? {}).filter(t => Object.keys(t.games ?? {}).length === 5)).toHaveLength(CONFIG.teams);
+  });
 
   // ── 6. Knockout rules before play (Standings › Confirm knockout, step 1) ──
   const d = en.advancement;
@@ -450,6 +494,11 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
     await page.goto(`${base}/board`);
     await page.getByRole('switch', { name: 'Published', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Board published.' })).toBeVisible();
+    // Player names on (the players agreed, dummy data): the courts show each game's line-up once locked.
+    await page.getByRole('switch', { name: 'Player names', exact: true }).click();
+    await page.getByRole('checkbox', { name: /I confirm/ }).check();
+    await page.getByRole('button', { name: 'Save player names', exact: true }).click();
+    await expect.poll(async () => (await localAdminRpc<{ show_players: boolean }>(email, `select public.admin_get_tournament_publication(${q(id)})`)).show_players).toBe(true);
     const path = new URL((await page.getByRole('link', { name: 'Open TV view (opens in a new tab)', exact: true }).getAttribute('href'))!).pathname.replace(/\/tv$/, '');
     await Promise.all([
       tv.goto(`${path}/tv`),
@@ -703,7 +752,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
       const report = {
         run: RUN, event: id, aborted, wallClockSeconds: Math.round((Date.now() - began) / 1000), phases, config: CONFIG,
         environment: { node: process.version, platform: `${os.platform()} ${os.release()}`, cpus: os.cpus().length, cpu: os.cpus()[0]?.model, memoryGb: Math.round(os.totalmem() / 2 ** 30), baseURL, browsers: { scorers: CONFIG.courts, desk: 1, deskTabs: 2, tv: 1, phones: 3 } },
-        teamsUploadMs: uploadMs, counts, timings,
+        teamsUploadMs: uploadMs, lineupsPasteAndLockMs: lineupMs, counts, timings,
         requestsByBrowser: Object.fromEntries([...new Set(samples.map(x => x.who))].sort().map(w => [w, Object.fromEntries([...new Set(samples.filter(x => x.who === w).map(x => x.key))].sort().map(k => [k, samples.filter(x => x.who === w && x.key === k).length]))])),
         traffic: traffic(),
         bannerStale, checks, problems: grouped, observations, tvPools, tvBracket,
@@ -735,6 +784,15 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
         await expectSlideFits(tv);
       });
       await tv.screenshot({ path: `${OUT}/10-tv-courts-8.png`, animations: 'disabled' });
+      await check('Line-ups on the TV: each busy court shows its game’s players, whole names only, never attendance', tv, async () => {
+        await expect.poll(() => tv.locator('[data-lineup-side]').count()).toBeGreaterThanOrEqual(2 * CONFIG.courts - 2);
+        await expect(tv.locator('main')).not.toContainText(/checked in|Changed after lock|missing/i);
+        expect(await tv.locator('[data-lineup-side]').evaluateAll(els => els.filter(e => e.scrollHeight > e.clientHeight + 1).length)).toBe(0);
+      });
+      await check('Line-ups on the scorer: court 1 shows the game being played', scorers[0], async () => {
+        await expect(scorers[0].locator('[data-lineup-game][data-current]')).toContainText(/^Game \d/);
+      });
+      await scorers[0].screenshot({ path: `${OUT}/10b-scorer-lineup.png`, fullPage: true });
       await check('Phone board Courts (390): no sideways scroll, live courts listed', phones[0], async () => {
         await phones[0].getByRole('tab', { name: 'Courts', exact: true }).click();
         await expect.poll(() => phones[0].evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);

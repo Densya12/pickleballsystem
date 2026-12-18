@@ -7,11 +7,13 @@ import { EventIcon } from "@/components/nav/EventIcon";
 import { useLocale, useT } from "@/lib/i18n/client";
 import type { DeskState } from "@/lib/tournament/desk";
 import { restChoiceOf } from "@/lib/tournament/settings";
+import { sideText } from "@/lib/tournament/lineups";
 import { TournamentActionSheet, type ManageEvent } from "../TournamentActions";
 import { useDesk, useDeskMessage } from "./DeskContext";
 import { DeskFrame } from "./DeskFrame";
 import { SetupPage } from "./SetupForms";
 import { RecentScorerPicker } from "./RecentScorerPicker";
+import { LineupsRow } from "./LineupsScreens";
 
 /** "Best of 3 to 11 · win by 2 · Side-out" */
 function useRulesText() {
@@ -77,6 +79,7 @@ export function SetupPanel({ knockoutRow }: { knockoutRow?: ReactNode }) {
             <ListRow href={`${base}/draw`} icon={<EventIcon destination="draw" />} iconTone="ink" value={t.tournamentStandings.poolCount(pools)}>
               <RowText title={f.steps.draw} />
             </ListRow>
+            <LineupsRow />
           </ListGroup>
         </Section>
         <Section id="setup-people" label={f.setupGroups.people}>
@@ -242,17 +245,41 @@ export function ScoreLog() {
       {state.audit.length ? (
         <ol className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
           {state.audit.map((a) => {
+            if (a.payload.kind === "lineup" || a.payload.kind === "lineup_lock") return <LineupLogEntry key={a.request_id} entry={a} when={when.format(new Date(a.created_at))} who={who(a.actor)} />;
             const match = state.fixtures.find((m) => m.id === a.fixture_id);
             return (
               <li key={a.request_id} className="flex flex-col gap-0.5 px-4 py-3 text-footnote [overflow-wrap:anywhere]">
                 <p className="font-medium text-ink">{d.actions[a.payload.kind as keyof typeof d.actions] ?? a.payload.kind}{match ? ` · ${match.name_a} vs ${match.name_b}` : ""}</p>
                 <p className="text-muted">{when.format(new Date(a.created_at))} · {who(a.actor)}</p>
-                <p>{d.before}: {games(a.before_value.games)} → {d.after}: {games(a.after_value.games)}</p>
+                <p>{d.before}: {games(a.before_value?.games ?? [])} → {d.after}: {games(a.after_value?.games ?? [])}</p>
               </li>
             );
           })}
         </ol>
       ) : <p className="text-muted">{f.logEmpty}</p>}
     </SetupPage>
+  );
+}
+
+type LineupLogArgs = { team_name?: string; game?: number; reason?: string; before?: string[] | null; after?: string[] | null; auto?: boolean };
+
+/** Line-ups in the score log: the lock (by hand or automatic), and each change after it with its reason. */
+function LineupLogEntry({ entry, when, who }: { entry: DeskState["audit"][number]; when: string; who: string }) {
+  const t = useT();
+  const l = t.lineups;
+  const d = t.tournamentDesk;
+  const args = (entry.payload.args ?? {}) as LineupLogArgs;
+  const list = (names: string[] | null | undefined) => (names?.length ? sideText(names) : "—");
+  return (
+    <li className="flex flex-col gap-0.5 px-4 py-3 text-footnote [overflow-wrap:anywhere]" data-log="lineup">
+      <p className="font-medium text-ink">
+        {entry.payload.kind === "lineup_lock" ? (args.auto ? l.logLockAuto : l.logLock) : l.logChange(args.team_name ?? "", args.game ?? 0)}
+      </p>
+      <p className="text-muted">{when} · {who}</p>
+      {entry.payload.kind === "lineup" && <>
+        {args.reason && <p>{l.logReason(args.reason)}</p>}
+        <p>{d.before}: {list(args.before)} → {d.after}: {list(args.after)}</p>
+      </>}
+    </li>
   );
 }

@@ -12,6 +12,7 @@ import { gameRules, type DeskMatch, type DeskState } from "@/lib/tournament/desk
 import { poolLabel } from "@/lib/tournament/draw";
 import { useTournamentDesk } from "@/lib/tournament/useTournamentDesk";
 import { SyncChip } from "./SyncChip";
+import { GameLineup, MatchLineups, useLineupGames } from "./LineupView";
 
 type Flow = ReturnType<typeof useTournamentDesk>;
 
@@ -137,13 +138,27 @@ function ScorePad({ match: m, flow, shown }: { match: DeskMatch; flow: Flow; sho
   const asking = !!reached && !blocked && keptAt !== scoreKey;
   const result = matchWon ? c.matchWon(name(matchWon), won[matchWon], won[matchWon === "a" ? "b" : "a"])
     : gameWon && current ? c.gameWon(index, name(gameWon), current.a, current.b) : null;
+  // Line-ups: who plays this game (and the next one in "Start game N"), and every game under "All games".
+  const lineupGames = useLineupGames(flow.state);
+  const lineupFor = (game: number) => {
+    const g = lineupGames.find((x) => x.game === game);
+    return g && flow.state ? <GameLineup state={flow.state} match={m} game={g} current className="rounded-group bg-surface px-4 py-3" /> : null;
+  };
+  const allLineups = lineupGames.length > 0 && flow.state && (
+    <details className="rounded-group bg-surface px-4 py-2" data-all-lineups>
+      <summary className="min-h-11 cursor-pointer content-center font-semibold">{t.lineups.allGames}</summary>
+      <div className="-mx-4 pb-2"><MatchLineups state={flow.state} match={m} games={lineupGames} /></div>
+    </details>
+  );
 
   if (m.status === "called") {
     return (
       <div className="flex flex-col gap-4">
         <p className="text-title3 font-semibold [overflow-wrap:anywhere]">{c.vs(m.name_a, m.name_b)}</p>
         <p className="text-muted">{c.status.called}</p>
+        {lineupFor(1)}
         <Button size="lg" fullWidth disabled={blocked || sending} onClick={() => flow.score(m, "start")}>{c.startMatch}</Button>
+        {allLineups}
       </div>
     );
   }
@@ -168,6 +183,7 @@ function ScorePad({ match: m, flow, shown }: { match: DeskMatch; flow: Flow; sho
         </Notice>
       )}
 
+      {!matchWon && lineupFor(gameWon ? index + 1 : index)}
       <div className="flex flex-col gap-3 sm:landscape:flex-row">
         {(["a", "b"] as const).map((side) => {
           const score = current?.[side] ?? 0;
@@ -210,6 +226,7 @@ function ScorePad({ match: m, flow, shown }: { match: DeskMatch; flow: Flow; sho
 
       {result && <Notice kind="success">{result}</Notice>}
       {confirmEnd && !ended && !matchWon && !reached && <p className="text-footnote text-muted">{c.confirmHint}</p>}
+      {allLineups}
 
       <div ref={toolbarSpace} aria-hidden className="h-16 lg:hidden" />
       <div ref={toolbar} data-scorer-actions className="fixed inset-x-4 bottom-0 z-10 mx-auto flex flex-col gap-2 rounded-group border border-hairline bg-page px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:max-w-[688px] lg:static lg:mx-0 lg:max-w-none">

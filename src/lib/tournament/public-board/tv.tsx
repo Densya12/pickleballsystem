@@ -1,9 +1,10 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { boardLineup } from './lineup';
 import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
-import { CardName, courtList, useNames } from './views';
+import { CardName, courtList, LineupSide, useNames } from './views';
 import { active, advanceLine, courtsText, currentStage, nextHere, stageProgress, type Call, type CourtDensity, type Stage } from './tv-model';
 import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types';
 
@@ -56,6 +57,13 @@ const CARD: Record<CourtDensity, { card: string; title: string; pill: string; na
   compact: { card: 'gap-1 p-2.5', title: 'text-headline', pill: 'px-2 text-footnote', name: ['text-subhead', 'text-footnote'], versus: 'px-1.5 text-footnote', score: 'text-title2', meta: '', free: 'px-3', freeMatch: 'line-clamp-1 text-subhead' },
 };
 
+/** The line-up under each name: [a pair, the whole team's order]. */
+const LINEUP: Record<CourtDensity, [string, string]> = {
+  full: ['text-headline', 'text-subhead'],
+  dense: ['text-subhead', 'text-footnote'],
+  compact: ['text-footnote', 'text-footnote'],
+};
+
 /**
  * Team names on a TV court card: up to 2 lines each. If either name needs more, both
  * drop one type step (`sizes[1]`, so the two halves match), and only then end in "…".
@@ -85,6 +93,8 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
   const lead = current && current.a !== current.b ? (current.a > current.b ? 0 : 1) : null;
   const info = m && current ? gameInfo(m, m.games.length) : null;
   const c = CARD[density];
+  // Line-ups (after the lock): each half shows who plays this game, on full and dense cards (compact: names and score only).
+  const lineup = density === 'compact' ? null : boardLineup(m);
   const step = useNameStep(m ? `${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}` : '');
   return (
     <article data-court={court} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
@@ -104,7 +114,8 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
                 <span ref={step.ref(i)} data-name-step={step.small ? 1 : 0} className={cn('line-clamp-2 max-w-full font-bold', c.name[step.small ? 1 : 0])}>
                   <CardName full={name(ref)} short={cardName(ref)} />
                 </span>
-                {density === 'full' && players(ref) && <span className="line-clamp-1 text-body">{players(ref)!.join(' · ')}</span>}
+                {lineup ? <LineupSide places={i ? lineup.places.b : lineup.places.a} team={lineup.team} className={LINEUP[density][lineup.team ? 1 : 0]} />
+                  : density === 'full' && players(ref) && <span className="line-clamp-1 text-body">{players(ref)!.join(' · ')}</span>}
                 {current && <span className={cn('font-bold tabular-nums', c.score, lead === i && 'text-accent')}>{i ? current.b : current.a}</span>}
               </div>
             ))}
@@ -127,7 +138,8 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
       {/* One meta line: "Game 2 · Games 1–0" once play has a score ("Game 5 · Deciding game · to 21 · Games 2–2" for a named game, T8), else where the match is from. Not on compact cards. */}
       {density !== 'compact' && (
         <p data-testid={m ? `public-score-${m.ref}` : undefined} className={cn('line-clamp-1 min-h-[1lh] shrink-0 text-secondary', c.meta)}>
-          {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1])) : place(m))}
+          {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1]))
+            : lineup ? `${p.lineupGame(lineup.game)} · ${place(m)}` : place(m))}
           {m?.needs_review && <span className="text-danger"> · {p.review}</span>}
         </p>
       )}
