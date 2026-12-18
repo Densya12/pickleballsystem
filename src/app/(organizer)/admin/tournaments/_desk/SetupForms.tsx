@@ -17,7 +17,7 @@ import {
   type ScoringFormat,
   type ScoringPreset,
 } from "@/lib/tournament/settings";
-import { useDesk } from "./DeskContext";
+import { useDesk, useEventCategoryLabels } from "./DeskContext";
 import { GameRulesList } from "./GameRulesList";
 import { useSettingsSave } from "./useSettingsSave";
 
@@ -57,6 +57,7 @@ export function ScoringForm() {
   const d = t.tournamentDesk;
   const flow = useSettingsSave();
   const { base } = flow;
+  const categoryLabels = useEventCategoryLabels();
   const formRef = useRef<HTMLFormElement>(null);
   const [preset, setPreset] = useState<ScoringPreset>(() => presetOf(base));
   const [points, setPoints] = useState(String(base.points));
@@ -118,6 +119,7 @@ export function ScoringForm() {
         <GameRulesList
           id="game-rules"
           dreamBreaker
+          lineups={{ labels: categoryLabels }}
           base={{ ...shown, format, confirm_end: everyGame }}
           value={perGame}
           onChange={(next) => { setPerGame(next); setErrors((e) => ({ ...e, games: undefined })); }}

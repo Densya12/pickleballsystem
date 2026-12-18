@@ -2,6 +2,7 @@ import { chrome } from "./dict/chrome";
 import { publicBoard } from "./dict/public-board";
 import { advancement } from "./dict/advancement";
 import { tournamentDesk } from "./dict/tournament-desk";
+import { lineups } from "./dict/lineups";
 import { tournamentFlow } from "./dict/tournament-flow";
 import { tournamentCourts } from "./dict/tournament-courts";
 import { tournamentStandings } from "./dict/tournament-standings";
@@ -50,6 +51,7 @@ export const en = {
   admin: admin.en,
   tournament: tournament.en,
   tournamentDesk: tournamentDesk.en,
+  lineups: lineups.en,
   tournamentFlow: tournamentFlow.en,
   tournamentCourts: tournamentCourts.en,
   tournamentStandings: tournamentStandings.en,
@@ -88,6 +90,7 @@ export const fil: Dictionary = {
   admin: admin.fil,
   tournament: tournament.fil,
   tournamentDesk: tournamentDesk.fil,
+  lineups: lineups.fil,
   tournamentFlow: tournamentFlow.fil,
   tournamentCourts: tournamentCourts.fil,
   tournamentStandings: tournamentStandings.fil,

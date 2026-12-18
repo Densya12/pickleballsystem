@@ -105,6 +105,27 @@ export function useTournamentDesk(initial:DeskState,userId:string){
    await refresh();return error?error.message:null;
   }catch{return 'error';}finally{setBusy(false);}
  }
+ /**
+  * Line-ups (admin_tournament_lineups): 'save' or 'lock'. Resolves to the error code, or null when saved; `changed` counts saved line-ups.
+  * Like the Setup forms (T7 pattern C), other desk changes (arrivals, calls) don't block it: on a stale revision it reloads and
+  * tries once more, but only when the line-ups themselves are as this screen saw them.
+  */
+ async function lineups(kind:'save'|'lock',args:Json,revision?:number):Promise<{error:string|null;changed:number}>{
+  if(!state || !navigator.onLine)return{error:'offline',changed:0};
+  setBusy(true);
+  const seen=JSON.stringify(state.lineups??null);
+  const send=(rev:number)=>db.rpc('admin_tournament_lineups',{p_id:state.id,p_revision:rev,p_kind:kind,p_args:args});
+  try{
+   let {data,error}=await send(revision??state.revision);
+   if(error && isError(error.message,'tournament_stale')){
+    const {data:fresh}=await db.rpc('tournament_desk_state',{p_id:state.id});
+    const latest=fresh as unknown as DeskState|null;
+    if(latest && JSON.stringify(latest.lineups??null)===seen)({data,error}=await send(latest.revision));
+   }
+   await refresh();
+   return error?{error:error.message,changed:0}:{error:null,changed:Number((data as {changed?:number}|null)?.changed??0)};
+  }catch{return{error:'error',changed:0};}finally{setBusy(false);}
+ }
  function discard(match:string){for(const i of loadOutbox(key).filter(i=>i.args.match===match))removeFromOutbox(key,i.id);void refresh();}
- return{state,online,items,busy,score,desk,discard,refresh,watchAudit};
+ return{state,online,items,busy,score,desk,lineups,discard,refresh,watchAudit};
 }

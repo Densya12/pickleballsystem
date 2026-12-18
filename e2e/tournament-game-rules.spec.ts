@@ -4,7 +4,7 @@ import { makePlatformAdmin, setTestAccountName } from "./support/db";
 import { signInFrom, signInWithEmail, uniqueEmail } from "./support/organizer";
 import { checkMatrix, expectNoOverflow } from "./support/layout";
 import { dictionaries } from "../src/lib/i18n/dictionary";
-import { DREAMBREAKER_RULE } from "../src/lib/tournament/settings";
+import { DREAMBREAKER_LINEUP, DREAMBREAKER_RULE } from "../src/lib/tournament/settings";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
 import type { DeskState, GameRule } from "../src/lib/tournament/desk";
 
@@ -289,7 +289,8 @@ test("T4: Play through best-of-five decisions on a phone and queue game end offl
   await expect(game.getByRole("switch", { name: /confirm the end/ })).toBeChecked();
   await game.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect.poll(async () => (await state(email, id)).per_game).toEqual([DREAMBREAKER_RULE]);
+  // Line-ups: the preset also makes game 5 the whole team in a fixed order.
+  await expect.poll(async () => (await state(email, id)).per_game).toEqual([{ ...DREAMBREAKER_RULE, lineup: DREAMBREAKER_LINEUP }]);
 
   const fixture = (await state(email, id)).fixtures.find((f) => !f.ineligible)!;
   await desk(email, id, "call", { match: fixture.id, court: 1 });

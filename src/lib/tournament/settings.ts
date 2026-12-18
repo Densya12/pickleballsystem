@@ -114,6 +114,9 @@ export function cleanGameRules(perGame: GameRule[]): GameRule[] {
       if (g.margin !== undefined) out.margin = g.margin;
       if (g.format !== undefined) out.format = g.format;
       if (g.confirm_end !== undefined) out.confirm_end = g.confirm_end;
+      // Line-ups: who plays the game, and for a pair an advisory category rule.
+      if (g.lineup) out.lineup = g.lineup;
+      if (g.lineup === "pair" && g.rule) out.rule = g.rule;
       return out;
     })
     .filter((g) => Object.keys(g).length > 1)
@@ -131,3 +134,6 @@ export const GAME_NAME_MAX = 40;
 export const DREAMBREAKER_RULE = {
   game: 5, name: "DreamBreaker", format: "rally", points: 21, margin: 2, confirm_end: true,
 } as const satisfies GameRule;
+
+/** Line-ups: the DreamBreaker is played by the whole team in a fixed order (the Kapatid Cup pattern). */
+export const DREAMBREAKER_LINEUP = "team" as const;

@@ -378,3 +378,98 @@ reads the visible Pools region with the original timing threshold.
 Final local verification passed lint (two existing warnings in `work/`), typecheck,
 1,100 unit tests, the build, 2,426 pgTAP assertions, all 154 browser tests with zero
 retries, all 30 fit cases, all six rehearsal cases and 24 of 24 scale checks.
+
+## Batch Line-ups — who plays each game (branch `lineups`)
+
+A general feature, off unless set up. Kapatid Cup example: G1 an Intermediate pair, G2 a
+Beginner pair, G3 and G4 mixed pairs (1 Intermediate + 1 Beginner), G5 the DreamBreaker with all 6
+players in a fixed order.
+
+### Setting it up
+
+- Setup › Scoring › each game › **Line-up**: None (default), A pair, One player, or Whole team in
+  order. A pair can have an advisory **Category rule** from the event's player categories: any,
+  both from one category, or one from each of two. The **DreamBreaker** preset now also sets
+  "Whole team in order". Stored in the existing `per_game` entries (`lineup`, `rule`), so it saves
+  with the other scoring settings. As with any scoring change, once finished matches exist and
+  the knockout rules are confirmed, changing it needs the reviewed stage-scoring path.
+- Line-ups are per **team per game for the whole event** (not per match). Knockout matches use the
+  same line-ups by game number.
+
+### How the desk loads and locks the line-ups
+
+1. Teams send their pairs before the event. Put them in one sheet: **Team, Game, Players**. Names as
+   on the roster (case and spacing don't matter; a trailing "(Category)" is ignored). The game can be
+   `1`, `G1`, `Game 1` or the game's name. Players are joined with `&` (or `+ / ; | ,`), or each in
+   its own column. A header row is allowed.
+2. Setup › **Line-ups** › **Paste line-ups** › Check rows. Every wrong row is listed with its row
+   number and why (unknown team, game or player, two roster players with the same name, wrong
+   count, the same team and game twice). Nothing is saved until every row is right.
+   Then Save.
+3. Setup › Line-ups shows **To check**: a game with no line-up, a category rule not met, a player
+   twice in one game, a team order that leaves players out. These are warnings and never block.
+   A player in several games gets a small note only. Fix a team in Setup › Line-ups › the team: tap
+   players into each game's places, in playing order.
+4. **Lock line-ups** (the week before the event, after the draw and the knockout rules): a sheet
+   lists what is still missing and asks to confirm. If nobody locks them, they lock automatically
+   when the event's first match starts (only for events that use line-ups).
+5. After the lock, a change needs a **reason**. It is written to Setup › Log (before → after, the
+   reason, who) and the game shows **Changed after lock** on the desk and the scorer.
+
+### Where they show
+
+- **Scorer**: the game being played ("Game 1 · Intermediate Doubles · Juan & Pedro vs Ana &
+  Ben"), the next game between games, the DreamBreaker as two numbered orders, and "All games'
+  line-ups". A player who isn't checked in (T3 attendance) is marked "not checked in". This
+  appears on the scorer and desk only.
+- **Desk match page**: every game's line-up for both teams, and **Print line-ups**, an A4 sheet
+  for the referee (names only).
+- **Public phone board and TV**: only after the lock and only with Player names on (the existing
+  consent switch). Only the game on court now, only for called or playing matches: a "G1 ·
+  Players" line, then each team's players under its name ("Juan & Pedro"), on the phone and the
+  TV alike. One "G1 · Juan & Pedro vs Ana & Ben" line needed 3 lines at 360 px and 200 % text.
+  Short names
+  put the distinctive part first: the first name, "Ana R." when two share it, and words every
+  player shares dropped. A side gets at most 2 lines and words are never cut. If the
+  DreamBreaker order doesn't fit (7–8 courts at 1280×720), the side shows the first places and
+  "+N". The scorer, desk and phone board always have the whole order. Cards with 13–16 courts
+  (compact) show names and score only, as before. Never attendance or "changed" marks.
+
+### Data (migration `20261221120000_tournament_lineups.sql`)
+
+- `tournament_lineups(team_id, game)` → `players int[]`: roster **positions** (like
+  `present_players`). Also `changed_after_lock`.
+- `tournament_lineup_actions`: the lock (manual or `auto`) and each change after it, with the
+  reason and the before and after names.
+- `tournaments.lineups_locked_at`, `lineups_lock_auto`.
+- Both tables: RLS on, no policies, no grants, and the archive guard. Writes go only through
+  `admin_tournament_lineups(p_id, p_revision, 'save'|'lock', p_args)` (SECURITY DEFINER,
+  `search_path=''`, `assert_platform_admin`, revision check, drawn, not archived). On a stale
+  revision caused by other desk changes, the client re-reads and retries once, but only when
+  the line-ups are unchanged.
+- The automatic lock is a trigger on `tournament_fixtures` (status → playing).
+- Replaced from their latest bodies (diffed): `t8_valid_scoring` (+ `lineup`, `rule`),
+  `tournament_desk_state` (+ a `lineups` block; lock and changes merged into the score log),
+  `tournament_desk_poll` (+ a `lineups` part with its own fingerprint, not part of `meta`),
+  `t5_refresh` (+ the current game's line-up on called or playing matches),
+  `tournament_refuse_archived` (+ the new log table).
+- Scorers get only the teams of their court's matches, with who is here and no categories.
+
+### Checks (local only, dummy data, nothing pushed)
+
+- `npm run lint`: 0 errors (the 2 warnings are in the untracked `work/` folder).
+- `npm run typecheck`: OK. `npm run test`: 104 files, 1,122 tests passed (line-up paste parsing
+  and warnings in `src/lib/tournament/lineups.test.ts`; board line-ups in `board.test.tsx`; the
+  Line-up setting in `desk.test.tsx`). `npm run build`: OK.
+- `npm run test:db`: PASS, 56 files, 2,488 tests (`56_tournament_lineups.test.sql`: RPC
+  permissions, the archive guard, lock and automatic lock at the first match, reason and log after
+  the lock, desk state and poll, and the public board after the lock with no attendance).
+- `npm run test:e2e`: 155 passed, no retries (`e2e/lineups.spec.ts`: 32 teams pasted with errors, one
+  team edited, lock, scorer per game and the G5 order, change after lock, board and TV, print).
+- `npm run test:fit`: all @fit cases pass. In the first full run, 8 cases elsewhere timed out on
+  pages that never loaded; they passed when rerun on their own. Line-up fits: setup, paste, team,
+  match, print, scorer, phone board at 360/390/430 and TV with 8 courts at 1280×720 and 1920×1080.
+- `npm run test:tournament:rehearsal`: 6 passed.
+  `npm run test:tournament:scale`: passed, 29 of 29 checks (the 24 from before plus 5 for
+  line-ups: paste 160 rows, rules met, locked by hand, TV line-ups on 8 courts, scorer's current
+  game). Paste, save and lock took about 1.2 s.

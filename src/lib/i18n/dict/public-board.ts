@@ -35,6 +35,9 @@ const en = {
  tvGame: (n: number, a: number, b: number) => `Game ${n} · Games ${a}–${b}`,
  // T8: "Game 5 · Deciding game · to 21" (name and target only when the game has them).
  gameTag: (n: number, name: string | null, to: number | null) => [`Game ${n}`, name, to !== null ? `to ${to}` : null].filter(Boolean).join(' · '),
+ // Line-ups (after the lock): the players of the game on court now. Names only.
+ lineupGame: (n: number) => `G${n}`,
+ lineupHeading: (game: string) => `${game} · Players`,
  tvGameTag: (tag: string, a: number, b: number) => `${tag} · Games ${a}–${b}`, nextShort: (match: string) => `${comingUp.en}: ${match}`,
  nowCalling: 'Now calling', goTo: (n: number) => `Go to Court ${n}`,
  // Batch C: calls made close together share one banner, "Now calling · Courts 1–8".
@@ -83,6 +86,7 @@ const fil: typeof en = { ...en,
  publishedToast: 'Na-publish ang board.', unpublishedToast: 'Hindi na naka-publish ang board.', namesOnToast: 'Ipinapakita na ang player names.', namesOffToast: 'Nakatago na ang player names.',
  tvGame: (n, a, b) => `Game ${n} · Games ${a}–${b}`,
  gameTag: (n, name, to) => [`Game ${n}`, name, to !== null ? `hanggang ${to}` : null].filter(Boolean).join(' · '),
+ lineupHeading: (game) => `${game} · Mga maglalaro`,
  tvGameTag: (tag, a, b) => `${tag} · Games ${a}–${b}`, nextShort: (match) => `${comingUp.fil}: ${match}`,
  nowCalling: 'Tinatawag na', goTo: (n) => `Pumunta na sa Court ${n}`,
  callCourts: (list) => `Courts ${list}`, goToCourts: 'Mga team, pumunta na sa inyong court', listAnd: 'at',

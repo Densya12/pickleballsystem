@@ -49,7 +49,7 @@ select is(current_setting('poll.r')::jsonb->>'kind','changes','First poll brings
 select is(current_setting('poll.r')::jsonb->'fixtures',public.tournament_desk_state(pg_temp.eid())->'fixtures','Same fixtures, same order');
 select is(current_setting('poll.r')::jsonb->'ids',(select jsonb_agg(x->'id') from jsonb_array_elements(public.tournament_desk_state(pg_temp.eid())->'fixtures')x),'The fixture order');
 select is(current_setting('poll.r')::jsonb->'teams',public.tournament_desk_state(pg_temp.eid())->'teams','Teams');
-select is(current_setting('poll.r')::jsonb->'meta',public.tournament_desk_state(pg_temp.eid())-'audit'-'teams'-'fixtures','Settings, revision and assignments');
+select is(current_setting('poll.r')::jsonb->'meta',public.tournament_desk_state(pg_temp.eid())-'audit'-'teams'-'fixtures'-'lineups','Settings, revision and assignments (line-ups are their own part)');
 select ok(not (current_setting('poll.r')::jsonb ? 'audit'),'No score log unless asked');
 
 -- Nothing changed: about 100 bytes.

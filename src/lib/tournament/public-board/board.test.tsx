@@ -492,3 +492,36 @@ describe("board display (UD-9) and Back to event (backlog 3)", () => {
     expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
   });
 });
+
+describe("line-ups on court cards (after the lock, names public)", () => {
+  const withLineup = (lineup: PublicMatch["lineup"]) => board({
+    event: { name: "Dummy Cup", date: null, courts: 2, players_visible: true },
+    teams: board().teams.map((t) => ({ ...t, players: [`${t.name} One`, `${t.name} Two`, `${t.name} Three`] })),
+    matches: [match("m1", "n", "s", { status: "playing", court: 1, games: [{ a: 3, b: 2 }], rules: { points: 11, margin: 2, games: 3, per_game: [{ game: 1, name: "Intermediate Doubles" }] }, lineup })],
+  });
+
+  it("phone: the game on court with both pairs, in place of the whole roster; nothing about attendance", () => {
+    render(<TournamentBoard code="c" initial={withLineup({ game: 1, a: ["Juan Cruz", "Pedro Reyes"], b: ["Ana Santos", "Ben Lim"] })} />);
+    const card = screen.getByTestId("public-match-m1");
+    expect(within(card).getByText("G1 · Players")).toBeInTheDocument();
+    // Each pair sits under its team, two lines at most (Batch Line-ups fit at 360 px and 200 % text).
+    expect([...card.querySelectorAll("[data-lineup-side]")].map((x) => x.textContent)).toEqual(["Juan\u00a0& Pedro", "Ana\u00a0& Ben"]);
+    expect(card).not.toHaveTextContent("North One");
+    expect(card).not.toHaveTextContent(/checked in|not here/i);
+  });
+
+  it("phone and TV: the DreamBreaker order under each team", () => {
+    const order = { game: 5, a: ["Juan Cruz", "Pedro Reyes", "Ana Santos"], b: ["Bo Uy", "Cel Ong", "Dan Yu"] };
+    const { unmount } = render(<TournamentBoard code="c" initial={withLineup(order)} />);
+    const sides = within(screen.getByTestId("public-match-m1")).getAllByText(/^1 /);
+    expect(sides.map((x) => x.textContent)).toEqual(["1\u00a0Juan\u00a0· 2\u00a0Pedro\u00a0· 3\u00a0Ana", "1\u00a0Bo\u00a0· 2\u00a0Cel\u00a0· 3\u00a0Dan"]);
+    unmount();
+    render(<TournamentBoard code="c" initial={withLineup(order)} tv />);
+    expect(within(screen.getByTestId("public-match-m1")).getByText("1 Bo · 2 Cel · 3 Dan")).toBeInTheDocument();
+  });
+
+  it("without a line-up the card is as before (the roster when names are public)", () => {
+    render(<TournamentBoard code="c" initial={withLineup(undefined)} />);
+    expect(screen.getByTestId("public-match-m1")).toHaveTextContent("North One · North Two · North Three");
+  });
+});

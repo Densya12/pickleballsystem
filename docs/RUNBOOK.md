@@ -240,6 +240,21 @@ the printed contact sheet, never in this file (the repo is public). How the sett
   where the barangay captains will sit.
 - [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring (the Games
   list, Game over?, and tick "Organizers confirmed these rules"), Rest and Court names.
+- [ ] **Lock line-ups** (only if games have line-ups, e.g. the Kapatid Cup), after the draw and the
+  knockout rules (Setup › Knockout rules), in the week before the event:
+  1. Setup › Scoring › each game › **Line-up**: a pair (with its category rule, if any), one player,
+     or the whole team in order (the DreamBreaker preset does this for game 5).
+  2. Collect every team's line-ups (Team, Game, Players: names as on the roster) in one sheet and
+     paste them in Setup › Line-ups › **Paste line-ups** › Check rows. Fix every row the list shows,
+     check again, then Save. Fix one team later in Setup › Line-ups › the team.
+  3. Read Setup › Line-ups › **To check** (a game with no line-up, a category rule not met, a
+     player twice in one game). These never block, so a helper must look at them.
+  4. **Lock line-ups**: the sheet lists what is still missing and asks first. If nobody locks them,
+     they lock by themselves when the first match starts. After the lock, a change needs a reason
+     and goes in Setup › Log; the desk and the scorer show "Changed after lock".
+  5. On the day, Print line-ups on a match (the match's page) gives the referee an A4 sheet.
+     The public board and TV show the players of the game on court only after the lock, and only
+     with Player names on.
 - [ ] **Assign the scorers**: Setup › Scorers, one email per court (each scorer must have signed in
   once, see "A week before").
 - [ ] **Publish the board**: the event's Public board › Published (it only opens once the draw is

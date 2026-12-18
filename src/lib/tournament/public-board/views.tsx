@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { boardLineup } from './lineup';
 import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
@@ -55,6 +56,9 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
   const status = m ? m.status as 'called' | 'playing' : 'free';
   const current = m?.games.at(-1);
   const wins = m ? gamesWon(m) : [0, 0];
+  // Line-ups (after the lock): the players of the game on court now, in place of the whole roster.
+  const lineup = boardLineup(m);
+  const lineupGame = lineup ? p.lineupGame(lineup.game) : '';
   return (
     <article data-court={court} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className={cn(card, 'flex flex-col gap-3')}>
@@ -73,11 +77,15 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {/* The players of the game on court sit under each team (2 lines at most, as on the TV), so a pair never
+                needs a third line at 200 % text on a 360 px phone. */}
+            {lineup && <p data-lineup className="text-footnote font-semibold text-secondary [overflow-wrap:break-word]">{p.lineupHeading(lineupGame)}</p>}
             {[m.a, m.b].map((ref, i) => (
               <div key={ref} className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0">
                   <CardName full={name(ref)} short={short(ref)} className="block text-headline font-semibold" />
-                  {players(ref) && <span className="block text-footnote text-muted">{players(ref)!.join(' · ')}</span>}
+                  {lineup ? <LineupSide places={i ? lineup.places.b : lineup.places.a} team={!!lineup.team} className="block text-footnote text-secondary" />
+                    : !lineup && players(ref) && <span className="block text-footnote text-muted">{players(ref)!.join(' · ')}</span>}
                 </span>
                 <strong className="text-display-score tabular-nums">{current ? (i ? current.b : current.a) : '–'}</strong>
               </div>
@@ -91,6 +99,45 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
       )}
     </article>
   );
+}
+
+/**
+ * One team's players for the game on court: at most 2 lines, never a cut word. When the places don't
+ * fit (a long DreamBreaker order on a small TV card), it shows the first ones that do and "+N".
+ */
+export function LineupSide({ places, team, className }: { places: string[]; team: boolean; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const key = places.join('|');
+  // `round` counts the measures: a reset must measure again even when every place is already shown.
+  const [fit, setFit] = useState<{ key: string; shown: number; round: number }>({ key, shown: places.length, round: 0 });
+  const shown = fit.key === key ? fit.shown : places.length;
+  const round = fit.round;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && shown > 1 && el.scrollHeight > el.clientHeight + 1) setFit({ key, shown: shown - 1, round });
+  }, [key, shown, round]);
+  // A new text size, card width or loaded font: start again from every place (only when one of those
+  // changed, so trimming can't loop).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let live = true;
+    const reset = () => { if (live) setFit((f) => ({ key, shown: places.length, round: f.round + 1 })); };
+    void document.fonts?.ready.then(reset);
+    if (typeof ResizeObserver === 'undefined') return () => { live = false; };
+    const measure = () => `${el.parentElement?.clientWidth}|${getComputedStyle(el).fontSize}`;
+    let last = measure();
+    const observer = new ResizeObserver(() => {
+      const now = measure();
+      if (now !== last) { last = now; reset(); }
+    });
+    observer.observe(document.documentElement);
+    if (el.parentElement) observer.observe(el.parentElement);
+    return () => { live = false; observer.disconnect(); };
+  }, [key, places.length]);
+  // A no-break space before "·" and "&" keeps the separator at the end of a line, never starting the next one.
+  const text = places.length ? places.slice(0, shown).join(team ? '\u00a0· ' : '\u00a0& ') + (shown < places.length ? `\u00a0· +${places.length - shown}` : '') : '—';
+  return <span ref={ref} data-lineup-side data-lineup-shown={shown} className={cn('line-clamp-2 max-w-full [overflow-wrap:break-word]', className)}>{text}</span>;
 }
 
 /** A finished match: winner, games, any administrative outcome next to the played score. */
