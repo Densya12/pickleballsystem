@@ -72,7 +72,9 @@ async function themed(browser: Browser, from: Page, theme: "light" | "dark", loc
 }
 
 test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-way tie B, C, A by game difference; Standings, phone board and TV show G±", async ({ page, browser }) => {
-  test.setTimeout(150_000);
+  // 66 s alone, but over 150 s next to the other worker in a full run (final check, Dec 18): the same
+  // budget as the other long tournament flows. No assertion changed.
+  test.setTimeout(240_000);
   await page.setViewportSize(PHONE);
   const { email, id } = await event(page);
   await page.goto(`/admin/tournaments/${id}/standings`);

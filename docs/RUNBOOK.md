@@ -40,6 +40,7 @@ database; never push the database after merging.
    ```
 
    Kenji types the database password himself when the CLI asks. Don't put it in the command.
+   **Always write `--remote`**: without it, `db push` targets the local database.
 5. **Merge** the pull request on GitHub. Vercel deploys `main`.
 6. **Smoke test the live site** (a few minutes): sign in, Home shows the club, Settings opens,
    Members opens; if a session is live, open Courts and a player's link. Check Vercel ›
@@ -185,8 +186,9 @@ Who may create clubs, invite links and the `/admin` page: [docs/ops/invite-only.
 
 Any tool or person can continue the work:
 
-1. Read [CLAUDE.md](../CLAUDE.md) (project rules), [AGENTS.md](../AGENTS.md) (Next.js 16 notes),
-   [docs/SPEC.md](SPEC.md) (what to build) and this runbook.
+1. Read [docs/HANDOVER-JAN.md](HANDOVER-JAN.md) first (January: the hard rules, what's built, how to
+   release), then [CLAUDE.md](../CLAUDE.md) (project rules), [AGENTS.md](../AGENTS.md) (Next.js 16
+   notes), [docs/SPEC.md](SPEC.md) (what to build) and this runbook.
 2. **One phase at a time**: a new branch from the latest `main`, one phase per pull request. Don't
    start the next phase's features early.
 3. Schema changes: a new migration, pgTAP tests in `supabase/tests/database/`, then
@@ -209,13 +211,15 @@ Any tool or person can continue the work:
 
 For anyone helping run a tournament day. Tick each box in order. Keep phone numbers and emails on
 the printed contact sheet, never in this file (the repo is public). How the settings work:
-[docs/TOURNAMENT.md](TOURNAMENT.md), "T8 tournament rules".
+[docs/TOURNAMENT.md](TOURNAMENT.md), "T8 tournament rules". The Kapatid Cup's exact settings, screen by
+screen: [docs/KAPATID-CUP-SETUP.md](KAPATID-CUP-SETUP.md). One-page printable guides for the scorers, the
+desk and the director: [docs/guides/](guides/).
 
 ### A week before
 
 - [ ] **Create the event in the live app**: Tournaments › New, then the name, date and number of
   courts.
-- [ ] **Upload the teams**: the event's Teams › Upload a file (or Paste a list). If teams have
+- [ ] **Upload the teams**: the event's Teams › Upload roster (a `.csv` or `.xlsx` file), or Paste. If teams have
   player categories (e.g. Intermediate / Beginner), add them first under Teams › Player categories,
   with the "Each team has…" rule if there is one. Read the warnings in the preview: they never
   block Save, so a helper must look at them. A file may have up to 200 rows: with one player per
@@ -238,8 +242,13 @@ the printed contact sheet, never in this file (the repo is public). How the sett
   window. Drag that window onto the projector and make it fullscreen. Keep the entry window
   on the laptop. Use a dummy draw to place and undo a team, and check the team names from
   where the barangay captains will sit.
-- [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring (the Games
-  list, Game over?, and tick "Organizers confirmed these rules"), Rest and Court names.
+- [ ] **Setup, right after the draw** (it only opens once the draw is done): Scoring rules (the Games
+  list with each game's name, own scoring and Line-up, Game over?, and tick "Organizers confirmed these
+  rules"), Rest between matches and Number of courts (the courts are always
+  "Court 1", "Court 2"…).
+- [ ] **Confirm the knockout rules right after the draw**: Setup › Knockout rules ("Not confirmed yet")
+  › Change rules if needed › Preview rules › Confirm rules. A forfeit can't be recorded before this.
+  The rules can still change until Confirm knockout (after the pools).
 - [ ] **Lock line-ups** (only if games have line-ups, e.g. the Kapatid Cup), after the draw and the
   knockout rules (Setup › Knockout rules), in the week before the event:
   1. Setup › Scoring › each game › **Line-up**: a pair (with its category rule, if any), one player,
@@ -251,19 +260,22 @@ the printed contact sheet, never in this file (the repo is public). How the sett
      player twice in one game). These never block, so a helper must look at them.
   4. **Lock line-ups**: the sheet lists what is still missing and asks first. If nobody locks them,
      they lock by themselves when the first match starts. After the lock, a change needs a reason
-     and goes in Setup › Log; the desk and the scorer show "Changed after lock".
+     and goes in Setup › Score log; the desk and the scorer show "Changed after lock".
   5. On the day, Print line-ups on a match (the match's page) gives the referee an A4 sheet.
      The public board and TV show the players of the game on court only after the lock, and only
      with Player names on.
-- [ ] **Assign the scorers**: Setup › Scorers, one email per court (each scorer must have signed in
-  once, see "A week before").
+- [ ] **Assign the scorers**: Setup › Scorers › Court N › Assign: pick the account under **Recently
+  signed in** (search by name or email) or type the email; Save scorer. One per court (each scorer must
+  have signed in once, see "A week before").
 - [ ] **Publish the board**: the event's Public board › Published (it only opens once the draw is
   done). Set its Language and Theme (the TV always uses these). Turn on Player names only if the
   players agreed.
-- [ ] **Print the QR posters**: Public board › Show QR code (it appears once the board is
-  published). Scan a printed poster with two different phones, from where people will stand.
-  **Test the printer the day before**: if the draw is the day before the event, the posters are
-  printed that same day, so the printer must already work.
+- [ ] **Print the QR posters.** The QR sheet (Public board › Show QR code) has no Print button
+  yet (audit TUX-10). Print the TV's **Follow on your phone** page instead: Public board › Open TV
+  view › **Follow on your phone** at the bottom › the browser's Print (landscape). Or take a
+  screenshot of Show QR code and print that. Scan a printed poster with two different phones, from
+  where people will stand. **Test the printer the day before**: if the draw is the day before the
+  event, the posters are printed that same day, so the printer must already work.
 
 ### The day before
 
@@ -277,13 +289,17 @@ the printed contact sheet, never in this file (the repo is public). How the sett
 
 ### At the venue
 
-- [ ] **TV laptop**: plugged into power, sleep and screen saver off, Chrome. Open the TV view
-  (Public board › Open TV view), then Enter fullscreen. It opens on Courts and never moves by
+- [ ] **TV laptop**: plugged into power, sleep and screen saver off, Chrome, display output set to
+  **1920×1080** (720p works but everything is smaller). Open the TV view (Public board › Open TV
+  view), then Enter fullscreen. It opens on Courts and never moves by
   itself: use the buttons at the bottom or the ← → keys (Home goes back to Courts).
 - [ ] **Read the TV from the back row**: team names, scores, and every Pools page (‹ ›).
 - [ ] **Desk**: a laptop or phone signed in as a platform admin. Mark arrivals first (Arrivals ›
-  Here), then call matches from Courts (Call to Court N).
-- [ ] **Scorers**: phones charged and set to lock late, the app open on My tournaments › their court.
+  **All here**, or **Players** to check in one by one; a team with 5 of 6 can be called), then call
+  matches from Courts (**Call to Court N**). A team holding matches shows under "Held: team not
+  here"; tap it to check it in.
+- [ ] **Scorers**: phones charged and set to lock late, the app open on their court (Home ›
+  Tournaments opens it; with two courts, My tournaments › the event).
 - [ ] **Internet**: test Wi-Fi or mobile data on the desk, one scorer phone and the TV.
 
 **If a scorer's phone goes offline**

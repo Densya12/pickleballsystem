@@ -450,7 +450,7 @@ Distinct button styles measured across screens (fill | border | height | text si
   (`text-body`); 16px and 18px also appear for body-like text (16px hints, 18px button labels).
 - h1 is 30px on every screen except the guide (36px). Pwesto (called) has no h1.
 - The same kind of heading changes size between screens:
-  - Court names: 20px h3 on Live, 24px h2 on Mga court.
+  - Court name headings: 20px h3 on Live, 24px h2 on Mga court.
   - “Hindi pa bayad”: 24px h2 on Bayad, 20px h3 on Buod.
   - Section headings on player screens (“Bayad · ₱150”, “Mga nauuna sa iyo”, “Kasama mo sa
     court:”): 20px, against 24px for section headings on organizer screens.

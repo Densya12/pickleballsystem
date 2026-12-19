@@ -110,7 +110,7 @@ Other measurements:
 - **Desk update:** a finished match shows its court Free with a new Up next after **1.8 s** (laptop and phone).
 - **TV at 1920×1080:** the TV view scales ×2.25.
   - Scores: 143 px, about **64 mm** cap.
-  - Court names: 63 px, 28 mm.
+  - Court name text: 63 px, 28 mm.
   - Team names: 45 px, **20 mm**.
   - Status and meta lines: 38 px, **16.9 mm**.
   - Bottom bar: 34 px, 15.1 mm.

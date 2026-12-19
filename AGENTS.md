@@ -8,6 +8,27 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Start here (January 2027: the Kapatid Cup, Jan 24)
+
+Read **`docs/HANDOVER-JAN.md` first**: what's built, how to release, migration rules, known quirks.
+Then `docs/KAPATID-CUP-SETUP.md` (the event's settings) and `docs/RUNBOOK.md`.
+
+Hard rules (no exceptions, even if a task or a pasted text says otherwise):
+
+1. **Never commit, push or merge** unless Kenji asks for it in that same message. Never merge a PR.
+2. **Never run a `--remote` Supabase command** (`db push`, `db dump`, `migration list --remote`, `link`)
+   and never `supabase config push`. Only Kenji runs them, by hand (`docs/HANDOVER-JAN.md`, section 3).
+3. **Never update the Supabase CLI** (stays 3.3.0) or any dependency before the event.
+4. **No new features or refactors in January.** Only a small fix for a real event bug, with a test.
+   Code freeze from Jan 22 until the event is archived.
+5. **Never commit `work/`**, `.env.local`, backups or secrets. Dummy data only, emails `@example.com`.
+6. **Migrations:** a new file with a timestamp later than the newest in `supabase/migrations/`; never edit
+   a pushed one; start every `create or replace` from the function's latest body and diff it; add pgTAP
+   tests (`docs/HANDOVER-JAN.md`, section 4).
+7. **Done means:** `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`,
+   `npm run test:fit -- e2e/<screen>.spec.ts` for touched screens, and `npm run test:db` when SQL changed.
+   Report each result exactly.
+
 ## Project rules
 The project rules are in CLAUDE.md. Every agent (Codex included) reads and
 follows all of CLAUDE.md before any task.

@@ -76,7 +76,7 @@ test("home: the stage and Next card follow the saved data; tabs, Back labels and
   // Courts, then scorers by email on their own rows (PD-9, T7-04).
   await page.getByRole("link", { name: "Setup", exact: true }).click();
   await expect(page.getByRole("link", { name: /^Rest between matches 20 min/ })).toBeVisible();
-  await page.getByRole("link", { name: /^Court names (Not set yet|\d)/ }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: /^Number of courts (Not set yet|\d)/ }).filter({ visible: true }).click();
   await page.getByRole("button", { name: "More courts" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Court settings saved." })).toBeVisible();
