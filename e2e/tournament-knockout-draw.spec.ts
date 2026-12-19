@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { makePlatformAdmin } from "./support/db";
 import { signInFrom, uniqueEmail } from "./support/organizer";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
+import { tvControls } from "./support/tv";
 import type { AdvancementState } from "../src/lib/tournament/advancement/types";
 import type { DeskState } from "../src/lib/tournament/desk";
 
@@ -148,7 +149,7 @@ test("Knockout draw: same-pool and winner-v-winner pairs refused in words, Draw 
     await tv.goto(`/t/${code}/tv`);
     // v22 §6: no auto-slide. The TV opens on Courts; the Bracket button shows the bracket.
     await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
-    await tv.getByRole("navigation", { name: "TV controls" }).getByRole("button", { name: "Bracket", exact: true }).click();
+    await (await tvControls(tv)).getByRole("button", { name: "Bracket", exact: true }).click();
     await expect(tv.locator("main")).toHaveAttribute("data-view", "bracket");
     await expect(tv.getByText("Drawn after the quarterfinals", { exact: true })).toHaveCount(4);
     await tv.screenshot({ path: "test-results/t8-draw-tv-bracket-1080.png", animations: "disabled" });

@@ -12,8 +12,8 @@ import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types'
 /**
  * T7 TV board (design "v15 · TV board", v22 §6): the parts only the TV shows. The
  * drawn court is the scoreboard (team names and the current game's score on
- * each half); one status pill per court; a dashed card for a free court with the
- * match suggested next. Sizes are the token scale on a 1280×720 layout; the
+ * each half); one status pill per court; a free court is the same court drawn faded, with
+ * "Next here" and the match suggested next (TP5; text only above 12 courts). Sizes are the token scale on a 1280×720 layout; the
  * TV scales the whole board to the screen (TV_BASE in Board.tsx), so on
  * 1920×1080 everything is 1.5× (scores 96 px, team names 30 px).
  * D1 (TV themes): the board's theme picks the look, "Line court" (light: a white court, ink
@@ -107,11 +107,12 @@ function useNameStep(key: string) {
 
 /**
  * One court on the TV. `density` (courtDensity): with 13–16 courts the card shows
- * the names and the score only (v22 §6); the opt-in player names show only on full cards.
+ * the names and the score only (v22 §6). Before the line-ups are locked the card shows team names
+ * only (TP1); after the lock, the current game's players (full and dense cards).
  */
 export function TvCourt({ board, court, next, density = 'full' }: { board: PublicBoard; court: number; next?: PublicMatch; density?: CourtDensity }) {
   const p = useT().publicBoard;
-  const { name, cardName, players, place } = useNames(board);
+  const { name, cardName, place } = useNames(board);
   const m = board.matches.find(x => x.court === court && active(x));
   const status = m ? m.status as 'called' | 'playing' : 'free';
   const current = m?.games.at(-1);
@@ -123,7 +124,7 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
   const lineup = density === 'compact' ? null : boardLineup(m);
   // D3: on full cards a pair's two names are never cut; the team names step down first. A DreamBreaker order keeps "+N".
   const wholePair = density === 'full' && !!lineup && !lineup.team;
-  const step = useNameStep(m ? `${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}|${lineup ? `${lineup.a}|${lineup.b}` : players(m.a)?.length ?? ''}|${current ? 1 : 0}` : '');
+  const step = useNameStep(m ? `${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}|${lineup ? `${lineup.a}|${lineup.b}` : ''}|${current ? 1 : 0}` : '');
   return (
     <article data-court={court} data-status={status} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface [overflow-wrap:anywhere]', c.card)}>
@@ -145,8 +146,8 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
                   <span ref={step.ref(i)} data-name-step={step.level} className={cn('line-clamp-2 max-w-full font-bold', step.level === 2 ? '[overflow-wrap:anywhere]' : '[overflow-wrap:normal]', c.name[step.level])}>
                     <CardName full={name(ref)} short={cardName(ref)} />
                   </span>
-                  {lineup ? <LineupSide places={i ? lineup.places.b : lineup.places.a} team={lineup.team} whole={wholePair} className={LINEUP[density][lineup.team ? 1 : 0]} />
-                    : density === 'full' && players(ref) && <span className="line-clamp-1 max-w-full text-body">{players(ref)!.join(' · ')}</span>}
+                  {/* TP1: before the line-ups are locked, team names only (the whole roster is for the phone board). */}
+                  {lineup && <LineupSide places={i ? lineup.places.b : lineup.places.a} team={lineup.team} whole={wholePair} className={LINEUP[density][lineup.team ? 1 : 0]} />}
                   {tones && <span data-score-tone={tones[i]} className={cn('font-bold tabular-nums', c.score)} style={{ color: `var(--tv-score-${tones[i]})` }}>{i ? current!.b : current!.a}</span>}
                 </div>
               </div>
@@ -155,16 +156,29 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
           {/* No score yet (called, or before the first point is saved): one "vs" between the two names, never a dash. */}
           {!current && <span className={cn('absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-hero font-semibold text-on-hero', c.versus)}>{p.versus}</span>}
         </div>
-      ) : (
+      ) : density === 'compact' ? (
+        // More than 12 courts: text only, no drawing.
         <div className={cn('flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-control border-2 border-dashed border-quiet', c.free)}>
-          {next ? <>
-            {density !== 'compact' && <span className={cn('text-muted', density === 'full' ? 'text-headline' : 'text-subhead')}>{p.upcoming}</span>}
+          {next ? (
             <span className={cn('font-semibold', c.freeMatch)}>
-              <CardName
-                full={(v => density === 'compact' ? p.nextShort(v) : v)(`${keepSuffix(name(next.a))} ${p.versus} ${name(next.b)}`)}
-                short={(v => density === 'compact' ? p.nextShort(v) : v)(`${keepSuffix(cardName(next.a))} ${p.versus} ${cardName(next.b)}`)} />
+              <CardName full={p.nextShort(`${keepSuffix(name(next.a))} ${p.versus} ${name(next.b)}`)} short={p.nextShort(`${keepSuffix(cardName(next.a))} ${p.versus} ${cardName(next.b)}`)} />
             </span>
-          </> : <span className={cn('text-muted', density === 'compact' ? 'text-subhead' : 'text-headline')}>{p.available}</span>}
+          ) : <span className="text-subhead text-muted">{p.available}</span>}
+        </div>
+      ) : (
+        // TP5: a free court is the same drawn court, faded, with what plays here next on a backing in the card's colour.
+        <div data-free-court className="relative min-h-0 flex-1 overflow-hidden rounded-control">
+          <MiniCourt format="singles" players={[]} fill tone="tv" className="absolute inset-0 opacity-35" />
+          <div className="absolute inset-0 flex items-center justify-center p-3">
+            <div data-court-text className={cn('flex max-w-full min-w-0 flex-col items-center rounded-icon bg-surface py-1 text-center leading-tight', c.free)}>
+              {next ? <>
+                <span className={cn('text-secondary', density === 'full' ? 'text-headline' : 'text-subhead')}>{p.nextHere}</span>
+                <span className={cn('max-w-full font-semibold', c.freeMatch)}>
+                  <CardName full={`${keepSuffix(name(next.a))} ${p.versus} ${name(next.b)}`} short={`${keepSuffix(cardName(next.a))} ${p.versus} ${cardName(next.b)}`} />
+                </span>
+              </> : <span className={cn('text-secondary', density === 'full' ? 'text-title3' : 'text-headline')}>{p.freeAvailable}</span>}
+            </div>
+          </div>
         </div>
       )}
       {/* One meta line: "Games 1–0 · Game 2" once play has a score ("Games 2–2 · Game 5 · DreamBreaker · to 21" for a named game, T8), else where the match is from.

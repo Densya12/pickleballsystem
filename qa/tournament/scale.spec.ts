@@ -6,7 +6,7 @@ import { gameRules, type DeskMatch, type DeskState, type Rules } from '../../src
 import { makePlatformAdmin } from '../../e2e/support/db';
 import { signInFrom, uniqueEmail } from '../../e2e/support/organizer';
 import { localAdminRpc, sqlLiteral as q } from '../../e2e/support/tournament';
-import { expectSlideFits } from '../../e2e/support/tv';
+import { expectSlideFits, tvControls } from '../../e2e/support/tv';
 import { advancement, assertLocal, percentile, plus, ref, review, visible } from './support';
 
 /*
@@ -862,7 +862,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
       // TV Pools: every page, every pool, all 4 rows, nothing cut.
       const where = async () => `${await tv.locator('main').getAttribute('data-view')}|${(await tv.getByTestId('tv-page').count()) ? await tv.getByTestId('tv-page').textContent() : ''}`;
       await check('TV Pools (1920×1080): all 8 pools, every row shown and inside its card on every page', tv, async () => {
-        await tv.getByRole('navigation', { name: 'TV controls' }).getByRole('button', { name: 'Pools', exact: true }).click();
+        await (await tvControls(tv)).getByRole('button', { name: 'Pools', exact: true }).click();
         await expect(tv.locator('main')).toHaveAttribute('data-view', 'pools');
         for (let step = 0; step < 10 && (await tv.locator('main').getAttribute('data-view')) === 'pools'; step++) {
           await expectSlideFits(tv);
@@ -919,7 +919,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
         expect(model.nodes.some(n => n.stage === 'third_place')).toBe(false);
       });
       await check('TV Bracket (1920×1080): every bracket page fits, all 15 matches shown', tv, async () => {
-        await tv.getByRole('navigation', { name: 'TV controls' }).getByRole('button', { name: 'Bracket', exact: true }).click();
+        await (await tvControls(tv)).getByRole('button', { name: 'Bracket', exact: true }).click();
         await expect(tv.locator('main')).toHaveAttribute('data-view', 'bracket');
         await expect(tv.locator('[data-bracket-node]').first()).toBeVisible({ timeout: 15_000 });
         const seen = new Set<string>();
@@ -935,7 +935,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
         }
         expect(seen.size).toBe(15);
       });
-      await tv.getByRole('navigation', { name: 'TV controls' }).getByRole('button', { name: 'Courts', exact: true }).click();
+      await (await tvControls(tv)).getByRole('button', { name: 'Courts', exact: true }).click();
       await check('Phone board Bracket (390): the round of 16 is listed, no sideways page scroll', phones[2], async () => {
         await phones[2].reload();
         await phones[2].getByRole('tab', { name: 'Bracket', exact: true }).click();
@@ -995,7 +995,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
       // ── Idle traffic: every page open on its main view, nothing changing, for CONFIG.idleSeconds ──
       await page.goto(`${base}/desk`);
       await Promise.all([phones[0], phones[1], phones[2]].map(async p => { await p.getByRole('tab', { name: 'Courts', exact: true }).click(); }));
-      await tv.getByRole('navigation', { name: 'TV controls' }).getByRole('button', { name: 'Courts', exact: true }).click();
+      await (await tvControls(tv)).getByRole('button', { name: 'Courts', exact: true }).click();
       await sleep(5000);
       mark('idle start');
       await sleep(CONFIG.idleSeconds * 1000);

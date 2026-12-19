@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { makePlatformAdmin } from "./support/db";
 import { signInFrom, uniqueEmail } from "./support/organizer";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
+import { tvControls } from "./support/tv";
 import type { DeskState } from "../src/lib/tournament/desk";
 
 /*
@@ -164,7 +165,7 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
     await tv.goto(`/t/${code}/tv`);
     // v22 §6: no auto-slide. The TV opens on Courts; the Pools button shows the pools.
     await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
-    await tv.getByRole("navigation", { name: "TV controls" }).getByRole("button", { name: "Pools", exact: true }).click();
+    await (await tvControls(tv)).getByRole("button", { name: "Pools", exact: true }).click();
     await expect(tv.locator("main")).toHaveAttribute("data-view", "pools");
     const tvA = tv.getByRole("region", { name: "Pool A", exact: true });
     await expect(tvA.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");

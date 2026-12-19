@@ -1215,6 +1215,40 @@ override it). Layout, sizes, paging and polling are unchanged; the phone board d
   stored names, search and sorting are unchanged, a no-break space is read as a space, and when a
   prefix is hidden screen readers get the plain full name.
 
+### TV polish (no migration)
+
+Five TV-only changes approved by Kenji (TP1–TP5). The phone board doesn't change; nor do the
+database, RPCs, polling, the theme setting, paging or the Now calling banner and marker.
+
+- **TP1, team names only before the lock:** a TV court card no longer shows the whole roster
+  under each team. After the line-ups are locked it shows the current game's pair, as before.
+- **TP2, the controls hide themselves (replaces "the controls row is always there"):** the
+  controls row (views, the ‹ 1/2 › pager, Fullscreen, Open phone board) and an admin's "Back to
+  event" show for 8 s after the TV opens, then hide. A pointer move or press, a touch, the wheel or
+  **any key** (a remote's arrows and OK) brings them back; they hide again 5 s after the last
+  activity. They never hide while keyboard focus is inside them (focus-visible, so a mouse click
+  doesn't pin them), while a pointer is over them, or while the fullscreen error shows. Hidden is
+  opacity 0, `visibility: hidden` and no pointer events: they stay in the page and keep their
+  place, so the board never moves. The arrow keys page while they are hidden. With reduced motion
+  they show and hide without a fade. Timers: `auto-hide.ts`; wiring: `useAutoHideControls` in
+  `Board.tsx` sets `data-controls="hidden"` on the board straight from the event listeners (a Tab
+  from a hidden row finds it visible before the browser moves focus); look: `globals.css`.
+- **TP3, Up next:** the Courts footer shows "Up next" and up to 3 matches in 3 equal columns, each
+  the teams as on the cards (shared prefix hidden, `keepSuffix`), cut only at the column's edge,
+  and under it "Court 7, when it's free" (the free court `nextHere` gives it) or "Waiting for a
+  court" (`upNextItems`). None: "No matches waiting." The footer row is one fixed height (44 px at
+  720p, so 66 px at 1080p) in every view, 8 px more than before (the courts grid went from 554 to
+  546 px at 720p); the Pools footer keeps its advance line. The footer line takes the whole width;
+  the controls sit over its right end on the page's colour while they show, so most of the time
+  (controls hidden) the three matches show whole.
+- **TP4, Night court page:** in the dark theme the whole TV is green: page `#12261b`, cards and
+  panels `#1a3326`, white text, muted `#a3aea6`, chips `#2c4637`. The court drawing, the amber
+  marker and the lime Playing pill are unchanged; the light theme is unchanged. Every text and
+  background pair is checked in `tv-theme.test.ts`.
+- **TP5, a free court:** the same drawn court at 35 % opacity, with "Next here" and the match (up to
+  2 lines), or "Available", centred on a backing in the card's colour. The "Free" pill stays. Above
+  12 courts (compact cards) it stays the text-only card.
+
 ## Open questions (asked to the organizers)
 
 1. What a barangay team is: one doubles pair, or a squad playing several categories (men's, women's,

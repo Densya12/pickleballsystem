@@ -44,7 +44,9 @@ const luminance = ([r, g, b]: Rgba) => {
   return 0.2126 * l(r) + 0.7152 * l(g) + 0.0722 * l(b);
 };
 function contrast(fgName: string, bgName: string, vars: Record<string, string>) {
-  const bg = color(`var(${bgName})`, vars);
+  // A see-through fill (the selected button) is read over the page it sits on.
+  const raw = color(`var(${bgName})`, vars);
+  const bg = raw[3] < 1 ? over(raw, color("var(--background-color-page)", vars)) : raw;
   const fg = over(color(`var(${fgName})`, vars), bg);
   const [a, b] = [luminance(fg), luminance(bg)].sort((x, y) => y - x);
   return (a + 0.05) / (b + 0.05);
@@ -78,6 +80,17 @@ describe("TV themes: the two looks (D1)", () => {
     expect(d["--tv-panel"]).toBe("#1a3326");
   });
 
+  it("TP4 Night court page (dark): a deep green page and green cards; the court drawing, the amber marker and the lime Playing pill unchanged", () => {
+    const d = palettes.dark;
+    expect([d["--background-color-page"], d["--background-color-surface"]]).toEqual(["#12261b", "#1a3326"]);
+    expect([d["--tv-court-fill"], d["--tv-court-kitchen"]]).toEqual(["#24583d", "#2e6b4a"]);
+    expect(d["--background-color-warn-dot"]).toBe(darkRoot["--background-color-warn-dot"]);
+    expect(d["--background-color-accent"]).toBe("#c9f26b");
+    // Light (Line court) keeps the app's own page and cards.
+    expect(palettes.light["--background-color-page"]).toBe(theme["--background-color-page"]);
+    expect(palettes.light["--background-color-surface"]).toBe(theme["--background-color-surface"]);
+  });
+
   for (const name of ["light", "dark"] as const) {
     it(`${name}: every new text on its background meets contrast (names 4.5:1, scores 3:1, the marker 4.5:1, Pools panels 4.5:1)`, () => {
       const v = palettes[name], p = panels[name];
@@ -94,6 +107,22 @@ describe("TV themes: the two looks (D1)", () => {
         ["Pools panel warn (Called, Tie)", contrast("--text-color-warn", "--tv-panel", p), 4.5],
         ["Pools panel danger", contrast("--text-color-danger", "--tv-panel", p), 4.5],
         ["Not eligible chip", contrast("--text-color-secondary", "--background-color-chip", p), 4.5],
+        // TP4: every text on the board's own page and cards (the Night court page in dark).
+        ...([
+          ["--text-color-ink", "--background-color-page", "event name, Up next on the page"],
+          ["--text-color-secondary", "--background-color-page", "live line, footer, controls"],
+          ["--text-color-muted", "--background-color-page", "muted words on the page"],
+          ["--text-color-danger", "--background-color-page", "review notice, fullscreen error"],
+          ["--text-color-ink", "--background-color-surface", "court title, Next here match"],
+          ["--text-color-secondary", "--background-color-surface", "meta line, Next here, Available"],
+          ["--text-color-muted", "--background-color-surface", "muted words on a card"],
+          ["--text-color-danger", "--background-color-surface", "needs review on a card"],
+          ["--text-color-secondary", "--background-color-chip", "Free pill"],
+          ["--text-color-warn", "--background-color-warn", "Called pill"],
+          ["--text-color-on-accent", "--background-color-accent", "Playing pill"],
+          ["--text-color-on-hero", "--background-color-hero", "vs badge, champion"],
+          ["--text-color-ink", "--background-color-selected", "selected view button"],
+        ] as const).map(([fg, bg, what]): [string, number, number] => [what, contrast(fg, bg, v), 4.5]),
       ];
       const failing = checks.filter(([, ratio, min]) => ratio < min).map(([what, ratio, min]) => `${what}: ${ratio.toFixed(2)} < ${min}`);
       expect(failing).toEqual([]);
