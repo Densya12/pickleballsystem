@@ -228,6 +228,9 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
       rules: { points: 11, margin: 2, games: 5, per_game: [{ game: 5, name: "DreamBreaker", points: 21 }] } });
     const { unmount } = render(<TournamentBoard code="c" initial={board({ matches: [dreamBreaker] })} tv />);
     expect(screen.getByTestId("public-score-m1")).toHaveTextContent(/^Games 2–2 · Game 5 · DreamBreaker · to 21$/);
+    // One line cut mid-word at the edge (truncate), never a word moved to a hidden second line (line-clamp); the full text stays for screen readers.
+    expect(screen.getByTestId("public-score-m1")).toHaveClass("truncate");
+    expect(screen.getByTestId("public-score-m1").className).not.toMatch(/line-clamp/);
     unmount();
     render(<TournamentBoard code="c" initial={board({ matches: [match("m1", "n", "s", { status: "playing", court: 1, games: [{ a: 11, b: 4 }, { a: 2, b: 1 }], rules: { points: 11, margin: 2, games: 3 } })], event: { name: "Dummy Cup", date: null, courts: 6, players_visible: false, display: { locale: "fil", theme: "light" } } })} tv />);
     expect(document.documentElement.lang).toBe("fil");

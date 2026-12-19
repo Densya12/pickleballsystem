@@ -168,9 +168,10 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
         </div>
       )}
       {/* One meta line: "Games 1–0 · Game 2" once play has a score ("Games 2–2 · Game 5 · DreamBreaker · to 21" for a named game, T8), else where the match is from.
-          The games count comes first, so only the tail (a game name, "to 21") is ever cut. Not on compact cards. */}
+          The games count comes first, so only the tail (a game name, "to 21") is ever cut. One line, cut mid-word at the card's
+          edge ("· DreamBre…", truncate), so a long word never leaves the line half empty; the full line stays in the DOM for screen readers. Not on compact cards. */}
       {density !== 'compact' && (
-        <p data-testid={m ? `public-score-${m.ref}` : undefined} className={cn('line-clamp-1 min-h-[1lh] shrink-0 text-secondary', c.meta)}>
+        <p data-testid={m ? `public-score-${m.ref}` : undefined} className={cn('min-h-[1lh] shrink-0 truncate text-secondary', c.meta)}>
           {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1]))
             : status === 'called' ? p.goToCourt(court)
             : lineup ? `${p.lineupGame(lineup.game)} · ${place(m)}` : place(m))}
