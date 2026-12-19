@@ -131,7 +131,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
       await plus(scorer, m.name_a, 0).click(); await accepted; const since = Date.now();
       await Promise.all([
         (async () => { await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 1 – 0'); latency.push({ screen: 'phone', ms: Date.now() - since }); })(),
-        (async () => { await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1 · Games 0–0'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText('1', { exact: true })).toBeVisible(); latency.push({ screen: 'tv', ms: Date.now() - since }); })(),
+        (async () => { await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Games 0–0 · Game 1'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText('1', { exact: true })).toBeVisible(); latency.push({ screen: 'tv', ms: Date.now() - since }); })(),
       ]);
     }
     const m = matches[0];
@@ -140,7 +140,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 0 – 0');
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(scorer1.getByText(`Game 1 to ${m.name_a}, 2–0`)).toBeVisible(); await scorer1.getByRole('button', { name: 'Start game 2', exact: true }).click(); await scorer1.getByRole('dialog', { name: 'Start game 2' }).getByRole('button', { name: 'Start game 2', exact: true }).click(); await expect(plus(scorer1, m.name_a, 0)).toBeVisible();
-    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2 · Games 1–0');
+    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Games 1–0 · Game 2');
     await contexts[2].setOffline(true);
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(phone.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
@@ -286,7 +286,7 @@ test('T7-QA-01: a 32-team, 16-qualifier TV bracket is paged so every match fits 
         views.push(view);
         await expectSlideFits(tv);
         // Pools pages tell spectators how many go on, and to which round (8 pools × 2 → Round of 16).
-        if (view === 'pools') await expect(tv.locator('main > footer')).toContainText(locale === 'fil' ? 'Top 2 ng bawat pool ang papasok sa Round of 16' : 'Top 2 of each pool advance to the Round of 16');
+        if (view === 'pools') await expect(tv.locator('main > footer')).toContainText(locale === 'fil' ? 'Round of 16: top 2 ng bawat pool' : 'Round of 16: top 2 of each pool');
         if (view === 'bracket') {
           bracket.push(await tv.locator('[data-bracket-node]').count());
           await tv.screenshot({ path: `test-results/t7-qa01-tv-bracket-${size.width}-${theme}-${locale}-${bracket.length}.png`, animations: 'disabled' });
@@ -351,7 +351,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       expect(await scoreText.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBe(64);
       expect(await px(scoreText)).toBeGreaterThanOrEqual(60 * scale);
       expect(await px(tv.locator('main h1'))).toBeGreaterThanOrEqual(30 * scale);
-      await expect(tv.getByTestId(`public-score-${ref(picked[0].id)}`)).toHaveText('Game 1 · Games 0–0');
+      await expect(tv.getByTestId(`public-score-${ref(picked[0].id)}`)).toHaveText('Games 0–0 · Game 1');
       await expect(tv.getByTestId(`public-match-${ref(picked[2].id)}`).getByText(tl ? 'Tinawag' : 'Called', { exact: true })).toBeVisible();
       const free = tv.getByRole('article', { name: 'Court 6', exact: true });
       await expect(free.getByText(tl ? 'Bakante' : 'Free', { exact: true })).toBeVisible();
@@ -389,7 +389,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       await expect(indicator(tv)).toHaveText(tl ? 'Mga pool · 1 / 2' : 'Pools · 1 / 2'); await seen();
       // Every stage from the draw setting (8 pools × 1 → Quarterfinal), before the rules are confirmed (20261211120000).
       await expect(tv.getByRole('region', { name: tl ? 'Mga yugto ng tournament' : 'Tournament stages', exact: true }).getByRole('listitem')).toHaveText(['Pool play · 0 / 48', 'Quarterfinal', 'Semifinal', 'Final']);
-      await expect(tv.locator('main > footer')).toContainText(tl ? 'Top 1 ng bawat pool ang papasok sa Quarterfinal' : 'Top 1 of each pool advance to the Quarterfinal');
+      await expect(tv.locator('main > footer')).toContainText(tl ? 'Quarterfinal: top 1 ng bawat pool' : 'Quarterfinal: top 1 of each pool');
       await expect(tv.getByRole('region', { name: tl ? 'Mga laban ngayon' : 'Live courts', exact: true }).getByRole('listitem')).toHaveCount(6);
       for (const pool of ['A', 'B', 'C', 'D']) await expect(tv.getByRole('region', { name: `Pool ${pool}`, exact: true })).toBeVisible();
       // No "1" for every team at 0–0: no place before a finished match.

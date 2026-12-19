@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { advanceLine, courtDensity, courtGrid, courtPages, courtRanges, courtsText, currentStage, mergeCalls, newCalls, nextHere, qualifiersPerPool, stageProgress, stillCalled, upNextStrip } from "./tv-model";
+import { advanceLine, callingCourts, courtDensity, courtGrid, courtPages, courtRanges, courtsText, currentStage, mergeCalls, newCalls, nextHere, qualifiersPerPool, stageProgress, scoreTones, stillCalled, upNextStrip } from "./tv-model";
 import type { PublicBoard, PublicMatch } from "./types";
 
 const match = (ref: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
@@ -115,5 +115,26 @@ describe("Now calling groups (Batch C, P2-1)", () => {
   });
   it("merging keeps each call once, lowest court first", () => {
     expect(mergeCalls([{ ref: "x", court: 4 }], [{ ref: "y", court: 2 }, { ref: "x", court: 4 }])).toEqual([{ ref: "y", court: 2 }, { ref: "x", court: 4 }]);
+  });
+});
+
+describe("TV themes: the Now calling marker (D2) and the score tones (D1)", () => {
+  const calledOn = (court: number | null, status: PublicMatch["status"] = "called") => match(`m${court}-${status}`, { status, court });
+  it("the marker shows every court with a match still called, lowest first, once the banner is gone", () => {
+    expect(callingCourts(board({ matches: [calledOn(4)] }), false)).toEqual([4]);
+    expect(callingCourts(board({ matches: [calledOn(7), calledOn(4), calledOn(5, "playing")] }), false)).toEqual([4, 7]);
+    // Read as "Courts 4 and 7", or as ranges.
+    expect(courtsText(callingCourts(board({ matches: [7, 1, 2, 3].map((n) => calledOn(n)) }), false), "and")).toBe("1–3 and 7");
+  });
+  it("no marker while the banner shows, with nothing called, or for a call without a court", () => {
+    expect(callingCourts(board({ matches: [calledOn(4)] }), true)).toEqual([]);
+    expect(callingCourts(board({ matches: [calledOn(4, "playing"), calledOn(6, "finished"), calledOn(null)] }), false)).toEqual([]);
+    expect(callingCourts(null, false)).toEqual([]);
+  });
+  it("the leader is 'lead', the other 'trail'; level scores (0–0 too) are both 'tie'", () => {
+    expect(scoreTones(7, 5)).toEqual(["lead", "trail"]);
+    expect(scoreTones(3, 9)).toEqual(["trail", "lead"]);
+    expect(scoreTones(4, 4)).toEqual(["tie", "tie"]);
+    expect(scoreTones(0, 0)).toEqual(["tie", "tie"]);
   });
 });

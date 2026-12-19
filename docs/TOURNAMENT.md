@@ -672,7 +672,8 @@ stage bar shows every stage: Pool play x / y, then each knockout round, from the
 exists, else from the qualifiers per pool × pools (16 → Round of 16, Quarterfinal, Semifinal,
 Final; a third-place match is never a stage of its own), else one "Knockout" part. The current stage
 fills with its progress, later ones are muted. The footer tells spectators "Top N of each pool
-advance to the <first knockout round>" (TL "Top N ng bawat pool ang papasok sa <round>"); the
+advance to the <first knockout round>" (TL "Top N ng bawat pool ang papasok sa <round>"; since TV
+themes, "<round>: top N of each pool", see below); the
 director-review notice stays in the header. Rank shows "–" until the team has a finished match (the
 phone board too). Live courts rows wrap "A vs B" to two lines. On the TV a tie shows ("May tabla
 pa") only once its pool is complete. The qualifiers per pool come from the snapshot's
@@ -1166,6 +1167,53 @@ Specs: `e2e/v22-board-tv.spec.ts` (@fit for screen 11 and the TV at 1280×720 an
 2, 6, 8, 12, 16 and 17 courts, EN and TL, light and dark; behaviour for the board display and
 Back to event). The TV specs that stepped the slide clock now use the buttons and keys.
 Screenshots go to `test-results/v22/v22-9/`.
+
+### TV themes: Line court and Night court, and the Now calling marker (no migration)
+
+One TV layout, two looks chosen by the board's theme (UD-9; the TV forces it, a phone may
+override it). Layout, sizes, paging and polling are unchanged; the phone board doesn't change.
+
+- **Light, "Line court":** a white court in faint lines (outline `#c9cec6`, side and service lines
+  `#dde1d9`, kitchen `#f1f9e1`) with a solid ink net, the one strong line. Names and players in
+  ink; the leading score ink, the other `#858b86`, a tie both ink. Lime is never text on white.
+- **Dark, "Night court":** the green court (`#24583d`, kitchen `#2e6b4a`), white lines (side 45 %,
+  service 30 %) and a solid white net; names white, the leading score lime, the other white 55 %,
+  a tie both white.
+- The colours are TV-only variables on `.tv-board` in `globals.css` (re-lit for
+  `data-theme="dark"`); `MiniCourt` draws them only with `tone="tv"` (open play keeps its court).
+  Lines have an even width at any size (`vector-effect: non-scaling-stroke`). Each half's name,
+  players and score sit on a backing in the court's own fill, so no line crosses them.
+- **A called court:** a 3 px amber ring (`warn-dot`) and the meta line "Go to Court N" ("Pumunta
+  sa Court N").
+- **Now calling marker (D2):** the 10 s banner is unchanged. After it, while a match is still
+  `called` on a court, the header shows "Now calling: Court 4" or "Now calling: Courts 4 and 7"
+  (`courtsText`), top right, amber with dark text. The court is Large Title (51 px on 1080p). It is
+  not a live region (the banner already announced the call) and has no motion. It sits out of the
+  flow over the header's right side (left of Back to event for an admin), so the header never
+  changes size and nothing below it moves; a long event name goes under it while a match is
+  called. It goes when the match starts (`callingCourts`).
+- **Players (D3):** on full cards a pair's names (17 px, 25.5 px on 1080p) are never cut; if a half
+  doesn't fit, the team names step down first. Names break only between words; a word too wide
+  for its half steps the names down first. The step is measured again when the court's size
+  changes (the TV's zoom applies after the first layout). The DreamBreaker order keeps "+N".
+- **Pools:** white panels in light; dark green panels (`#1a3326`) with white text in dark, where
+  muted text, separators and chips are re-lit for the green. The stat columns are 48 px, so the
+  longest names ("San Francisco B", "Bagumbayan B") keep one line at 1280×720 and 1920×1080. The
+  footer's advance line names the stage first ("Round of 16: top 2 of each pool"), so the
+  controls row never cuts it off.
+- Contrast for every new pair is checked from `globals.css` in
+  `src/lib/tournament/public-board/tv-theme.test.ts`. The amber ring is 2.93:1 on a white card:
+  it is decorative, next to the "Called" word and "Go to Court N".
+- **Meta line (review fix):** the games count comes first, "Games 1–0 · Game 2 · Beginner",
+  "Games 2–2 · Game 5 · DreamBreaker · to 21", so only the tail (a game name, "to 21") is ever cut.
+- **Letter suffixes (review fix):** on screen, a team's last word of 1–2 characters ("A", "B", "II")
+  is joined to the word before it with a no-break space (`keepSuffix` in `names.ts`, used by
+  `CardName`, TV and phone), so "Bagumbayan A" never wraps to "Bagumbayan" / "A". When the joined
+  name is still too wide for a TV half, both names drop a third type step (full cards: 20 → 17 →
+  15 px at 720p) before any word may break; `v22-board-tv.spec.ts` fails if a suffix sits alone on
+  a line. Display only:
+  stored names, search and sorting are unchanged, a no-break space is read as a space, and when a
+  prefix is hidden screen readers get the plain full name.
 
 ## Open questions (asked to the organizers)
 

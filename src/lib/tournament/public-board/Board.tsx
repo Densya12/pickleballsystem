@@ -11,11 +11,11 @@ import { setPageTheme } from '@/lib/theme/theme';
 import { boardDisplay, displayLocale, type BoardDisplay, type PublicBoard } from './types';
 import { useBoard } from './useBoard';
 import { BRACKET_PER_COLUMN, BracketView, CourtsView, courtList, PoolTable, PoolsView, useNames } from './views';
-import { CALL_SECONDS, chunk, courtDensity, courtGrid, courtPages, GROUP_SECONDS, mergeCalls, nextHere, newCalls, stillCalled, upNextStrip, type Call } from './tv-model';
+import { CALL_SECONDS, callingCourts, chunk, courtDensity, courtGrid, courtPages, GROUP_SECONDS, mergeCalls, nextHere, newCalls, stillCalled, upNextStrip, type Call } from './tv-model';
 
 /** The Now calling banner: the calls shown, the calls waiting for the next banner (Batch C). */
 type Calls = { shown: Call[]; waiting: Call[]; grouping: boolean; group: number; key: number };
-import { AdvanceLine, FollowSlide, LiveCourts, NowCalling, StageBar, StageLine, TvCourt } from './tv';
+import { AdvanceLine, CallingMarker, FollowSlide, LiveCourts, NowCalling, StageBar, StageLine, TvCourt } from './tv';
 
 type View = 'courts' | 'pools' | 'bracket';
 const VIEWS: View[] = ['courts', 'pools', 'bracket'];
@@ -244,6 +244,8 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
     if (JSON.stringify(next) !== JSON.stringify(calls)) setCalls(next);
   }
   const showing = calls.shown.length > 0;
+  // D2: once the banner is gone, a small marker stays in the header while a match still waits on its court.
+  const calling = callingCourts(board, showing);
   useEffect(() => {
     if (!showing) return;
     const timer = setTimeout(() => setCalls(c => ({ ...c, grouping: false })), GROUP_SECONDS * 1000);
@@ -299,9 +301,9 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
   const pageNumber = ofView.indexOf(current) + 1;
 
   return (
-    <main className="flex flex-col overflow-hidden bg-page px-8 pt-5 pb-4 text-title3 text-ink [overflow-wrap:anywhere]" data-view={page?.view ?? 'none'}
+    <main className="tv-board flex flex-col overflow-hidden bg-page px-8 pt-5 pb-4 text-title3 text-ink [overflow-wrap:anywhere]" data-view={page?.view ?? 'none'}
       style={{ zoom, height: `calc(100dvh / ${zoom})` }}>
-      <header className="mb-3 flex shrink-0 items-center justify-between gap-8">
+      <header className="relative mb-3 flex shrink-0 items-center justify-between gap-8">
         <div className="relative flex min-w-0 flex-1 flex-col gap-1">
           {/* Now calling sits over the event name and live status, never over courts, pools or the bracket (Batch C).
               Calls are announced politely; the region stays in the page so screen readers hear each new one. */}
@@ -319,13 +321,23 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
             {board?.qualification_pending && <span className="font-semibold text-danger">{p.review}</span>}
           </div>
         </div>
+        {/* D2: the Now calling marker is out of the flow, over the header's right side (left of Back to event), so the header
+            never changes size and nothing below it moves; a long event name goes under it while a match is called. */}
+        {calling.length > 0 && !(back && board) && (
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-page pl-6"><CallingMarker courts={calling} /></div>
+        )}
         {/* Admins only (checked on the server): the way back to the desk, top right like a nav bar, so the controls row keeps its width. */}
         {back && board && (
-          <nav aria-label={p.adminBar} className="flex max-w-80 shrink-0">
-            <Button size="sm" variant="ghost" href={back.href} className="min-w-0">
-              <ChevronLeftIcon className="size-4 shrink-0" /><span className="min-w-0 truncate">{p.backToEvent(board.event.name)}</span>
-            </Button>
-          </nav>
+          <div className="relative flex max-w-80 shrink-0">
+            {calling.length > 0 && (
+              <div className="pointer-events-none absolute inset-y-0 right-full z-10 mr-4 flex items-center bg-page pl-6"><CallingMarker courts={calling} /></div>
+            )}
+            <nav aria-label={p.adminBar} className="flex min-w-0">
+              <Button size="sm" variant="ghost" href={back.href} className="min-w-0">
+                <ChevronLeftIcon className="size-4 shrink-0" /><span className="min-w-0 truncate">{p.backToEvent(board.event.name)}</span>
+              </Button>
+            </nav>
+          </div>
         )}
       </header>
 
@@ -389,8 +401,8 @@ function CourtsPage({ board, items }: { board: PublicBoard; items: number[] }) {
 }
 
 /**
- * Courts pages: "Coming up · A vs B · C vs D". Pools pages, for spectators: "Top 2
- * of each pool advance to the Round of 16" (once the number is known). The
+ * Courts pages: "Coming up · A vs B · C vs D". Pools pages, for spectators: "Round of
+ * 16: top 2 of each pool" (once the number is known; the stage first so it is never cut). The
  * director-review notice stays in the header.
  */
 function FooterLine({ board, view }: { board: PublicBoard; view?: TvView }) {

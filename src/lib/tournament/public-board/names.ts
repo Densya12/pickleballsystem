@@ -39,3 +39,10 @@ export function cardNames(names: readonly string[]): (name: string) => string {
   const known = new Set(names);
   return (name: string) => (k && known.has(name) ? withoutPrefix(name, k) : name);
 }
+
+/**
+ * Display only: a team's last word of 1–2 characters ("A", "B", "II", "01") stays on the line of the
+ * word before it, joined by a no-break space, so "Bagumbayan A" never wraps to "Bagumbayan" / "A".
+ * Stored names, search, sorting and the screen-reader name keep the plain name.
+ */
+export const keepSuffix = (name: string): string => name.replace(/(\S) +(\S{1,2})$/u, '$1\u00a0$2');

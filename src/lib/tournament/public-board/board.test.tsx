@@ -212,30 +212,77 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(view()).toBe("courts");
   });
 
-  it("Pools footer for spectators: Top N of each pool advance to the first knockout round; ranks show – until a team has played", () => {
+  it("Pools footer for spectators: the first knockout round, then Top N of each pool; ranks show – until a team has played", () => {
     const b = board({ event: { name: "Dummy Cup", date: null, courts: 6, players_visible: false, qualifiers_per_pool: 2 }, standings: board().standings.slice(0, 4).map((x, i) => i ? x : { ...x, rows: [...x.rows, { team: "e", rank: 1, played: 0, wins: 0, losses: 0, scored: 0, conceded: 0, difference: 0, eligible: true, unresolved: false }] }) });
     render(<TournamentBoard code="c" initial={b} tv />);
     show("Pools");
-    expect(document.querySelector("footer")).toHaveTextContent("Top 2 of each pool advance to the Quarterfinal");
+    expect(document.querySelector("footer")).toHaveTextContent("Quarterfinal: top 2 of each pool");
     expect(document.querySelector("footer")).not.toHaveTextContent("provisional");
     expect(within(screen.getByTestId("public-standing-e")).getAllByRole("cell")[0]).toHaveTextContent("–");
     expect(within(screen.getAllByTestId("public-standing-n")[0]).getAllByRole("cell")[0]).toHaveTextContent("1");
     expect(within(screen.getByRole("region", { name: "Tournament stages" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Pool play · 1 / 2", "Quarterfinal", "Semifinal", "Final"]);
   });
 
-  it("the drawn court is the scoreboard: names and the game score on each half, the leader in lime; one pill and one meta line", () => {
+  it("the TV meta line starts with the games count, so only the tail (a game name, to 21) is ever cut; EN and TL", () => {
+    const dreamBreaker = match("m1", "n", "s", { status: "playing", court: 1, games: [{ a: 11, b: 5 }, { a: 5, b: 11 }, { a: 11, b: 5 }, { a: 5, b: 11 }, { a: 3, b: 2 }],
+      rules: { points: 11, margin: 2, games: 5, per_game: [{ game: 5, name: "DreamBreaker", points: 21 }] } });
+    const { unmount } = render(<TournamentBoard code="c" initial={board({ matches: [dreamBreaker] })} tv />);
+    expect(screen.getByTestId("public-score-m1")).toHaveTextContent(/^Games 2–2 · Game 5 · DreamBreaker · to 21$/);
+    // One line cut mid-word at the edge (truncate), never a word moved to a hidden second line (line-clamp); the full text stays for screen readers.
+    expect(screen.getByTestId("public-score-m1")).toHaveClass("truncate");
+    expect(screen.getByTestId("public-score-m1").className).not.toMatch(/line-clamp/);
+    unmount();
+    render(<TournamentBoard code="c" initial={board({ matches: [match("m1", "n", "s", { status: "playing", court: 1, games: [{ a: 11, b: 4 }, { a: 2, b: 1 }], rules: { points: 11, margin: 2, games: 3 } })], event: { name: "Dummy Cup", date: null, courts: 6, players_visible: false, display: { locale: "fil", theme: "light" } } })} tv />);
+    expect(document.documentElement.lang).toBe("fil");
+    expect(screen.getByTestId("public-score-m1")).toHaveTextContent(/^Games 1–0 · Game 2$/);
+  });
+
+  it("a 1–2 letter last word stays with the word before it on screen (no-break space), TV and phone; screen readers keep the plain name", () => {
+    const teams = [{ ref: "n", name: "Bagumbayan A" }, { ref: "s", name: "San Nicolas A" }, { ref: "e", name: "Bambang" }, { ref: "w", name: "Dela Paz" }];
+    const b = board({ teams, matches: [match("m1", "n", "s", { status: "playing", court: 1, games: [{ a: 3, b: 1 }] }), match("m2", "e", "w", { status: "playing", court: 2, games: [{ a: 0, b: 1 }] })] });
+    const { unmount } = render(<TournamentBoard code="c" initial={b} tv />);
+    const one = screen.getByRole("article", { name: "Court 1" });
+    expect(one.textContent).toContain("Bagumbayan\u00a0A");
+    expect(one.textContent).toContain("San Nicolas\u00a0A");
+    expect(one.textContent).not.toContain("Bagumbayan A");
+    const two = screen.getByRole("article", { name: "Court 2" });
+    expect(two.textContent).toContain("Bambang");
+    expect(two.textContent).toContain("Dela Paz");
+    unmount();
+    // The phone court card too.
+    render(<TournamentBoard code="c" initial={b} />);
+    expect(screen.getByTestId("public-match-m1").textContent).toContain("Bagumbayan\u00a0A");
+  });
+
+  it("with a shared prefix hidden, the visible short name keeps its letter and screen readers get the plain full name", () => {
+    const teams = [{ ref: "n", name: "Barangay Bagumbayan A" }, { ref: "s", name: "Barangay Bagumbayan B" }, { ref: "e", name: "Barangay Bambang" }, { ref: "w", name: "Barangay Dela Paz" }];
+    render(<TournamentBoard code="c" initial={board({ teams })} tv />);
+    const one = screen.getByRole("article", { name: "Court 1" });
+    expect(one.querySelector("[data-name-step] [aria-hidden]")?.textContent).toBe("Bagumbayan\u00a0A");
+    expect(within(one).getByText("Barangay Bagumbayan A", { normalizer: (x) => x }).className).toContain("sr-only");
+  });
+
+  it("the drawn court is the scoreboard: names and the game score on each half, the leader marked (its colour per theme); one pill and one meta line", () => {
     render(<TournamentBoard code="c" initial={board({ matches: [...board().matches, match("m3", "e", "w", { status: "called", court: 2 }), match("m4", "s", "w")], up_next: [{ match: "m3", kind: "called" }, { match: "m4", kind: "suggested" }] })} tv />);
     const one = screen.getByRole("article", { name: "Court 1" });
     expect(within(one).getByText("Playing")).toBeInTheDocument();
-    expect(within(one).getByText("7")).toHaveClass("text-accent");
-    expect(within(one).getByText("5")).not.toHaveClass("text-accent");
+    // D1 (TV themes): the leader and the other side get the theme's colours (globals.css), never a lime class on white.
+    expect(within(one).getByText("7")).toHaveAttribute("data-score-tone", "lead");
+    expect(within(one).getByText("7").style.color).toBe("var(--tv-score-lead)");
+    expect(within(one).getByText("5")).toHaveAttribute("data-score-tone", "trail");
+    expect(one.innerHTML).not.toContain("text-accent");
+    expect(one.querySelector('[data-tone="tv"]')).not.toBeNull();
     expect(within(one).getByText("North")).toBeInTheDocument();
-    expect(screen.getByTestId("public-score-m1")).toHaveTextContent("Game 1 · Games 0–0");
+    expect(screen.getByTestId("public-score-m1")).toHaveTextContent("Games 0–0 · Game 1");
     // Called, no score yet: Called, one "vs" between the two names, never a dash for a score.
     const two = screen.getByRole("article", { name: "Court 2" });
     expect(within(two).getByText("Called")).toBeInTheDocument();
     expect(within(two).getAllByText("vs")).toHaveLength(1);
     expect(two).not.toHaveTextContent(/[–—]/);
+    // TV themes: the called card has the amber ring (data-status, globals.css) and says where to go.
+    expect(two).toHaveAttribute("data-status", "called");
+    expect(one).toHaveAttribute("data-status", "playing");
+    expect(within(two).getByText("Go to Court 2")).toBeInTheDocument();
     // A free court: dashed card with the match suggested next, then free courts without one say so.
     const three = screen.getByRole("article", { name: "Court 3" });
     expect(within(three).getByText("Free")).toBeInTheDocument();
@@ -350,6 +397,34 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(20_000); });
     expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
+  });
+
+  it("D2: after the 10 s banner a small marker stays in the header while the match is called, and goes when it starts", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<TournamentBoard code="c" initial={board()} tv />);
+    const marker = () => document.querySelector("[data-calling-marker]");
+    expect(marker()).toBeNull();
+    rerender(<TournamentBoard code="c" initial={called(2, ["m3", "e", "w", 4])} tv />);
+    // While the banner shows, no marker (the banner already says it).
+    expect(screen.getByRole("region", { name: "Now calling" })).toBeInTheDocument();
+    expect(marker()).toBeNull();
+    act(() => { vi.advanceTimersByTime(10_000); });
+    expect(screen.queryByRole("region", { name: "Now calling" })).not.toBeInTheDocument();
+    expect(marker()).toHaveTextContent("Now calling: Court 4");
+    // In the header, not a live region, no motion.
+    expect(marker()!.closest("header")).not.toBeNull();
+    expect(marker()!.closest("[aria-live]")).toBeNull();
+    expect(marker()!.getAttribute("role")).toBeNull();
+    expect(marker()!.className).not.toMatch(/transition|animate|translate/);
+    // The court number in the Large Title role (51 px on 1080p).
+    expect(marker()!.querySelector("[data-calling-courts]")!.className).toMatch(/\blarge-title\b/);
+    // A second called court joins it; "Courts 4 and 7".
+    rerender(<TournamentBoard code="c" initial={board({ version: 3, matches: [...board().matches, match("m3", "e", "w", { status: "called", court: 4 }), match("m5", "s", "w", { status: "called", court: 7 })] })} tv />);
+    act(() => { vi.advanceTimersByTime(10_000); });
+    expect(marker()).toHaveTextContent("Now calling: Courts 4 and 7");
+    // Both start: the marker goes.
+    rerender(<TournamentBoard code="c" initial={board({ version: 4, matches: [...board().matches, match("m3", "e", "w", { status: "playing", court: 4 }), match("m5", "s", "w", { status: "playing", court: 7 })] })} tv />);
+    expect(marker()).toBeNull();
   });
 
   it("the banner sits over the header, never over the view (Batch C)", () => {
