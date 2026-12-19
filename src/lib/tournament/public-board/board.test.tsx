@@ -155,7 +155,7 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     version, matches: [...board().matches, ...calls.map(([ref, a, b, court]) => match(ref, a, b, { status: "called", court }))],
   });
 
-  it("no auto-slide: opens on Courts and stays; the controls row is always there with aria-pressed views", () => {
+  it("no auto-slide: opens on Courts and stays; the controls row has aria-pressed views", () => {
     vi.useFakeTimers();
     render(<TournamentBoard code="c" initial={board()} tv link="https://example.com/t/c" qr="<svg></svg>" />);
     expect(view()).toBe("courts");
@@ -210,6 +210,88 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Dummy field" }), { key: "ArrowRight" });
     act(() => { fireEvent.keyDown(window, { key: "ArrowRight", ctrlKey: true }); });
     expect(view()).toBe("courts");
+  });
+
+  it("TP2: the controls and the admin's Back link hide after 8 s, come back on any key or pointer, hide 5 s later, and stay while keyboard focus is inside", () => {
+    vi.useFakeTimers();
+    render(<TournamentBoard code="c" initial={board()} tv back={{ desk: "d", href: "/admin/tournaments/d" }} />);
+    const main = document.querySelector("main")!;
+    const hidden = () => main.getAttribute("data-controls") === "hidden";
+    // Both are marked as the chrome that hides (globals.css), and stay in the page (nothing moves).
+    expect(controls()).toHaveAttribute("data-tv-chrome");
+    expect(screen.getByRole("navigation", { name: "Tournament desk" })).toHaveAttribute("data-tv-chrome");
+    expect(hidden()).toBe(false);
+    act(() => { vi.advanceTimersByTime(8_000); });
+    expect(hidden()).toBe(true);
+    expect(controls()).toBeInTheDocument();
+    // Any key (a remote's OK) brings them back; the arrows still page while they are hidden.
+    act(() => { fireEvent.keyDown(window, { key: "Enter" }); });
+    expect(hidden()).toBe(false);
+    act(() => { vi.advanceTimersByTime(5_000); });
+    expect(hidden()).toBe(true);
+    press("ArrowRight");
+    expect(view()).toBe("pools");
+    expect(hidden()).toBe(false);
+    act(() => { vi.advanceTimersByTime(5_000); });
+    act(() => { fireEvent.pointerMove(window); });
+    expect(hidden()).toBe(false);
+    // Keyboard focus inside the row keeps it on screen; when focus leaves, 5 s more.
+    const button = within(controls()).getByRole("button", { name: "Courts" });
+    const visible = vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) { return selector === ":focus-visible" ? this === button : false; });
+    try { act(() => { button.focus(); }); } finally { visible.mockRestore(); }
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(hidden()).toBe(false);
+    act(() => { button.blur(); });
+    act(() => { vi.advanceTimersByTime(5_000); });
+    expect(hidden()).toBe(true);
+  });
+
+  it("TP2: a mouse click leaves no focus pin, and the fullscreen error keeps the controls on screen", async () => {
+    vi.useFakeTimers();
+    render(<TournamentBoard code="c" initial={board()} tv />);
+    const main = document.querySelector("main")!;
+    // Clicked with a mouse, a button has focus but no focus ring (jsdom treats :focus-visible as :focus, so a browser's answer is mocked).
+    const pools = within(controls()).getByRole("button", { name: "Pools" });
+    const ring = vi.spyOn(Element.prototype, "matches").mockReturnValue(false);
+    try { act(() => { pools.focus(); fireEvent.click(pools); }); } finally { ring.mockRestore(); }
+    act(() => { vi.advanceTimersByTime(8_000); });
+    expect(main.getAttribute("data-controls")).toBe("hidden");
+    // Fullscreen refused: the error shows and the row stays.
+    Object.defineProperty(document.documentElement, "requestFullscreen", { configurable: true, value: () => Promise.reject(new Error("no")) });
+    await act(async () => { fireEvent.click(within(controls()).getByRole("button", { name: "Enter fullscreen" })); });
+    expect(screen.getByText("Fullscreen is unavailable. Use your browser’s fullscreen control.")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(main.getAttribute("data-controls")).toBeNull();
+  });
+
+  it("TP3: Up next shows 3 whole matches in 3 columns, each with its court or Waiting for a court; fewer when fewer; none says so", () => {
+    const ms = [match("s1", "n", "s"), match("s2", "e", "w"), match("s3", "n", "e"), match("s4", "s", "w")];
+    const b = (n: number, courts = 2) => board({
+      event: { name: "Dummy Cup", date: null, courts, players_visible: false },
+      matches: [board().matches[0], ...ms], up_next: ms.slice(0, n).map((m) => ({ match: m.ref, kind: "suggested" as const })),
+    });
+    const items = () => screen.queryAllByRole("listitem").filter((li) => li.hasAttribute("data-up-next-item"));
+    const { unmount } = render(<TournamentBoard code="c" initial={b(4)} tv />);
+    expect(screen.getByRole("group", { name: "Up next" }).querySelector("ol")).toHaveClass("grid-cols-3");
+    // Court 2 is the only free court: the first goes there, the next two wait; the fourth isn't shown.
+    expect(items().map((li) => [...li.querySelectorAll("p")].map((x) => x.textContent))).toEqual([
+      ["North vs South", "Court 2, when it’s free"], ["East vs West", "Waiting for a court"], ["North vs East", "Waiting for a court"],
+    ]);
+    for (const li of items()) for (const line of li.querySelectorAll("p")) expect(line).toHaveClass("truncate");
+    unmount();
+    const { unmount: two } = render(<TournamentBoard code="c" initial={b(1)} tv />);
+    expect(items()).toHaveLength(1);
+    two();
+    render(<TournamentBoard code="c" initial={b(0)} tv />);
+    expect(items()).toHaveLength(0);
+    expect(screen.getByRole("group", { name: "Up next" })).toHaveTextContent("Up nextNo matches waiting.");
+  });
+
+  it("TP3 and TP5 in Taglish", () => {
+    const ms = [match("s1", "n", "s")];
+    render(<TournamentBoard code="c" initial={board({ event: { name: "Dummy Cup", date: null, courts: 3, players_visible: false, display: { locale: "fil", theme: "light" } }, matches: [board().matches[0], ...ms], up_next: [{ match: "s1", kind: "suggested" }] })} tv />);
+    expect(screen.getByRole("group", { name: "Susunod" })).toHaveTextContent("SusunodNorth vs SouthCourt 2, kapag bakante na");
+    expect(screen.getByRole("article", { name: "Court 2" })).toHaveTextContent("Susunod ditoNorth vs South");
   });
 
   it("Pools footer for spectators: the first knockout round, then Top N of each pool; ranks show – until a team has played", () => {
@@ -283,12 +365,17 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(two).toHaveAttribute("data-status", "called");
     expect(one).toHaveAttribute("data-status", "playing");
     expect(within(two).getByText("Go to Court 2")).toBeInTheDocument();
-    // A free court: dashed card with the match suggested next, then free courts without one say so.
+    // TP5: a free court is the court drawn faded, with "Next here" and the match suggested next; without one, "Available".
     const three = screen.getByRole("article", { name: "Court 3" });
     expect(within(three).getByText("Free")).toBeInTheDocument();
-    expect(three).toHaveTextContent("Coming upSouth vs West");
-    expect(screen.getByRole("article", { name: "Court 4" })).toHaveTextContent("No match called");
-    expect(document.querySelector("footer")).toHaveTextContent("Coming up · South vs West");
+    expect(three).toHaveTextContent("Next hereSouth vs West");
+    expect(three.querySelector('[data-free-court] [data-tone="tv"]')?.closest(".opacity-35")).not.toBeNull();
+    expect(three.querySelector(".border-dashed")).toBeNull();
+    const four = screen.getByRole("article", { name: "Court 4" });
+    expect(four).toHaveTextContent(/^Court 4FreeAvailable$/);
+    expect(four.querySelector('[data-free-court] [data-tone="tv"]')).not.toBeNull();
+    // TP3: the footer's Up next, the match and the court it goes to.
+    expect(screen.getByRole("group", { name: "Up next" })).toHaveTextContent("Up nextSouth vs WestCourt 3, when it’s free");
     expect(document.querySelector("header")).toHaveTextContent("Pool play · 1 of 4 matches");
   });
 
@@ -304,8 +391,10 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(within(one).getByText("Barangay North")).toHaveClass("sr-only");
     expect(within(one).queryByText(/^Barangay/, { ignore: ".sr-only" })).not.toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Court 3" })).toHaveTextContent("South vs West");
-    // The footer's Up next keeps the full names.
-    expect(document.querySelector("footer")).toHaveTextContent("Coming up · Barangay South vs Barangay West");
+    // The footer's Up next shows them as the cards do (TP3); screen readers get the full names.
+    const upNext = screen.getByRole("group", { name: "Up next" });
+    expect(within(upNext).getByText("South vs West")).toHaveAttribute("aria-hidden");
+    expect(within(upNext).getByText("Barangay South vs Barangay West")).toHaveClass("sr-only");
     unmount();
     // The phone's court card too; its Pools table keeps the full names.
     render(<TournamentBoard code="c" initial={named()} />);
@@ -598,5 +687,19 @@ describe("line-ups on court cards (after the lock, names public)", () => {
   it("without a line-up the card is as before (the roster when names are public)", () => {
     render(<TournamentBoard code="c" initial={withLineup(undefined)} />);
     expect(screen.getByTestId("public-match-m1")).toHaveTextContent("North One · North Two · North Three");
+  });
+
+  it("TP1 TV: before the lock, team names only (no roster line); after the lock, the current game's pair", () => {
+    const { unmount } = render(<TournamentBoard code="c" initial={withLineup(undefined)} tv />);
+    const before = screen.getByTestId("public-match-m1");
+    expect(within(before).getByText("North")).toBeInTheDocument();
+    expect(before).not.toHaveTextContent("North One");
+    expect(before).not.toHaveTextContent("·  ");
+    expect(before.querySelector("[data-lineup-side]")).toBeNull();
+    unmount();
+    render(<TournamentBoard code="c" initial={withLineup({ game: 1, a: ["Juan Cruz", "Pedro Reyes"], b: ["Ana Santos", "Ben Lim"] })} tv />);
+    const after = screen.getByTestId("public-match-m1");
+    expect([...after.querySelectorAll("[data-lineup-side]")].map((x) => x.textContent?.replace(/\u00a0/g, " "))).toEqual(["Juan & Pedro", "Ana & Ben"]);
+    expect(after).not.toHaveTextContent("North One");
   });
 });

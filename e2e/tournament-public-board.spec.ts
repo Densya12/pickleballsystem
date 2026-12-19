@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { makePlatformAdmin } from './support/db';
 import { signInFrom, uniqueEmail } from './support/organizer';
 import { localAdminRpc, sqlLiteral as q } from './support/tournament';
-import { expectSlideFits } from './support/tv';
+import { expectSlideFits, tvControls } from './support/tv';
 import type { DeskMatch, DeskState } from '../src/lib/tournament/desk';
 import type { PublicBoard } from '../src/lib/tournament/public-board/types';
 import type { AdvancementState } from '../src/lib/tournament/advancement/types';
@@ -119,8 +119,8 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(phone.getByRole('status')).toHaveText(/^(Live · updated |Checking for updates…)/);
     await expect(phone.getByRole('button', { name: 'Check now', exact: true })).toHaveCount(0);
     await phone.getByRole('button', { name: /Update details$/ }).click(); await expect(phone.getByRole('button', { name: 'Check now', exact: true })).toBeVisible();
-    // v22 §6 (UD-12, supersedes PD-12): the TV opens on Courts with its controls row always there; nothing rotates.
-    const controls = tv.getByRole('navigation', { name: 'TV controls' });
+    // v22 §6 (UD-12, supersedes PD-12): the TV opens on Courts with its controls row; nothing rotates. They hide when idle (TP2).
+    const controls = await tvControls(tv);
     await expect(controls.getByRole('button', { name: 'Courts', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(controls.getByRole('button', { name: 'Enter fullscreen', exact: true })).toBeVisible();
     await expect(tv.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
@@ -155,10 +155,11 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(tv.getByTestId(`public-match-${ref(m.id)}`)).toHaveCount(0);
     await phone.reload(); await expect(latest.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 2 – 0');
     for (const width of [320, 360, 390, 430]) { await phone.setViewportSize({ width, height: 844 }); for (const label of ['Courts', 'Pools', 'Bracket']) { await phone.getByRole('tab', { name: label, exact: true }).click(); await expect(phone.getByRole('tab', { name: label, exact: true })).toHaveAttribute('aria-selected', 'true'); expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width); } }
-    await controls.getByRole('button', { name: 'Pools', exact: true }).click(); await expect(tv.locator('main')).toHaveAttribute('data-view', 'pools');
+    // TP2: the controls hid while the phone was checked; a key brings them back.
+    await (await tvControls(tv)).getByRole('button', { name: 'Pools', exact: true }).click(); await expect(tv.locator('main')).toHaveAttribute('data-view', 'pools');
     await expect(tv.getByRole('region', { name: 'Pool A', exact: true }).or(tv.getByRole('region', { name: 'Pool B', exact: true })).getByText('1–0', { exact: true }).first()).toBeVisible();
-    await controls.getByRole('button', { name: 'Courts', exact: true }).click(); expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
-    await controls.getByRole('button', { name: 'Follow on your phone', exact: true }).click();
+    await (await tvControls(tv)).getByRole('button', { name: 'Courts', exact: true }).click(); expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
+    await (await tvControls(tv)).getByRole('button', { name: 'Follow on your phone', exact: true }).click();
     await expect(tv.getByRole('region', { name: 'Follow on your phone', exact: true })).toContainText(path);
     await tv.screenshot({ path: 'test-results/t5-tv-1080.png', animations: 'disabled' }); await phone.screenshot({ path: 'test-results/t5-phone.png', animations: 'disabled' });
     await page.getByRole('switch', { name: 'Published', exact: true }).click(); await expect(page.getByRole('status').filter({ hasText: 'Board unpublished.' })).toBeVisible();
@@ -239,8 +240,11 @@ test('T5/T7: eight-pool TV views by buttons and keys, isolation, name opt-in and
     await expect(tv.getByRole('region', { name: 'Now calling', exact: true })).toBeVisible();
     await expect(tv.locator('main')).toHaveAttribute('data-view', 'courts');
     await tv.clock.runFor(10_000); await expect(tv.getByRole('region', { name: 'Now calling', exact: true })).toHaveCount(0);
-    await expect(tv.getByRole('article', { name: 'Court 1', exact: true }).getByText(/^Private Player \d+$/).first()).toBeVisible();
+    // TP1: before the line-ups are locked the TV shows team names only, never the roster; the board's data now carries the names (the phone shows them).
+    await expect(tv.getByRole('article', { name: 'Court 1', exact: true })).toContainText('Barangay');
+    await expect(tv.getByText(/Private Player/)).toHaveCount(0);
     const response = await tv.request.get(`${path}/data`); const snapshot = await response.json();
+    expect(JSON.stringify(snapshot)).toMatch(/Private Player \d+/);
     // A retained champion must never hide pending qualification/director review on the default courts view.
     await tv.route(`**${path}/data?*`, r => r.fulfill({ json: { ...snapshot, version: snapshot.version + 1, board: { ...snapshot.board, version: snapshot.version + 1, qualification_pending: true } } }));
     await tv.getByRole('button', { name: 'Check now', exact: true }).click();
@@ -357,7 +361,12 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       await expect(free.getByText(tl ? 'Bakante' : 'Free', { exact: true })).toBeVisible();
       // Never a dash for a score, on any court.
       for (const court of await tv.locator('[data-court]').all()) await expect(court).not.toContainText('—');
-      await expect(tv.locator('main > footer')).toContainText(tl ? 'Susunod ·' : 'Coming up ·');
+      // TP3: Up next, 3 whole matches with the court each goes to (Court 6 is free).
+      const upNext = tv.getByRole('group', { name: tl ? 'Susunod' : 'Up next', exact: true });
+      await expect(upNext.locator('[data-up-next-item]')).toHaveCount(3);
+      const firstFree = await tv.locator('[data-court][data-status="free"]').first().getAttribute('data-court');
+      await expect(upNext.locator('[data-up-next-item]').first()).toContainText(tl ? `Court ${firstFree}, kapag bakante na` : `Court ${firstFree}, when it’s free`);
+      await expect(free).toContainText(tl ? 'Susunod dito' : 'Next here');
       await expectSlideFits(tv);
       await tv.screenshot({ path: `test-results/t7-tv-courts-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
 
@@ -404,7 +413,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       // Follow on your phone: a QR about half the screen tall, the canonical short link (never 127.0.0.1) and one line.
       await tv.keyboard.press('ArrowRight');
       await expect(tv.locator('main')).toHaveAttribute('data-view', 'qr'); await seen();
-      await expect(tv.getByRole('navigation', { name: tl ? 'Mga control ng TV' : 'TV controls' }).getByRole('button', { name: tl ? 'I-follow sa phone' : 'Follow on your phone', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect((await tvControls(tv)).getByRole('button', { name: tl ? 'I-follow sa phone' : 'Follow on your phone', exact: true })).toHaveAttribute('aria-pressed', 'true');
       const follow = tv.getByRole('region', { name: tl ? 'I-follow sa phone' : 'Follow on your phone', exact: true });
       const qr = follow.locator('[role="img"]');
       await expect(qr).toBeVisible();
@@ -421,7 +430,8 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       await expect(tv.locator('main')).toHaveAttribute('data-view', 'qr');
 
       // The TV has no theme or language switch: the board's display decides (UD-9).
-      const controls = tv.getByRole('navigation', { name: tl ? 'Mga control ng TV' : 'TV controls' });
+      const controls = await tvControls(tv);
+      await expect(controls).toBeVisible();
       await expect(controls.locator('[data-theme-toggle]')).toHaveCount(0);
       await expect(controls.getByRole('radiogroup')).toHaveCount(0);
     } finally { await context.close(); }

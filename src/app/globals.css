@@ -211,6 +211,26 @@
   background-color: var(--tv-panel);
   color: var(--tv-panel-text);
 }
+/*
+ * TP2 (TV polish): the controls row and the admin's Back link hide themselves when nobody touches the
+ * TV (Board.tsx, useAutoHideControls). Hidden, they keep their place, so the board never moves. They
+ * fade in fast and out slowly; with reduced motion they just show and hide.
+ */
+.tv-board [data-tv-chrome] {
+  transition: opacity 150ms ease-out, visibility 0s;
+}
+.tv-board[data-controls="hidden"] [data-tv-chrome] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 400ms ease-in, visibility 0s linear 400ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-board [data-tv-chrome],
+  .tv-board[data-controls="hidden"] [data-tv-chrome] {
+    transition: none;
+  }
+}
 
 /*
  * Dark theme (D34, design "v9 · Dark theme (system)"). data-theme is set on
@@ -278,8 +298,17 @@
     --outline-color-focus: #c9f26b;
   }
 
-  /* The TV's "Night court" (see .tv-board above). */
+  /* The TV's "Night court" (see .tv-board above). TP4: the whole screen is the night court, a deep green page
+     with green cards, white text, and the quiet words re-lit for the green (the default muted would fail).
+     Every pair is checked in tv-theme.test.ts. */
   :root[data-theme="dark"] .tv-board {
+    --background-color-page: #12261b;
+    --background-color-surface: #1a3326;
+    --text-color-ink: #ffffff;
+    --text-color-muted: #a3aea6;
+    --border-color-hairline: rgb(255 255 255 / 0.14);
+    /* The Free pill, progress-bar track and "Not eligible" chip. */
+    --background-color-chip: #2c4637;
     --tv-court-fill: #24583d;
     --tv-court-kitchen: #2e6b4a;
     --tv-court-outline: rgb(255 255 255 / 0.45);

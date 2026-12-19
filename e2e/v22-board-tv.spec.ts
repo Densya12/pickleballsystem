@@ -3,6 +3,7 @@ import { makePlatformAdmin } from "./support/db";
 import { checkMatrix, expectNoOverflow, shotPath, type Lang, type Theme } from "./support/layout";
 import { signInFrom, signInWithNewClub, uniqueEmail } from "./support/organizer";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
+import { tvControls } from "./support/tv";
 
 // v22-9 (D48): screen 11 Public board settings, the board's display (UD-9), Back to event for admins
 // (backlog 3) and the manual TV (§6, UD-12; supersedes PD-12). Dummy names and example.com only.
@@ -220,11 +221,12 @@ test("v22-9 board display: the TV follows the board; a phone starts with it and 
     await tv.goto(`/t/${code}/tv`);
     await expect(tv.locator("html")).toHaveAttribute("lang", "fil");
     await expect(tv.locator("html")).toHaveAttribute("data-theme", "dark");
-    const tvControls = tv.getByRole("navigation", { name: "Mga control ng TV" });
-    await expect(tvControls.getByRole("button", { name: "Mga court", exact: true })).toHaveAttribute("aria-pressed", "true");
+    const row = await tvControls(tv);
+    await expect(row).toHaveAccessibleName("Mga control ng TV");
+    await expect(row.getByRole("button", { name: "Mga court", exact: true })).toHaveAttribute("aria-pressed", "true");
     // D48: the selected view is ink on the selected fill; the others have none.
-    await expect(tvControls.getByRole("button", { name: "Mga court", exact: true })).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(tvControls.getByRole("button", { name: "Mga pool", exact: true })).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(row.getByRole("button", { name: "Mga court", exact: true })).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(row.getByRole("button", { name: "Mga pool", exact: true })).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     const phone = await phoneContext.newPage();
     await phone.goto(`/t/${code}`);
@@ -245,7 +247,7 @@ test("v22-9 board display: the TV follows the board; a phone starts with it and 
     await page.getByLabel("Language").selectOption("en");
     await expect(page.getByRole("status").filter({ hasText: "Display saved." })).toBeVisible();
     await expect(tv.locator("html")).toHaveAttribute("lang", "en", { timeout: 10_000 });
-    await expect(tv.getByRole("navigation", { name: "TV controls" })).toBeVisible();
+    await expect(await tvControls(tv)).toHaveAccessibleName("TV controls");
     await expect(tv.locator("html")).toHaveAttribute("data-theme", "dark");
   } finally { await Promise.all([tvContext.close(), phoneContext.close()]); }
 });
@@ -259,9 +261,10 @@ test("v22-9 Back to event: only a platform admin of this event sees it, on the p
   const tvHref = await page.getByRole("link", { name: "Open TV view (opens in a new tab)" }).getAttribute("href");
   expect(tvHref).toMatch(new RegExp(`/t/${code}/tv\\?desk=${id}$`));
   await page.goto(new URL(tvHref!).pathname + new URL(tvHref!).search);
-  const controls = page.getByRole("navigation", { name: "TV controls" });
+  // TP2: the Back link hides with the controls; a key brings both back.
+  await tvControls(page);
   await expect(page.locator("main > header").getByRole("navigation", { name: "Tournament desk" }).getByRole("link", { name: `Back to ${EVENT}` })).toHaveAttribute("href", `/admin/tournaments/${id}`);
-  await controls.getByRole("link", { name: "Open phone board" }).click();
+  await (await tvControls(page)).getByRole("link", { name: "Open phone board" }).click();
   await expect(page).toHaveURL(new RegExp(`/t/${code}\\?desk=${id}$`));
   const bar = page.getByRole("navigation", { name: "Tournament desk" });
   await bar.getByRole("link", { name: `Back to ${EVENT}` }).click();
@@ -323,5 +326,75 @@ test("v22-9 court cards hide the event's shared prefix (every team starts with B
     await expect(card.getByText(shown[0], { exact: true }).first()).toBeVisible();
     await phone.getByRole("tab", { name: "Pools", exact: true }).click();
     await expect(phone.getByRole("region", { name: "Pool A", exact: true })).toContainText("Barangay ");
+  } finally { await viewer.close(); }
+});
+
+test("TV polish: the controls hide when idle and keep their place, come back on a key, stay while Tab focus is in them; a free court shows Next here; Up next shows 3 matches", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const { code } = await event(page, 6, "shared");
+  const viewer = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+  try {
+    const tv = await viewer.newPage();
+    // The test clock drives the 8 s and 5 s timers; the fade is real time, so assertions wait for it.
+    await tv.clock.install();
+    await tv.goto(`/t/${code}/tv`);
+    const row = tv.locator("main > footer > nav");
+    await expect(row).toBeVisible();
+    await expect(tv.getByRole("navigation", { name: "TV controls" })).toBeVisible();
+    const grid = async () => (await tv.locator('[data-court="1"]').boundingBox())!;
+    const before = await grid();
+
+    // TP2: after 8 s with no activity the row hides (still in the page: nothing below or above it moves).
+    await tv.clock.runFor(8_000);
+    await expect(row).toBeHidden();
+    await expect(row).toHaveCSS("opacity", "0");
+    await expect(row).toHaveCSS("pointer-events", "none");
+    expect(await grid()).toEqual(before);
+    await expect(tv.getByRole("navigation", { name: "TV controls" })).toHaveCount(0);
+    // Any key brings it back (a remote's OK); 5 s after the last activity it hides again.
+    await tv.keyboard.press("Enter");
+    await expect(row).toBeVisible();
+    expect(await grid()).toEqual(before);
+    await tv.clock.runFor(5_000);
+    await expect(row).toBeHidden();
+    // The arrows still page while it is hidden.
+    await tv.keyboard.press("ArrowRight");
+    await expect(tv.locator("main")).toHaveAttribute("data-view", "pools");
+    await tv.keyboard.press("Home");
+    await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
+    await tv.clock.runFor(5_000);
+    await expect(row).toBeHidden();
+
+    // Tab moves keyboard focus into the row; while it is there the row never hides.
+    let inside = false;
+    for (let i = 0; i < 8 && !inside; i++) {
+      await tv.keyboard.press("Tab");
+      inside = await tv.evaluate(() => !!document.activeElement?.closest("main > footer > nav"));
+    }
+    expect(inside, "Tab reaches the controls").toBe(true);
+    await expect(row).toBeVisible();
+    await tv.clock.runFor(60_000);
+    await expect(row).toBeVisible();
+    await expect(tv.locator(":focus")).toBeVisible();
+    // Focus leaves (Escape does nothing here, so blur it): 5 s later the row hides.
+    await tv.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await tv.clock.runFor(5_000);
+    await expect(row).toBeHidden();
+
+    // TP5: the free court (Court 6) is the court drawn faded with "Next here" and the match.
+    const free = tv.locator('[data-court="6"]');
+    await expect(free).toHaveAttribute("data-status", "free");
+    await expect(free.locator("[data-free-court] [data-tone='tv']")).toHaveCount(1);
+    await expect(free).toContainText("Next here");
+    await expect(free).toContainText(" vs ");
+    // TP3: Up next, 3 whole matches in 3 equal columns, the first going to Court 6.
+    const items = tv.getByRole("group", { name: "Up next", exact: true }).locator("[data-up-next-item]");
+    await expect(items).toHaveCount(3);
+    await expect(items.first()).toContainText("Court 6, when it’s free");
+    await expect(items.nth(1)).toContainText("Waiting for a court");
+    const widths = await items.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    expect(new Set(widths).size, `equal columns ${widths}`).toBe(1);
+    // The footer row is one fixed height (44 px at 720p) whether the controls show or not.
+    expect((await tv.locator("main > footer").boundingBox())!.height).toBe(44);
   } finally { await viewer.close(); }
 });

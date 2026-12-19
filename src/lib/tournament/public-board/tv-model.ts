@@ -66,6 +66,19 @@ export function upNextStrip(board: PublicBoard): PublicMatch[] {
     .filter((m): m is PublicMatch => !!m && m.status === 'scheduled');
 }
 
+/** TP3: how many matches the Courts view's footer shows under "Up next". */
+export const UP_NEXT_ITEMS = 3;
+
+/**
+ * TP3: the Courts view's "Up next": the first UP_NEXT_ITEMS suggestions, each with the free court
+ * nextHere gives it ("Court 7, when it's free"), or null when no court is free for it yet
+ * ("Waiting for a court").
+ */
+export function upNextItems(board: PublicBoard, courts: number[]): { match: PublicMatch; court: number | null }[] {
+  const here = new Map([...nextHere(board, courts)].map(([court, m]) => [m.ref, court]));
+  return upNextStrip(board).slice(0, UP_NEXT_ITEMS).map(match => ({ match, court: here.get(match.ref) ?? null }));
+}
+
 /** One part of the stage bar. `stages` are advancement label keys (the first names the part), or 'knockout'. */
 export type Stage = { key: string; stages: string[]; done: number; total: number };
 const ROUND_BY_SIZE: Record<number, string> = { 2: 'final', 4: 'semifinal', 8: 'quarterfinal' };

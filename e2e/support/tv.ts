@@ -1,5 +1,17 @@
 import { expect, type Page } from "@playwright/test";
 
+const CONTROLS = /^(TV controls|Mga control ng TV)$/;
+
+/**
+ * TP2 (TV polish): the TV's controls hide after 8 s without activity (and leave the accessibility
+ * tree while hidden). A key brings them back for 5 s, as a remote's button would: Shift, which the
+ * TV does nothing else with. Returns the controls row.
+ */
+export async function tvControls(tv: Page) {
+  await tv.keyboard.press('Shift');
+  return tv.getByRole('navigation', { name: CONTROLS });
+}
+
 /**
  * T7-QA-01 and the v15 TV board: every court card, pool table, bracket card and
  * section on screen (the Follow view's QR section too) sits fully inside the
@@ -13,8 +25,8 @@ export async function expectSlideFits(tv: Page) {
   const slideName = await tv.locator('main').getAttribute('data-view');
   const header = await tv.locator('main > header').boundingBox();
   const footer = await tv.locator('main > footer').boundingBox();
-  // v22 §6: the controls row is always there, at the bottom.
-  const bar = await tv.getByRole('navigation', { name: /^(TV controls|Mga control ng TV)$/ }).boundingBox();
+  // v22 §6: the controls row at the bottom; it keeps its place while hidden (TP2), so it is found by its place, not its role.
+  const bar = await tv.locator('main > footer > nav').boundingBox();
   // The Now calling banner (data-call) lives in the header; it is checked below, not as a card.
   const cards = tv.locator('main').locator('[data-court], [data-bracket-node], section[aria-label]:not([data-call])');
   const count = await cards.count();
