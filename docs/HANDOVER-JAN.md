@@ -1,13 +1,208 @@
 # January hand-over (Kapatid Cup, Jan 24)
 
-What changed before the event, batch by batch, and what the director and the next developer need to know.
-Findings (TUX-xx) and decisions (PD-x) are from `docs/qa/2026-12-tournament-ux-audit.md`.
+From Dec 24, Kenji and Codex run Pilaball without Claude. This guide is enough on its own: read it top to
+bottom once. The batch-by-batch notes at the end are history, for when you need the detail of one change.
 
-## Batch T1: Director unblock (branch `t1-director`)
+| Date | What happens |
+|---|---|
+| Jan 17–19 | Setup in the live app: event, teams, draw, rules, line-ups ([KAPATID-CUP-SETUP.md](KAPATID-CUP-SETUP.md)) |
+| Jan 20–21 | Dry run with the real phones, scorers, TV and projector |
+| Jan 22 | **Code freeze** and **backup**. No merges, no `db push` until the event is over |
+| Jan 24 | Kapatid Cup: 32 teams, 8 pools of 4, 8 courts, top 2 to the Round of 16 |
 
-**Status:** built and checked locally; not committed or merged. No migration and no server change.
+Other documents:
 
-### Decisions
+- [docs/KAPATID-CUP-SETUP.md](KAPATID-CUP-SETUP.md): every setting, screen by screen, in order.
+- [docs/RUNBOOK.md](RUNBOOK.md): release, rollback, backups, incidents, and the event-day checklist (section k).
+- [docs/guides/](guides/): one-page printable guides for the scorer, the desk and the director (EN + Taglish).
+- [docs/qa/2026-12-final-check.md](qa/2026-12-final-check.md): the last full test run before the hand-over,
+  and the production smoke checklist.
+- [CLAUDE.md](../CLAUDE.md): the project rules (Codex reads them too, through AGENTS.md).
+
+## 1. Hard rules for January
+
+1. **No new features and no refactors.** Only fix a real bug that would hurt the event, as small as
+   possible, with a test that shows it.
+2. **Agents never run `--remote` commands**: no `db push`, `db dump`, `migration list --remote`, `config push`,
+   `link`. Only Kenji runs them, by hand, following section 3.
+3. **Never update the Supabase CLI before the event.** It is 3.3.0 (`npx supabase --version`). The commands in
+   this guide and the RUNBOOK were checked with that version. The CLI will say "A new version is available":
+   ignore it until February.
+4. **Never commit `work/`** (someone else's scratch folder), `.env.local`, backups, or any secret. The repo
+   is public. Dummy data only, emails `@example.com`.
+5. **Never merge without the release order** in section 3. The database goes first.
+6. **Code freeze from Jan 22** until the event is archived.
+7. Commit or push only when Kenji asks for it in that prompt.
+
+## 2. What's built
+
+Everything below is merged into `main` (PRs #61–#71) and tested together (see the final check).
+
+| Batch | PR | What it does, in plain words | Migration |
+|---|---|---|---|
+| A · Pre-event polish | #61 | Plain-language Confirm knockout (Rules → Matchups → Review, Reason filled in). Quick-add chips for player categories. A scorer's account without a club gets a proper sidebar. Runbook: publish the board and print the QR in "The draw". | none |
+| B · Scale rehearsal | #62 | Test code only: `npm run test:tournament:scale` plays a 32-team event with 8 scorer phones at once, the desk, the TV and 3 phone boards. | none |
+| C · Scale fixes | #63 | The desk downloads only what changed (desk traffic from ~1.3 GB/h to ~44 MB/h). The public board keeps one shared copy per server. The TV "Now calling" banner groups calls and never covers the courts. Tabs never break inside a word. | `20261217120000_tournament_desk_poll` |
+| T1 · Director unblock | #64 | Setup › Knockout rules row. Exceptions links to it while the rules aren't confirmed. Standings › "Needs a decision" lists every open decision across pools. The affected match defaults to the next unplayed one. Exact error words. | none |
+| Tiebreak quotients | #66 | Two optional tiebreakers: Point quotient and Game quotient (all games). | `20261218120000_tournament_tiebreak_quotients` |
+| T2 · Courts tells the truth | #67 | Courts names each absent team that is holding matches, with a link to its check-in. Waiting to play explains every hold. Called matches show their age (amber at 10 min). One set of words: Called / Coming up. | none |
+| T3 · Compact Arrivals | #68 | One card per team, "All here" in one tap, Players for one-by-one check-in (5/6 is fine: the team can be called with a warning). Search and pool filters. | `20261219120000_tournament_player_attendance` |
+| T4b · Bowl draw | #69 | Draw › Enter the bowl draw: tap teams into pools as the slips come out (Pool by pool, or One per pool). Undo, resume after a reload, swap in review, and a projector view. | none |
+| T4 · Scorer and Setup | #70 | The scorer's game-end buttons never need a scroll. Game over, next game and the final result also queue offline. Setup › Scorers › Recently signed in (a picker instead of typing emails). DreamBreaker preset for game 5. Setup › Number of courts. | `20261220120000_tournament_recent_scorers` |
+| Line-ups | #71 | Who plays each game: paste all teams' line-ups, fix one team, lock before the event (or automatically at the first match). After the lock a change needs a reason and is logged. Shown on the scorer, the desk, an A4 referee sheet, and (after the lock, with player names on) the public board and TV. | `20261221120000_tournament_lineups` |
+
+Older work (open play, tournament mode T1–T8, the v22 "Apple feel" design) is described in
+[docs/TOURNAMENT.md](TOURNAMENT.md) and [docs/SPEC.md](SPEC.md).
+
+**Check before January:** the cloud database must have every migration up to
+`20261221120000_tournament_lineups`. Kenji: run step 3 of section 3 once. If any of the five migrations
+above shows only in the Local column, push it (step 4) before anyone uses the live desk.
+
+## 3. How to release (Kenji only)
+
+The same order as [RUNBOOK section b](RUNBOOK.md#b-release-checklist), with what to do when something
+looks wrong. **The database goes first: `db push` before merge, never after.** The new app code expects
+the new database.
+
+1. **Review** the pull request: the diff, and every new file in `supabase/migrations/` (read the SQL).
+2. **CI is green**: both jobs, `check` (lint, typecheck, unit, build) and `db` (pgTAP).
+3. **See what the cloud database is missing.** From the repo folder, on `main` after `git pull`, then
+   switch to the PR's branch:
+
+   ```bash
+   git checkout main && git pull
+   git checkout <pr-branch> && git pull
+   npx supabase migration list --remote
+   ```
+
+   The table has a Local and a Remote column. Expected: every row has both, except the PR's own new
+   migration(s), which show only under Local, at the bottom.
+4. **Only if the PR adds migrations**: back up first (section 6), then:
+
+   ```bash
+   npx supabase db push --remote --dry-run   # lists what would be applied: only the PR's migrations
+   npx supabase db push --remote
+   ```
+
+   Type the database password when asked; never put it in the command. **Always write `--remote`**:
+   without it the CLI pushes to the local database (it says "Local by default"), and the cloud stays
+   behind.
+5. **Merge** the pull request on GitHub. Vercel deploys `main` (about 2 minutes).
+6. **Pull** the merged `main` on the Mac: `git checkout main && git pull`.
+7. **Smoke test** the live site with the checklist in
+   [docs/qa/2026-12-final-check.md](qa/2026-12-final-check.md#production-smoke-checklist) (read-only, on
+   your own test tournament). Check Vercel › Deployments › the new deployment › Logs for errors.
+
+**If `migration list` shows something unexpected, stop. Don't push, don't merge.**
+
+| You see | What it means | What to do |
+|---|---|---|
+| A row with only **Remote** | The cloud has a migration this branch doesn't have (pushed from another branch or computer). | `git checkout main && git pull`, then update the PR's branch from `main` and look again. If it's still there, ask before doing anything. |
+| Rows with only **Local** that are **not** in this PR | An earlier PR was merged without its `db push`. The live app is already ahead of the database. | Back up, then `db push --remote --dry-run`: it should list those older migrations first, then the PR's. Push. Then smoke test at once. |
+| The PR's new migration is **older** than the newest Remote row | Its timestamp is too early. `db push` refuses (it would need `--include-all`). | Don't use `--include-all`. Rename the PR's migration file to a timestamp later than the newest one (it hasn't reached the cloud, so renaming is allowed), let CI run again, then start over at step 3. |
+| An error, or a login / link prompt | The computer isn't signed in or linked. | `npx supabase login`, then `npx supabase link --project-ref <ref>` (the ref is in the dashboard URL). Never paste the password into a chat or a file. |
+
+**Rollback** is in [RUNBOOK section c](RUNBOOK.md#c-rollback): the app rolls back in Vercel; the database
+never rolls back, it is fixed forward with a new migration.
+
+## 4. Migration rules (any new SQL)
+
+Only for a real event-day bug, and never after Jan 22.
+
+1. **A new file**, never an edit to one already pushed: `supabase/migrations/<timestamp>_<name>.sql`, with a
+   timestamp **later than the newest file** (today `20261221120000`), e.g. `20261222120000_fix_….sql`.
+2. **Start every `create or replace function` from its LATEST body.** A function is often replaced by several
+   migrations. Find the newest:
+
+   ```bash
+   grep -ln "create or replace function public.tournament_desk_state" supabase/migrations/*.sql | tail -1
+   ```
+
+   Copy the whole function from that file, change only what you must, and **diff** before and after:
+
+   ```bash
+   diff <(sed -n '/function public.tournament_desk_state(/,/^\$\$;/p' supabase/migrations/<latest>.sql) \
+        <(sed -n '/function public.tournament_desk_state(/,/^\$\$;/p' supabase/migrations/<new>.sql)
+   ```
+
+   Only your lines may differ. Starting from an older copy silently undoes later batches (for example the
+   line-ups or the desk poll).
+3. Keep the patterns: `security definer`, `set search_path = ''`, `private.assert_platform_admin()` for desk
+   writes, the revision check, and the archive guard. RLS on, no direct grants on new tables.
+4. **pgTAP tests** for the change in `supabase/tests/database/`, then `npm run test:db` and
+   `npm run db:types`.
+5. Apply locally with `npx supabase migration up` (local by default; never add `--remote`), or
+   `npx supabase db reset` for a clean local start.
+6. Kenji reads the SQL before `db push` (section 3).
+
+## 5. Platform admins
+
+Platform admins run the desk (Setup, Courts, Arrivals, Standings). Scorers are **not** admins: they only
+need to sign in once and be assigned to a court. Only Kenji adds or removes admins, in Supabase dashboard ›
+SQL Editor (never in the app or the repo):
+
+```sql
+-- Add a desk helper (they must sign in with this email).
+insert into private.platform_admins (email) values (lower('helper@example.com'));
+
+-- Who is an admin now?
+select email, added_at from private.platform_admins order by added_at;
+
+-- Remove a helper.
+delete from private.platform_admins where email = lower('helper@example.com');
+```
+
+The helper reloads the app; Tournaments appears on Home. **After the event, remove every helper** and keep
+only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
+
+## 6. Backups
+
+- **When:** before every `db push`, and on **Jan 22** (the code freeze), and again after the event.
+- **Who:** Kenji, by hand, with the commands in [RUNBOOK section d](RUNBOOK.md#d-backups). **Agents never run
+  dumps.**
+- **Where:** `~/pilaball-backups/<date>/` on the Mac, **outside the repo folder**, plus one copy on a drive
+  only Kenji has. A dump holds players' names and organizers' emails: **never share it**, never upload it to a
+  chat, an AI tool or the repo.
+- **Check it:** the three files (`roles.sql`, `schema.sql`, `data.sql`) exist and `data.sql` is not tiny
+  (`ls -lh ~/pilaball-backups/<date>/`).
+
+## 7. Known issues and quirks
+
+| Quirk | What to do |
+|---|---|
+| **Mac sleep stops Docker** (local Supabase), and every test after it fails with timeouts. | Keep the lid **open** and the Mac **plugged in** during tests. If it slept: restart OrbStack, run `docker ps` (the `supabase_*` containers say "Up"), then `npx supabase start` if they don't. Run the long suites under `caffeinate -i` (e.g. `caffeinate -i npm run test:fit`). |
+| **`test:fit` pages that "never loaded"** (the page title or the sign-in link times out) in the 50-minute full run. | Rerun only the failed cases: `PILABALL_FIT=1 npx playwright test --last-failed`. If they pass alone, it was load on the machine, not the app. Details in the final check. |
+| **`test:db` must run on a quiet database.** It shares the local database with the browser tests. | Run it alone, never next to `test:e2e`, `test:fit` or the rehearsals. |
+| **A hand-started server for the browser tests** needs `E2E_ALLOW_DELAY=1`. | `npm run build && E2E_ALLOW_DELAY=1 npm run start -- -p 3000`. Without it the skeleton test fails. Playwright reuses a running server on 3000. Never set it in Vercel. |
+| **The rehearsal and scale runs start their own server on port 3106** and build first. | Stop your own server on 3000 first, so the machine is quiet. They need the local Supabase running. |
+| **Each Playwright run empties `test-results/`.** | Copy screenshots you want to keep elsewhere before the next run (the scale run keeps its own under `test-results/scale-32/`). |
+| **Supabase free plan:** 5 GB egress a month, and the project **pauses after 1 week without activity**. | Open the live app and sign in **at least once a week** (and the day before the event). If paused: dashboard › Restore (RUNBOOK section f). Batch C keeps a busy desk at ~44 MB/h; check dashboard › Usage once in January. |
+| **Vercel Hobby** is for non-commercial use, and its region must stay Seoul (`icn1`), next to Supabase. | Don't change the region. |
+| **Next.js keeps a hidden copy of a route** after navigation. | Tests must look at visible elements only (`.filter({ visible: true })`); a test that finds "two" of something usually found the hidden copy. |
+| **Line-ups on the public board need Player names on** (the consent switch) and the line-ups locked. | Expected, not a bug: names are private until the organizers confirm consent. |
+| **No Print button on the QR sheet** (audit TUX-10, never built). | Print the TV's "Follow on your phone" page, or a screenshot of Public board › Show QR code (RUNBOOK section k). |
+
+## 8. What NOT to do in January
+
+- No new features, no refactors, no "while I'm here" clean-ups, no dependency updates (`npm update`,
+  Next.js, Supabase CLI).
+- No `--remote` command by an agent, and no `supabase config push` by anyone.
+- No edit to a migration that is already in the cloud.
+- No merge without CI green and the release order. No merge or `db push` after Jan 22.
+- Never commit `work/`, `.env.local`, backups, real names or real emails.
+- Don't delete or "clean up" tournaments in production; archive them (RUNBOOK section l is for test events).
+
+## 9. History, batch by batch
+
+The notes written with each batch. Earlier batches (A, B, C) are summarised in section 2; their reports are
+[docs/qa/2026-12-scale-32.md](qa/2026-12-scale-32.md) (B) and
+[docs/qa/2026-12-scale-fixes.md](qa/2026-12-scale-fixes.md) (C).
+
+### Batch T1: Director unblock (branch `t1-director`)
+
+**Status:** merged (PR #64). No migration and no server change.
+
+#### Decisions
 
 - **PD-A:** option 1 plus the link from option 3.
   - The knockout rules get their own row in Setup.
@@ -16,7 +211,7 @@ Findings (TUX-xx) and decisions (PD-x) are from `docs/qa/2026-12-tournament-ux-a
 - **PD-B:** a team is callable when marked here (with the "5/6" warning). This is recorded here for the
   Arrivals batch; T1 doesn't build it.
 
-### What the director sees
+#### What the director sees
 
 **Setup › Knockout rules** (TUX-01)
 
@@ -73,7 +268,7 @@ Findings (TUX-xx) and decisions (PD-x) are from `docs/qa/2026-12-tournament-ux-a
 - Fixed in the same way: `useReview`, `KnockoutFlow`, `DeskContext`, `useSettingsSave`, `actions.ts`
   (roster and draw errors), `upload/access.ts` and `useTournamentDesk.ts`.
 
-### Files
+#### Files
 
 - New:
   - `src/lib/tournament/errors.ts` (with test);
@@ -94,7 +289,7 @@ Findings (TUX-xx) and decisions (PD-x) are from `docs/qa/2026-12-tournament-ux-a
   - `qa/tournament/scale.spec.ts`: the rules are confirmed before play, so step 1 now stays put and says
     outcomes can be recorded. The test used to expect a jump to step 2.
 
-### Checks (local, Dec 14)
+#### Checks (local, Dec 14)
 
 | Check | Result |
 |---|---|
@@ -108,13 +303,13 @@ Findings (TUX-xx) and decisions (PD-x) are from `docs/qa/2026-12-tournament-ux-a
 | `npm run test:tournament:rehearsal` | 5 passed |
 | `npm run test:tournament:scale` | 1 passed, 24/24 checks |
 
-### Not in T1 (later batches)
+#### Not in T1 (later batches)
 
 - "Record a forfeit…" from the court card's ⋯ menu and the match page (TUX-06, second half).
 - A shorter team picker than the 32-team dropdown.
 - PD-B on Arrivals.
 
-## Batch Tiebreak quotients
+### Batch Tiebreak quotients
 
 Organizers can add **Point quotient, all games** or **Game quotient, all games** anywhere in
 Setup › Knockout rules › How ties are broken. The standard preset still uses its original five
@@ -131,7 +326,7 @@ selected exceptions policy. Migration `20261218120000_tournament_tiebreak_quotie
 current rule validator and pool ranking. The existing advancement preview and confirmation apply
 when a change affects qualification.
 
-### Local verification
+#### Local verification
 
 - Lint completed with two existing warnings in `work/`. Typecheck and build passed.
 - Unit tests passed (1,086 across 101 files). Database tests passed (2,394 across 53 files,
@@ -143,7 +338,7 @@ when a change affects qualification.
   qualifier when point quotient replaces the standard tiebreak order. The 32-team scale run
   passed all 24 checks.
 
-## Batch T2 — Courts tells the truth
+### Batch T2 — Courts tells the truth
 
 - Courts and Overview name each absent team that is holding a scheduled match (TUX-02),
   with its pool and held-match count. Tap a team to open its exact Arrivals entry. Check it
@@ -166,7 +361,7 @@ No migration. The waiting summary uses the existing eligibility reasons and arri
 Courts refreshes them through the desk poll. The call clock uses the saved call timestamp.
 The 390 px before and after screenshots are in `test-results/v22/t2-courts/`.
 
-### Local verification
+#### Local verification
 
 - Lint completed with two existing warnings in `work/`. Typecheck and build passed.
 - Unit tests passed (1,089 across 101 files), and pgTAP passed (2,394 across 53 files).
@@ -182,7 +377,7 @@ The 390 px before and after screenshots are in `test-results/v22/t2-courts/`.
 - After the last-match actions update, lint and typecheck passed again. All 1,091 unit tests,
   the 47/48 browser regression, and all three Courts and Overview fit cases passed.
 
-## Batch T3 — Compact Arrivals
+### Batch T3 — Compact Arrivals
 
 Arrivals shows one card per team, with its distinctive name, pool and attendance count. Open
 **Players** to mark individual arrivals, or tap **All here** for the full roster. Partial cards
@@ -216,7 +411,7 @@ authorized fixtures. The desk poll fingerprints those fields automatically. See
 `src/lib/tournament/attendance.ts` for count and ordering logic and
 `src/app/(organizer)/admin/tournaments/_desk/ArrivalsPanel.tsx` for the operator workflow.
 
-### Task 1b with the audit meter
+#### Task 1b with the audit meter
 
 The meter used the same 31-team shuffle, interaction costs, and final Courts visit as the audit.
 Three teams checked in with five of six players. One team was still absent. The rehearsal
@@ -234,7 +429,7 @@ target. A repeat run of the old phone screen measured 31 taps, 38 scrolls, and 7
 These are modeled interaction times.
 Screenshots, meter JSON and logs are in `test-results/t3-arrivals/`.
 
-### Local verification
+#### Local verification
 
 - Lint, typecheck and production build passed. Lint reported two existing warnings in `work/`.
 - Unit tests passed (1,093 across 102 files). pgTAP passed (2,417 across 54 files).
@@ -245,7 +440,7 @@ Screenshots, meter JSON and logs are in `test-results/t3-arrivals/`.
   browser tests, and both Courts and Arrivals fit cases passed again. The 32-team scale
   rerun passed 24/24 checks.
 
-## Batch T4b — Encode the bowl draw (D44, TUX-22)
+### Batch T4b — Encode the bowl draw (D44, TUX-22)
 
 The Kapatid Cup still draws the slips in person. **Draw › Enter the bowl draw** is the
 main way to enter those results. The format steppers show the fixture and qualifier
@@ -274,7 +469,7 @@ The main entry screen is `DrawEditor.tsx` under
 placement, undo and resume validation. `DrawPresentation.tsx` uses `useDrawSnapshot.ts`
 to listen for changes from the entry tab.
 
-### Encoding measurement
+#### Encoding measurement
 
 | Browser viewport | Order | Team taps | Automated placement time |
 |---|---|---:|---:|
@@ -290,7 +485,7 @@ The 1920×1080 and 1280×720 browser shots show all eight pools in one viewport.
 No physical projector or TV was used. Screenshots and check logs are in
 `test-results/t4b-draw/`.
 
-### Local verification
+#### Local verification
 
 - `npm run lint` passed with two existing warnings from untracked `work/` files.
   `npm run typecheck` and `npm run build` passed.
@@ -325,7 +520,7 @@ No physical projector or TV was used. Screenshots and check logs are in
 - The final sequential `npm run test:e2e` run passed 152/152 in 12.2 minutes
   with zero retries. The draft, scoring, T8 and TV cases all passed.
 
-### Projector and phone follow-up
+#### Projector and phone follow-up
 
 - The projector fits the eight-pool draw at 1280×720 and 1920×1080, with team type
   roughly 42 px and 56 px respectively. It uses the same distinctive-name rule as entry.
@@ -335,7 +530,7 @@ No physical projector or TV was used. Screenshots and check logs are in
   sticky team controls below the header. The runbook covers the extended-display setup
   and the day-before venue test.
 
-## Batch T4 — Scorer and Setup (D44, TUX-08/09/19/20, PD-F)
+### Batch T4 — Scorer and Setup (D44, TUX-08/09/19/20, PD-F)
 
 - The scorer's game-end actions sit above Undo and Fix score in a fixed phone footer.
   Winning scores use smaller digits. The confirmation sheets keep their final
@@ -351,7 +546,7 @@ No physical projector or TV was used. Screenshots and check logs are in
   only display names and emails.
 - Game 5 has a **DreamBreaker** preset with Rally to 21, win by 2, and **Game over?**
   enabled. Apply it in Game 5's editor and review or edit the fields before saving.
-- Setup › **Court names** opens the existing court count setting. The **Courts** tab
+- Setup › **Number of courts** opens the existing court count setting. The **Courts** tab
   still opens the live desk.
 
 The 390×844 comparison used the audit's five-game scoring sequence, including Undo
@@ -379,13 +574,13 @@ Final local verification passed lint (two existing warnings in `work/`), typeche
 1,100 unit tests, the build, 2,426 pgTAP assertions, all 154 browser tests with zero
 retries, all 30 fit cases, all six rehearsal cases and 24 of 24 scale checks.
 
-## Batch Line-ups — who plays each game (branch `lineups`)
+### Batch Line-ups — who plays each game (branch `lineups`)
 
 A general feature, off unless set up. Kapatid Cup example: G1 an Intermediate pair, G2 a
 Beginner pair, G3 and G4 mixed pairs (1 Intermediate + 1 Beginner), G5 the DreamBreaker with all 6
 players in a fixed order.
 
-### Setting it up
+#### Setting it up
 
 - Setup › Scoring › each game › **Line-up**: None (default), A pair, One player, or Whole team in
   order. A pair can have an advisory **Category rule** from the event's player categories: any,
@@ -396,7 +591,7 @@ players in a fixed order.
 - Line-ups are per **team per game for the whole event** (not per match). Knockout matches use the
   same line-ups by game number.
 
-### How the desk loads and locks the line-ups
+#### How the desk loads and locks the line-ups
 
 1. Teams send their pairs before the event. Put them in one sheet: **Team, Game, Players**. Names as
    on the roster (case and spacing don't matter; a trailing "(Category)" is ignored). The game can be
@@ -413,10 +608,10 @@ players in a fixed order.
 4. **Lock line-ups** (the week before the event, after the draw and the knockout rules): a sheet
    lists what is still missing and asks to confirm. If nobody locks them, they lock automatically
    when the event's first match starts (only for events that use line-ups).
-5. After the lock, a change needs a **reason**. It is written to Setup › Log (before → after, the
-   reason, who) and the game shows **Changed after lock** on the desk and the scorer.
+5. After the lock, a change needs a **reason**. It is written to Setup › Score log (before → after,
+   the reason, who) and the game shows **Changed after lock** on the desk and the scorer.
 
-### Where they show
+#### Where they show
 
 - **Scorer**: the game being played ("Game 1 · Intermediate Doubles · Juan & Pedro vs Ana &
   Ben"), the next game between games, the DreamBreaker as two numbered orders, and "All games'
@@ -435,7 +630,7 @@ players in a fixed order.
   "+N". The scorer, desk and phone board always have the whole order. Cards with 13–16 courts
   (compact) show names and score only, as before. Never attendance or "changed" marks.
 
-### Data (migration `20261221120000_tournament_lineups.sql`)
+#### Data (migration `20261221120000_tournament_lineups.sql`)
 
 - `tournament_lineups(team_id, game)` → `players int[]`: roster **positions** (like
   `present_players`). Also `changed_after_lock`.
@@ -455,7 +650,7 @@ players in a fixed order.
   `tournament_refuse_archived` (+ the new log table).
 - Scorers get only the teams of their court's matches, with who is here and no categories.
 
-### Checks (local only, dummy data, nothing pushed)
+#### Checks (local only, dummy data, nothing pushed)
 
 - `npm run lint`: 0 errors (the 2 warnings are in the untracked `work/` folder).
 - `npm run typecheck`: OK. `npm run test`: 104 files, 1,122 tests passed (line-up paste parsing

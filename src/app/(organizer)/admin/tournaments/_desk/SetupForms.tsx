@@ -194,7 +194,7 @@ export function RestForm() {
   );
 }
 
-/** Setup › Court names. */
+/** Setup › Number of courts. */
 export function CourtsForm() {
   const t = useT();
   const f = t.tournamentFlow;
