@@ -41,6 +41,25 @@ describe("MiniCourt", () => {
     expect(container.querySelectorAll("[data-chip]")).toHaveLength(0);
   });
 
+  it('tone="tv" (the TV board only) draws from the TV\'s own variables, with even 2 px lines and a 4 px net', () => {
+    const { container } = render(<MiniCourt format="singles" players={[]} fill tone="tv" />);
+    const tv = container.querySelector('[data-tone="tv"]')!;
+    expect(tv).not.toBeNull();
+    expect(tv.querySelector<SVGRectElement>('rect[width="440"]')?.style.fill).toBe("var(--tv-court-fill)");
+    expect(tv.querySelector<SVGRectElement>('rect[x="150"][width="140"]')?.style.fill).toBe("var(--tv-court-kitchen)");
+    expect(tv.querySelector<SVGRectElement>('rect[x="6"]')?.style.stroke).toBe("var(--tv-court-outline)");
+    expect(tv.querySelector<SVGPathElement>('path[d="M150 6V194M290 6V194"]')?.style.stroke).toBe("var(--tv-court-kitchen-line)");
+    expect(tv.querySelector<SVGPathElement>('path[d="M6 100H150M290 100H434"]')?.style.stroke).toBe("var(--tv-court-service-line)");
+    const net = tv.querySelector<SVGPathElement>('path[d="M220 0V200"]')!;
+    expect(net.style.stroke).toBe("var(--tv-court-net)");
+    expect(net).toHaveAttribute("stroke-width", "4");
+    for (const line of tv.querySelectorAll("rect[x='6'], path")) expect(line).toHaveAttribute("vector-effect", "non-scaling-stroke");
+    // Open play's court never uses the TV's variables.
+    const { container: plain } = render(<MiniCourt format="singles" players={[]} fill />);
+    expect(plain.querySelector('[data-tone="tv"]')).toBeNull();
+    expect(plain.innerHTML).not.toContain("--tv-");
+  });
+
   it("chip labels are first names, unless two clash", () => {
     expect(chipLabels(["Ana Lopez", "Ana Reyes", "Ben Cruz"])).toEqual(["Ana Lopez", "Ana Reyes", "Ben"]);
   });

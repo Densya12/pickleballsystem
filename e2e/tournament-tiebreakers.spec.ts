@@ -168,7 +168,7 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
     await expect(tv.locator("main")).toHaveAttribute("data-view", "pools");
     const tvA = tv.getByRole("region", { name: "Pool A", exact: true });
     await expect(tvA.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");
-    await expect(tv.locator("main > footer")).toContainText("Top 2 of each pool advance to the");
+    await expect(tv.locator("main > footer")).toContainText(": top 2 of each pool");
     // The extra column still fits: every pool table shows all its rows, nothing cut off.
     for (const letter of ["A", "B"]) {
       const section = tv.getByRole("region", { name: `Pool ${letter}`, exact: true });

@@ -104,18 +104,20 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
 /**
  * One team's players for the game on court: at most 2 lines, never a cut word. When the places don't
  * fit (a long DreamBreaker order on a small TV card), it shows the first ones that do and "+N".
+ * `whole` (a pair on a full TV card, D3): every name always, on as many lines as it takes; the TV card
+ * makes room by stepping the team names down instead.
  */
-export function LineupSide({ places, team, className }: { places: string[]; team: boolean; className?: string }) {
+export function LineupSide({ places, team, className, whole = false }: { places: string[]; team: boolean; className?: string; whole?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const key = places.join('|');
   // `round` counts the measures: a reset must measure again even when every place is already shown.
   const [fit, setFit] = useState<{ key: string; shown: number; round: number }>({ key, shown: places.length, round: 0 });
-  const shown = fit.key === key ? fit.shown : places.length;
+  const shown = whole || fit.key !== key ? places.length : fit.shown;
   const round = fit.round;
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el && shown > 1 && el.scrollHeight > el.clientHeight + 1) setFit({ key, shown: shown - 1, round });
-  }, [key, shown, round]);
+    if (!whole && el && shown > 1 && el.scrollHeight > el.clientHeight + 1) setFit({ key, shown: shown - 1, round });
+  }, [key, shown, round, whole]);
   // A new text size, card width or loaded font: start again from every place (only when one of those
   // changed, so trimming can't loop).
   useEffect(() => {
@@ -137,7 +139,7 @@ export function LineupSide({ places, team, className }: { places: string[]; team
   }, [key, places.length]);
   // A no-break space before "·" and "&" keeps the separator at the end of a line, never starting the next one.
   const text = places.length ? places.slice(0, shown).join(team ? '\u00a0· ' : '\u00a0& ') + (shown < places.length ? `\u00a0· +${places.length - shown}` : '') : '—';
-  return <span ref={ref} data-lineup-side data-lineup-shown={shown} className={cn('line-clamp-2 max-w-full [overflow-wrap:break-word]', className)}>{text}</span>;
+  return <span ref={ref} data-lineup-side data-lineup-shown={shown} className={cn('max-w-full [overflow-wrap:break-word]', !whole && 'line-clamp-2', className)}>{text}</span>;
 }
 
 /** A finished match: winner, games, any administrative outcome next to the played score. */
@@ -205,7 +207,9 @@ export function CourtsView({ board }: { board: PublicBoard }) {
 
 /**
  * One pool's table: rank, team, W–L, ±, and Qualifies / Not eligible in words; G± too when the event ranks by games (T8).
- * On the TV the team names drop the event's shared prefix (T8 batch 4); the phone keeps full names.
+ * On the TV the team names drop the event's shared prefix (T8 batch 4); the phone keeps full names. The TV's stat
+ * columns are narrow (48 px holds "3–0" and "+33" at 1280×720), so the longest names keep a whole line; the panel
+ * follows the board's theme (TV themes: white in light, dark green in dark).
  */
 export function PoolTable({ board, number, tv = false }: { board: PublicBoard; number: number; tv?: boolean }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
@@ -215,14 +219,14 @@ export function PoolTable({ board, number, tv = false }: { board: PublicBoard; n
   const byGames = ranksByGames(board);
   const signed = (n: number) => (n > 0 ? `+${n}` : n);
   return (
-    <section aria-label={title} className={cn(card, 'flex flex-col gap-2', tv && 'min-h-0 gap-0 overflow-hidden px-5 py-2')}>
+    <section aria-label={title} data-tv-panel={tv || undefined} className={cn(card, 'flex flex-col gap-2', tv && 'min-h-0 gap-0 overflow-hidden px-5 py-2')}>
       <h2 className="text-title3">{title}</h2>
       {!pool.complete && !tv && <p className="text-footnote text-muted">{p.unsettled}</p>}
       <table className={cn('w-full table-fixed border-collapse text-left', tv ? 'min-h-0 flex-1 text-headline' : 'text-body')}>
         <caption className="sr-only">{title}</caption>
         <thead className={cn('text-muted', tv ? 'text-body' : 'text-footnote')}>
-          <tr className={cn(tv ? '[&>th]:py-0' : '[&>th]:py-1')}><th scope="col" className={cn('font-medium', tv ? 'w-8' : 'w-10')}>#</th><th scope="col" className="font-medium">{p.team}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-16' : 'w-14')}>{p.wl}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-14' : 'w-12')}>{p.diff}</th>
-            {byGames && <th scope="col" className={cn('text-right font-medium', tv ? 'w-14' : 'w-12')}><span aria-hidden="true">{p.gd}</span><span className="sr-only">{p.gdLabel}</span></th>}</tr>
+          <tr className={cn(tv ? '[&>th]:py-0' : '[&>th]:py-1')}><th scope="col" className={cn('font-medium', tv ? 'w-7' : 'w-10')}>#</th><th scope="col" className="font-medium">{p.team}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-12' : 'w-14')}>{p.wl}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-12' : 'w-12')}>{p.diff}</th>
+            {byGames && <th scope="col" className={cn('text-right font-medium', tv ? 'w-12' : 'w-12')}><span aria-hidden="true">{p.gd}</span><span className="sr-only">{p.gdLabel}</span></th>}</tr>
         </thead>
         <tbody className="divide-y divide-hairline">
           {pool.rows.map(row => {

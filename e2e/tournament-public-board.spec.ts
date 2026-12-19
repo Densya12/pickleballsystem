@@ -286,7 +286,7 @@ test('T7-QA-01: a 32-team, 16-qualifier TV bracket is paged so every match fits 
         views.push(view);
         await expectSlideFits(tv);
         // Pools pages tell spectators how many go on, and to which round (8 pools × 2 → Round of 16).
-        if (view === 'pools') await expect(tv.locator('main > footer')).toContainText(locale === 'fil' ? 'Top 2 ng bawat pool ang papasok sa Round of 16' : 'Top 2 of each pool advance to the Round of 16');
+        if (view === 'pools') await expect(tv.locator('main > footer')).toContainText(locale === 'fil' ? 'Round of 16: top 2 ng bawat pool' : 'Round of 16: top 2 of each pool');
         if (view === 'bracket') {
           bracket.push(await tv.locator('[data-bracket-node]').count());
           await tv.screenshot({ path: `test-results/t7-qa01-tv-bracket-${size.width}-${theme}-${locale}-${bracket.length}.png`, animations: 'disabled' });
@@ -389,7 +389,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       await expect(indicator(tv)).toHaveText(tl ? 'Mga pool · 1 / 2' : 'Pools · 1 / 2'); await seen();
       // Every stage from the draw setting (8 pools × 1 → Quarterfinal), before the rules are confirmed (20261211120000).
       await expect(tv.getByRole('region', { name: tl ? 'Mga yugto ng tournament' : 'Tournament stages', exact: true }).getByRole('listitem')).toHaveText(['Pool play · 0 / 48', 'Quarterfinal', 'Semifinal', 'Final']);
-      await expect(tv.locator('main > footer')).toContainText(tl ? 'Top 1 ng bawat pool ang papasok sa Quarterfinal' : 'Top 1 of each pool advance to the Quarterfinal');
+      await expect(tv.locator('main > footer')).toContainText(tl ? 'Quarterfinal: top 1 ng bawat pool' : 'Quarterfinal: top 1 of each pool');
       await expect(tv.getByRole('region', { name: tl ? 'Mga laban ngayon' : 'Live courts', exact: true }).getByRole('listitem')).toHaveCount(6);
       for (const pool of ['A', 'B', 'C', 'D']) await expect(tv.getByRole('region', { name: `Pool ${pool}`, exact: true })).toBeVisible();
       // No "1" for every team at 0–0: no place before a finished match.

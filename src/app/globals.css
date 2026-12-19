@@ -181,6 +181,38 @@
 }
 
 /*
+ * The TV board only (Board.tsx `.tv-board`; MiniCourt tone="tv"): one layout, two looks chosen by the
+ * board's theme (UD-9, which the TV forces). Light, "Line court": a white court in faint lines, the
+ * net the one strong line, ink text (lime is never text on white). Dark, "Night court" (below): the
+ * green court with white lines and text, the leading score in lime. Text over a court sits on a
+ * backing in the court's own fill, so no line crosses it. Contrast is checked in tv-theme.test.ts.
+ */
+.tv-board {
+  --tv-court-fill: var(--background-color-surface);
+  --tv-court-kitchen: #f1f9e1;
+  --tv-court-outline: #c9cec6;
+  --tv-court-kitchen-line: #dde1d9;
+  --tv-court-service-line: #dde1d9;
+  --tv-court-net: #111412;
+  --tv-court-text: var(--text-color-ink); /* 18.5:1 on the court */
+  --tv-score-lead: #111412; /* 18.5:1 */
+  --tv-score-trail: #858b86; /* 3.48:1: big bold numbers (3:1) */
+  --tv-score-tie: #111412;
+  /* Pools page panels: white cards, ink text (as before). */
+  --tv-panel: var(--background-color-surface);
+  --tv-panel-text: var(--text-color-ink);
+}
+
+/* A called court: a 3 px amber ring inside the card (the warn family, both themes), next to "Called" and "Go to Court N". */
+.tv-board [data-court][data-status="called"] {
+  box-shadow: inset 0 0 0 3px var(--background-color-warn-dot);
+}
+.tv-board [data-tv-panel] {
+  background-color: var(--tv-panel);
+  color: var(--tv-panel-text);
+}
+
+/*
  * Dark theme (D34, design "v9 · Dark theme (system)"). data-theme is set on
  * <html> before the first paint (THEME_SCRIPT in src/lib/theme/theme.ts).
  * Screen only: printing (QR pages) stays light. Contrast on surface #191C1A /
@@ -244,6 +276,31 @@
     --border-color-hero: #262a27;
 
     --outline-color-focus: #c9f26b;
+  }
+
+  /* The TV's "Night court" (see .tv-board above). */
+  :root[data-theme="dark"] .tv-board {
+    --tv-court-fill: #24583d;
+    --tv-court-kitchen: #2e6b4a;
+    --tv-court-outline: rgb(255 255 255 / 0.45);
+    --tv-court-kitchen-line: rgb(255 255 255 / 0.45);
+    --tv-court-service-line: rgb(255 255 255 / 0.3);
+    --tv-court-net: #ffffff;
+    --tv-court-text: #ffffff; /* 8.27:1 on the court */
+    --tv-score-lead: var(--background-color-accent); /* lime, 6.46:1 */
+    --tv-score-trail: rgb(255 255 255 / 0.55); /* 3.75:1 */
+    --tv-score-tie: #ffffff;
+    /* Pools page panels: dark green, white text. */
+    --tv-panel: #1a3326;
+    --tv-panel-text: #ffffff; /* 13.6:1 */
+  }
+  /* Inside a dark panel the quiet words and lines are re-lit for the green: muted 4.43:1 would fail. */
+  :root[data-theme="dark"] .tv-board [data-tv-panel] {
+    --text-color-ink: #ffffff;
+    --text-color-muted: #a3aea6; /* 5.93:1 on the panel */
+    --border-color-hairline: rgb(255 255 255 / 0.14);
+    /* Progress-bar track and "Not eligible" chip: secondary text on it 5.33:1. */
+    --background-color-chip: #2c4637;
   }
 
   /* Depth comes from the lighter surfaces; shadows stay very subtle. Tailwind

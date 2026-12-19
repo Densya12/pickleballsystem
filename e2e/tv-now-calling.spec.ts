@@ -9,6 +9,9 @@ import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
  * - One banner, "Now calling · Courts 1–8", not eight banners in a queue.
  * - It never covers a court card or a pool table (and its title); it sits over the header.
  * - A call whose match has started leaves the banner at once ("Courts 2–8").
+ * - TV themes (D2): when the banner has gone, "Now calling: Courts 2–8" stays in the header while those
+ *   matches are still called (court number ≥ 48 px, not a live region, nothing below it moves), and goes
+ *   when they start.
  * Screenshots go to test-results/batch-c/ (SHOT=before|after names them; "after" by default).
  * Dummy names and example.com only.
  */
@@ -70,7 +73,11 @@ test("Batch C: 8 courts called at once make one TV banner, \"Courts 1–8\", tha
       end $x$;
       select 1`);
     const banner = tv.getByRole("region", { name: "Now calling", exact: true });
+    const marker = tv.locator("main > header [data-calling-marker]");
     await expect(banner).toBeVisible({ timeout: 15_000 });
+    // While the banner shows, no marker: the banner already says it.
+    await expect(marker).toHaveCount(0);
+    const courtOneBefore = await tv.locator('[data-court="1"]').boundingBox();
     await tv.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => null))));
     await tv.screenshot({ path: `${OUT}/tv-8-courts-called-courts-${SHOT}.png`, animations: "disabled" });
     const onCourts = await coveredBy(tv);
@@ -100,6 +107,40 @@ test("Batch C: 8 courts called at once make one TV banner, \"Courts 1–8\", tha
     await expect(banner).toHaveCount(0, { timeout: 15_000 });
     await tv.waitForTimeout(4_000);
     await expect(banner).toHaveCount(0);
+
+    // D2: the marker stays in the header while Courts 2–8 are still called.
+    await tv.keyboard.press("Home");
+    await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
+    await expect(marker).toBeVisible();
+    await expect(marker).toHaveText("Now calling: Courts 2–8");
+    expect(await marker.evaluate(el => !!el.closest("[aria-live], [role=status], [role=alert]"))).toBe(false);
+    // Readable from the back: the court number is at least 48 px on 1080p (after the TV's zoom).
+    const px = await marker.locator("[data-calling-courts]").evaluate(el =>
+      parseFloat(getComputedStyle(el).fontSize) * (parseFloat((document.querySelector("main") as HTMLElement).style.zoom) || 1));
+    expect(px).toBeGreaterThanOrEqual(48);
+    // Nothing below it moves, and it covers no court card.
+    expect(await tv.locator('[data-court="1"]').boundingBox()).toEqual(courtOneBefore);
+    const box = (await marker.boundingBox())!;
+    for (const card of await tv.locator("main [data-court]").all()) {
+      const r = (await card.boundingBox())!;
+      expect(r.y >= box.y + box.height || r.x >= box.x + box.width || r.x + r.width <= box.x, `marker over ${await card.getAttribute("aria-label")}`).toBe(true);
+    }
+    await tv.screenshot({ path: `${OUT}/tv-8-courts-marker-${SHOT}.png`, animations: "disabled" });
+    // The called cards: amber ring and "Go to Court N".
+    await expect(tv.locator('[data-court="2"]')).toHaveAttribute("data-status", "called");
+    await expect(tv.locator('[data-court="2"]')).toContainText("Go to Court 2");
+
+    // The other seven start: the marker goes at the next poll.
+    await localAdminRpc(email, `
+      do $x$ declare f record; begin
+        for f in select (x->>'id')::uuid id, (x->>'score_revision')::int rev from jsonb_array_elements(public.tournament_desk_state(${q(id)})->'fixtures') x
+          where x->>'status' = 'called' loop
+          perform public.tournament_score(f.id,f.rev,gen_random_uuid(),'start','{}');
+        end loop;
+      end $x$;
+      select 1`);
+    await expect(marker).toHaveCount(0, { timeout: 15_000 });
+    await expect(tv.locator('[data-court][data-status="called"]')).toHaveCount(0);
   } finally {
     await context.close();
   }

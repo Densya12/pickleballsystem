@@ -52,7 +52,9 @@ export type ChipSwap = {
  * the left, team 2 on the right (D25). Decorative unless `swap` is given (the
  * names are also given as text by the caller). `fill`: no fixed shape; it
  * takes its box's size, with quieter lines so text over the court reads well
- * (the TV board's scoreboard court).
+ * (the TV board's scoreboard court). `tone="tv"` (the TV only): drawn from the TV's own
+ * variables (globals.css, `.tv-board`): a white "Line court" in light, the green "Night court" in
+ * dark, lines of an even width at any card size. Open play never passes it, so its look is unchanged.
  */
 export function MiniCourt({
   format,
@@ -60,12 +62,14 @@ export function MiniCourt({
   className,
   swap,
   fill = false,
+  tone = "default",
 }: {
   format: string;
   players: readonly CourtChip[];
   className?: string;
   swap?: ChipSwap;
   fill?: boolean;
+  tone?: "default" | "tv";
 }) {
   const spots = format === "singles" ? SINGLES : DOUBLES;
   const labels = chipLabels(players.map((p) => p.name));
@@ -77,13 +81,27 @@ export function MiniCourt({
         className="absolute inset-0 block size-full overflow-hidden rounded-control"
         preserveAspectRatio="none"
       >
-        <rect x="0" y="0" width="440" height="200" style={{ fill: "var(--court-green)" }} />
-        <rect x="150" y="0" width="140" height="200" style={{ fill: "var(--court-kitchen)" }} />
-        <g fill="none" style={{ stroke: "var(--court-line)" }} strokeOpacity={fill ? 0.4 : 0.9} strokeWidth="3">
-          <rect x="6" y="6" width="428" height="188" />
-          <path d="M150 6V194M290 6V194M6 100H150M290 100H434" />
-        </g>
-        <path d="M220 0V200" style={{ stroke: "var(--court-line)" }} strokeWidth="5" />
+        {tone === "tv" ? (
+          <g data-tone="tv">
+            <rect x="0" y="0" width="440" height="200" style={{ fill: "var(--tv-court-fill)" }} />
+            <rect x="150" y="0" width="140" height="200" style={{ fill: "var(--tv-court-kitchen)" }} />
+            <rect x="6" y="6" width="428" height="188" fill="none" style={{ stroke: "var(--tv-court-outline)" }} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            <path d="M150 6V194M290 6V194" fill="none" style={{ stroke: "var(--tv-court-kitchen-line)" }} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            <path d="M6 100H150M290 100H434" fill="none" style={{ stroke: "var(--tv-court-service-line)" }} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            {/* The net: the one strong line. */}
+            <path d="M220 0V200" style={{ stroke: "var(--tv-court-net)" }} strokeWidth="4" vectorEffect="non-scaling-stroke" />
+          </g>
+        ) : (
+          <>
+            <rect x="0" y="0" width="440" height="200" style={{ fill: "var(--court-green)" }} />
+            <rect x="150" y="0" width="140" height="200" style={{ fill: "var(--court-kitchen)" }} />
+            <g fill="none" style={{ stroke: "var(--court-line)" }} strokeOpacity={fill ? 0.4 : 0.9} strokeWidth="3">
+              <rect x="6" y="6" width="428" height="188" />
+              <path d="M150 6V194M290 6V194M6 100H150M290 100H434" />
+            </g>
+            <path d="M220 0V200" style={{ stroke: "var(--court-line)" }} strokeWidth="5" />
+          </>
+        )}
       </svg>
       {players.slice(0, spots.length).map((player, index) => {
         const chipClass = cn(

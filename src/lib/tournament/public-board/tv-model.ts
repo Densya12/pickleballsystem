@@ -110,7 +110,7 @@ export function stageProgress(board: PublicBoard): Stage[] {
   return out;
 }
 
-/** "Top N of each pool advance to the <first knockout round>": N and the round's label key, when both are known. */
+/** "<first knockout round>: top N of each pool": N and the round's label key, when both are known. */
 export function advanceLine(board: PublicBoard): { perPool: number; stage: string } | null {
   const perPool = qualifiersPerPool(board);
   const first = stageProgress(board).find(s => s.key !== 'pool');
@@ -132,6 +132,21 @@ export const GROUP_SECONDS = 5;
 /** A call is still worth announcing only while its match waits on that court: started, finished or cancelled calls drop out. */
 export const stillCalled = (board: PublicBoard | null, call: Call) =>
   !!board?.matches.some(m => m.ref === call.ref && m.status === 'called' && m.court === call.court);
+
+/**
+ * D2 (TV themes): the courts for the header's "Now calling" marker. Every court with a match still
+ * 'called' on it, lowest first; none while the banner is on screen (it already shows the call).
+ * A court drops out as soon as its match starts, finishes or is cancelled.
+ */
+export function callingCourts(board: PublicBoard | null, bannerShowing: boolean): number[] {
+  if (!board || bannerShowing) return [];
+  return [...new Set(board.matches.filter(m => m.status === 'called' && m.court !== null).map(m => m.court!))].sort((x, y) => x - y);
+}
+
+/** How each half's score is drawn on a TV court (D1): the leader, the other side, or both level. Colours per theme are in globals.css. */
+export type ScoreTone = 'lead' | 'trail' | 'tie';
+export const scoreTones = (a: number, b: number): [ScoreTone, ScoreTone] =>
+  a === b ? ['tie', 'tie'] : a > b ? ['lead', 'trail'] : ['trail', 'lead'];
 
 /** Adds calls to a list once each, lowest court first. */
 export const mergeCalls = (list: Call[], more: Call[]) =>
