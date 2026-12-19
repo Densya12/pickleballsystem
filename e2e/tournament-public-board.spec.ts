@@ -131,7 +131,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
       await plus(scorer, m.name_a, 0).click(); await accepted; const since = Date.now();
       await Promise.all([
         (async () => { await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 1 – 0'); latency.push({ screen: 'phone', ms: Date.now() - since }); })(),
-        (async () => { await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1 · Games 0–0'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText('1', { exact: true })).toBeVisible(); latency.push({ screen: 'tv', ms: Date.now() - since }); })(),
+        (async () => { await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Games 0–0 · Game 1'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText('1', { exact: true })).toBeVisible(); latency.push({ screen: 'tv', ms: Date.now() - since }); })(),
       ]);
     }
     const m = matches[0];
@@ -140,7 +140,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 0 – 0');
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(scorer1.getByText(`Game 1 to ${m.name_a}, 2–0`)).toBeVisible(); await scorer1.getByRole('button', { name: 'Start game 2', exact: true }).click(); await scorer1.getByRole('dialog', { name: 'Start game 2' }).getByRole('button', { name: 'Start game 2', exact: true }).click(); await expect(plus(scorer1, m.name_a, 0)).toBeVisible();
-    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2 · Games 1–0');
+    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Games 1–0 · Game 2');
     await contexts[2].setOffline(true);
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(phone.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
@@ -351,7 +351,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       expect(await scoreText.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBe(64);
       expect(await px(scoreText)).toBeGreaterThanOrEqual(60 * scale);
       expect(await px(tv.locator('main h1'))).toBeGreaterThanOrEqual(30 * scale);
-      await expect(tv.getByTestId(`public-score-${ref(picked[0].id)}`)).toHaveText('Game 1 · Games 0–0');
+      await expect(tv.getByTestId(`public-score-${ref(picked[0].id)}`)).toHaveText('Games 0–0 · Game 1');
       await expect(tv.getByTestId(`public-match-${ref(picked[2].id)}`).getByText(tl ? 'Tinawag' : 'Called', { exact: true })).toBeVisible();
       const free = tv.getByRole('article', { name: 'Court 6', exact: true });
       await expect(free.getByText(tl ? 'Bakante' : 'Free', { exact: true })).toBeVisible();

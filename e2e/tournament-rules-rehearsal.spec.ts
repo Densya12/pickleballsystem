@@ -269,7 +269,8 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     await expect(cardNames).toHaveCount(2);
     const shown = await cardNames.locator(":scope > [aria-hidden]").allTextContents();
     const full = await cardNames.locator(":scope > .sr-only").allTextContents();
-    expect(shown.sort()).toEqual(["Team 05", "Team 06"]);
+    // On screen the number stays with "Team" (a no-break space); screen readers hear the plain name.
+    expect(shown.sort()).toEqual(["Team\u00a005", "Team\u00a006"]);
     expect(full.sort()).toEqual([n05, n06]);
     await expect(banner).toHaveCount(0, { timeout: 15_000 });
 
@@ -277,7 +278,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     await scorer.goto(`/tournaments/${id}?court=1`);
     await scorer.getByRole("button", { name: "Start match", exact: true }).click();
     await expect(scorer.getByText(/Game 1 of 5 · Intermediate Doubles · to 11 · Games 0–0/)).toBeVisible();
-    await expect(tv.getByTestId(`public-score-${ref(match.id)}`)).toContainText("Game 1 · Intermediate Doubles", { timeout: 15_000 });
+    await expect(tv.getByTestId(`public-score-${ref(match.id)}`)).toHaveText(/^Games 0–0 · Game 1 · Intermediate Doubles/, { timeout: 15_000 });
     const tap = async (name: string, from: number, to: number) => {
       for (let n = from; n < to; n++) { await plus(scorer, name, n).click(); await expect(plus(scorer, name, n + 1)).toBeVisible(); }
     };
@@ -291,7 +292,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     }
     await expect(scorer.getByText(/Game 5 of 5 · Deciding game · to 21 · Games 2–2/)).toBeVisible();
     await expect(scorer.getByText("This game ends when you confirm it.")).toBeVisible();
-    await expect(tv.getByTestId(`public-score-${ref(match.id)}`)).toHaveText("Game 5 · Deciding game · to 21 · Games 2–2", { timeout: 15_000 });
+    await expect(tv.getByTestId(`public-score-${ref(match.id)}`)).toHaveText("Games 2–2 · Game 5 · Deciding game · to 21", { timeout: 15_000 });
     await expect(phone.getByTestId(`public-match-${ref(match.id)}`)).toContainText("Game 5 · Deciding game · to 21", { timeout: 15_000 });
     const game5 = async () => (await state(email, id)).fixtures.find((f) => f.id === match.id)!.games[4];
     const side = (x05: number, x06: number) => (s05 === "a" ? { a: x05, b: x06 } : { a: x06, b: x05 });
@@ -506,7 +507,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
             await expect(screen.locator("[data-pools-per-page]")).toHaveAttribute("data-pools-per-page", "4");
             await expect(screen.getByTestId("tv-page")).toHaveText(/^Pools · [12] \/ 2$/);
             const first = screen.locator("section[aria-label^='Pool '] [data-pool-name]").first();
-            await expect(first.locator(":scope > [aria-hidden]")).toHaveText(/^Team \d\d$/);
+            await expect(first.locator(":scope > [aria-hidden]")).toHaveText(/^Team\u00a0\d\d$/);
             await expect(first.locator(":scope > .sr-only")).toHaveText(/^Dummy Barangay Team \d\d$/);
           }
           await screen.screenshot({ path: `${OUT}/tv-${size.width}-${step}-${view}.png`, animations: "disabled" });

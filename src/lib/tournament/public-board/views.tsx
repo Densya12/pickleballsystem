@@ -5,7 +5,7 @@ import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { poolLabel } from '@/lib/tournament/draw';
-import { cardNames } from './names';
+import { cardNames, keepSuffix } from './names';
 import { active } from './tv-model';
 import { gameInfo, gamesWon, ranksByGames, type PublicBoard, type PublicMatch, type PublicSource } from './types';
 
@@ -35,10 +35,13 @@ export function useNames(board: PublicBoard) {
 /**
  * A team on a court card: the short name on screen, the full name for screen readers
  * (the shared prefix is only hidden from sight). `className` styles the visible name.
+ * On screen a 1–2 letter last word stays with the word before it (`keepSuffix`: "Bagumbayan A"
+ * never wraps to "Bagumbayan" / "A"); a no-break space reads as a space, so screen readers hear
+ * the same name, and when a prefix is hidden they get the plain full name.
  */
 export function CardName({ full, short, className }: { full: string; short: string; className?: string }) {
-  if (short === full) return <span className={className}>{full}</span>;
-  return <><span aria-hidden className={className}>{short}</span><span className="sr-only">{full}</span></>;
+  if (short === full) return <span className={className}>{keepSuffix(full)}</span>;
+  return <><span aria-hidden className={className}>{keepSuffix(short)}</span><span className="sr-only">{full}</span></>;
 }
 
 /** Courts in number order with the busy ones first, then the free ones. */
@@ -242,7 +245,7 @@ export function PoolTable({ board, number, tv = false }: { board: PublicBoard; n
                   {/* T8 batch 4: the TV hides the event's shared prefix here too, as on court cards ("Team 01"); screen readers get the full name. */}
                   {tv
                     ? <span data-pool-name><CardName full={name(row.team)} short={cardName(row.team)} className={cn('font-semibold [overflow-wrap:anywhere]', !qualifies && 'font-normal')} /></span>
-                    : <span className="font-semibold [overflow-wrap:anywhere]">{name(row.team)}</span>}
+                    : <CardName full={name(row.team)} short={name(row.team)} className="font-semibold [overflow-wrap:anywhere]" />}
                   {/* In a narrow team cell (320 px phones) a long chip wraps inside the cell instead of widening the page. */}
                   {(qualifies || !row.eligible || tie) && <span className={cn('flex min-w-0 flex-wrap gap-1', !tv && 'mt-0.5')}>
                     {qualifies && <span className={cn(chip, cellChip, 'bg-accent-soft text-on-accent-soft')}>{p.qualifies}</span>}

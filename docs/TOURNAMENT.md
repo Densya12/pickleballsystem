@@ -1204,6 +1204,16 @@ override it). Layout, sizes, paging and polling are unchanged; the phone board d
 - Contrast for every new pair is checked from `globals.css` in
   `src/lib/tournament/public-board/tv-theme.test.ts`. The amber ring is 2.93:1 on a white card:
   it is decorative, next to the "Called" word and "Go to Court N".
+- **Meta line (review fix):** the games count comes first, "Games 1–0 · Game 2 · Beginner",
+  "Games 2–2 · Game 5 · DreamBreaker · to 21", so only the tail (a game name, "to 21") is ever cut.
+- **Letter suffixes (review fix):** on screen, a team's last word of 1–2 characters ("A", "B", "II")
+  is joined to the word before it with a no-break space (`keepSuffix` in `names.ts`, used by
+  `CardName`, TV and phone), so "Bagumbayan A" never wraps to "Bagumbayan" / "A". When the joined
+  name is still too wide for a TV half, both names drop a third type step (full cards: 20 → 17 →
+  15 px at 720p) before any word may break; `v22-board-tv.spec.ts` fails if a suffix sits alone on
+  a line. Display only:
+  stored names, search and sorting are unchanged, a no-break space is read as a space, and when a
+  prefix is hidden screen readers get the plain full name.
 
 ## Open questions (asked to the organizers)
 

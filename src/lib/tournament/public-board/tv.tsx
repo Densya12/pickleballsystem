@@ -5,6 +5,7 @@ import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { CardName, courtList, LineupSide, useNames } from './views';
+import { keepSuffix } from './names';
 import { active, advanceLine, courtsText, currentStage, nextHere, scoreTones, stageProgress, type Call, type CourtDensity, type Stage } from './tv-model';
 import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types';
 
@@ -53,10 +54,10 @@ export function AdvanceLine({ board }: { board: PublicBoard }) {
 }
 
 /** Card sizes per density (v22 §6): every court fits at 1280×720 and, scaled 1.5×, at 1920×1080. */
-const CARD: Record<CourtDensity, { card: string; title: string; pill: string; name: [string, string]; versus: string; score: string; meta: string; free: string; freeMatch: string }> = {
-  full: { card: 'gap-2 p-4', title: 'text-title1', pill: 'px-3 py-0.5 text-headline', name: ['text-title3', 'text-headline'], versus: 'px-2.5 py-0.5 text-headline', score: 'text-display-court', meta: 'text-headline', free: 'gap-1 px-5', freeMatch: 'line-clamp-2 text-title3' },
-  dense: { card: 'gap-1.5 p-3', title: 'text-title3', pill: 'px-2.5 py-0.5 text-subhead', name: ['text-headline', 'text-subhead'], versus: 'px-2 py-0.5 text-subhead', score: 'text-title1', meta: 'text-subhead', free: 'gap-0.5 px-3', freeMatch: 'line-clamp-2 text-headline' },
-  compact: { card: 'gap-1 p-2.5', title: 'text-headline', pill: 'px-2 text-footnote', name: ['text-subhead', 'text-footnote'], versus: 'px-1.5 text-footnote', score: 'text-title2', meta: '', free: 'px-3', freeMatch: 'line-clamp-1 text-subhead' },
+const CARD: Record<CourtDensity, { card: string; title: string; pill: string; name: [string, string, string]; versus: string; score: string; meta: string; free: string; freeMatch: string }> = {
+  full: { card: 'gap-2 p-4', title: 'text-title1', pill: 'px-3 py-0.5 text-headline', name: ['text-title3', 'text-headline', 'text-subhead'], versus: 'px-2.5 py-0.5 text-headline', score: 'text-display-court', meta: 'text-headline', free: 'gap-1 px-5', freeMatch: 'line-clamp-2 text-title3' },
+  dense: { card: 'gap-1.5 p-3', title: 'text-title3', pill: 'px-2.5 py-0.5 text-subhead', name: ['text-headline', 'text-subhead', 'text-footnote'], versus: 'px-2 py-0.5 text-subhead', score: 'text-title1', meta: 'text-subhead', free: 'gap-0.5 px-3', freeMatch: 'line-clamp-2 text-headline' },
+  compact: { card: 'gap-1 p-2.5', title: 'text-headline', pill: 'px-2 text-footnote', name: ['text-subhead', 'text-footnote', 'text-footnote'], versus: 'px-1.5 text-footnote', score: 'text-title2', meta: '', free: 'px-3', freeMatch: 'line-clamp-1 text-subhead' },
 };
 
 /** The line-up under each name: [a pair, the whole team's order]. */
@@ -67,10 +68,12 @@ const LINEUP: Record<CourtDensity, [string, string]> = {
 };
 
 /**
- * Team names on a TV court card: up to 2 lines each, broken only between words. If either name
- * needs more lines, has a word too wide for its half, or a half's name, players and score don't fit
- * the court's height (D3: the players of a pair are never cut), both names drop one type step
- * (`sizes[1]`, so the two halves match); only then may a word break, and a name end in "…".
+ * Team names on a TV court card: up to 2 lines each, broken only between words (and never before a
+ * 1–2 letter last word, `keepSuffix`: "Bagumbayan A" stays together). If either name needs more
+ * lines, has a word too wide for its half, or a half's name, players and score don't fit the court's
+ * height (D3: the players of a pair are never cut), both names drop one type step (`sizes[1]`, so
+ * the two halves match), then a second (`sizes[2]`); only at that last step may a word break, and
+ * a name end in "…".
  * Measured again when the names, the density, the players, the score's presence or the court's
  * size change (the TV's zoom is applied after the first layout).
  */
@@ -78,15 +81,15 @@ function useNameStep(key: string) {
   const refs = useRef<(HTMLSpanElement | null)[]>([]);
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
   const [size, setSize] = useState('');
-  const [smallFor, setSmallFor] = useState<string | null>(null);
+  const [stepped, setStepped] = useState<{ for: string; level: 1 | 2 } | null>(null);
   const full = `${key}|${size}`;
-  const small = smallFor === full;
+  const level: 0 | 1 | 2 = stepped?.for === full ? stepped.level : 0;
   useLayoutEffect(() => {
-    if (small) return;
+    if (level === 2) return;
     const names = refs.current.some(el => el && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1));
     const halves = blocks.current.some(el => el?.parentElement && el.offsetHeight > el.parentElement.clientHeight + 1);
-    if (names || halves) setSmallFor(full);
-  }, [full, small]);
+    if (names || halves) setStepped({ for: full, level: level === 0 ? 1 : 2 });
+  }, [full, level]);
   // The court's size (a half's box): when it changes, measure again from the bigger step.
   useEffect(() => {
     const half = blocks.current[0]?.parentElement;
@@ -96,7 +99,7 @@ function useNameStep(key: string) {
     return () => observer.disconnect();
   }, [key]);
   return {
-    small,
+    level,
     ref: (i: number) => (el: HTMLSpanElement | null) => { refs.current[i] = el; },
     block: (i: number) => (el: HTMLDivElement | null) => { blocks.current[i] = el; },
   };
@@ -139,7 +142,7 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
                 {/* The name, players and score sit on the court's own fill, so no court line ever crosses them (D1). */}
                 <div ref={step.block(i)} data-court-text className="flex max-w-full min-w-0 flex-col items-center rounded-icon px-0.5"
                   style={{ backgroundColor: 'var(--tv-court-fill)', color: 'var(--tv-court-text)' }}>
-                  <span ref={step.ref(i)} data-name-step={step.small ? 1 : 0} className={cn('line-clamp-2 max-w-full font-bold', step.small ? '[overflow-wrap:anywhere]' : '[overflow-wrap:normal]', c.name[step.small ? 1 : 0])}>
+                  <span ref={step.ref(i)} data-name-step={step.level} className={cn('line-clamp-2 max-w-full font-bold', step.level === 2 ? '[overflow-wrap:anywhere]' : '[overflow-wrap:normal]', c.name[step.level])}>
                     <CardName full={name(ref)} short={cardName(ref)} />
                   </span>
                   {lineup ? <LineupSide places={i ? lineup.places.b : lineup.places.a} team={lineup.team} whole={wholePair} className={LINEUP[density][lineup.team ? 1 : 0]} />
@@ -158,13 +161,14 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
             {density !== 'compact' && <span className={cn('text-muted', density === 'full' ? 'text-headline' : 'text-subhead')}>{p.upcoming}</span>}
             <span className={cn('font-semibold', c.freeMatch)}>
               <CardName
-                full={(v => density === 'compact' ? p.nextShort(v) : v)(`${name(next.a)} ${p.versus} ${name(next.b)}`)}
-                short={(v => density === 'compact' ? p.nextShort(v) : v)(`${cardName(next.a)} ${p.versus} ${cardName(next.b)}`)} />
+                full={(v => density === 'compact' ? p.nextShort(v) : v)(`${keepSuffix(name(next.a))} ${p.versus} ${name(next.b)}`)}
+                short={(v => density === 'compact' ? p.nextShort(v) : v)(`${keepSuffix(cardName(next.a))} ${p.versus} ${cardName(next.b)}`)} />
             </span>
           </> : <span className={cn('text-muted', density === 'compact' ? 'text-subhead' : 'text-headline')}>{p.available}</span>}
         </div>
       )}
-      {/* One meta line: "Game 2 · Games 1–0" once play has a score ("Game 5 · Deciding game · to 21 · Games 2–2" for a named game, T8), else where the match is from. Not on compact cards. */}
+      {/* One meta line: "Games 1–0 · Game 2" once play has a score ("Games 2–2 · Game 5 · DreamBreaker · to 21" for a named game, T8), else where the match is from.
+          The games count comes first, so only the tail (a game name, "to 21") is ever cut. Not on compact cards. */}
       {density !== 'compact' && (
         <p data-testid={m ? `public-score-${m.ref}` : undefined} className={cn('line-clamp-1 min-h-[1lh] shrink-0 text-secondary', c.meta)}>
           {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1]))

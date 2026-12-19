@@ -174,7 +174,7 @@ test("Scorer phone: games 1–4 end by themselves; game 5 asks Game over?, Keep 
     const card = phone.getByTestId(`public-match-${ref(m.id)}`);
     await expect(card.getByTestId(`public-score-${ref(m.id)}`)).toHaveText("Game 5: 23 – 21");
     await expect(card).toContainText("Game 5 · Deciding game · to 21");
-    await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText("Game 5 · Deciding game · to 21 · Games 2–2");
+    await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText("Games 2–2 · Game 5 · Deciding game · to 21");
     await phone.screenshot({ path: "test-results/t8-phone-board-game-name.png" });
     await tv.screenshot({ path: "test-results/t8-tv-game-name-1080.png", animations: "disabled" });
 

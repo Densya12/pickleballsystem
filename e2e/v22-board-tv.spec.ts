@@ -103,6 +103,15 @@ async function tvFits(tv: Page): Promise<string[]> {
         const zoom = parseFloat(main.style.zoom) || 1;
         const lines = team.getBoundingClientRect().height / (parseFloat(getComputedStyle(team).lineHeight) * zoom);
         if (lines > 2.05) issues.push(`${name}: a team name takes ${lines.toFixed(1)} lines`);
+        // A 1–2 letter last word ("A", "14") stays on the line of the word before it (keepSuffix).
+        const walk = document.createTreeWalker(team, NodeFilter.SHOW_TEXT);
+        for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+          if (node.parentElement?.closest(".sr-only")) continue;
+          const text = node.textContent ?? "", m = /\S\u00a0(\S{1,2})$/.exec(text);
+          if (!m) continue;
+          const at = text.length - m[1].length, box = (from: number) => { const range = document.createRange(); range.setStart(node!, from); range.setEnd(node!, from + 1); return range.getBoundingClientRect(); };
+          if (Math.abs(box(at - 2).top - box(at).top) > 2) issues.push(`${name}: "${m[1]}" sits alone on its own line`);
+        }
       }
       for (const el of card.querySelectorAll<HTMLElement>("h2, span, p")) {
         if (el.closest("svg") || !el.textContent?.trim()) continue;
@@ -297,7 +306,9 @@ test("v22-9 court cards hide the event's shared prefix (every team starts with B
     expect(shown).toHaveLength(2);
     for (const [i, n] of shown.entries()) {
       expect(n).not.toMatch(/^Barangay/);
-      expect(full[i]).toBe(`Barangay ${n}`);
+      // On screen the team number stays with the word before it (a no-break space); screen readers get the plain name.
+      expect(n).not.toMatch(/ \S{1,2}$/);
+      expect(full[i]).toBe(`Barangay ${n.replace(/\u00a0/g, " ")}`);
     }
     // A called court ("Called") has one "vs" between the names; a court in play has none.
     const called = tv.locator("[data-court]").filter({ hasText: "Called" }).first();

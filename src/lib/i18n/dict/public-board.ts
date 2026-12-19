@@ -32,13 +32,14 @@ const en = {
  copyLink: 'Copy link', share: 'Share',
  publishedToast: 'Board published.', unpublishedToast: 'Board unpublished.', namesOnToast: 'Player names are shown.', namesOffToast: 'Player names are hidden.',
  // T7 TV board (design v15): the scoreboard court, Now calling, the stage bar and Live courts.
- tvGame: (n: number, a: number, b: number) => `Game ${n} · Games ${a}–${b}`,
+ // The games count first, so a long game name or "to 21" is what the TV's one meta line cuts, never the count.
+ tvGame: (n: number, a: number, b: number) => `Games ${a}–${b} · Game ${n}`,
  // T8: "Game 5 · Deciding game · to 21" (name and target only when the game has them).
  gameTag: (n: number, name: string | null, to: number | null) => [`Game ${n}`, name, to !== null ? `to ${to}` : null].filter(Boolean).join(' · '),
  // Line-ups (after the lock): the players of the game on court now. Names only.
  lineupGame: (n: number) => `G${n}`,
  lineupHeading: (game: string) => `${game} · Players`,
- tvGameTag: (tag: string, a: number, b: number) => `${tag} · Games ${a}–${b}`, nextShort: (match: string) => `${comingUp.en}: ${match}`,
+ tvGameTag: (tag: string, a: number, b: number) => `Games ${a}–${b} · ${tag}`, nextShort: (match: string) => `${comingUp.en}: ${match}`,
  nowCalling: 'Now calling', goTo: (n: number) => `Go to Court ${n}`,
  // D2 (TV themes): after the banner, a small marker stays in the header while a match waits on its court. The called card's meta line.
  callingMarker: 'Now calling:', goToCourt: (n: number) => `Go to Court ${n}`,
@@ -87,10 +88,10 @@ const fil: typeof en = { ...en,
  namesHint: 'Kung pumayag lang ang mga player.', consentRequired: 'I-tick ang box para i-confirm na pumayag ang mga player.', saveNames: 'I-save ang player names',
  copyLink: 'Kopyahin ang link', share: 'I-share',
  publishedToast: 'Na-publish ang board.', unpublishedToast: 'Hindi na naka-publish ang board.', namesOnToast: 'Ipinapakita na ang player names.', namesOffToast: 'Nakatago na ang player names.',
- tvGame: (n, a, b) => `Game ${n} · Games ${a}–${b}`,
+ tvGame: (n, a, b) => `Games ${a}–${b} · Game ${n}`,
  gameTag: (n, name, to) => [`Game ${n}`, name, to !== null ? `hanggang ${to}` : null].filter(Boolean).join(' · '),
  lineupHeading: (game) => `${game} · Mga maglalaro`,
- tvGameTag: (tag, a, b) => `${tag} · Games ${a}–${b}`, nextShort: (match) => `${comingUp.fil}: ${match}`,
+ tvGameTag: (tag, a, b) => `Games ${a}–${b} · ${tag}`, nextShort: (match) => `${comingUp.fil}: ${match}`,
  nowCalling: 'Tinatawag na', goTo: (n) => `Pumunta na sa Court ${n}`,
  callingMarker: 'Tinatawag na:', goToCourt: (n) => `Pumunta sa Court ${n}`,
  callCourts: (list) => `Courts ${list}`, goToCourts: 'Mga team, pumunta na sa inyong court', listAnd: 'at',

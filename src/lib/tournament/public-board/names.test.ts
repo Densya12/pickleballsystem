@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardNames, sharedPrefixWords, withoutPrefix } from "./names";
+import { cardNames, keepSuffix, sharedPrefixWords, withoutPrefix } from "./names";
 
 describe("court-card names: the event's shared prefix is hidden", () => {
   it("hides a shared first word", () => {
@@ -50,5 +50,23 @@ describe("court-card names: the event's shared prefix is hidden", () => {
     expect(withoutPrefix("  Barangay  San   Nicolas ", 1)).toBe("San   Nicolas");
     expect(withoutPrefix("Barangay San Nicolas", 0)).toBe("Barangay San Nicolas");
     expect(cardNames(["Barangay A1", "Barangay B2"])("Barangay Other")).toBe("Barangay Other");
+  });
+});
+
+describe("keepSuffix: a 1–2 character last word stays with the word before it (display only)", () => {
+  it("joins the letter with a no-break space", () => {
+    expect(keepSuffix("Bagumbayan A")).toBe("Bagumbayan\u00a0A");
+    expect(keepSuffix("San Nicolas A")).toBe("San Nicolas\u00a0A");
+    expect(keepSuffix("Pitpitan II")).toBe("Pitpitan\u00a0II");
+  });
+
+  it("leaves other names as they are", () => {
+    expect(keepSuffix("Bambang")).toBe("Bambang");
+    expect(keepSuffix("Dela Paz")).toBe("Dela Paz");
+    expect(keepSuffix("A")).toBe("A");
+  });
+
+  it("is safe to apply twice", () => {
+    expect(keepSuffix(keepSuffix("Bagumbayan A"))).toBe("Bagumbayan\u00a0A");
   });
 });
