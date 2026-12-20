@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SaveAsMember } from "@/components/session/SaveAsMember";
 import { BottomSheet, Button, EmptyState, ListGroup, Section, StatusChip } from "@/components/ui";
 import { PauseIcon } from "@/components/ui/icons";
@@ -14,6 +14,7 @@ import { LevelPicker } from "@/components/level/LevelPicker";
 import { isNewCheckIn, levelLabel, levelNumber, type Level } from "@/lib/queue/players";
 import { playerBand, predictedIds } from "@/lib/queue/preview";
 import { useNow } from "@/lib/useNow";
+import { ReplacementSheet, type ReplacementTarget } from "./ReplacementSheet";
 import { useSessionFrame } from "./SessionFrame";
 
 /**
@@ -27,6 +28,10 @@ import { useSessionFrame } from "./SessionFrame";
 export function QueueView({ state, rules, sessionId }: { state: LiveState; rules: CallRules; sessionId: string }) {
   const t = useT();
   const now = useNow();
+  const { act, busy, online, showError } = useSessionFrame();
+  const [replacement, setReplacement] = useState<ReplacementTarget | null>(null);
+  const queueRoot = useRef<HTMLDivElement>(null);
+  const removalFocus = useRef<{ id: string; neighbor?: string } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const byId = new Map(state.queue.map((p) => [p.id, p]));
   const open = openId ? (byId.get(openId) ?? null) : null;
@@ -39,7 +44,24 @@ export function QueueView({ state, rules, sessionId }: { state: LiveState; rules
     predictedIds(state.preview, state.courts.map((c) => c.format)),
   );
 
-  if (state.queue.length === 0) return <EmptyState>{t.live.queueEmpty}</EmptyState>;
+  useEffect(() => {
+    const removed = removalFocus.current;
+    if (!removed || state.queue.some((p) => p.id === removed.id)) return;
+    removalFocus.current = null;
+    if (document.activeElement !== document.body) return;
+    const next = removed.neighbor
+      ? queueRoot.current?.querySelector<HTMLElement>(`[data-queue-player="${CSS.escape(removed.neighbor)}"] [data-queue-details]`)
+      : null;
+    (next ?? queueRoot.current)?.focus({ preventScroll: true });
+  }, [state.queue]);
+
+  async function removePlayer(entry: QueueEntry) {
+    const index = state.queue.findIndex((p) => p.id === entry.id);
+    removalFocus.current = { id: entry.id, neighbor: state.queue[index + 1]?.id ?? state.queue[index - 1]?.id };
+    if (!await act("remove_player", { playerId: entry.id }, t.live.outboxRemove(entry.name))) removalFocus.current = null;
+  }
+
+  if (state.queue.length === 0) return <div ref={queueRoot} tabIndex={-1}><EmptyState>{t.live.queueEmpty}</EmptyState></div>;
 
   const preset = state.preview?.preset ?? "fair_line";
   const waitingFor = (level: string | undefined) => {
@@ -54,9 +76,10 @@ export function QueueView({ state, rules, sessionId }: { state: LiveState; rules
     const place = "place" in player ? player : null;
     const next = place?.next ?? false;
     return (
-      <li key={player.id} className={cn(next && "bg-accent-faint")}>
+      <li key={player.id} data-queue-player={player.id} className={cn(next && "bg-accent-faint")}>
         <button
           type="button"
+          data-queue-details
           onClick={() => setOpenId(player.id)}
           className="flex min-h-13 w-full items-center gap-3 px-4 py-[11px] text-left hover:bg-info focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
         >
@@ -87,6 +110,7 @@ export function QueueView({ state, rules, sessionId }: { state: LiveState; rules
                 </span>
               )}
             </span>
+            {entry?.missedCall && <span className="text-footnote text-secondary">{t.live.op1NotHere}</span>}
             {place?.passedOver && (
               <span className="text-footnote text-muted" data-testid="waiting-for">
                 {waitingFor(entry?.level)}
@@ -96,12 +120,23 @@ export function QueueView({ state, rules, sessionId }: { state: LiveState; rules
           {entry && <LevelBadge level={entry.level} />}
           {reason && <StatusChip kind={reason} />}
         </button>
+        {entry && <div className="flex flex-wrap gap-1 px-3 pb-1">
+          <Button variant="ghost" size="md" className="min-h-11" disabled={busy}
+            aria-label={entry.status === "paused" ? t.live.op1ResumeName(entry.name) : t.live.op1PauseName(entry.name)}
+            onClick={() => void (entry.status === "paused"
+              ? act("resume_player", { playerId: entry.id }, t.live.outboxResume(entry.name))
+              : act("pause_player", { playerId: entry.id }, t.live.outboxPause(entry.name)))}>
+            {entry.status === "paused" ? t.live.resume : t.live.pause}
+          </Button>
+          <Button variant="ghost" size="md" className="min-h-11" disabled={busy} aria-label={t.live.op1RemoveName(entry.name)}
+            onClick={() => void removePlayer(entry)}>{t.live.op1Remove}</Button>
+        </div>}
       </li>
     );
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div ref={queueRoot} tabIndex={-1} className="flex flex-col gap-5">
       {lineup.ready.length > 0 && (
         <Section id="up-next" label={t.live.upNextSection}>
           <ListGroup>{lineup.ready.map((p) => row(p, "line"))}</ListGroup>
@@ -118,13 +153,18 @@ export function QueueView({ state, rules, sessionId }: { state: LiveState; rules
         </Section>
       )}
 
-      <PlayerSheet sessionId={sessionId} player={open} onClose={() => setOpenId(null)} />
+      <PlayerSheet sessionId={sessionId} player={open} onClose={() => setOpenId(null)} onReplace={(player) => {
+        if (!online) { showError(t.live.op1NeedsSignal); return; }
+        setOpenId(null);
+        setReplacement({ playerId: player.id, name: player.name, queuePos: player.queueKey });
+      }} />
+      {replacement && <ReplacementSheet target={replacement} queue={state.queue} rules={rules} onClose={() => setReplacement(null)} />}
     </div>
   );
 }
 
 /** Pause / Resume, Remove (with confirm), Save as member. */
-function PlayerSheet({ sessionId, player, onClose }: { sessionId: string; player: QueueEntry | null; onClose: () => void }) {
+function PlayerSheet({ sessionId, player, onClose, onReplace }: { sessionId: string; player: QueueEntry | null; onClose: () => void; onReplace: (player: QueueEntry) => void }) {
   const t = useT();
   const { act, busy } = useSessionFrame();
   const [confirming, setConfirming] = useState(false);
@@ -197,6 +237,7 @@ function PlayerSheet({ sessionId, player, onClose }: { sessionId: string; player
               {t.levels.change}
               <LevelBadge level={player.level} />
             </Button>
+            <Button variant="secondary" size="md" fullWidth onClick={() => onReplace(player)}>{t.live.op1Replace}</Button>
             <div className="rounded-group bg-surface p-3">
               <SaveAsMember key={player.id} sessionId={sessionId} playerId={player.id} playerName={player.name} isMember={player.memberId !== null} />
             </div>

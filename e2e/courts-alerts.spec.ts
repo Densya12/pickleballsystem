@@ -186,3 +186,28 @@ test("Tagatawag reads each new call once, and stays silent when off (also after 
   await finishGame(organizer, "Court 2");
   await expect.poll(() => spoken(organizer)).toEqual(["Court 2: Ana and Ben."]);
 });
+
+test("OP1 Tagatawag reads a replacement once and keeps Undo quiet", async ({ page }) => {
+  test.setTimeout(90_000);
+  await stubSpeech(page);
+  await signInWithNewClub(page, "op1-speech", "Dummy OP1 Speech Club");
+  await startSession(page, "Dummy OP1 Speech", { courts: 1, callMode: "Wait for me" });
+  for (const name of ["Dummy One", "Dummy Two", "Dummy Three", "Dummy Four", "Dummy Five"]) await addWalkIn(page, name);
+  await openTab(page, "Courts");
+  const courtOne = court(page, "Court 1");
+  await courtOne.getByRole("button", { name: "Call next 4" }).click();
+  await expect.poll(() => spoken(page)).toEqual(["Court 1: Dummy One, Dummy Two, Dummy Three, and Dummy Four."]);
+  const manage = courtOne.getByRole("button", { name: "Manage players", exact: true });
+  const mark = page.getByRole("dialog", { name: "Manage players" }).getByRole("button", { name: "Not here: Dummy One", exact: true });
+  await manage.click();
+  await mark.click();
+  await expect.poll(() => spoken(page)).toHaveLength(2);
+  expect((await spoken(page))[1]).toBe("Court 1: Dummy Five, Dummy Two, Dummy Three, and Dummy Four.");
+  await page.getByRole("button", { name: /^Undo/ }).click();
+  await expect(onCourt(page, "Court 1").first()).toHaveText("Dummy One");
+  await expect.poll(() => spoken(page)).toHaveLength(2);
+  await manage.click();
+  await mark.click();
+  await expect.poll(() => spoken(page)).toHaveLength(3);
+  expect((await spoken(page))[2]).toBe((await spoken(page))[1]);
+});

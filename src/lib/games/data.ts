@@ -15,7 +15,8 @@ export async function getMatchLog(sessionId: string): Promise<{ games: LogGame[]
       .from("games")
       .select("id, number, court_id, format, player_ids, winner_ids, started_at")
       .eq("session_id", sessionId)
-      .not("ended_at", "is", null),
+      .not("ended_at", "is", null)
+      .is("voided_at", null),
     supabase.from("courts").select("id, label").eq("session_id", sessionId),
     supabase.from("session_players").select("id, display_name").eq("session_id", sessionId),
   ]);

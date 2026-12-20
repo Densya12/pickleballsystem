@@ -44,7 +44,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
   const [confirming, setConfirming] = useState<"leave" | "not_ready" | "sit_out" | null>(null);
 
   const playingGame = state.kind === "playing" ? state.gameId : null;
-  const { acked, acknowledge } = useCalledAlert(playingGame);
+  const { acked, acknowledge } = useCalledAlert(playingGame, view.games.some((game) => game.id === playingGame && game.quietCall));
   // Screen stays on while waiting or playing; released when resting, left or ended.
   const wakeLock = useScreenWakeLock(state.kind === "queued" || state.kind === "playing" || state.kind === "staying");
 
@@ -245,7 +245,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
     title = t.player.restingTitle;
     body = (
       <>
-        <Notice kind="info">{t.player.restingBody(state.position)}</Notice>
+        <Notice kind="info">{view.me?.missedCall && <p>{t.player.missedCall}</p>}{t.player.restingBody(state.position)}</Notice>
         <ListGroup>
           {paymentRow}
           {courtsRow}
@@ -256,7 +256,7 @@ export function PlayerView({ code, view }: { code: string; view: PlayerSessionVi
     footer = (
       <div className="flex flex-col items-center gap-1">
         <Button size="lg" fullWidth disabled={busy} onClick={() => void act("player_resume")}>
-          {t.player.ready}
+          {view.me?.missedCall ? t.player.imBack : t.player.ready}
         </Button>
         {leave}
       </div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { chipLabels, MiniCourt } from "@/components/court/MiniCourt";
-import { Button } from "@/components/ui";
+import { BottomSheet, Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import type { LiveCourt } from "@/lib/queue/data";
@@ -31,6 +31,8 @@ type Props = {
   onFinish: (courtId: string, gameId: string, winnerIds: string[] | null) => void;
   /** BR19: replace a player who said they aren't ready. */
   onSwap: (courtId: string, playerId: string) => void;
+  onNotHere?: (playerId: string) => void;
+  onReplace?: (playerId: string, name: string) => void;
   /** D25: move a player to the other side (swap with a player there). */
   onSwapSides: (courtId: string, playerId: string, otherId: string) => void;
   /** D26 follow-up: send a staying winner to the line (they sit out the next game). */
@@ -45,11 +47,12 @@ type Props = {
  * One court (D19): a mini court with the players' names in their service
  * boxes, the minutes since the game started, and the court's actions.
  */
-export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBusy, waiting = false, onCall, onNeedMore, preview, onCallMixed, onFinish, onSwap, onSwapSides, onSendToLine, onSetFormat, fresh = false }: Props) {
+export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBusy, waiting = false, onCall, onNeedMore, preview, onCallMixed, onFinish, onSwap, onNotHere, onReplace, onSwapSides, onSendToLine, onSetFormat, fresh = false }: Props) {
   const t = useT();
   // The card is keyed by game, so this runs once per new game (cleared when the 1 s highlight ends).
   const [highlight, setHighlight] = useState(fresh);
   const [picking, setPicking] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [confirmFormat, setConfirmFormat] = useState(false);
   // D25 team swap: the first chip tapped; the next tap on the other side swaps them.
   const [swapFrom, setSwapFrom] = useState<string | null>(null);
@@ -87,7 +90,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
       )}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={headingId} className="text-headline font-semibold">
+        <h2 id={headingId} tabIndex={-1} className="text-headline font-semibold">
           {court.label}
         </h2>
         <span className="flex items-center gap-2 text-footnote text-muted">
@@ -207,6 +210,7 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
                   {t.live.notReadySwap(player.name.split(/\s+/)[0] ?? player.name)}
                 </button>
               ))}
+              {onReplace && <Button variant="ghost" size="pill" disabled={busy} onClick={() => setManaging(true)}>{t.live.op1Manage}</Button>}
             </div>
             <Button
               variant="lime"
@@ -301,6 +305,32 @@ export function CourtCard({ court, rotation, eligibleCount, now, busy: actionBus
             </Button>
           )}
         </div>
+      )}
+      {!game && staying.length > 0 && onReplace && (
+        <Button size="pill" variant="ghost" className="self-start" disabled={busy}
+          onClick={() => setManaging(true)}>{t.live.op1Manage}</Button>
+      )}
+      {managing && onReplace && (
+        <BottomSheet open title={t.live.op1Manage} subtitle={court.label} onClose={() => setManaging(false)}>
+          {game && onNotHere && <p className="text-footnote text-secondary">{t.live.op1BeforeRally}</p>}
+          {(game?.players ?? staying).map((player) => (
+            <div key={player.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <span className="max-w-full text-footnote font-medium [overflow-wrap:anywhere]">{player.name}</span>
+              <div className="flex max-w-full flex-wrap items-center gap-1">
+                {game && onNotHere && <Button size="md" variant="ghost" disabled={busy}
+                  aria-label={t.live.op1AbsentName(player.name)} onClick={() => {
+                    setManaging(false);
+                    onNotHere(player.id);
+                  }}>{t.live.op1NotHere}</Button>}
+                <Button size="md" variant="ghost" disabled={busy} aria-label={t.live.op1ReplaceName(player.name)}
+                  onClick={() => {
+                    setManaging(false);
+                    onReplace(player.id, player.name);
+                  }}>{t.live.op1Replace}</Button>
+              </div>
+            </div>
+          ))}
+        </BottomSheet>
       )}
     </section>
   );

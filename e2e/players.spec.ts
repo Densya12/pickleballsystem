@@ -95,7 +95,7 @@ test("a player checks in by link, gets called, swaps out, pauses, leaves, rejoin
   await player.getByRole("button", { name: "Take a break" }).click();
   await expect(player.getByRole("heading", { level: 1, name: "You're resting" })).toBeVisible();
   await expect(player.getByText("Your spot is saved (#1). You won't be called until you're back.")).toBeVisible();
-  await expect(queueSection(organizer, "On hold").getByRole("button", { name: /Pia Cruz/ })).toContainText("Resting", { timeout: 2_000 });
+  await expect(queueSection(organizer, "On hold").locator("[data-queue-details]").filter({ hasText: /Pia Cruz/ })).toContainText("Resting", { timeout: 2_000 });
   await player.getByRole("button", { name: "I'm ready to play" }).click();
   await expect(position(player)).toHaveText("1");
 

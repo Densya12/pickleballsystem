@@ -9,8 +9,10 @@ import type { CallRules } from "@/lib/player/state";
 import type { LiveState } from "@/lib/queue/data";
 import { courtFormatLabel } from "@/lib/session/validation";
 import { useNow } from "@/lib/useNow";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { swapSidesAction } from "../_lib/queue-actions";
+import { openPlayControlAction } from "../_lib/open-play-actions";
+import { ReplacementSheet, type ReplacementTarget } from "./ReplacementSheet";
 import { CourtCard } from "./CourtCard";
 import { useSessionFrame } from "./SessionFrame";
 
@@ -18,7 +20,15 @@ import { useSessionFrame } from "./SessionFrame";
 export function CourtsView({ state, rotation, rules }: { state: LiveState; rotation: string; rules: CallRules }) {
   const t = useT();
   const now = useNow();
-  const { act, busy, pending, showError, runOnline, sessionId } = useSessionFrame();
+  const { act, busy, online, pending, showError, runOnline, sessionId } = useSessionFrame();
+  const [replacement, setReplacement] = useState<ReplacementTarget | null>(null);
+  const changedCourt = useRef<string | null>(null);
+  useEffect(() => {
+    const courtId = changedCourt.current;
+    if (!courtId) return;
+    changedCourt.current = null;
+    if (document.activeElement === document.body) document.getElementById(`court-${courtId}`)?.focus({ preventScroll: true });
+  }, [state.courts]);
   const courtById = new Map(state.courts.map((c) => [c.id, c]));
   const nameOf = (playerId: string) =>
     state.courts.flatMap((c) => [...(c.game?.players ?? []), ...c.staying]).find((p) => p.id === playerId)?.name ?? "player";
@@ -44,7 +54,7 @@ export function CourtsView({ state, rotation, rules }: { state: LiveState; rotat
     <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
       {state.courts.map((court) => (
         <CourtCard
-          key={`${court.id}:${court.game?.id ?? "empty"}`}
+          key={`${court.id}:${court.game?.id ?? "empty"}:${court.game?.players.map((p) => p.id).sort().join(",") ?? ""}`}
           fresh={Boolean(court.game && !initialGames.has(court.game.id))}
           court={court}
           rotation={rotation}
@@ -57,8 +67,21 @@ export function CourtsView({ state, rotation, rules }: { state: LiveState; rotat
           onCallMixed={(courtId) => void act("call_mixed", { courtId }, t.live.outboxCallMixed(courtById.get(courtId)?.label ?? "court"))}
           onNeedMore={(needed) => showError(t.live.needMoreMessage(needed))}
           onFinish={(courtId, gameId, winners) =>
-            void act("finish_game", { courtId, gameId, winnerIds: winners }, t.live.outboxFinish(court.game?.number ?? "?", court.label))
+            void act("finish_game", { courtId, gameId, winnerIds: winners, lineup: court.game?.players.map((player) => player.id) ?? null }, t.live.outboxFinish(court.game?.number ?? "?", court.label))
           }
+          onNotHere={(playerId) => {
+            if (!court.game) return;
+            changedCourt.current = court.id;
+            void runOnline(() => openPlayControlAction(sessionId, crypto.randomUUID(), "not_here",
+              { courtId: court.id, gameId: court.game?.id, lineup: court.game?.players.map((p) => p.id), playerId }), t.live.op1NeedsSignal).then((ok) => {
+                if (!ok) changedCourt.current = null;
+              });
+          }}
+          onReplace={(playerId, name) => {
+            if (!online) { showError(t.live.op1NeedsSignal); return; }
+            setReplacement({ courtId: court.id, gameId: court.game?.id, playerId, name,
+              lineup: (court.game?.players ?? court.staying).map((p) => p.id) });
+          }}
           onSwap={(courtId, playerId) => void act("swap_not_ready", { courtId, playerId }, t.live.outboxSwap(nameOf(playerId), court.label))}
           onSwapSides={(courtId, playerId, otherId) =>
             // Not queued: a resend would swap them back. Needs signal (like Undo).
@@ -70,6 +93,7 @@ export function CourtsView({ state, rotation, rules }: { state: LiveState; rotat
           }
         />
       ))}
+      {replacement && <ReplacementSheet target={replacement} queue={state.queue} rules={rules} onClose={() => setReplacement(null)} />}
       <p className="flex flex-wrap items-baseline gap-x-2.5 px-1.5 pt-1 text-footnote lg:col-span-2">
         <span className="text-muted">{t.live.upNext}</span>
         <span className="font-medium">

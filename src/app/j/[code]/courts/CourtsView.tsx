@@ -32,7 +32,8 @@ export function CourtsView({ code, view }: { code: string; view: PlayerSessionVi
   });
 
   // Called while looking at the courts: the same alert as on My place.
-  const { acked, acknowledge } = useCalledAlert(state.kind === "playing" ? state.gameId : null);
+  const playingGame = state.kind === "playing" ? state.gameId : null;
+  const { acked, acknowledge } = useCalledAlert(playingGame, view.games.some((game) => game.id === playingGame && game.quietCall));
   const wakeLock = useScreenWakeLock(state.kind === "queued" || state.kind === "playing" || state.kind === "staying");
 
   const cards = courtCards(view.courts, view.courtGames, view.players);

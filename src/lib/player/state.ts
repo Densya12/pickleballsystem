@@ -20,8 +20,8 @@ export type QueuePlayer = {
 /** The session's payment rule (BR6): pay_first only matters when there is a fee. */
 export type CallRules = { payFirst: boolean; fee: number };
 export const NO_PAYMENT_RULES: CallRules = { payFirst: false, fee: 0 };
-export type RunningGame = { id: string; number: number; courtLabel: string; format: string; playerIds: string[] };
-export type Me = { id: string; name: string; status: string; notReady: boolean };
+export type RunningGame = { id: string; number: number; courtLabel: string; format: string; playerIds: string[]; quietCall?: boolean };
+export type Me = { id: string; name: string; status: string; notReady: boolean; missedCall?: boolean };
 
 /** How many eligible players a doubles court calls at once (BR7). */
 export const CALL_SIZE = 4;

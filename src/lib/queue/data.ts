@@ -31,6 +31,7 @@ export type LiveGame = {
   format: string;
   /** ISO time the game started (minutes on the court card). */
   startedAt: string;
+  quietCall?: boolean;
   players: { id: string; name: string; notReady: boolean }[];
 };
 export type LiveCourt = {
@@ -44,7 +45,7 @@ export type LiveCourt = {
   /** D26: when the court started waiting for Call (ISO), or null. */
   waitingSince: string | null;
 };
-export type QueueEntry = LivePlayer & { position: number };
+export type QueueEntry = LivePlayer & { position: number; queueKey?: number; missedCall?: boolean };
 
 export type LiveState = {
   courts: LiveCourt[];
@@ -65,9 +66,9 @@ export type LiveState = {
 /** `withPreview: false` skips the D25 preview (Home's live card doesn't show it). */
 export async function getLiveState(sessionId: string, { withPreview = true }: { withPreview?: boolean } = {}): Promise<LiveState> {
   const supabase = await createClient();
-  const [courts, games, players, eligible, preview] = await Promise.all([
+  const [courts, games, players, eligible, preview, missed] = await Promise.all([
     supabase.from("courts").select("id, number, label, format, current_game_id, staying_ids, waiting_since").eq("session_id", sessionId).order("number"),
-    supabase.from("games").select("id, court_id, number, format, player_ids, started_at").eq("session_id", sessionId).is("ended_at", null),
+    supabase.from("games").select("id, court_id, number, format, player_ids, started_at, quiet_call").eq("session_id", sessionId).is("ended_at", null),
     supabase
       .from("session_players")
       .select("id, display_name, skill, status, games_played, queue_pos, not_ready_at, payment_status, member_id, created_at, is_walk_in")
@@ -75,12 +76,14 @@ export async function getLiveState(sessionId: string, { withPreview = true }: { 
       .order("queue_pos"),
     supabase.rpc("session_eligible_count", { p_session_id: sessionId }),
     withPreview ? supabase.rpc("queue_preview", { p_session_id: sessionId }) : Promise.resolve({ data: null, error: null }),
+    supabase.rpc("open_play_missed_calls", { p_session_id: sessionId }),
   ]);
-  for (const result of [courts, games, players, eligible]) {
+  for (const result of [courts, games, players, eligible, missed]) {
     if (result.error) throw new Error(`Could not load the live session: ${result.error.message}`);
   }
 
   const allPlayers = players.data ?? [];
+  const missedIds = new Set(missed.data ?? []);
   const counted = allPlayers.filter((p) => p.status !== "left" || p.payment_status !== "unpaid");
   const byId = new Map(
     allPlayers
@@ -98,6 +101,8 @@ export async function getLiveState(sessionId: string, { withPreview = true }: { 
         memberId: p.member_id,
         joinedAt: p.created_at,
         isWalkIn: p.is_walk_in,
+        queueKey: p.queue_pos,
+        missedCall: missedIds.has(p.id),
       },
     ]),
   );
@@ -116,6 +121,7 @@ export async function getLiveState(sessionId: string, { withPreview = true }: { 
             number: game.number,
             format: game.format,
             startedAt: game.started_at,
+            quietCall: game.quiet_call,
             players: game.player_ids.map((id) => ({ id, name: byId.get(id)?.name ?? "?", notReady: byId.get(id)?.notReady ?? false })),
           }
         : null,

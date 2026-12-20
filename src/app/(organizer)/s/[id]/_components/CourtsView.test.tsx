@@ -15,6 +15,8 @@ vi.mock("./SessionFrame", () => ({ useSessionFrame: () => frame }));
 const swapSidesAction = vi.fn();
 vi.mock("../_lib/queue-actions", () => ({ swapSidesAction: (...args: unknown[]) => swapSidesAction(...args) }));
 
+vi.mock("../_lib/open-play-actions", () => ({ openPlayControlAction: vi.fn(), suggestReplacementAction: vi.fn() }));
+
 import { CourtsView } from "./CourtsView";
 
 const STARTED = new Date(Date.now() - 7 * 60_000).toISOString();
@@ -120,11 +122,11 @@ describe("Courts tab", () => {
     const picker = within(court("Court 1")).getByRole("group", { name: "Who won?" });
     // Sides as drawn: Ana + Ben on the left, Carlo + Dina on the right.
     await userEvent.click(within(picker).getByRole("button", { name: /Carlo \+ Dina won/ }));
-    expect(frame.act).toHaveBeenCalledWith("finish_game", { courtId: "c1", gameId: "g1", winnerIds: ["c", "d"] }, expect.any(String));
+    expect(frame.act).toHaveBeenCalledWith("finish_game", { courtId: "c1", gameId: "g1", winnerIds: ["c", "d"], lineup: ["a", "b", "c", "d"] }, expect.any(String));
 
     await userEvent.click(screen.getByRole("button", { name: "Done on Court 2" }));
     await userEvent.click(within(court("Court 2")).getByRole("button", { name: "Skip (no winner)" }));
-    expect(frame.act).toHaveBeenCalledWith("finish_game", { courtId: "c2", gameId: "g2", winnerIds: null }, expect.any(String));
+    expect(frame.act).toHaveBeenCalledWith("finish_game", { courtId: "c2", gameId: "g2", winnerIds: null, lineup: ["e", "f"] }, expect.any(String));
   });
 
   it("winners stay: a winner is required (no Skip); singles has one name per side", async () => {
@@ -133,7 +135,7 @@ describe("Courts tab", () => {
     const picker = within(court("Court 2")).getByRole("group", { name: "Who won?" });
     expect(within(picker).queryByRole("button", { name: "Skip (no winner)" })).not.toBeInTheDocument();
     await userEvent.click(within(picker).getByRole("button", { name: /Fe won/ }));
-    expect(frame.act).toHaveBeenCalledWith("finish_game", { courtId: "c2", gameId: "g2", winnerIds: ["f"] }, expect.any(String));
+    expect(frame.act).toHaveBeenCalledWith("finish_game", { courtId: "c2", gameId: "g2", winnerIds: ["f"], lineup: ["e", "f"] }, expect.any(String));
   });
 
   it("team swap: tap a player, then one on the other side (online only, not queued)", async () => {

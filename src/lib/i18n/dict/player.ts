@@ -56,6 +56,8 @@ const en = {
   restingTitle: "You're resting",
   restingBody: (n: number) => `Your spot is saved (#${n}). You won't be called until you're back.`,
   ready: "I'm ready to play",
+  missedCall: "You missed your call — tap I'm back when you're here.",
+  imBack: "I'm back",
   // You're up
   youreUp: "You're up",
   /** D26: winners staying on court until the organizer calls the next game. */
@@ -175,6 +177,8 @@ const fil: typeof en = {
   restingTitle: "Nagpapahinga ka",
   restingBody: (n: number) => `Naka-hold ang pwesto mo (#${n}). Hindi ka muna tatawagin hangga't hindi ka bumabalik.`,
   ready: "Handa na ulit akong maglaro",
+  missedCall: "Hindi ka nakasagot sa tawag. I-tap ang Balik na ako kapag nandito ka na.",
+  imBack: "Balik na ako",
   youreUp: "Ikaw na",
   stayingTitle: (court: string) => `Panalo! Manatili sa ${court}`,
   stayingBody: "Tatawagin ng organizer ang susunod ninyong kalaban.",
