@@ -128,4 +128,44 @@ describe("TV themes: the two looks (D1)", () => {
       expect(failing).toEqual([]);
     });
   }
+
+  for (const name of ["light", "dark"] as const) {
+    it(`TQ3 ${name}: the controls pill's text passes 4.5:1 over the worst thing behind the glass, and over its opaque fallback`, () => {
+      const worst = pillContrast(name);
+      expect(worst.plain.ratio, `plain text, worst over ${worst.plain.behind}`).toBeGreaterThanOrEqual(4.5);
+      expect(worst.selected.ratio, `selected button, worst over ${worst.selected.behind}`).toBeGreaterThanOrEqual(4.5);
+      const v = palettes[name];
+      expect(contrast("--text-color-ink", "--background-color-surface", v)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast("--text-color-danger", "--background-color-surface", v), "fullscreen error, opaque under the pill").toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
+
+/**
+ * TQ3: the pill's glass (`--tv-glass`) over each colour that can sit behind it, solid (the blur only averages them, so a solid
+ * patch is the worst case): the lime Playing pill, the court (white in light, green in dark) and its kitchen, net and text,
+ * the page, the cards, the amber call, the hero badge, pure white and pure black. Returns the lowest ratio for plain ink text
+ * and for ink on the selected view's fill.
+ */
+function pillContrast(name: "light" | "dark") {
+  const v = palettes[name];
+  const page = color("var(--background-color-page)", v);
+  const solid = (c: Rgba) => (c[3] < 1 ? over(c, page) : c);
+  const behind: [string, Rgba][] = [
+    ["lime Playing pill", color("var(--background-color-accent)", v)],
+    ["court", color("var(--tv-court-fill)", v)], ["kitchen", color("var(--tv-court-kitchen)", v)],
+    ["net", color("var(--tv-court-net)", v)], ["text on the court", color("var(--tv-court-text)", v)],
+    ["page", page], ["card", color("var(--background-color-surface)", v)], ["amber call", color("var(--background-color-warn-dot)", v)],
+    ["vs badge", color("var(--background-color-hero)", v)], ["ink", color("var(--text-color-ink)", v)],
+    ["white", [255, 255, 255, 1]], ["black", [0, 0, 0, 1]],
+  ];
+  const ratio = (fg: Rgba, bg: Rgba) => { const [a, b] = [luminance(fg), luminance(bg)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
+  const ink = color("var(--text-color-ink)", v), glass = color("var(--tv-glass)", v), sel = color("var(--background-color-selected)", v);
+  const all = behind.map(([what, c]) => {
+    const pill = over(glass, solid(c));
+    return { behind: what, plain: ratio(ink, pill), selected: ratio(ink, over(sel, pill)) };
+  });
+  const low = (k: "plain" | "selected") => all.reduce((a, b) => (b[k] < a[k] ? b : a));
+  return { plain: { ratio: low("plain").plain, behind: low("plain").behind }, selected: { ratio: low("selected").selected, behind: low("selected").behind }, all };
+}
+

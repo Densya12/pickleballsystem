@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardNames, keepSuffix, sharedPrefixWords, withoutPrefix } from "./names";
+import { cardNames, keepSuffix, sharedPrefixWords, splitSuffix, withoutPrefix } from "./names";
 
 describe("court-card names: the event's shared prefix is hidden", () => {
   it("hides a shared first word", () => {
@@ -68,5 +68,20 @@ describe("keepSuffix: a 1–2 character last word stays with the word before it 
 
   it("is safe to apply twice", () => {
     expect(keepSuffix(keepSuffix("Bagumbayan A"))).toBe("Bagumbayan\u00a0A");
+  });
+});
+
+describe("splitSuffix (TQ5): the base name and its 1–2 character last word, for a TV card that must cut the name", () => {
+  it("splits before the suffix, plain or already joined by keepSuffix", () => {
+    expect(splitSuffix("Pinagbuhatan A")).toEqual(["Pinagbuhatan", "A"]);
+    expect(splitSuffix(keepSuffix("San Nicolas A"))).toEqual(["San Nicolas", "A"]);
+    expect(splitSuffix("Pitpitan II")).toEqual(["Pitpitan", "II"]);
+    expect(splitSuffix("Team 01")).toEqual(["Team", "01"]);
+  });
+
+  it("no suffix: null", () => {
+    expect(splitSuffix("Pinagbuhatan")).toBeNull();
+    expect(splitSuffix("Dela Paz")).toBeNull();
+    expect(splitSuffix("A")).toBeNull();
   });
 });

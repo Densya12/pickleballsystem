@@ -361,12 +361,14 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       await expect(free.getByText(tl ? 'Bakante' : 'Free', { exact: true })).toBeVisible();
       // Never a dash for a score, on any court.
       for (const court of await tv.locator('[data-court]').all()) await expect(court).not.toContainText('—');
-      // TP3: Up next, 3 whole matches with the court each goes to (Court 6 is free).
-      const upNext = tv.getByRole('group', { name: tl ? 'Susunod' : 'Up next', exact: true });
-      await expect(upNext.locator('[data-up-next-item]')).toHaveCount(3);
-      const firstFree = await tv.locator('[data-court][data-status="free"]').first().getAttribute('data-court');
-      await expect(upNext.locator('[data-up-next-item]').first()).toContainText(tl ? `Court ${firstFree}, kapag bakante na` : `Court ${firstFree}, when it’s free`);
+      // TQ4: Later, up to 3 matches waiting for a court, none of them a free court's Next here.
+      const later = tv.getByRole('group', { name: tl ? 'Mamaya' : 'Later', exact: true });
+      await expect(later.locator('[data-later-item]')).toHaveCount(3);
+      await expect(later.locator('[data-later-item]').first()).toContainText(tl ? 'Naghihintay ng court' : 'Waiting for a court');
       await expect(free).toContainText(tl ? 'Susunod dito' : 'Next here');
+      const nextHere = await tv.locator('[data-court][data-status="free"] [data-court-text] span.font-semibold').evaluateAll((els) => els.map(el => (el.querySelector('[aria-hidden]') ?? el).textContent!.trim()));
+      const queued = await later.locator('[data-later-item] p:first-child').evaluateAll((els) => els.map(el => (el.querySelector('[aria-hidden]') ?? el).textContent!.trim()));
+      expect(queued.filter(x => nextHere.includes(x)), 'no match both on a court card and in Later').toEqual([]);
       await expectSlideFits(tv);
       await tv.screenshot({ path: `test-results/t7-tv-courts-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
 

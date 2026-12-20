@@ -201,6 +201,9 @@
   /* Pools page panels: white cards, ink text (as before). */
   --tv-panel: var(--background-color-surface);
   --tv-panel-text: var(--text-color-ink);
+  /* TQ3: the controls pill, the TV's only glass: the card's white, 80 %, and a hairline edge. */
+  --tv-glass: rgb(255 255 255 / 0.8);
+  --tv-glass-border: rgb(17 20 18 / 0.12);
 }
 
 /* A called court: a 3 px amber ring inside the card (the warn family, both themes), next to "Called" and "Go to Court N". */
@@ -229,6 +232,29 @@
   .tv-board [data-tv-chrome],
   .tv-board[data-controls="hidden"] [data-tv-chrome] {
     transition: none;
+  }
+}
+/*
+ * TQ3 (TV polish 2): the controls pill is the TV's only glass: the card's colour, see-through, a 16 px blur and a 1 px
+ * hairline, in both themes. Opaque first, so a browser without backdrop-filter gets a solid card; also opaque with reduced
+ * transparency or more contrast. Its text is checked over the worst thing behind it (tv-theme.test.ts).
+ */
+.tv-board [data-tv-glass] {
+  background-color: var(--background-color-surface);
+  border: 1px solid var(--tv-glass-border);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tv-board [data-tv-glass] {
+    background-color: var(--tv-glass);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tv-board [data-tv-glass] {
+    background-color: var(--background-color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -322,6 +348,9 @@
     /* Pools page panels: dark green, white text. */
     --tv-panel: #1a3326;
     --tv-panel-text: #ffffff; /* 13.6:1 */
+    /* TQ3: the controls pill: the green card, 82 %, and a white hairline. */
+    --tv-glass: rgb(26 51 38 / 0.82);
+    --tv-glass-border: rgb(255 255 255 / 0.16);
   }
   /* Inside a dark panel the quiet words and lines are re-lit for the green: muted 4.43:1 would fail. */
   :root[data-theme="dark"] .tv-board [data-tv-panel] {

@@ -1240,7 +1240,8 @@ database, RPCs, polling, the theme setting, paging or the Now calling banner and
   720p, so 66 px at 1080p) in every view, 8 px more than before (the courts grid went from 554 to
   546 px at 720p); the Pools footer keeps its advance line. The footer line takes the whole width;
   the controls sit over its right end on the page's colour while they show, so most of the time
-  (controls hidden) the three matches show whole.
+  (controls hidden) the three matches show whole. *Replaced by TQ4 (Later) and TQ2 (the controls
+  moved to the top) in TV polish 2.*
 - **TP4, Night court page:** in the dark theme the whole TV is green: page `#12261b`, cards and
   panels `#1a3326`, white text, muted `#a3aea6`, chips `#2c4637`. The court drawing, the amber
   marker and the lime Playing pill are unchanged; the light theme is unchanged. Every text and
@@ -1248,6 +1249,40 @@ database, RPCs, polling, the theme setting, paging or the Now calling banner and
 - **TP5, a free court:** the same drawn court at 35 % opacity, with "Next here" and the match (up to
   2 lines), or "Available", centred on a backing in the card's colour. The "Free" pill stays. Above
   12 courts (compact cards) it stays the text-only card.
+
+### TV polish 2 (no migration)
+
+Five more TV-only changes approved by Kenji (TQ1–TQ5). The phone board, the database, RPCs, polling,
+the theme setting, paging, the Now calling banner and marker, and the auto-hide timing (TP2) don't
+change.
+
+- **TQ1, Back on the left:** an admin's "‹ Back to <event>" sits at the header's left, before the event
+  name, and hides with the controls (TP2). It keeps its place while hidden, so the name never moves.
+- **TQ2, the controls float at the top:** the view buttons, the pager, Fullscreen and Open phone board
+  are one pill, centred just under the header, floating over the top edge of the courts (or the Pools
+  stage bar) while it shows. At the top centre of the header it would have covered the event name or
+  the live line at 1280×720 (measured with the screenshot event: the live line's text runs past the
+  pill's left edge), so it sits under the header instead. It floats, so nothing moves when it shows
+  or hides. Same timing and holds as TP2.
+- **TQ3, glass on the pill only:** the card's colour at 80 % (light) or 82 % (dark), a 16 px backdrop
+  blur and a 1 px hairline (`--tv-glass`, `--tv-glass-border`, `[data-tv-glass]` in `globals.css`).
+  Without `backdrop-filter`, or with reduced transparency or more contrast, it is the opaque card. Its
+  text is checked over the worst colour behind it, solid (the lime Playing pill, the white and green
+  courts, the net, the page, the cards, the amber call, the hero badge, white and black;
+  `tv-theme.test.ts`): light 11.55:1 (selected button 10.09:1), dark 7.68:1 (selected 5.53:1). The
+  fullscreen error sits under the pill on the opaque card. Nothing else on the board is glass.
+- **TQ4, Later (replaces TP3's Up next):** the Courts footer shows "Later" ("Mamaya"): the queue minus
+  every match a free court card already shows as "Next here" (`laterQueue`, over all the event's courts),
+  so no match is on screen twice and each one says "Waiting for a court". 3 a set in 3 equal columns
+  (`laterSets`); more than 3 make sets that change every 8 s, with "1/3" (read as "Set 1 of 3"). One set
+  doesn't page; an empty queue leaves the row empty at its height (44 px at 720p), so the courts never
+  move. No scrolling or marquee: a set swaps, with a short fade only when motion is allowed. Not a live
+  region. The paging stops while the controls show, and a set gets its full 8 s after they hide. The
+  Pools footer keeps its advance line.
+- **TQ5, a letter stays with its name:** on a TV court card a 1–2 character last word ("A", "II") is
+  never split from its name. At the smallest type step such a name still breaks only between words; if
+  it doesn't fit even then, one more step cuts the base on one line and keeps the letter: "Pinagbuha…
+  A" (`splitSuffix` in `names.ts`, `ClippedName` in `tv.tsx`). Screen readers get the plain full name.
 
 ## Open questions (asked to the organizers)
 

@@ -264,34 +264,140 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(main.getAttribute("data-controls")).toBeNull();
   });
 
-  it("TP3: Up next shows 3 whole matches in 3 columns, each with its court or Waiting for a court; fewer when fewer; none says so", () => {
-    const ms = [match("s1", "n", "s"), match("s2", "e", "w"), match("s3", "n", "e"), match("s4", "s", "w")];
-    const b = (n: number, courts = 2) => board({
-      event: { name: "Dummy Cup", date: null, courts, players_visible: false },
-      matches: [board().matches[0], ...ms], up_next: ms.slice(0, n).map((m) => ({ match: m.ref, kind: "suggested" as const })),
+  /** 2 courts (1 playing), `n` matches suggested: Court 2 is free, so the first is its Next here and the rest wait. */
+  const queued = (n: number, extra: Partial<PublicBoard["event"]> = {}) => {
+    const teams = ["n", "s", "e", "w"];
+    const ms = Array.from({ length: n }, (_, i) => match(`q${i + 1}`, teams[i % 4], teams[(i + 1) % 4]));
+    return board({
+      event: { name: "Dummy Cup", date: null, courts: 2, players_visible: false, ...extra },
+      matches: [board().matches[0], ...ms], up_next: ms.map((m) => ({ match: m.ref, kind: "suggested" as const })),
     });
-    const items = () => screen.queryAllByRole("listitem").filter((li) => li.hasAttribute("data-up-next-item"));
-    const { unmount } = render(<TournamentBoard code="c" initial={b(4)} tv />);
-    expect(screen.getByRole("group", { name: "Up next" }).querySelector("ol")).toHaveClass("grid-cols-3");
-    // Court 2 is the only free court: the first goes there, the next two wait; the fourth isn't shown.
-    expect(items().map((li) => [...li.querySelectorAll("p")].map((x) => x.textContent))).toEqual([
-      ["North vs South", "Court 2, when it’s free"], ["East vs West", "Waiting for a court"], ["North vs East", "Waiting for a court"],
-    ]);
-    for (const li of items()) for (const line of li.querySelectorAll("p")) expect(line).toHaveClass("truncate");
-    unmount();
-    const { unmount: two } = render(<TournamentBoard code="c" initial={b(1)} tv />);
-    expect(items()).toHaveLength(1);
-    two();
-    render(<TournamentBoard code="c" initial={b(0)} tv />);
-    expect(items()).toHaveLength(0);
-    expect(screen.getByRole("group", { name: "Up next" })).toHaveTextContent("Up nextNo matches waiting.");
+  };
+  const laterItems = () => [...document.querySelectorAll("[data-later-item]")].map((li) => li.querySelector("p")!.textContent);
+
+  it("TQ4: Later is the queue minus the Next here matches, 3 a set in 3 columns, each Waiting for a court, with 1/3; never a live region", () => {
+    render(<TournamentBoard code="c" initial={queued(8)} tv />);
+    // q1 (North vs South) is Court 2's Next here, so the ticker starts at q2: 7 matches, 3 sets.
+    expect(screen.getByRole("article", { name: "Court 2" })).toHaveTextContent("Next hereNorth vs South");
+    const later = screen.getByRole("group", { name: "Later" });
+    expect(later.querySelector("ol")).toHaveClass("grid-cols-3");
+    expect(laterItems()).toEqual(["South vs East", "East vs West", "West vs North"]);
+    for (const li of later.querySelectorAll("[data-later-item]")) {
+      expect(li.querySelectorAll("p")[1]).toHaveTextContent("Waiting for a court");
+      for (const line of li.querySelectorAll("p")) expect(line).toHaveClass("truncate");
+    }
+    expect(later.querySelector("[data-later-page]")).toHaveTextContent("1/3Set 1 of 3");
+    // Not announced every 8 s: no live region in or around it.
+    expect(later.closest("[aria-live]")).toBeNull();
+    expect(later.querySelector("[aria-live], [role='status'], [role='log'], [role='marquee']")).toBeNull();
+    // Swapped, never scrolled: a fade only with motion allowed (motion-safe classes), no marquee, animation or scrolling.
+    const set = later.querySelector("ol")!;
+    expect(set.className.split(" ").filter((c) => /transition|duration|starting:/.test(c)).every((c) => c.startsWith("motion-safe:"))).toBe(true);
+    expect(later.innerHTML).not.toMatch(/marquee|overflow-(x-)?(auto|scroll)|animate-/);
   });
 
-  it("TP3 and TP5 in Taglish", () => {
-    const ms = [match("s1", "n", "s")];
-    render(<TournamentBoard code="c" initial={board({ event: { name: "Dummy Cup", date: null, courts: 3, players_visible: false, display: { locale: "fil", theme: "light" } }, matches: [board().matches[0], ...ms], up_next: [{ match: "s1", kind: "suggested" }] })} tv />);
-    expect(screen.getByRole("group", { name: "Susunod" })).toHaveTextContent("SusunodNorth vs SouthCourt 2, kapag bakante na");
+  it("TQ4: the sets change every 8 s, but only while the controls are hidden; a set gets its full 8 s after they hide", () => {
+    vi.useFakeTimers();
+    render(<TournamentBoard code="c" initial={queued(8)} tv />);
+    const page = () => document.querySelector("[data-later-page] [aria-hidden]")!.textContent;
+    // The controls show for the first 8 s: no paging.
+    act(() => { vi.advanceTimersByTime(7_999); });
+    expect(page()).toBe("1/3");
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(document.querySelector("main")).toHaveAttribute("data-controls", "hidden");
+    act(() => { vi.advanceTimersByTime(8_000); });
+    expect(page()).toBe("2/3");
+    expect(laterItems()).toEqual(["North vs South", "South vs East", "East vs West"]);
+    // A key brings the controls back: the set waits while they show (5 s), then gets its full 8 s.
+    act(() => { fireEvent.keyDown(window, { key: "Enter" }); });
+    act(() => { vi.advanceTimersByTime(5_000); });
+    expect(page()).toBe("2/3");
+    act(() => { vi.advanceTimersByTime(7_999); });
+    expect(page()).toBe("2/3");
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(page()).toBe("3/3");
+    expect(laterItems()).toEqual(["West vs North"]);
+    act(() => { vi.advanceTimersByTime(8_000); });
+    expect(page()).toBe("1/3");
+  });
+
+  it("TQ4: one set doesn't page and has no 1/3; an empty queue leaves the row empty at its height", () => {
+    vi.useFakeTimers();
+    const { unmount } = render(<TournamentBoard code="c" initial={queued(3)} tv />);
+    expect(laterItems()).toEqual(["South vs East", "East vs West"]);
+    expect(document.querySelector("[data-later-page]")).toBeNull();
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(laterItems()).toEqual(["South vs East", "East vs West"]);
+    unmount();
+    render(<TournamentBoard code="c" initial={queued(1)} tv />);
+    expect(screen.queryByRole("group", { name: "Later" })).not.toBeInTheDocument();
+    const footer = document.querySelector("main > footer")!;
+    expect(footer).toBeEmptyDOMElement();
+    expect(footer).toHaveClass("h-11", "shrink-0");
+  });
+
+  it("TQ1, TQ2: Back to the event is at the header's left, before the name; the controls are one floating pill under the header, not in the footer", () => {
+    render(<TournamentBoard code="c" initial={queued(8)} tv back={{ desk: "d", href: "/admin/tournaments/d" }} />);
+    const header = screen.getByRole("banner");
+    const back = within(header).getByRole("navigation", { name: "Tournament desk" });
+    expect(header.firstElementChild).toBe(back);
+    expect(back.compareDocumentPosition(within(header).getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(back).toHaveAttribute("data-tv-chrome");
+    const pill = controls();
+    expect(pill).toHaveAttribute("data-tv-chrome");
+    expect(pill).toHaveAttribute("data-tv-glass");
+    expect(pill).toHaveClass("absolute", "top-0", "left-1/2", "-translate-x-1/2", "rounded-full");
+    expect(pill.closest("footer")).toBeNull();
+    expect(header.contains(pill)).toBe(false);
+    // Glass is the pill only.
+    expect(document.querySelectorAll("[data-tv-glass]")).toHaveLength(1);
+  });
+
+  it("TQ4 and TP5 in Taglish", () => {
+    render(<TournamentBoard code="c" initial={queued(2, { display: { locale: "fil", theme: "light" } })} tv />);
+    expect(screen.getByRole("group", { name: "Mamaya" })).toHaveTextContent("MamayaSouth vs EastNaghihintay ng court");
     expect(screen.getByRole("article", { name: "Court 2" })).toHaveTextContent("Susunod ditoNorth vs South");
+  });
+
+  it("TQ5: a name with a 1–2 letter last word is never split from it; at the last step its base is cut and the letter kept", () => {
+    const named = board({ matches: [match("m1", "n", "s", { status: "playing", court: 1, games: [{ a: 7, b: 5 }] })] });
+    named.teams = named.teams.map((x) => (x.ref === "n" ? { ...x, name: "Pinagbuhatan A" } : x.ref === "s" ? { ...x, name: "Bagumbayan" } : x));
+    // Every name overflows its half (jsdom has no layout), so the card steps all the way down.
+    const wide = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) { return this.hasAttribute("data-name-step") ? 500 : 0; });
+    try {
+      render(<TournamentBoard code="c" initial={named} tv />);
+      const one = screen.getByRole("article", { name: "Court 1" });
+      const [a, b] = [...one.querySelectorAll("[data-name-step]")];
+      expect(a).toHaveAttribute("data-name-step", "3");
+      // "Pinagbuha… A": the base cut on one line, the letter after it, whole.
+      const clipped = a.querySelector("[data-clipped-name]")!;
+      expect(clipped).toHaveAttribute("aria-hidden");
+      expect(clipped).toHaveClass("whitespace-nowrap");
+      const [base, suffix] = [...clipped.children];
+      expect(base).toHaveTextContent("Pinagbuhatan");
+      expect(base).toHaveClass("truncate", "min-w-0");
+      expect(suffix.textContent).toBe("\u00a0A");
+      expect(suffix).toHaveClass("shrink-0");
+      expect(within(a as HTMLElement).getByText("Pinagbuhatan A")).toHaveClass("sr-only");
+      // A name without a suffix keeps the last step's two lines, broken anywhere.
+      expect(b.querySelector("[data-clipped-name]")).toBeNull();
+      expect(b).toHaveClass("line-clamp-2", "[overflow-wrap:anywhere]");
+    } finally { wide.mockRestore(); }
+  });
+
+  it("TQ5: at the second-smallest step a suffixed name still breaks only between words (no break before its letter)", () => {
+    const named = board({ matches: [match("m1", "n", "s", { status: "playing", court: 1, games: [{ a: 7, b: 5 }] })] });
+    named.teams = named.teams.map((x) => (x.ref === "n" ? { ...x, name: "Pinagbuhatan A" } : x));
+    // Overflowing until the names reach step 2, then fitting.
+    const wide = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) { return this.hasAttribute("data-name-step") && this.getAttribute("data-name-step") !== "2" ? 500 : 0; });
+    try {
+      render(<TournamentBoard code="c" initial={named} tv />);
+      const a = screen.getByRole("article", { name: "Court 1" }).querySelector("[data-name-step]")!;
+      expect(a).toHaveAttribute("data-name-step", "2");
+      expect(a).toHaveClass("[overflow-wrap:normal]");
+      expect(a).not.toHaveClass("[overflow-wrap:anywhere]");
+      expect(a.textContent).toContain("Pinagbuhatan\u00a0A");
+    } finally { wide.mockRestore(); }
   });
 
   it("Pools footer for spectators: the first knockout round, then Top N of each pool; ranks show – until a team has played", () => {
@@ -374,8 +480,8 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     const four = screen.getByRole("article", { name: "Court 4" });
     expect(four).toHaveTextContent(/^Court 4FreeAvailable$/);
     expect(four.querySelector('[data-free-court] [data-tone="tv"]')).not.toBeNull();
-    // TP3: the footer's Up next, the match and the court it goes to.
-    expect(screen.getByRole("group", { name: "Up next" })).toHaveTextContent("Up nextSouth vs WestCourt 3, when it’s free");
+    // TQ4: South vs West is Court 3's Next here, so the footer's Later leaves it out (no match twice): nothing is left.
+    expect(screen.queryByRole("group", { name: "Later" })).not.toBeInTheDocument();
     expect(document.querySelector("header")).toHaveTextContent("Pool play · 1 of 4 matches");
   });
 
@@ -391,11 +497,13 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(within(one).getByText("Barangay North")).toHaveClass("sr-only");
     expect(within(one).queryByText(/^Barangay/, { ignore: ".sr-only" })).not.toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Court 3" })).toHaveTextContent("South vs West");
-    // The footer's Up next shows them as the cards do (TP3); screen readers get the full names.
-    const upNext = screen.getByRole("group", { name: "Up next" });
-    expect(within(upNext).getByText("South vs West")).toHaveAttribute("aria-hidden");
-    expect(within(upNext).getByText("Barangay South vs Barangay West")).toHaveClass("sr-only");
     unmount();
+    // The footer's Later shows them as the cards do (TQ4; two courts, both busy, so the match waits); screen readers get the full names.
+    const { unmount: later } = render(<TournamentBoard code="c" initial={named({ event: { name: "Dummy Cup", date: null, courts: 2, players_visible: false }, matches: [...board().matches, match("m3", "e", "w", { status: "called", court: 2 }), match("m4", "s", "w")], up_next: [{ match: "m3", kind: "called" }, { match: "m4", kind: "suggested" }] })} tv />);
+    const queue = screen.getByRole("group", { name: "Later" });
+    expect(within(queue).getByText("South vs West")).toHaveAttribute("aria-hidden");
+    expect(within(queue).getByText("Barangay South vs Barangay West")).toHaveClass("sr-only");
+    later();
     // The phone's court card too; its Pools table keeps the full names.
     render(<TournamentBoard code="c" initial={named()} />);
     const phone = screen.getByRole("article", { name: "Court 1" });
@@ -638,7 +746,7 @@ describe("board display (UD-9) and Back to event (backlog 3)", () => {
     expect(root.hasAttribute(PAGE_LANG_ATTR)).toBe(false);
   });
 
-  it("Back to event only when the server passed it: on the phone a top bar, on the TV top right; links keep ?desk", () => {
+  it("Back to event only when the server passed it: on the phone a top bar, on the TV at the header's left (TQ1); links keep ?desk", () => {
     const back = { desk: "d4500000-0000-0000-0000-000000000099", href: "/admin/tournaments/d4500000-0000-0000-0000-000000000099" };
     const { unmount } = render(<TournamentBoard code="c" initial={board()} back={back} />);
     expect(within(screen.getByRole("navigation", { name: "Tournament desk" })).getByRole("link", { name: "Back to Dummy Cup" })).toHaveAttribute("href", back.href);
