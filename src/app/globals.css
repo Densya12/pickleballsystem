@@ -235,6 +235,36 @@
   }
 }
 /*
+ * TV polish 2 follow-up: the header's second line (the live line) gives way to the controls while they show, and comes back
+ * when they hide: a crossfade with the pill above (instant with reduced motion). It keeps its box, so the header never moves.
+ */
+.tv-board [data-tv-quiet] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease-out, visibility 0s linear 150ms;
+}
+.tv-board[data-controls="hidden"] [data-tv-quiet] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 400ms ease-in, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-board [data-tv-quiet],
+  .tv-board[data-controls="hidden"] [data-tv-quiet] {
+    transition: none;
+  }
+}
+/* The pill's buttons are compact: 32 px tall at 720p (48 px at 1080p), the pager's arrows 32 px wide. */
+.tv-board [data-tv-glass] :is(a, button) {
+  min-height: 2rem;
+  padding-block: 0;
+  padding-inline: 0.75rem;
+}
+.tv-board [data-tv-glass] [data-tv-pager] :is(a, button) {
+  width: 2rem;
+  padding-inline: 0;
+}
+/*
  * TQ3 (TV polish 2): the controls pill is the TV's only glass: the card's colour, see-through, a 16 px blur and a 1 px
  * hairline, in both themes. Opaque first, so a browser without backdrop-filter gets a solid card; also opaque with reduced
  * transparency or more contrast. Its text is checked over the worst thing behind it (tv-theme.test.ts).

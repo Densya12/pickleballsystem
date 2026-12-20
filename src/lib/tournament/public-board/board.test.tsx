@@ -162,7 +162,9 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     act(() => { vi.advanceTimersByTime(5 * 60_000); });
     expect(view()).toBe("courts");
     expect(within(controls()).getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toEqual(["Courts"]);
-    expect(within(controls()).getAllByRole("button").map((b) => b.textContent).slice(0, 3)).toEqual(["Courts", "Pools", "Follow on your phone"]);
+    // Short labels on the TV (the pill must fit the header's line); the accessible names stay whole.
+    expect(within(controls()).getAllByRole("button").map((b) => b.textContent).slice(0, 3)).toEqual(["Courts", "Pools", "Follow"]);
+    expect(within(controls()).getAllByRole("button").slice(0, 3).map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Courts", "Pools", "Follow on your phone"]);
     // The TV follows the board's display: no theme or language switch, and no Pause or Play any more.
     expect(within(controls()).queryByRole("button", { name: /theme/i })).not.toBeInTheDocument();
     expect(within(controls()).queryByRole("radiogroup")).not.toBeInTheDocument();
@@ -219,7 +221,7 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     const hidden = () => main.getAttribute("data-controls") === "hidden";
     // Both are marked as the chrome that hides (globals.css), and stay in the page (nothing moves).
     expect(controls()).toHaveAttribute("data-tv-chrome");
-    expect(screen.getByRole("navigation", { name: "Tournament desk" })).toHaveAttribute("data-tv-chrome");
+    expect(within(controls()).getByRole("link", { name: "Back to Dummy Cup" })).toBeInTheDocument();
     expect(hidden()).toBe(false);
     act(() => { vi.advanceTimersByTime(8_000); });
     expect(hidden()).toBe(true);
@@ -336,19 +338,29 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(footer).toHaveClass("h-11", "shrink-0");
   });
 
-  it("TQ1, TQ2: Back to the event is at the header's left, before the name; the controls are one floating pill under the header, not in the footer", () => {
+  it("TQ1, TQ2: the controls take the place of the header's second line; an admin's Back is their first item, then a divider; the name starts the header", () => {
     render(<TournamentBoard code="c" initial={queued(8)} tv back={{ desk: "d", href: "/admin/tournaments/d" }} />);
     const header = screen.getByRole("banner");
-    const back = within(header).getByRole("navigation", { name: "Tournament desk" });
-    expect(header.firstElementChild).toBe(back);
-    expect(back.compareDocumentPosition(within(header).getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(back).toHaveAttribute("data-tv-chrome");
     const pill = controls();
+    expect(header.contains(pill)).toBe(true);
     expect(pill).toHaveAttribute("data-tv-chrome");
     expect(pill).toHaveAttribute("data-tv-glass");
-    expect(pill).toHaveClass("absolute", "top-0", "left-1/2", "-translate-x-1/2", "rounded-full");
+    // In the second line's box, beside the live line (which hides while the controls show: data-tv-quiet), floating so the header keeps its height.
+    const live = header.querySelector("[data-live-line]")!;
+    expect(live).toHaveAttribute("data-tv-quiet");
+    expect(pill.parentElement).toBe(live.parentElement);
+    expect(pill).toHaveClass("absolute", "-top-0.5", "left-0", "rounded-full");
     expect(pill.closest("footer")).toBeNull();
-    expect(header.contains(pill)).toBe(false);
+    // Back first, focusable, its accessible name whole ("‹ Back" on screen); a hairline divider after it.
+    const first = pill.firstElementChild as HTMLElement;
+    expect(first).toBe(within(pill).getByRole("link", { name: "Back to Dummy Cup" }));
+    expect(first).toHaveTextContent(/^Back$/);
+    expect(first.nextElementSibling).toHaveAttribute("data-tv-divider");
+    act(() => { first.focus(); });
+    expect(first).toHaveFocus();
+    // No Back outside the pill: the header holds no space for it; the title column comes first.
+    expect(screen.queryByRole("navigation", { name: "Tournament desk" })).not.toBeInTheDocument();
+    expect(header.firstElementChild!.contains(within(header).getByRole("heading", { level: 1 }))).toBe(true);
     // Glass is the pill only.
     expect(document.querySelectorAll("[data-tv-glass]")).toHaveLength(1);
   });
@@ -679,6 +691,16 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
     expect(within(screen.getByRole("region", { name: "Pool A" })).queryByRole("columnheader", { name: "Game difference" })).not.toBeInTheDocument();
   });
 
+  it("Pools › Live courts: a 1–2 letter last word stays with its name (no-break space), playing and Coming up; display only", () => {
+    const b = board({ matches: [board().matches[0], match("s1", "e", "w")], up_next: [{ match: "s1", kind: "suggested" }] });
+    b.teams = b.teams.map((x) => ({ ...x, name: `San ${x.name} A` }));
+    render(<TournamentBoard code="c" initial={b} tv />);
+    show("Pools");
+    const rows = within(screen.getByRole("region", { name: "Live courts" })).getAllByRole("listitem");
+    expect(rows[0].textContent).toContain("San North\u00a0A vs San South\u00a0A");
+    expect(rows[1].textContent).toContain("Coming up: San East\u00a0A vs San West\u00a0A");
+  });
+
   it("Pools on the TV get G± when the event ranks by games; a snapshot made before T8 batch 2 shows 0 (T8 batch 2, RD-7)", () => {
     render(<TournamentBoard code="c" initial={board({ tiebreakers: ["game_difference"] })} tv />);
     show("Pools");
@@ -746,7 +768,7 @@ describe("board display (UD-9) and Back to event (backlog 3)", () => {
     expect(root.hasAttribute(PAGE_LANG_ATTR)).toBe(false);
   });
 
-  it("Back to event only when the server passed it: on the phone a top bar, on the TV at the header's left (TQ1); links keep ?desk", () => {
+  it("Back to event only when the server passed it: on the phone a top bar, on the TV the first item of the controls (TQ1); links keep ?desk", () => {
     const back = { desk: "d4500000-0000-0000-0000-000000000099", href: "/admin/tournaments/d4500000-0000-0000-0000-000000000099" };
     const { unmount } = render(<TournamentBoard code="c" initial={board()} back={back} />);
     expect(within(screen.getByRole("navigation", { name: "Tournament desk" })).getByRole("link", { name: "Back to Dummy Cup" })).toHaveAttribute("href", back.href);
@@ -754,8 +776,8 @@ describe("board display (UD-9) and Back to event (backlog 3)", () => {
     expect(screen.getByRole("link", { name: "Open TV display" })).toHaveAttribute("href", `/t/c/tv?desk=${back.desk}`);
     unmount();
     const { unmount: off } = render(<TournamentBoard code="c" initial={board()} tv back={back} />);
-    expect(within(screen.getByRole("navigation", { name: "Tournament desk" })).getByRole("link", { name: "Back to Dummy Cup" })).toHaveAttribute("href", back.href);
-    expect(within(screen.getByRole("banner")).getByRole("navigation", { name: "Tournament desk" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "TV controls" })).getByRole("link", { name: "Back to Dummy Cup" })).toHaveAttribute("href", back.href);
+    expect(within(screen.getByRole("banner")).getByRole("navigation", { name: "TV controls" })).toBeInTheDocument();
     const row = screen.getByRole("navigation", { name: "TV controls" });
     expect(within(row).getByRole("link", { name: "Open phone board" })).toHaveAttribute("href", `/t/c?desk=${back.desk}`);
     off();

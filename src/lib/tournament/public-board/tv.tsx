@@ -325,7 +325,9 @@ export function LiveCourts({ board }: { board: PublicBoard }) {
           const m = board.matches.find(x => x.court === n && active(x));
           const g = m?.games.at(-1);
           const after = next.get(n);
-          const text = m ? `${name(m.a)} ${p.versus} ${name(m.b)}` : after ? p.nextShort(`${name(after.a)} ${p.versus} ${name(after.b)}`) : '';
+          // A 1–2 letter last word stays with its name ("San Roque A" never ends a line with "A" alone; display only).
+          const teams = (x: PublicMatch) => `${keepSuffix(name(x.a))} ${p.versus} ${keepSuffix(name(x.b))}`;
+          const text = m ? teams(m) : after ? p.nextShort(teams(after)) : '';
           const right = m ? (m.status === 'called' ? p.chip.called : g ? `${g.a} – ${g.b}` : p.chip.playing) : p.chip.free;
           return (
             <li key={n} className="flex flex-1 items-center gap-3 py-1 text-headline">

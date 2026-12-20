@@ -205,7 +205,7 @@ test('T5/T7: eight-pool TV views by buttons and keys, isolation, name opt-in and
   await desk(email, id, 'settings', { courts: 8, rest: 0, points: 2, margin: 1, needed: 1, format: 'rally', confirmed: true });
   const path = await publish(page, id);
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false }); const tv = await context.newPage();
-  const details = async () => { if (!(await tv.getByRole('button', { name: 'Check now', exact: true }).isVisible())) await tv.getByRole('button', { name: /Update details$/ }).click(); };
+  // TV polish 2: the TV's live line is plain text (the controls take its place on any touch or key); the TV polls every 2 s.
   try {
     // v22 §6 (UD-12): no auto-slide. All 8 courts on one screen (4 × 2); ← → step through the views and pages.
     // The test clock only times the Now calling banner (10 s); time still flows for the polls.
@@ -222,6 +222,8 @@ test('T5/T7: eight-pool TV views by buttons and keys, isolation, name opt-in and
     // The ‹ › page buttons do the same as the keys.
     await expect(tv.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled();
     await tv.getByRole('button', { name: 'Previous page', exact: true }).click(); await expect(indicator(tv)).toHaveText('Pools · 1 / 2');
+    // Then the mouse leaves the controls, as a person would (a pointer resting on them keeps them on screen, TP2, and the live line under them).
+    await tv.mouse.move(5, 1075);
     await tv.keyboard.press('ArrowRight'); await tv.keyboard.press('ArrowRight');
     // Then Follow on your phone: the big QR on its own view.
     await expect(tv.locator('main')).toHaveAttribute('data-view', 'qr');
@@ -235,7 +237,6 @@ test('T5/T7: eight-pool TV views by buttons and keys, isolation, name opt-in and
     await page.getByLabel('I confirm these player names may be displayed publicly').check(); await page.getByRole('button', { name: 'Save player names', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Player names are shown.' })).toBeVisible();
     await desk(email, id, 'call', { match: (await state(email, id)).fixtures[0].id, court: 1 });
-    await details(); await tv.getByRole('button', { name: 'Check now', exact: true }).click();
     // The call shows over the courts for 10 s without changing the view, then the names show under the teams.
     await expect(tv.getByRole('region', { name: 'Now calling', exact: true })).toBeVisible();
     await expect(tv.locator('main')).toHaveAttribute('data-view', 'courts');
@@ -247,13 +248,14 @@ test('T5/T7: eight-pool TV views by buttons and keys, isolation, name opt-in and
     expect(JSON.stringify(snapshot)).toMatch(/Private Player \d+/);
     // A retained champion must never hide pending qualification/director review on the default courts view.
     await tv.route(`**${path}/data?*`, r => r.fulfill({ json: { ...snapshot, version: snapshot.version + 1, board: { ...snapshot.board, version: snapshot.version + 1, qualification_pending: true } } }));
-    await tv.getByRole('button', { name: 'Check now', exact: true }).click();
     await expect(tv.getByText('Director review required', { exact: true })).toBeVisible();
     await tv.unrouteAll(); await tv.reload();
     await tv.route(`**${path}/data?*`, r => r.fulfill({ json: { ...snapshot, version: 0, board: { ...snapshot.board, event: { ...snapshot.board.event, name: 'OUTDATED EVENT' } } } }));
-    await details(); await tv.getByRole('button', { name: 'Check now', exact: true }).click(); await expect(tv.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
+    await expect(tv.locator('main > header').getByRole('status', { includeHidden: true })).toHaveText('Updates delayed — showing last saved view');
     await expect(tv.getByRole('heading', { name: 'T5 dummy public cup', exact: true })).toBeVisible();
-    await tv.unrouteAll(); await details(); await tv.getByRole('button', { name: 'Check now', exact: true }).click(); await expect(tv.getByRole('status')).toHaveText(/^Live · updated /);
+    await tv.unrouteAll(); await expect(tv.locator('main > header').getByRole('status', { includeHidden: true })).toHaveText(/^Live · updated /);
+    // Plain text on the TV: no Update details button and no Check now.
+    await expect(tv.getByRole('button', { name: /Update details$/ })).toHaveCount(0);
     expect((await tv.request.get(`/t/${'b'.repeat(32)}/data`)).status()).toBe(404);
     const privateResult = await localAdminRpc<{ code: string }>(email, `select public.admin_get_tournament_publication(${q(id)})`); expect(path.endsWith(privateResult.code)).toBe(true);
   } finally { await context.close(); }

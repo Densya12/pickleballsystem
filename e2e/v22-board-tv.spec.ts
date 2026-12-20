@@ -81,8 +81,8 @@ async function opposite(browser: Browser, origin: string, size: { width: number;
 /**
  * v22 §6: the whole TV fits the screen (`scrollHeight <= clientHeight`), and every court card sits
  * inside it, clear of the header and the footer, with all of its content inside the card (a name may
- * end in "…" by design, but nothing spills out). TQ2: the controls pill floats over the top edge of the
- * courts while it shows; it never covers the event name, the live line or the Now calling marker.
+ * end in "…" by design, but nothing spills out). TV polish 2: the controls pill sits in the header's second
+ * line and never touches the event name, the Now calling marker, a court card or the Later row.
  */
 async function tvFits(tv: Page): Promise<string[]> {
   return tv.evaluate(() => {
@@ -94,10 +94,8 @@ async function tvFits(tv: Page): Promise<string[]> {
     const box = (el: Element | null) => el?.getBoundingClientRect() ?? null;
     const header = box(main.querySelector(":scope > header")), footer = box(main.querySelector(":scope > footer")), pill = box(main.querySelector("nav[data-tv-glass]"));
     const apart = (a: DOMRect, b: DOMRect | null) => !b || a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1;
-    for (const what of ["h1", "[data-live-line]", "[data-calling-marker]"]) {
-      const el = main.querySelector(`:scope > header ${what}`);
-      if (el && pill && !apart(pill, box(el))) issues.push(`the controls cover the header's ${what}`);
-    }
+    for (const el of main.querySelectorAll(":scope > header h1, [data-calling-marker], [data-later], [data-court]"))
+      if (pill && !apart(pill, el.getBoundingClientRect())) issues.push(`the controls touch ${el.getAttribute("aria-label") ?? el.tagName}`);
     for (const card of document.querySelectorAll<HTMLElement>("[data-court]")) {
       const r = card.getBoundingClientRect(), name = card.getAttribute("aria-label");
       if (r.top < 0 || r.left < 0 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1) issues.push(`${name} is off screen`);
@@ -266,13 +264,18 @@ test("v22-9 Back to event: only a platform admin of this event sees it, on the p
   const tvHref = await page.getByRole("link", { name: "Open TV view (opens in a new tab)" }).getAttribute("href");
   expect(tvHref).toMatch(new RegExp(`/t/${code}/tv\\?desk=${id}$`));
   await page.goto(new URL(tvHref!).pathname + new URL(tvHref!).search);
-  // TP2: the Back link hides with the controls; a key brings both back. TQ1: it is at the header's left, before the event name.
-  await tvControls(page);
-  const back = page.locator("main > header").getByRole("navigation", { name: "Tournament desk" });
-  await expect(back.getByRole("link", { name: `Back to ${EVENT}` })).toHaveAttribute("href", `/admin/tournaments/${id}`);
-  const [backBox, nameBox] = [(await back.boundingBox())!, (await page.locator("main > header h1").boundingBox())!];
-  expect(backBox.x + backBox.width, "Back ends before the event name starts").toBeLessThanOrEqual(nameBox.x);
-  expect(backBox.x).toBeLessThan(80);
+  // TP2: the Back link hides with the controls; a key brings both back. TV polish 2: it is the controls' first item, focusable,
+  // and the header keeps no space for it: the event name starts at the courts' left edge.
+  const pill = await tvControls(page);
+  const back = pill.getByRole("link", { name: `Back to ${EVENT}` });
+  await expect(back).toHaveAttribute("href", `/admin/tournaments/${id}`);
+  expect(await pill.evaluate((nav, name) => nav.firstElementChild?.getAttribute("aria-label") === name, `Back to ${EVENT}`)).toBe(true);
+  await expect(back).toHaveText("Back");
+  await back.focus();
+  await expect(back).toBeFocused();
+  const [nameBox, gridBox] = [(await page.locator("main > header h1").boundingBox())!, (await page.locator('[data-court="1"]').boundingBox())!];
+  expect(Math.abs(nameBox.x - gridBox.x), `event name ${nameBox.x} vs courts ${gridBox.x}`).toBeLessThanOrEqual(2);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await (await tvControls(page)).getByRole("link", { name: "Open phone board" }).click();
   await expect(page).toHaveURL(new RegExp(`/t/${code}\\?desk=${id}$`));
   const bar = page.getByRole("navigation", { name: "Tournament desk" });
@@ -338,35 +341,51 @@ test("v22-9 court cards hide the event's shared prefix (every team starts with B
   } finally { await viewer.close(); }
 });
 
-test("TV polish 2: the controls are a glass pill under the header that hides when idle and comes back on a key, stays while Tab focus is in it; Later pages its sets with no Next here twice", async ({ page, browser }) => {
+test("TV polish 2: the controls are a glass pill in the header's second line that touches no court, Later or the marker, hides when idle and comes back on a key, stays while Tab focus is in it; Later pages its sets with no Next here twice", async ({ page, browser }) => {
   test.setTimeout(120_000);
-  const { code } = await event(page, 6, "shared");
-  const viewer = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+  const { id, code } = await event(page, 6, "shared");
+  // As the event's admin (Back in the controls), with the longest event name and a match called (the Now calling marker).
+  const viewer = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false, storageState: await page.context().storageState() });
   try {
     const tv = await viewer.newPage();
     // The test clock drives the 8 s and 5 s timers and the 8 s sets; the fade is real time, so assertions wait for it.
     await tv.clock.install();
-    await tv.goto(`/t/${code}/tv`);
+    await tv.goto(`/t/${code}/tv?desk=${id}`);
     const pill = tv.locator("main nav[data-tv-glass]");
     await expect(pill).toBeVisible();
     await expect(tv.getByRole("navigation", { name: "TV controls" })).toBeVisible();
     const grid = async () => (await tv.locator('[data-court="1"]').boundingBox())!;
     const before = await grid();
 
-    // TQ2: centred, just under the header (over the top edge of the courts), clear of the event name and the live line.
-    const [p, header, h1, live] = await Promise.all([pill.boundingBox(), tv.locator("main > header").boundingBox(), tv.locator("main > header h1").boundingBox(), tv.locator("main > header [data-live-line]").boundingBox()]);
-    expect(Math.abs(p!.x + p!.width / 2 - 640), `centred: ${JSON.stringify(p)}`).toBeLessThanOrEqual(1);
-    expect(p!.y, "under the header").toBeGreaterThanOrEqual(header!.y + header!.height);
-    expect(p!.y, "at the top edge of the courts").toBeLessThanOrEqual(before.y + 1);
-    for (const other of [h1!, live!]) expect(p!.y >= other.y + other.height || p!.x >= other.x + other.width || p!.x + p!.width <= other.x).toBe(true);
+    // The controls take the header's second line: the live line hides meanwhile; the pill starts at the event name's left edge,
+    // which is the courts' left edge (Back is the pill's first item, so the header keeps no space for it).
+    const live = tv.locator("main > header [data-live-line]");
+    await expect(live).toBeHidden();
+    await expect(pill.getByRole("link", { name: `Back to ${EVENT}` })).toBeVisible();
+    await expect(tv.locator("[data-calling-marker]")).toBeVisible();
+    const [p, h1] = [(await pill.boundingBox())!, (await tv.locator("main > header h1").boundingBox())!];
+    expect(Math.abs(p.x - h1.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(h1.x - before.x), `event name ${h1.x} vs courts ${before.x}`).toBeLessThanOrEqual(2);
+    // It touches nothing: no court card, not Later, not the Now calling marker, not the event name.
+    const touching = (also = "") => tv.evaluate((extra) => {
+      const p = document.querySelector("main nav[data-tv-glass]")!.getBoundingClientRect();
+      return [...document.querySelectorAll(`main > header h1, [data-calling-marker], [data-later], [data-court]${extra}`)]
+        .filter(el => { const r = el.getBoundingClientRect(); return !(r.bottom <= p.top || r.top >= p.bottom || r.right <= p.left || r.left >= p.right); })
+        .map(el => el.getAttribute("aria-label") ?? el.tagName);
+    }, also);
+    expect(await touching()).toEqual([]);
+    const headerBox = async () => (await tv.locator("main > header").boundingBox())!;
+    const shownHeader = await headerBox();
     // TQ3: glass, a 16 px blur and a 1 px hairline; nothing else on the board is glass.
     await expect(pill).toHaveCSS("backdrop-filter", "blur(16px)");
     await expect(pill).toHaveCSS("border-top-width", "1px");
     expect(await tv.evaluate(() => [...document.querySelectorAll("main *")].filter(el => getComputedStyle(el).backdropFilter !== "none").length)).toBe(1);
 
-    // TP2: after 8 s with no activity the pill hides; nothing on the board moves.
+    // TP2: after 8 s with no activity the pill hides and the live line comes back; nothing on the board moves, the header keeps its height.
     await tv.clock.runFor(8_000);
     await expect(pill).toBeHidden();
+    await expect(live).toBeVisible();
+    expect(await headerBox()).toEqual(shownHeader);
     await expect(pill).toHaveCSS("opacity", "0");
     await expect(pill).toHaveCSS("pointer-events", "none");
     expect(await grid()).toEqual(before);
@@ -377,9 +396,11 @@ test("TV polish 2: the controls are a glass pill under the header that hides whe
     expect(await grid()).toEqual(before);
     await tv.clock.runFor(5_000);
     await expect(pill).toBeHidden();
-    // The arrows still page while it is hidden.
+    // The arrows still page while it is hidden. On Pools the pill never touches the stage bar or a table either.
     await tv.keyboard.press("ArrowRight");
     await expect(tv.locator("main")).toHaveAttribute("data-view", "pools");
+    await expect(pill).toBeVisible();
+    expect(await touching(", main section[aria-label]")).toEqual([]);
     await tv.keyboard.press("Home");
     await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
     await tv.clock.runFor(5_000);

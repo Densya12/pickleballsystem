@@ -181,6 +181,14 @@ function LiveStatus({ delayed, checkedAt, refresh, tv = false, tvHref }: { code:
   const [open, setOpen] = useState(false);
   const time = checkedAt ? new Date(checkedAt).toLocaleTimeString(locale === 'fil' ? 'fil-PH' : 'en-PH', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }) : null;
   const text = delayed ? p.delayed : time ? p.live(time) : p.waiting;
+  // The TV (TV polish 2 follow-up): the same words, not a button. Any touch or key shows the controls in this line's place,
+  // so nothing here could be pressed; the TV checks for updates by itself every 2 s ("Updates delayed" stays loud).
+  if (tv) return (
+    <p className={cn('flex items-center gap-2 self-start rounded-full font-medium text-title3', delayed ? 'bg-danger-soft px-3 py-1.5 text-danger' : 'text-secondary')}>
+      <span aria-hidden className={cn('size-2 shrink-0 rounded-full', delayed ? 'bg-warn-dot' : time ? 'bg-live' : 'bg-switch-off')} />
+      <span role="status">{text}</span>
+    </p>
+  );
   return (
     <div className="flex flex-col gap-2">
       <button type="button" aria-expanded={open} aria-label={`${text}. ${p.statusDetails}`} onClick={() => setOpen(!open)}
@@ -221,8 +229,8 @@ const inChrome = (target: EventTarget | null) => target instanceof Element && !!
  * pointer over them or the fullscreen error keeps them on screen. The state is an attribute on the
  * board (`data-controls="hidden"`), set straight from the event listeners: a Tab from a hidden row
  * finds it visible again before the browser moves focus. Hidden = opacity 0, visibility hidden, no
- * pointer events; the Back link keeps its place and the pill floats, so nothing on the board moves
- * (globals.css). Returns whether they show.
+ * pointer events; the pill floats in the header's second line, which shows the live line again while
+ * the controls hide, so nothing on the board moves (globals.css). Returns whether they show.
  */
 function useAutoHideControls(board: RefObject<HTMLElement | null>, error: boolean): boolean {
   const auto = useRef<AutoHide | null>(null);
@@ -265,11 +273,11 @@ function useAutoHideControls(board: RefObject<HTMLElement | null>, error: boolea
 
 /**
  * The TV (design v15; v22 §6, UD-12, supersedes PD-12): no auto-slide. It opens
- * on Courts, with every court on one screen up to 16. The controls are one floating glass pill
- * (TQ2, TQ3), centred just under the header: Courts · Pools · Follow · Bracket (aria-pressed), page
- * buttons when a view has pages, Fullscreen and the phone board; it hides itself
- * when nobody touches the TV (TP2, useAutoHideControls). An admin's Back to the event sits at the
- * header's left and hides with it (TQ1). ← → step
+ * on Courts, with every court on one screen up to 16. The controls are one compact glass pill
+ * (TQ2, TQ3) in the place of the header's second line: an admin's ‹ Back first (TQ1), then Courts ·
+ * Pools · Follow · Bracket (aria-pressed), page buttons when a view has pages, Fullscreen and the
+ * phone board; it hides itself when nobody touches the TV (TP2, useAutoHideControls) and the live
+ * line comes back. It never covers a court card, the Later row or the Now calling marker. ← → step
  * through views and pages, shown or hidden; Home goes back to Courts. A desk call shows the Now
  * calling banner over the header for CALL_SECONDS without changing the view;
  * calls close together share one banner (Batch C).
@@ -362,31 +370,61 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
   return (
     <main ref={mainRef} className="tv-board flex flex-col overflow-hidden bg-page px-8 pt-5 pb-4 text-title3 text-ink [overflow-wrap:anywhere]" data-view={page?.view ?? 'none'}
       style={{ zoom, height: `calc(100dvh / ${zoom})` }}>
-      <header className="relative mb-3 flex shrink-0 items-center gap-6">
-        {/* TQ1: admins only (checked on the server): the way back to the desk, at the left before the event name, like a nav
-            bar's back pill. It hides with the controls (TP2) and keeps its place while hidden, so the name never moves. */}
-        {back && board && (
-          <nav aria-label={p.adminBar} data-tv-chrome className="flex max-w-60 shrink-0">
-            <Button size="sm" variant="ghost" href={back.href} className="min-w-0">
-              <ChevronLeftIcon className="size-4 shrink-0" /><span className="min-w-0 truncate">{p.backToEvent(board.event.name)}</span>
-            </Button>
-          </nav>
-        )}
+      <header className="relative mb-3 flex shrink-0 items-center">
         <div className="relative flex min-w-0 flex-1 flex-col gap-1">
           {/* Now calling sits over the event name and live status, never over courts, pools or the bracket (Batch C).
               Calls are announced politely; the region stays in the page so screen readers hear each new one. */}
           <div aria-live="polite" aria-atomic="true" className={cn('pointer-events-none absolute inset-0 z-10', showing && 'bg-page')}>
             {board && showing && <NowCalling key={calls.group} board={board} calls={calls.shown} />}
           </div>
+          {/* The event name starts at the courts' left edge, for everyone (TQ1 follow-up: Back is in the controls). */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <h1 className="text-large-title">{board?.event.name ?? p.title}</h1>
             {board && <Champion board={board} tv />}
           </div>
-          <div data-live-line className="flex flex-wrap items-center gap-x-3 text-headline text-secondary">
-            <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tv />
-            {board && <><span aria-hidden>·</span><StageLine board={board} /></>}
-            {/* A retained champion never hides a pending qualification review (T5). */}
-            {board?.qualification_pending && <span className="font-semibold text-danger">{p.review}</span>}
+          {/* The header's second line: "● Live · updated … · Pool play · …", or, while the controls show, the controls in its
+              place (crossfade; globals.css data-tv-quiet / data-tv-chrome). The line keeps its box either way and the pill floats
+              in it, so the header never changes height and the controls never cover a court card, Later or the marker. */}
+          <div className="relative">
+            <div data-live-line data-tv-quiet className="flex flex-wrap items-center gap-x-3 text-headline text-secondary">
+              <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tv />
+              {board && <><span aria-hidden>·</span><StageLine board={board} /></>}
+              {/* A retained champion never hides a pending qualification review (T5). */}
+              {board?.qualification_pending && <span className="font-semibold text-danger">{p.review}</span>}
+            </div>
+            {/* TQ2, TQ3: the controls, one compact glass pill (32 px buttons at 720p, short TV labels; the accessible names stay
+                whole). An admin's Back to the event is its first item (TQ1). Glass is this pill only (globals.css, data-tv-glass).
+                The line is 25 px tall and the pill 34 px: it starts 2 px above the line (2 px clear of the event name's box) and ends
+                in the gap above the courts (5 px clear), so it touches nothing and the header keeps its height (measured, e2e). */}
+            <nav aria-label={p.tvControls} data-tv-chrome data-tv-glass
+              className="absolute -top-0.5 left-0 flex max-w-full items-center gap-0.5 rounded-full whitespace-nowrap text-ink">
+              {back && board && <>
+                <Button size="sm" variant="ghost" href={back.href} aria-label={p.backToEvent(board.event.name)}>
+                  <ChevronLeftIcon className="size-4 shrink-0" />{p.tvBack}
+                </Button>
+                <span aria-hidden data-tv-divider className="mx-0.5 h-5 w-px shrink-0 bg-current opacity-20" />
+              </>}
+              {TV_VIEWS.filter(v => pages.some(x => x.view === v)).map(v => (
+                <Button key={v} size="sm" variant="ghost" className={cn(page?.view === v && selected)} aria-pressed={page?.view === v}
+                  aria-label={v === 'qr' ? p.follow : undefined} onClick={() => jump(v)}>{v === 'qr' ? p.tvFollow : viewName[v]}</Button>
+              ))}
+              {/* A view with pages (above 16 courts, many pools, a long bracket): ‹ Pools · 1 / 2 ›. */}
+              {ofView.length > 1 && (
+                <div data-tv-pager className="flex items-center gap-0.5">
+                  <Button size="sm" variant="ghost" aria-label={p.previous} disabled={pageNumber <= 1} onClick={() => setIndex(ofView[pageNumber - 2])}>
+                    <ChevronLeftIcon className="size-4 shrink-0" />
+                  </Button>
+                  <p className="text-subhead font-semibold tabular-nums" data-testid="tv-page">{p.viewPage(viewName[page!.view], pageNumber, ofView.length)}</p>
+                  <Button size="sm" variant="ghost" aria-label={p.next} disabled={pageNumber >= ofView.length} onClick={() => setIndex(ofView[pageNumber])}>
+                    <ChevronRightIcon className="size-4 shrink-0" />
+                  </Button>
+                </div>
+              )}
+              <Button size="sm" variant="ghost" aria-label={full ? p.exitFullscreen : p.fullscreen} onClick={fullscreen}>{full ? p.exitFullscreen : p.tvFullscreen}</Button>
+              <Button size="sm" variant="ghost" aria-label={p.phone} href={`/t/${code}${deskQuery(back)}`}>{p.tvPhone}</Button>
+              {/* Inside the pill on the solid card (not glass), so it covers nothing; the controls stay while it shows (TP2). */}
+              {fullError && <p className="mr-1 max-w-64 rounded-full bg-surface px-3 text-footnote leading-tight whitespace-normal text-danger">{p.fullscreenError}</p>}
+            </nav>
           </div>
         </div>
         {/* D2: the Now calling marker is out of the flow, over the header's right side, so the header never changes size and
@@ -397,31 +435,6 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
       </header>
 
       <div className="relative flex min-h-0 flex-1 flex-col">
-        {/* TQ2, TQ3: the controls, one floating glass pill centred just under the header, over the top edge of the view. At the
-            top centre it would cover the event name or the live line at 1280×720 (measured), so it never sits in the header.
-            It floats (absolute), so nothing moves when it shows or hides. Glass is this pill only (globals.css, data-tv-glass). */}
-        <nav aria-label={p.tvControls} data-tv-chrome data-tv-glass
-          className="absolute top-0 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 whitespace-nowrap text-headline text-ink shadow-float">
-          {TV_VIEWS.filter(v => pages.some(x => x.view === v)).map(v => (
-            <Button key={v} size="sm" variant="ghost" className={cn(page?.view === v && selected)} aria-pressed={page?.view === v} onClick={() => jump(v)}>{viewName[v]}</Button>
-          ))}
-          {/* A view with pages (above 16 courts, many pools, a long bracket): ‹ Pools · 1 / 2 ›. */}
-          {ofView.length > 1 && (
-            <div className="flex items-center gap-1">
-              <Button size="sm" variant="ghost" className="w-9 px-0" aria-label={p.previous} disabled={pageNumber <= 1} onClick={() => setIndex(ofView[pageNumber - 2])}>
-                <ChevronLeftIcon className="size-4 shrink-0" />
-              </Button>
-              <p className="text-subhead font-semibold tabular-nums" data-testid="tv-page">{p.viewPage(viewName[page!.view], pageNumber, ofView.length)}</p>
-              <Button size="sm" variant="ghost" className="w-9 px-0" aria-label={p.next} disabled={pageNumber >= ofView.length} onClick={() => setIndex(ofView[pageNumber])}>
-                <ChevronRightIcon className="size-4 shrink-0" />
-              </Button>
-            </div>
-          )}
-          <Button size="sm" variant="ghost" onClick={fullscreen}>{full ? p.exitFullscreen : p.fullscreen}</Button>
-          <Button size="sm" variant="ghost" href={`/t/${code}${deskQuery(back)}`}>{p.phone}</Button>
-          {/* Under the pill, opaque (not glass); the controls stay on screen while it shows (TP2). */}
-          {fullError && <p className="absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-control bg-surface px-3 py-1 text-center text-footnote whitespace-normal text-danger shadow-float">{p.fullscreenError}</p>}
-        </nav>
         <div className="min-h-0 min-w-0 flex-1">
           {!board ? <Unavailable /> : <>
             {page?.view === 'courts' && <CourtsPage board={board} items={page.items} />}

@@ -1256,21 +1256,29 @@ Five more TV-only changes approved by Kenji (TQ1–TQ5). The phone board, the da
 the theme setting, paging, the Now calling banner and marker, and the auto-hide timing (TP2) don't
 change.
 
-- **TQ1, Back on the left:** an admin's "‹ Back to <event>" sits at the header's left, before the event
-  name, and hides with the controls (TP2). It keeps its place while hidden, so the name never moves.
-- **TQ2, the controls float at the top:** the view buttons, the pager, Fullscreen and Open phone board
-  are one pill, centred just under the header, floating over the top edge of the courts (or the Pools
-  stage bar) while it shows. At the top centre of the header it would have covered the event name or
-  the live line at 1280×720 (measured with the screenshot event: the live line's text runs past the
-  pill's left edge), so it sits under the header instead. It floats, so nothing moves when it shows
-  or hides. Same timing and holds as TP2.
+- **TQ1, Back in the controls:** an admin's "‹ Back" (accessible name "Back to <event>") is the first item
+  of the controls pill, with a hairline divider after it. The header keeps no space for it: the event
+  name starts at the courts' left edge for everyone.
+- **TQ2, the controls in the header's second line (Kenji's follow-up decision: the controls never cover
+  a court card, the Later row or the Now calling marker, even while shown):** the pill takes the place of
+  "● Live · updated … · Pool play · …". While the controls show, that line is hidden and the pill is in
+  its spot; when they hide, the line comes back (a crossfade; instant with reduced motion). Same timing
+  and holds as TP2. The pill is compact: 32 px buttons at 720p and short TV labels (Back, Follow,
+  Fullscreen, Phone board; the accessible names stay whole). Measured at 1280×720 and 1920×1080 with the
+  longest event name in the fixtures and the marker shown: the line is 25 px tall and the pill 34 px, so
+  it starts 2 px above the line (2 px clear of the name) and ends 5 px above the courts; the room from
+  the name's left edge to the marker is 928 px (EN) / 914 px (TL) and the pill is 521 / 610 px with
+  Back. The header is 70 px with the controls shown or hidden and the courts grid stays 546 px (no
+  reserved row, plan B not needed). On Pools the pill never touches the stage bar. On the TV the live
+  line is plain text now (no Update details or Check now: any touch or key puts the controls in its
+  place, so it could not be pressed); the TV checks for updates every 2 s and "Updates delayed" stays loud.
 - **TQ3, glass on the pill only:** the card's colour at 80 % (light) or 82 % (dark), a 16 px backdrop
   blur and a 1 px hairline (`--tv-glass`, `--tv-glass-border`, `[data-tv-glass]` in `globals.css`).
   Without `backdrop-filter`, or with reduced transparency or more contrast, it is the opaque card. Its
   text is checked over the worst colour behind it, solid (the lime Playing pill, the white and green
   courts, the net, the page, the cards, the amber call, the hero badge, white and black;
   `tv-theme.test.ts`): light 11.55:1 (selected button 10.09:1), dark 7.68:1 (selected 5.53:1). The
-  fullscreen error sits under the pill on the opaque card. Nothing else on the board is glass.
+  fullscreen error sits inside the pill on the opaque card. Nothing else on the board is glass.
 - **TQ4, Later (replaces TP3's Up next):** the Courts footer shows "Later" ("Mamaya"): the queue minus
   every match a free court card already shows as "Next here" (`laterQueue`, over all the event's courts),
   so no match is on screen twice and each one says "Waiting for a court". 3 a set in 3 equal columns
@@ -1283,6 +1291,8 @@ change.
   never split from its name. At the smallest type step such a name still breaks only between words; if
   it doesn't fit even then, one more step cuts the base on one line and keeps the letter: "Pinagbuha…
   A" (`splitSuffix` in `names.ts`, `ClippedName` in `tv.tsx`). Screen readers get the plain full name.
+- **Pools › Live courts:** team names keep a 1–2 letter last word with the word before it (`keepSuffix`),
+  so "San Roque A" never ends a line with "A" alone. Display only.
 
 ## Open questions (asked to the organizers)
 

@@ -60,6 +60,8 @@ const en = {
  displayToast: 'Display saved.', showQr: 'Show QR code', qrTitle: 'Board QR code', openTv: 'Open TV view', newTab: '(opens in a new tab)',
  shareFooter: 'Anyone with the link or the QR code can follow the board. Open the TV view on the laptop connected to the TV.',
  adminBar: 'Tournament desk', backToEvent: (name: string) => `Back to ${name}`, tvControls: 'TV controls',
+ // TV polish 2: short labels in the TV's controls pill (the accessible names stay whole).
+ tvBack: 'Back', tvFollow: 'Follow', tvFullscreen: 'Fullscreen', tvPhone: 'Phone board',
  viewPage: (view: string, n: number, total: number) => `${view} · ${n} / ${total}`,
 };
 const fil: typeof en = { ...en,
@@ -110,6 +112,7 @@ const fil: typeof en = { ...en,
  displayToast: 'Na-save ang display.', showQr: 'Ipakita ang QR code', qrTitle: 'QR code ng board', openTv: 'Buksan ang TV view', newTab: '(bubukas sa bagong tab)',
  shareFooter: 'Masusundan ng sinumang may link o QR code ang board. Buksan ang TV view sa laptop na nakakabit sa TV.',
  adminBar: 'Tournament desk', backToEvent: (name) => `Bumalik sa ${name}`, tvControls: 'Mga control ng TV',
+ tvBack: 'Bumalik', tvFollow: 'I-follow', tvFullscreen: 'I-fullscreen', tvPhone: 'Phone board',
  viewPage: (view, n, total) => `${view} · ${n} / ${total}`,
 };
 export const publicBoard = { en, fil };
