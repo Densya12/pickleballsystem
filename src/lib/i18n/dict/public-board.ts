@@ -43,6 +43,9 @@ const en = {
  nowCalling: 'Now calling', goTo: (n: number) => `Go to Court ${n}`,
  // D2 (TV themes): after the banner, a small marker stays in the header while a match waits on its court. The called card's meta line.
  callingMarker: 'Now calling:', goToCourt: (n: number) => `Go to Court ${n}`,
+ // TV polish: the Courts footer's Up next (TP3) and a free court's card (TP5).
+ upNext: 'Up next', upNextCourt: (n: number) => `Court ${n}, when it’s free`, waitingCourt: 'Waiting for a court',
+ nextHere: 'Next here', freeAvailable: 'Available',
  // Batch C: calls made close together share one banner, "Now calling · Courts 1–8".
  callCourts: (list: string) => `Courts ${list}`, goToCourts: 'Teams, go to your courts', listAnd: 'and',
  callLine: (court: number, a: string, b: string) => `Court ${court}: ${a} vs ${b}`,
@@ -94,6 +97,8 @@ const fil: typeof en = { ...en,
  tvGameTag: (tag, a, b) => `Games ${a}–${b} · ${tag}`, nextShort: (match) => `${comingUp.fil}: ${match}`,
  nowCalling: 'Tinatawag na', goTo: (n) => `Pumunta na sa Court ${n}`,
  callingMarker: 'Tinatawag na:', goToCourt: (n) => `Pumunta sa Court ${n}`,
+ upNext: 'Susunod', upNextCourt: (n) => `Court ${n}, kapag bakante na`, waitingCourt: 'Naghihintay ng court',
+ nextHere: 'Susunod dito', freeAvailable: 'Available',
  callCourts: (list) => `Courts ${list}`, goToCourts: 'Mga team, pumunta na sa inyong court', listAnd: 'at',
  callLine: (court, a, b) => `Court ${court}: ${a} vs ${b}`,
  poolPlay: 'Pool play', knockout: 'Knockout', stages: 'Mga yugto ng tournament', liveCourts: 'Mga laban ngayon', tie: 'May tabla pa',

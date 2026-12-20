@@ -7,7 +7,7 @@ import type { DeskMatch, DeskState } from "../src/lib/tournament/desk";
 import { makePlatformAdmin } from "./support/db";
 import { signInFrom, uniqueEmail } from "./support/organizer";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
-import { expectSlideFits } from "./support/tv";
+import { expectSlideFits, tvControls } from "./support/tv";
 
 /*
  * T8 batch 4: the full rules rehearsal (docs/design/t8-rules/PROPOSAL.md, "Full Kapatid-style
@@ -123,7 +123,7 @@ async function review(scope: Page | Locator, reason: string, preview: string, co
 /** Only the visible Standings stage card (cacheComponents keeps earlier pages in the DOM). */
 const stage = (page: Page, name: string) => page.locator(`[data-stage="${name}"]`).filter({ visible: true });
 const tvView = (tv: Page) => tv.locator("main");
-const controls = (tv: Page) => tv.getByRole("navigation", { name: "TV controls" });
+const controls = (tv: Page) => tvControls(tv);
 async function tvContext(browser: Browser, size: { width: number; height: number }) {
   return browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
 }
@@ -241,7 +241,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     await Promise.all([tv.goto(`${path}/tv`), phone.goto(path)]);
     // v22 §6: the TV opens on Courts and never moves by itself.
     await expect(tvView(tv)).toHaveAttribute("data-view", "courts");
-    await expect(controls(tv).getByRole("button", { name: "Courts", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect((await controls(tv)).getByRole("button", { name: "Courts", exact: true })).toHaveAttribute("aria-pressed", "true");
     for (let n = 1; n <= 4; n++) await expect(tv.getByRole("article", { name: `Court ${n}`, exact: true })).toBeVisible();
     await expectSlideFits(tv);
 
@@ -421,7 +421,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     expect(nodes("semifinal").every((n) => n.source_a?.draw && n.source_b?.draw)).toBe(true);
 
     // The TV: Bracket by its button, then → to the later rounds: "Drawn after…" where a draw is still to come.
-    await controls(tv).getByRole("button", { name: "Bracket", exact: true }).click();
+    await (await controls(tv)).getByRole("button", { name: "Bracket", exact: true }).click();
     await expect(tvView(tv)).toHaveAttribute("data-view", "bracket");
     await expect(tv.locator("[data-bracket-node]")).toHaveCount(8, { timeout: 15_000 });
     await expectSlideFits(tv);
@@ -489,7 +489,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     expect(board).not.toMatch(/Beginner|Dummy Player/);
 
     // ── 14. The TV's arrow keys through every view and page, at 1920×1080 and 1280×720 ──
-    await controls(tv).getByRole("button", { name: "Courts", exact: true }).click();
+    await (await controls(tv)).getByRole("button", { name: "Courts", exact: true }).click();
     for (const size of TV_SIZES) {
       const context = await tvContext(browser, size);
       try {
@@ -573,7 +573,7 @@ test("T8 rehearsal TV: long team names with no shared prefix drop the Pools view
       const tv = await context.newPage();
       await tv.goto(`/t/${code}/tv`);
       await expect(tvView(tv)).toHaveAttribute("data-view", "courts");
-      await controls(tv).getByRole("button", { name: "Pools", exact: true }).click();
+      await (await controls(tv)).getByRole("button", { name: "Pools", exact: true }).click();
       await expect(tvView(tv)).toHaveAttribute("data-view", "pools");
       // Nothing shared to hide: the TV measures and shows fewer pools a page (Pools · 1 / 4, or 1 / 8).
       const perPage = tv.locator("[data-pools-per-page]");
@@ -597,7 +597,7 @@ test("T8 rehearsal TV: long team names with no shared prefix drop the Pools view
       expect(seen).toEqual(["A", "B", "C", "D", "E", "F", "G", "H"].map((l) => `Pool ${l}`));
       // The other views fit too.
       for (const view of ["Courts", "Follow on your phone"]) {
-        await controls(tv).getByRole("button", { name: view, exact: true }).click();
+        await (await controls(tv)).getByRole("button", { name: view, exact: true }).click();
         await expectSlideFits(tv);
       }
     } finally {

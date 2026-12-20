@@ -675,6 +675,8 @@ sections above, this list wins. Kenji approved each item in review.
 - Screen 11 is titled "Public board", with "‹ Overview".
 - The TV has one controls row in the footer: the view buttons, a "‹ Pools · 1/2 ›" pager,
   Fullscreen and Open phone board. An admin's "Back to event" sits at the top right.
+  **TV polish (TP2, Dec 2026) replaces "always there":** the row and Back to event hide after 8 s
+  without activity and come back on any key, pointer or touch (`docs/TOURNAMENT.md`, TV polish).
 - Court grids: 1 court fills a 1×1 grid and 2 courts a 2×1 grid. Larger events use the grids in §6.
 - Team names on court cards (TV and phone board) hide the words every team shares at the start,
   e.g. "Barangay" ("Barangay San Nicolas" → "San Nicolas"; `public-board/names.ts`). Full names
