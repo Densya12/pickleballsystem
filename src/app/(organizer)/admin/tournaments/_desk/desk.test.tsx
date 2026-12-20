@@ -1,6 +1,6 @@
-import { act as run, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act as run, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DeskMatch, DeskState } from "@/lib/tournament/desk";
 import type { OutboxItem } from "@/lib/outbox/rules";
 import { ArrivalsPanel } from "./ArrivalsPanel";
@@ -252,6 +252,49 @@ describe("Scorer screen (step 11, PD-5 to PD-8)", () => {
       scorer([{ a: 11, b: 3 }, { a: 3, b: 11 }, { a: 21, b: 19 }], { scoring_rules: t8 });
       expect(screen.getByText("Match to North, games 2–1")).toBeInTheDocument();
       expect(screen.getByText("1 change not sent yet")).toBeInTheDocument();
+    });
+  });
+
+  describe("court picker on a phone (8 courts)", () => {
+    const eight = () => {
+      mock.state = { ...state(true, [fixture("m", "North", "South", { status: "playing", court_number: 2, games: [{ a: 3, b: 1 }], scoring_rules: rules })]), court_count: 8 };
+      return render(<ScorerScreen initial={mock.state} userId="admin" />);
+    };
+    // jsdom has neither scrollIntoView nor matchMedia: stub both, then put things back.
+    const scrolls = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    beforeEach(() => {
+      scrolls.mockClear();
+      Element.prototype.scrollIntoView = scrolls;
+    });
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original;
+      vi.unstubAllGlobals();
+    });
+
+    it("every court is one unbreakable capsule; the row scrolls instead of squeezing them", () => {
+      eight();
+      const picker = screen.getByRole("group", { name: "Court" });
+      expect(picker).toHaveClass("flex", "overflow-x-auto");
+      const buttons = within(picker).getAllByRole("button");
+      expect(buttons).toHaveLength(8);
+      for (const button of buttons) {
+        expect(button).toHaveClass("shrink-0", "whitespace-nowrap");
+        expect(button.firstElementChild).toHaveClass("[overflow-wrap:normal]");
+      }
+      expect(buttons[1]).toHaveTextContent("Court 2 · Playing");
+      expect(buttons[1]).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("scrolls the selected court into view on load; no smooth scroll with reduced motion", () => {
+      eight();
+      expect(scrolls).toHaveBeenCalledWith({ inline: "nearest", block: "nearest", behavior: "smooth" });
+      expect(scrolls.mock.contexts[0]).toHaveTextContent("Court 2 · Playing");
+      cleanup();
+      scrolls.mockClear();
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), media: query }) as MediaQueryList);
+      eight();
+      expect(scrolls).toHaveBeenCalledWith({ inline: "nearest", block: "nearest", behavior: "auto" });
     });
   });
 

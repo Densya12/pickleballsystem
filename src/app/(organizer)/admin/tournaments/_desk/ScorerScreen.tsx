@@ -1,7 +1,7 @@
 "use client";
 
 import { partialAttendanceLabel } from "./attendance-label";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BackLink, BottomSheet, Button, Notice, PageShell } from "@/components/ui";
 import { UndoIcon } from "@/components/ui/icons";
@@ -38,6 +38,14 @@ export function ScorerScreen({ initial, userId, court: wanted }: { initial: Desk
   const { state } = flow;
   const courts = state ? scorerCourts(state) : [];
   const [picked, setPicked] = useState<number | null>(wanted && courts.includes(wanted) ? wanted : null);
+  const picker = useRef<HTMLDivElement>(null);
+  const shownCourt = state ? picked ?? courts.find((n) => matchOnCourt(state, n)) ?? courts[0] ?? null : null;
+  // The court row scrolls sideways on a phone: bring the selected court into view (on load, and when
+  // the court changes). Smooth only without prefers-reduced-motion; "nearest" never scrolls the page.
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    picker.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [shownCourt]);
   const back = state?.admin
     ? <BackLink href={`/admin/tournaments/${state.id}/desk`} label={t.tournamentFlow.tabs.courts} />
     : <BackLink href="/tournaments" label={c.myCourts} />;
@@ -45,7 +53,7 @@ export function ScorerScreen({ initial, userId, court: wanted }: { initial: Desk
   if (!state) {
     return <PageShell title={d.scorer} top={<BackLink href="/tournaments" label={c.myCourts} />}><Notice kind="error">{d.unavailable}</Notice></PageShell>;
   }
-  const court = picked ?? courts.find((n) => matchOnCourt(state, n)) ?? courts[0] ?? null;
+  const court = shownCourt;
   const top = <>{back}<SyncChip online={flow.online} items={flow.items} className="min-w-0 shrink! [overflow-wrap:anywhere]" /></>;
   if (court === null) {
     return <PageShell title={state.name} top={top}><p>{c.noCourts}</p></PageShell>;
@@ -64,16 +72,20 @@ export function ScorerScreen({ initial, userId, court: wanted }: { initial: Desk
     <PageShell title={c.court(court)} subtitle={subtitle} top={top}>
       <div className="flex flex-col gap-4">
         {courts.length > 1 && (
-          <div role="group" aria-label={c.courtPicker} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          <div ref={picker} role="group" aria-label={c.courtPicker} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {courts.map((n) => (
               <Button
                 key={n}
                 size="sm"
                 variant={n === court ? "primary" : "outline"}
+                className="shrink-0 whitespace-nowrap"
                 aria-pressed={n === court}
                 onClick={() => { setPicked(n); router.replace(`?court=${n}`, { scroll: false }); }}
               >
-                {c.court(n)}{matchOnCourt(state, n) ? ` · ${c.status[matchOnCourt(state, n)!.status === "called" ? "called" : "playing"]}` : ""}
+                {/* One line per court (never "C/o/u/r/t"): the row scrolls sideways instead of squeezing. */}
+                <span className="[overflow-wrap:normal]">
+                  {c.court(n)}{matchOnCourt(state, n) ? ` · ${c.status[matchOnCourt(state, n)!.status === "called" ? "called" : "playing"]}` : ""}
+                </span>
               </Button>
             ))}
           </div>
