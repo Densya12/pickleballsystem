@@ -66,18 +66,22 @@ export function upNextStrip(board: PublicBoard): PublicMatch[] {
     .filter((m): m is PublicMatch => !!m && m.status === 'scheduled');
 }
 
-/** TP3: how many matches the Courts view's footer shows under "Up next". */
-export const UP_NEXT_ITEMS = 3;
+/** TQ4: how many matches one set of the Courts view's "Later" ticker shows, and how long a set stays. */
+export const LATER_PER_SET = 3;
+export const LATER_SET_SECONDS = 8;
 
 /**
- * TP3: the Courts view's "Up next": the first UP_NEXT_ITEMS suggestions, each with the free court
- * nextHere gives it ("Court 7, when it's free"), or null when no court is free for it yet
- * ("Waiting for a court").
+ * TQ4 (TV polish 2): the Courts view's "Later" queue: the suggestions not yet on a court, minus every
+ * match a free court card already shows as "Next here" (nextHere over all the event's courts), so no
+ * match is on screen twice and every one left is still waiting for a court.
  */
-export function upNextItems(board: PublicBoard, courts: number[]): { match: PublicMatch; court: number | null }[] {
-  const here = new Map([...nextHere(board, courts)].map(([court, m]) => [m.ref, court]));
-  return upNextStrip(board).slice(0, UP_NEXT_ITEMS).map(match => ({ match, court: here.get(match.ref) ?? null }));
+export function laterQueue(board: PublicBoard, courts: number[]): PublicMatch[] {
+  const here = new Set([...nextHere(board, courts).values()].map(m => m.ref));
+  return upNextStrip(board).filter(m => !here.has(m.ref));
 }
+
+/** TQ4: the ticker's sets, LATER_PER_SET matches each (the last may hold fewer); none when the queue is empty. */
+export const laterSets = (queue: PublicMatch[]): PublicMatch[][] => chunk(queue, LATER_PER_SET);
 
 /** One part of the stage bar. `stages` are advancement label keys (the first names the part), or 'knockout'. */
 export type Stage = { key: string; stages: string[]; done: number; total: number };

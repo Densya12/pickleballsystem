@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { advanceLine, callingCourts, courtDensity, courtGrid, courtPages, courtRanges, courtsText, currentStage, mergeCalls, newCalls, nextHere, qualifiersPerPool, stageProgress, scoreTones, stillCalled, upNextItems, upNextStrip } from "./tv-model";
+import { advanceLine, callingCourts, courtDensity, courtGrid, courtPages, courtRanges, courtsText, currentStage, mergeCalls, newCalls, nextHere, qualifiersPerPool, stageProgress, scoreTones, stillCalled, laterQueue, laterSets, upNextStrip } from "./tv-model";
 import type { PublicBoard, PublicMatch } from "./types";
 
 const match = (ref: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
@@ -37,7 +37,7 @@ describe("courtPages / courtGrid / courtDensity (v22 §6, UD-12: every court on 
   });
 });
 
-describe("nextHere and the Up next strip", () => {
+describe("nextHere and the Later ticker", () => {
   it("gives the desk's suggestions, in order, to the free courts, lowest first; called matches aren't suggestions", () => {
     const b = board({
       matches: [match("p", { status: "playing", court: 1 }), match("c", { status: "called", court: 3 }), match("s1"), match("s2"), match("s3")],
@@ -47,15 +47,31 @@ describe("nextHere and the Up next strip", () => {
     expect([...next].map(([court, m]) => [court, m.ref])).toEqual([[2, "s1"], [4, "s2"]]);
     expect(upNextStrip(b).map((m) => m.ref)).toEqual(["s1", "s2"]);
   });
-  it("TP3 Up next: at most 3 matches, each with the free court it goes to, else none (Waiting for a court)", () => {
+  it("TQ4 Later: the queue minus every match a free court already shows as Next here (no duplicates), in the desk's order", () => {
+    const refs = ["s1", "s2", "s3", "s4", "s5"];
     const b = board({
-      matches: [match("p", { status: "playing", court: 1 }), match("s1"), match("s2"), match("s3"), match("s4")],
-      up_next: ["s1", "s2", "s3", "s4"].map((m) => ({ match: m, kind: "suggested" as const })),
+      matches: [match("p", { status: "playing", court: 1 }), match("c", { status: "called", court: 4 }), ...refs.map((r) => match(r))],
+      up_next: [{ match: "c", kind: "called" }, ...refs.map((m) => ({ match: m, kind: "suggested" as const }))],
     });
-    // Courts 2 and 3 are free: s1 and s2 go there, s3 waits; s4 is past the three.
-    expect(upNextItems(b, [1, 2, 3]).map((x) => [x.match.ref, x.court])).toEqual([["s1", 2], ["s2", 3], ["s3", null]]);
-    expect(upNextItems(board({ matches: [match("s1")], up_next: [{ match: "s1", kind: "suggested" }] }), [1]).map((x) => [x.match.ref, x.court])).toEqual([["s1", 1]]);
-    expect(upNextItems(board(), [1, 2])).toEqual([]);
+    // Courts 2 and 3 are free: s1 and s2 are their Next here; the ticker starts at s3.
+    const here = [...nextHere(b, [1, 2, 3, 4]).values()].map((m) => m.ref);
+    expect(here).toEqual(["s1", "s2"]);
+    const later = laterQueue(b, [1, 2, 3, 4]).map((m) => m.ref);
+    expect(later).toEqual(["s3", "s4", "s5"]);
+    expect(later.filter((r) => here.includes(r))).toEqual([]);
+    // No free court: the whole queue waits. More free courts than matches: nothing is left.
+    expect(laterQueue(b, [1, 4]).map((m) => m.ref)).toEqual(refs);
+    expect(laterQueue(b, [1, 2, 3, 4, 5, 6, 7, 8])).toEqual([]);
+    expect(laterQueue(board(), [1, 2])).toEqual([]);
+  });
+  it("TQ4 Later: sets of 3, the last with what is left; one set when 3 or fewer; none when empty", () => {
+    const q = (n: number) => Array.from({ length: n }, (_, i) => match(`s${i + 1}`));
+    const sets = (n: number) => laterSets(q(n)).map((s) => s.map((m) => m.ref));
+    expect(sets(7)).toEqual([["s1", "s2", "s3"], ["s4", "s5", "s6"], ["s7"]]);
+    expect(sets(9)).toHaveLength(3);
+    expect(sets(3)).toEqual([["s1", "s2", "s3"]]);
+    expect(sets(1)).toEqual([["s1"]]);
+    expect(sets(0)).toEqual([]);
   });
 });
 

@@ -80,8 +80,9 @@ async function opposite(browser: Browser, origin: string, size: { width: number;
 
 /**
  * v22 §6: the whole TV fits the screen (`scrollHeight <= clientHeight`), and every court card sits
- * inside it, clear of the header, the footer and the controls row, with all of its content inside
- * the card (a name may end in "…" by design, but nothing spills out).
+ * inside it, clear of the header and the footer, with all of its content inside the card (a name may
+ * end in "…" by design, but nothing spills out). TV polish 2: the controls pill sits in the header's second
+ * line and never touches the event name, the Now calling marker, a court card or the Later row.
  */
 async function tvFits(tv: Page): Promise<string[]> {
   return tv.evaluate(() => {
@@ -91,12 +92,14 @@ async function tvFits(tv: Page): Promise<string[]> {
     if (root.scrollWidth > root.clientWidth + 1) issues.push(`page scrolls sideways: ${root.scrollWidth} > ${root.clientWidth}`);
     if (main.scrollHeight > main.clientHeight + 1) issues.push(`board overflows: ${main.scrollHeight} > ${main.clientHeight}`);
     const box = (el: Element | null) => el?.getBoundingClientRect() ?? null;
-    const header = box(main.querySelector(":scope > header")), footer = box(main.querySelector(":scope > footer")), nav = box(main.querySelector("footer > nav"));
+    const header = box(main.querySelector(":scope > header")), footer = box(main.querySelector(":scope > footer")), pill = box(main.querySelector("nav[data-tv-glass]"));
     const apart = (a: DOMRect, b: DOMRect | null) => !b || a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1;
+    for (const el of main.querySelectorAll(":scope > header h1, [data-calling-marker], [data-later], [data-court]"))
+      if (pill && !apart(pill, el.getBoundingClientRect())) issues.push(`the controls touch ${el.getAttribute("aria-label") ?? el.tagName}`);
     for (const card of document.querySelectorAll<HTMLElement>("[data-court]")) {
       const r = card.getBoundingClientRect(), name = card.getAttribute("aria-label");
       if (r.top < 0 || r.left < 0 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1) issues.push(`${name} is off screen`);
-      for (const [label, other] of [["header", header], ["footer", footer], ["controls", nav]] as const) if (!apart(r, other)) issues.push(`${name} overlaps the ${label}`);
+      for (const [label, other] of [["header", header], ["footer", footer]] as const) if (!apart(r, other)) issues.push(`${name} overlaps the ${label}`);
       if (card.scrollHeight > card.clientHeight + 1) issues.push(`${name} cuts off its content (${card.scrollHeight} > ${card.clientHeight})`);
       // Team names: at most 2 lines (a step smaller first, then "…").
       for (const team of card.querySelectorAll<HTMLElement>("[data-name-step]")) {
@@ -261,9 +264,18 @@ test("v22-9 Back to event: only a platform admin of this event sees it, on the p
   const tvHref = await page.getByRole("link", { name: "Open TV view (opens in a new tab)" }).getAttribute("href");
   expect(tvHref).toMatch(new RegExp(`/t/${code}/tv\\?desk=${id}$`));
   await page.goto(new URL(tvHref!).pathname + new URL(tvHref!).search);
-  // TP2: the Back link hides with the controls; a key brings both back.
-  await tvControls(page);
-  await expect(page.locator("main > header").getByRole("navigation", { name: "Tournament desk" }).getByRole("link", { name: `Back to ${EVENT}` })).toHaveAttribute("href", `/admin/tournaments/${id}`);
+  // TP2: the Back link hides with the controls; a key brings both back. TV polish 2: it is the controls' first item, focusable,
+  // and the header keeps no space for it: the event name starts at the courts' left edge.
+  const pill = await tvControls(page);
+  const back = pill.getByRole("link", { name: `Back to ${EVENT}` });
+  await expect(back).toHaveAttribute("href", `/admin/tournaments/${id}`);
+  expect(await pill.evaluate((nav, name) => nav.firstElementChild?.getAttribute("aria-label") === name, `Back to ${EVENT}`)).toBe(true);
+  await expect(back).toHaveText("Back");
+  await back.focus();
+  await expect(back).toBeFocused();
+  const [nameBox, gridBox] = [(await page.locator("main > header h1").boundingBox())!, (await page.locator('[data-court="1"]').boundingBox())!];
+  expect(Math.abs(nameBox.x - gridBox.x), `event name ${nameBox.x} vs courts ${gridBox.x}`).toBeLessThanOrEqual(2);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await (await tvControls(page)).getByRole("link", { name: "Open phone board" }).click();
   await expect(page).toHaveURL(new RegExp(`/t/${code}\\?desk=${id}$`));
   const bar = page.getByRole("navigation", { name: "Tournament desk" });
@@ -329,72 +341,144 @@ test("v22-9 court cards hide the event's shared prefix (every team starts with B
   } finally { await viewer.close(); }
 });
 
-test("TV polish: the controls hide when idle and keep their place, come back on a key, stay while Tab focus is in them; a free court shows Next here; Up next shows 3 matches", async ({ page, browser }) => {
+test("TV polish 2: the controls are a glass pill in the header's second line that touches no court, Later or the marker, hides when idle and comes back on a key, stays while Tab focus is in it; Later pages its sets with no Next here twice", async ({ page, browser }) => {
   test.setTimeout(120_000);
-  const { code } = await event(page, 6, "shared");
-  const viewer = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+  const { id, code } = await event(page, 6, "shared");
+  // As the event's admin (Back in the controls), with the longest event name and a match called (the Now calling marker).
+  const viewer = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false, storageState: await page.context().storageState() });
   try {
     const tv = await viewer.newPage();
-    // The test clock drives the 8 s and 5 s timers; the fade is real time, so assertions wait for it.
+    // The test clock drives the 8 s and 5 s timers and the 8 s sets; the fade is real time, so assertions wait for it.
     await tv.clock.install();
-    await tv.goto(`/t/${code}/tv`);
-    const row = tv.locator("main > footer > nav");
-    await expect(row).toBeVisible();
+    await tv.goto(`/t/${code}/tv?desk=${id}`);
+    const pill = tv.locator("main nav[data-tv-glass]");
+    await expect(pill).toBeVisible();
     await expect(tv.getByRole("navigation", { name: "TV controls" })).toBeVisible();
     const grid = async () => (await tv.locator('[data-court="1"]').boundingBox())!;
     const before = await grid();
 
-    // TP2: after 8 s with no activity the row hides (still in the page: nothing below or above it moves).
+    // The controls take the header's second line: the live line hides meanwhile; the pill starts at the event name's left edge,
+    // which is the courts' left edge (Back is the pill's first item, so the header keeps no space for it).
+    const live = tv.locator("main > header [data-live-line]");
+    await expect(live).toBeHidden();
+    await expect(pill.getByRole("link", { name: `Back to ${EVENT}` })).toBeVisible();
+    await expect(tv.locator("[data-calling-marker]")).toBeVisible();
+    const [p, h1] = [(await pill.boundingBox())!, (await tv.locator("main > header h1").boundingBox())!];
+    expect(Math.abs(p.x - h1.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(h1.x - before.x), `event name ${h1.x} vs courts ${before.x}`).toBeLessThanOrEqual(2);
+    // It touches nothing: no court card, not Later, not the Now calling marker, not the event name.
+    const touching = (also = "") => tv.evaluate((extra) => {
+      const p = document.querySelector("main nav[data-tv-glass]")!.getBoundingClientRect();
+      return [...document.querySelectorAll(`main > header h1, [data-calling-marker], [data-later], [data-court]${extra}`)]
+        .filter(el => { const r = el.getBoundingClientRect(); return !(r.bottom <= p.top || r.top >= p.bottom || r.right <= p.left || r.left >= p.right); })
+        .map(el => el.getAttribute("aria-label") ?? el.tagName);
+    }, also);
+    expect(await touching()).toEqual([]);
+    const headerBox = async () => (await tv.locator("main > header").boundingBox())!;
+    const shownHeader = await headerBox();
+    // TQ3: glass, a 16 px blur and a 1 px hairline; nothing else on the board is glass.
+    await expect(pill).toHaveCSS("backdrop-filter", "blur(16px)");
+    await expect(pill).toHaveCSS("border-top-width", "1px");
+    expect(await tv.evaluate(() => [...document.querySelectorAll("main *")].filter(el => getComputedStyle(el).backdropFilter !== "none").length)).toBe(1);
+
+    // TP2: after 8 s with no activity the pill hides and the live line comes back; nothing on the board moves, the header keeps its height.
     await tv.clock.runFor(8_000);
-    await expect(row).toBeHidden();
-    await expect(row).toHaveCSS("opacity", "0");
-    await expect(row).toHaveCSS("pointer-events", "none");
+    await expect(pill).toBeHidden();
+    await expect(live).toBeVisible();
+    expect(await headerBox()).toEqual(shownHeader);
+    await expect(pill).toHaveCSS("opacity", "0");
+    await expect(pill).toHaveCSS("pointer-events", "none");
     expect(await grid()).toEqual(before);
     await expect(tv.getByRole("navigation", { name: "TV controls" })).toHaveCount(0);
     // Any key brings it back (a remote's OK); 5 s after the last activity it hides again.
     await tv.keyboard.press("Enter");
-    await expect(row).toBeVisible();
+    await expect(pill).toBeVisible();
     expect(await grid()).toEqual(before);
     await tv.clock.runFor(5_000);
-    await expect(row).toBeHidden();
-    // The arrows still page while it is hidden.
+    await expect(pill).toBeHidden();
+    // The arrows still page while it is hidden. On Pools the pill never touches the stage bar or a table either.
     await tv.keyboard.press("ArrowRight");
     await expect(tv.locator("main")).toHaveAttribute("data-view", "pools");
+    await expect(pill).toBeVisible();
+    expect(await touching(", main section[aria-label]")).toEqual([]);
     await tv.keyboard.press("Home");
     await expect(tv.locator("main")).toHaveAttribute("data-view", "courts");
     await tv.clock.runFor(5_000);
-    await expect(row).toBeHidden();
+    await expect(pill).toBeHidden();
 
-    // Tab moves keyboard focus into the row; while it is there the row never hides.
+    // Tab moves keyboard focus into the pill; while it is there the pill never hides.
     let inside = false;
     for (let i = 0; i < 8 && !inside; i++) {
       await tv.keyboard.press("Tab");
-      inside = await tv.evaluate(() => !!document.activeElement?.closest("main > footer > nav"));
+      inside = await tv.evaluate(() => !!document.activeElement?.closest("nav[data-tv-glass]"));
     }
     expect(inside, "Tab reaches the controls").toBe(true);
-    await expect(row).toBeVisible();
+    await expect(pill).toBeVisible();
     await tv.clock.runFor(60_000);
-    await expect(row).toBeVisible();
+    await expect(pill).toBeVisible();
     await expect(tv.locator(":focus")).toBeVisible();
-    // Focus leaves (Escape does nothing here, so blur it): 5 s later the row hides.
+    // Focus leaves (Escape does nothing here, so blur it): 5 s later the pill hides.
     await tv.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await tv.clock.runFor(5_000);
-    await expect(row).toBeHidden();
+    await expect(pill).toBeHidden();
 
     // TP5: the free court (Court 6) is the court drawn faded with "Next here" and the match.
     const free = tv.locator('[data-court="6"]');
     await expect(free).toHaveAttribute("data-status", "free");
     await expect(free.locator("[data-free-court] [data-tone='tv']")).toHaveCount(1);
     await expect(free).toContainText("Next here");
-    await expect(free).toContainText(" vs ");
-    // TP3: Up next, 3 whole matches in 3 equal columns, the first going to Court 6.
-    const items = tv.getByRole("group", { name: "Up next", exact: true }).locator("[data-up-next-item]");
+    // What a match shows on screen: the short name (the sr-only full name is for screen readers).
+    const nextHere = await free.locator("[data-court-text] span.font-semibold").first().evaluate((el) => (el.querySelector("[aria-hidden]") ?? el).textContent!.trim());
+
+    // TQ4: Later, 3 whole matches in 3 equal columns, each "Waiting for a court"; 18 queued after Court 6's: 6 sets.
+    const later = tv.getByRole("group", { name: "Later", exact: true });
+    const items = later.locator("[data-later-item]");
     await expect(items).toHaveCount(3);
-    await expect(items.first()).toContainText("Court 6, when it’s free");
     await expect(items.nth(1)).toContainText("Waiting for a court");
     const widths = await items.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
     expect(new Set(widths).size, `equal columns ${widths}`).toBe(1);
-    // The footer row is one fixed height (44 px at 720p) whether the controls show or not.
+    const indicator = later.locator("[data-later-page] [aria-hidden]");
+    await expect(indicator).toHaveText("1/6");
+    expect(await later.evaluate(el => !!el.closest("[aria-live]") || !!el.querySelector("[aria-live]"))).toBe(false);
+    const seen: string[] = [];
+    for (let set = 1; set <= 6; set++) {
+      await expect(indicator).toHaveText(`${set}/6`);
+      seen.push(...(await items.evaluateAll((els) => els.map((e) => { const p = e.querySelector("p")!; return (p.querySelector("[aria-hidden]") ?? p).textContent!.trim(); }))));
+      // The sets swap, never scroll: the row never scrolls sideways.
+      expect(await later.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await tv.clock.runFor(8_000);
+    }
+    await expect(indicator).toHaveText("1/6");
+    expect(seen).toHaveLength(18);
+    expect(seen, `Court 6's Next here (${nextHere}) isn't in Later`).not.toContain(nextHere);
+    // Paused while the controls show: a key, then 5 s of controls and the set stays; 8 s after they hide it moves on.
+    await tv.keyboard.press("Shift");
+    await tv.clock.runFor(5_000);
+    await expect(indicator).toHaveText("1/6");
+    await tv.clock.runFor(7_000);
+    await expect(indicator).toHaveText("1/6");
+    await tv.clock.runFor(1_000);
+    await expect(indicator).toHaveText("2/6");
+    // With motion allowed a set fades in.
+    expect(await later.locator("ol").evaluate(el => getComputedStyle(el).transitionDuration)).toBe("0.3s");
+    // The footer row is one fixed height (44 px at 720p), as before.
     expect((await tv.locator("main > footer").boundingBox())!.height).toBe(44);
   } finally { await viewer.close(); }
+
+  // Reduced motion: the sets swap and the pill shows and hides without a fade.
+  const still = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false, reducedMotion: "reduce" });
+  try {
+    const tv = await still.newPage();
+    await tv.clock.install();
+    await tv.goto(`/t/${code}/tv`);
+    const later = tv.getByRole("group", { name: "Later", exact: true });
+    await expect(later.locator("[data-later-item]")).toHaveCount(3);
+    // No fade: the app's reduced-motion rule leaves at most 0.01 ms (globals.css), so nothing visibly fades.
+    const fade = (l: import("@playwright/test").Locator) => l.evaluate(el => Math.max(...getComputedStyle(el).transitionDuration.split(",").map(parseFloat)));
+    expect(await fade(later.locator("ol"))).toBeLessThan(0.001);
+    expect(await fade(tv.locator("main nav[data-tv-glass]"))).toBeLessThan(0.001);
+    await tv.clock.runFor(16_000);
+    await expect(later.locator("[data-later-page] [aria-hidden]")).toHaveText("2/6");
+    expect(await fade(later.locator("ol"))).toBeLessThan(0.001);
+  } finally { await still.close(); }
 });

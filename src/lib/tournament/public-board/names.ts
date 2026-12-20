@@ -46,3 +46,14 @@ export function cardNames(names: readonly string[]): (name: string) => string {
  * Stored names, search, sorting and the screen-reader name keep the plain name.
  */
 export const keepSuffix = (name: string): string => name.replace(/(\S) +(\S{1,2})$/u, '$1\u00a0$2');
+
+/**
+ * TQ5: a name split before its 1–2 character last word (the same rule as `keepSuffix`):
+ * "Pinagbuhatan A" → ["Pinagbuhatan", "A"]; null when there is no such word. A TV court card uses it
+ * when a name can't fit even at its smallest type step: the base is cut with "…" and the suffix is
+ * kept ("Pinagbuha… A"), so the two are never split.
+ */
+export function splitSuffix(name: string): [string, string] | null {
+  const m = name.match(/^(.*\S)[ \u00a0]+(\S{1,2})$/u);
+  return m ? [m[1], m[2]] : null;
+}

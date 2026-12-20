@@ -43,8 +43,8 @@ const en = {
  nowCalling: 'Now calling', goTo: (n: number) => `Go to Court ${n}`,
  // D2 (TV themes): after the banner, a small marker stays in the header while a match waits on its court. The called card's meta line.
  callingMarker: 'Now calling:', goToCourt: (n: number) => `Go to Court ${n}`,
- // TV polish: the Courts footer's Up next (TP3) and a free court's card (TP5).
- upNext: 'Up next', upNextCourt: (n: number) => `Court ${n}, when it’s free`, waitingCourt: 'Waiting for a court',
+ // TV polish: a free court's card (TP5). TV polish 2: the Courts footer's Later ticker (TQ4), "1/3" read as "Set 1 of 3".
+ later: 'Later', laterSet: (i: number, n: number) => `Set ${i} of ${n}`, waitingCourt: 'Waiting for a court',
  nextHere: 'Next here', freeAvailable: 'Available',
  // Batch C: calls made close together share one banner, "Now calling · Courts 1–8".
  callCourts: (list: string) => `Courts ${list}`, goToCourts: 'Teams, go to your courts', listAnd: 'and',
@@ -60,6 +60,8 @@ const en = {
  displayToast: 'Display saved.', showQr: 'Show QR code', qrTitle: 'Board QR code', openTv: 'Open TV view', newTab: '(opens in a new tab)',
  shareFooter: 'Anyone with the link or the QR code can follow the board. Open the TV view on the laptop connected to the TV.',
  adminBar: 'Tournament desk', backToEvent: (name: string) => `Back to ${name}`, tvControls: 'TV controls',
+ // TV polish 2: short labels in the TV's controls pill (the accessible names stay whole).
+ tvBack: 'Back', tvFollow: 'Follow', tvFullscreen: 'Fullscreen', tvPhone: 'Phone board',
  viewPage: (view: string, n: number, total: number) => `${view} · ${n} / ${total}`,
 };
 const fil: typeof en = { ...en,
@@ -97,7 +99,7 @@ const fil: typeof en = { ...en,
  tvGameTag: (tag, a, b) => `Games ${a}–${b} · ${tag}`, nextShort: (match) => `${comingUp.fil}: ${match}`,
  nowCalling: 'Tinatawag na', goTo: (n) => `Pumunta na sa Court ${n}`,
  callingMarker: 'Tinatawag na:', goToCourt: (n) => `Pumunta sa Court ${n}`,
- upNext: 'Susunod', upNextCourt: (n) => `Court ${n}, kapag bakante na`, waitingCourt: 'Naghihintay ng court',
+ later: 'Mamaya', laterSet: (i, n) => `Pangkat ${i} sa ${n}`, waitingCourt: 'Naghihintay ng court',
  nextHere: 'Susunod dito', freeAvailable: 'Available',
  callCourts: (list) => `Courts ${list}`, goToCourts: 'Mga team, pumunta na sa inyong court', listAnd: 'at',
  callLine: (court, a, b) => `Court ${court}: ${a} vs ${b}`,
@@ -110,6 +112,7 @@ const fil: typeof en = { ...en,
  displayToast: 'Na-save ang display.', showQr: 'Ipakita ang QR code', qrTitle: 'QR code ng board', openTv: 'Buksan ang TV view', newTab: '(bubukas sa bagong tab)',
  shareFooter: 'Masusundan ng sinumang may link o QR code ang board. Buksan ang TV view sa laptop na nakakabit sa TV.',
  adminBar: 'Tournament desk', backToEvent: (name) => `Bumalik sa ${name}`, tvControls: 'Mga control ng TV',
+ tvBack: 'Bumalik', tvFollow: 'I-follow', tvFullscreen: 'I-fullscreen', tvPhone: 'Phone board',
  viewPage: (view, n, total) => `${view} · ${n} / ${total}`,
 };
 export const publicBoard = { en, fil };

@@ -677,6 +677,10 @@ sections above, this list wins. Kenji approved each item in review.
   Fullscreen and Open phone board. An admin's "Back to event" sits at the top right.
   **TV polish (TP2, Dec 2026) replaces "always there":** the row and Back to event hide after 8 s
   without activity and come back on any key, pointer or touch (`docs/TOURNAMENT.md`, TV polish).
+  **TV polish 2 (TQ1–TQ3, Dec 2026):** the controls are now one compact glass pill (the TV's only
+  glass) in the place of the header's second line, the live line, which comes back when they hide;
+  an admin's "‹ Back" is the pill's first item. The controls never cover a court card, the Later row
+  or the Now calling marker. The footer holds the "Later" ticker (`docs/TOURNAMENT.md`, TV polish 2).
 - Court grids: 1 court fills a 1×1 grid and 2 courts a 2×1 grid. Larger events use the grids in §6.
 - Team names on court cards (TV and phone board) hide the words every team shares at the start,
   e.g. "Barangay" ("Barangay San Nicolas" → "San Nicolas"; `public-board/names.ts`). Full names

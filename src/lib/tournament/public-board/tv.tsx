@@ -5,7 +5,7 @@ import { MiniCourt } from '@/components/court/MiniCourt';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { CardName, courtList, LineupSide, useNames } from './views';
-import { keepSuffix } from './names';
+import { keepSuffix, splitSuffix } from './names';
 import { active, advanceLine, courtsText, currentStage, nextHere, scoreTones, stageProgress, type Call, type CourtDensity, type Stage } from './tv-model';
 import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types';
 
@@ -73,23 +73,27 @@ const LINEUP: Record<CourtDensity, [string, string]> = {
  * lines, has a word too wide for its half, or a half's name, players and score don't fit the court's
  * height (D3: the players of a pair are never cut), both names drop one type step (`sizes[1]`, so
  * the two halves match), then a second (`sizes[2]`); only at that last step may a word break, and
- * a name end in "…".
+ * a name end in "…". TQ5: a name with a 1–2 letter last word still breaks only between words at that
+ * step; if it doesn't fit even so (`suffixed`), a last step (3, same size) cuts its base on one line
+ * and keeps the suffix: "Pinagbuha… A", never "Pinagbuhatan" / "A".
  * Measured again when the names, the density, the players, the score's presence or the court's
  * size change (the TV's zoom is applied after the first layout).
  */
-function useNameStep(key: string) {
+type NameStep = 0 | 1 | 2 | 3;
+function useNameStep(key: string, suffixed: boolean) {
   const refs = useRef<(HTMLSpanElement | null)[]>([]);
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
   const [size, setSize] = useState('');
-  const [stepped, setStepped] = useState<{ for: string; level: 1 | 2 } | null>(null);
+  const [stepped, setStepped] = useState<{ for: string; level: Exclude<NameStep, 0> } | null>(null);
   const full = `${key}|${size}`;
-  const level: 0 | 1 | 2 = stepped?.for === full ? stepped.level : 0;
+  const level: NameStep = stepped?.for === full ? stepped.level : 0;
+  const last = suffixed ? 3 : 2;
   useLayoutEffect(() => {
-    if (level === 2) return;
+    if (level >= last) return;
     const names = refs.current.some(el => el && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1));
     const halves = blocks.current.some(el => el?.parentElement && el.offsetHeight > el.parentElement.clientHeight + 1);
-    if (names || halves) setStepped({ for: full, level: level === 0 ? 1 : 2 });
-  }, [full, level]);
+    if (names || halves) setStepped({ for: full, level: (level + 1) as Exclude<NameStep, 0> });
+  }, [full, level, last]);
   // The court's size (a half's box): when it changes, measure again from the bigger step.
   useEffect(() => {
     const half = blocks.current[0]?.parentElement;
@@ -124,7 +128,9 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
   const lineup = density === 'compact' ? null : boardLineup(m);
   // D3: on full cards a pair's two names are never cut; the team names step down first. A DreamBreaker order keeps "+N".
   const wholePair = density === 'full' && !!lineup && !lineup.team;
-  const step = useNameStep(m ? `${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}|${lineup ? `${lineup.a}|${lineup.b}` : ''}|${current ? 1 : 0}` : '');
+  const suffixed = !!m && (!!splitSuffix(cardName(m.a)) || !!splitSuffix(cardName(m.b)));
+  const step = useNameStep(m ? `${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}|${lineup ? `${lineup.a}|${lineup.b}` : ''}|${current ? 1 : 0}` : '', suffixed);
+  const size = c.name[Math.min(step.level, 2)];
   return (
     <article data-court={court} data-status={status} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface [overflow-wrap:anywhere]', c.card)}>
@@ -143,9 +149,16 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
                 {/* The name, players and score sit on the court's own fill, so no court line ever crosses them (D1). */}
                 <div ref={step.block(i)} data-court-text className="flex max-w-full min-w-0 flex-col items-center rounded-icon px-0.5"
                   style={{ backgroundColor: 'var(--tv-court-fill)', color: 'var(--tv-court-text)' }}>
-                  <span ref={step.ref(i)} data-name-step={step.level} className={cn('line-clamp-2 max-w-full font-bold', step.level === 2 ? '[overflow-wrap:anywhere]' : '[overflow-wrap:normal]', c.name[step.level])}>
-                    <CardName full={name(ref)} short={cardName(ref)} />
-                  </span>
+                  {/* TQ5: a 1–2 letter last word is never split from its name, not even at the smallest step. */}
+                  {step.level === 3 && splitSuffix(cardName(ref)) ? (
+                    <span ref={step.ref(i)} data-name-step={step.level} className={cn('flex max-w-full min-w-0 font-bold', size)}>
+                      <ClippedName full={name(ref)} short={cardName(ref)} />
+                    </span>
+                  ) : (
+                    <span ref={step.ref(i)} data-name-step={step.level} className={cn('line-clamp-2 max-w-full font-bold', step.level >= 2 && !splitSuffix(cardName(ref)) ? '[overflow-wrap:anywhere]' : '[overflow-wrap:normal]', size)}>
+                      <CardName full={name(ref)} short={cardName(ref)} />
+                    </span>
+                  )}
                   {/* TP1: before the line-ups are locked, team names only (the whole roster is for the phone board). */}
                   {lineup && <LineupSide places={i ? lineup.places.b : lineup.places.a} team={lineup.team} whole={wholePair} className={LINEUP[density][lineup.team ? 1 : 0]} />}
                   {tones && <span data-score-tone={tones[i]} className={cn('font-bold tabular-nums', c.score)} style={{ color: `var(--tv-score-${tones[i]})` }}>{i ? current!.b : current!.a}</span>}
@@ -194,6 +207,20 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
       )}
     </article>
   );
+}
+
+/**
+ * TQ5: a name that doesn't fit even at the smallest step, on one line: the base cut with "…", the 1–2 letter suffix whole
+ * after it ("Pinagbuha… A"). Screen readers get the plain full name.
+ */
+function ClippedName({ full, short }: { full: string; short: string }) {
+  const [base, suffix] = splitSuffix(short)!;
+  return <>
+    <span aria-hidden data-clipped-name className="flex max-w-full min-w-0 whitespace-nowrap">
+      <span className="min-w-0 truncate">{base}</span><span className="shrink-0">{`\u00a0${suffix}`}</span>
+    </span>
+    <span className="sr-only">{full}</span>
+  </>;
 }
 
 /**
@@ -298,7 +325,9 @@ export function LiveCourts({ board }: { board: PublicBoard }) {
           const m = board.matches.find(x => x.court === n && active(x));
           const g = m?.games.at(-1);
           const after = next.get(n);
-          const text = m ? `${name(m.a)} ${p.versus} ${name(m.b)}` : after ? p.nextShort(`${name(after.a)} ${p.versus} ${name(after.b)}`) : '';
+          // A 1–2 letter last word stays with its name ("San Roque A" never ends a line with "A" alone; display only).
+          const teams = (x: PublicMatch) => `${keepSuffix(name(x.a))} ${p.versus} ${keepSuffix(name(x.b))}`;
+          const text = m ? teams(m) : after ? p.nextShort(teams(after)) : '';
           const right = m ? (m.status === 'called' ? p.chip.called : g ? `${g.a} – ${g.b}` : p.chip.playing) : p.chip.free;
           return (
             <li key={n} className="flex flex-1 items-center gap-3 py-1 text-headline">
