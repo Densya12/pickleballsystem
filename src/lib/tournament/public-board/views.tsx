@@ -277,7 +277,7 @@ export function PoolsView({ board }: { board: PublicBoard }) {
         <div role="group" aria-label={p.pools} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {[null, ...board.standings.map(s => s.number)].map(n => (
             <button key={n ?? 'all'} type="button" aria-pressed={pool === n} onClick={() => setPool(n)}
-              className={cn('touch-target min-h-9 shrink-0 rounded-full px-4 text-footnote font-medium focus-visible:outline-3 focus-visible:outline-focus', pool === n ? 'bg-primary text-on-primary' : 'bg-surface text-ink')}>
+              className={cn('touch-target min-h-9 shrink-0 rounded-full px-4 text-footnote font-medium whitespace-nowrap focus-visible:outline-3 focus-visible:outline-focus', pool === n ? 'bg-primary text-on-primary' : 'bg-surface text-ink')}>
               {n === null ? p.allPools : t.tournament.pool(poolLabel(n - 1))}
             </button>
           ))}
