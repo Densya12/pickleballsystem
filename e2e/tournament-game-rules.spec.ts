@@ -165,15 +165,15 @@ test("Scorer phone: games 1–4 end by themselves; game 5 asks Game over?, Keep 
   await expect(plus(page, m.name_b, 21)).toBeVisible();
   await plus(page, m.name_a, 22).click();
 
-  // The phone board and the TV name the game and its target while it's played.
+  // Both boards show the game name and points. The TV also shows the target.
   const phoneContext = await browser.newContext({ viewport: PHONE });
   const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   try {
     const [phone, tv] = await Promise.all([phoneContext.newPage(), tvContext.newPage()]);
     await Promise.all([phone.goto(`/t/${code}`), tv.goto(`/t/${code}/tv`)]);
     const card = phone.getByTestId(`public-match-${ref(m.id)}`);
-    await expect(card.getByTestId(`public-score-${ref(m.id)}`)).toHaveText("Game 5: 23 – 21");
-    await expect(card).toContainText("Game 5 · Deciding game · to 21");
+    await expect(card.locator("[data-score-tone]")).toHaveText(["23", "21"]);
+    await expect(card.getByTestId(`public-score-${ref(m.id)}`)).toHaveText("Games 2–2 · Game 5 · Deciding game");
     await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText("Games 2–2 · Game 5 · Deciding game · to 21");
     await phone.screenshot({ path: "test-results/t8-phone-board-game-name.png" });
     await tv.screenshot({ path: "test-results/t8-tv-game-name-1080.png", animations: "disabled" });

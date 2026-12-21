@@ -492,7 +492,7 @@ test("Matte TV controls stay clear of courts and marker, hide on idle, and pause
 test("Matte court and pool capture, QR focus and copy, and 390 px phone navigation", { tag: "@fit" }, async ({ page, browser }) => {
   test.setTimeout(240_000);
   const { email, id, code } = await event(page, 8, "shared", true);
-  const out = "work/board-matte";
+  const out = "work/matte-phone-card";
   await mkdir(out, { recursive: true });
   const origin = new URL(page.url()).origin;
   for (const theme of ["light", "dark"] as const) {
@@ -584,14 +584,34 @@ test("Matte court and pool capture, QR focus and copy, and 390 px phone navigati
       await setDisplay(email, id, locale, theme);
       const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
       try {
+        await phone.clock.install();
         await phone.goto(`${origin}/t/${code}`);
         await expect(phone.locator("[data-theme-toggle]")).toHaveCount(0);
+        if (locale === "en") {
+          const playing = phone.locator('[data-court="1"][data-status="playing"]');
+          const called = phone.locator('[data-court][data-status="called"]').first();
+          const free = phone.locator('[data-court][data-status="free"]').first();
+          await expect(playing.locator("[data-score-tone]")).toHaveText(["1", "0"]);
+          await expect(playing.locator('[data-score-tone="trail"]')).toHaveText("0");
+          await expect(playing.locator("[data-lineup-side]")).toHaveCount(2);
+          await expect(playing.getByText("Games 0–0 · Game 1 · Intermediate", { exact: true })).toBeVisible();
+          await expect(playing.getByText(/^Pool [A-H] · Round \d+$/)).toBeVisible();
+          await expect(playing).not.toContainText(/G1 · Players|Game 1:|Games won:/);
+          await expect(playing).toHaveCSS("outline-style", "none");
+          await expect(called.getByText(/^Go to Court \d+$/)).toBeVisible();
+          await expect(called.locator("[data-lineup-side]")).toHaveCount(2);
+          await expect(called).not.toHaveCSS("box-shadow", "none");
+          await expect(free.getByText("Next here", { exact: true })).toBeVisible();
+          await phone.screenshot({ path: `${out}/phone-390-${theme}-courts.png` });
+          for (const [status, card] of [["playing", playing], ["called", called], ["free", free]] as const) {
+            await card.screenshot({ path: `${out}/phone-390-${theme}-${status}.png` });
+          }
+        }
         for (const width of [360, 390, 430]) for (const zoom of [100, 200]) {
           await phone.setViewportSize({ width, height: 844 });
           await phone.locator("html").evaluate((el, percent) => { el.style.fontSize = `${percent}%`; }, zoom);
           await phone.getByRole("tab", { name: locale === "en" ? "Courts" : "Mga court" }).click();
           await expectNoOverflow(phone, `Matte Courts ${theme} ${locale} ${width}/${zoom}`);
-          if (width === 390 && zoom === 100 && locale === "en") await phone.screenshot({ path: `${out}/phone-390-${theme}-courts.png` });
           await phone.getByRole("tab", { name: locale === "en" ? "Pools" : "Mga pool" }).click();
           await expectNoOverflow(phone, `Matte Pools ${theme} ${locale} ${width}/${zoom}`);
           if (width === 390 && zoom === 100 && locale === "en") await phone.screenshot({ path: `${out}/phone-390-${theme}-pools.png` });
@@ -599,6 +619,12 @@ test("Matte court and pool capture, QR focus and copy, and 390 px phone navigati
           const highlighted = phone.locator('[data-court="1"]');
           await expect(highlighted).toHaveAttribute("data-highlighted", "true");
           await expect(highlighted).toBeFocused();
+          const selection = highlighted.getByText(locale === "en" ? "Selected from Pools" : "Pinili sa Mga pool", { exact: true });
+          await expect(selection).toBeVisible();
+          await expect(highlighted).toHaveCSS("outline-style", "solid");
+          await phone.clock.runFor(2500);
+          await expect(selection).toHaveCount(0);
+          await expect(highlighted).toHaveCSS("outline-style", "none");
         }
       } finally { await phone.close(); }
     }

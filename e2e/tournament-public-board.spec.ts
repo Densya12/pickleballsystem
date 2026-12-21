@@ -130,22 +130,27 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
       const accepted = scorer.waitForResponse(r => r.url().includes('/rpc/tournament_score') && r.request().postDataJSON()?.p_kind === 'point' && r.ok());
       await plus(scorer, m.name_a, 0).click(); await accepted; const since = Date.now();
       await Promise.all([
-        (async () => { await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 1 – 0'); latency.push({ screen: 'phone', ms: Date.now() - since }); })(),
+        (async () => { await expect(phone.getByTestId(`public-match-${ref(m.id)}`).locator('[data-score-tone]')).toHaveText(['1', '0']); latency.push({ screen: 'phone', ms: Date.now() - since }); })(),
         (async () => { await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Games 0–0 · Game 1'); await expect(tv.getByTestId(`public-match-${ref(m.id)}`).getByText('1', { exact: true })).toBeVisible(); latency.push({ screen: 'tv', ms: Date.now() - since }); })(),
       ]);
     }
     const m = matches[0];
+    const phonePoints = phone.getByTestId(`public-match-${ref(m.id)}`).locator('[data-score-tone]');
+    const phoneMeta = phone.getByTestId(`public-score-${ref(m.id)}`);
     await scorer1.getByRole('button', { name: 'Fix score', exact: true }).click(); await scorer1.getByRole('button', { name: `Remove a point from ${m.name_a}`, exact: true }).click();
     await expect(plus(scorer1, m.name_a, 0)).toBeVisible(); await scorer1.getByRole('button', { name: 'Done fixing', exact: true }).click();
-    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 1: 0 – 0');
+    await expect(phonePoints).toHaveText(['0', '0']);
+    await expect(phoneMeta).toHaveText('Games 0–0 · Game 1');
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(scorer1.getByText(`Game 1 to ${m.name_a}, 2–0`)).toBeVisible(); await scorer1.getByRole('button', { name: 'Start game 2', exact: true }).click(); await scorer1.getByRole('dialog', { name: 'Start game 2' }).getByRole('button', { name: 'Start game 2', exact: true }).click(); await expect(plus(scorer1, m.name_a, 0)).toBeVisible();
-    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0'); await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Games 1–0 · Game 2');
+    await expect(phoneMeta).toHaveText('Games 1–0 · Game 2');
+    await expect(phonePoints).toHaveText(['0', '0']);
+    await expect(tv.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Games 1–0 · Game 2');
     await contexts[2].setOffline(true);
     for (let n = 0; n < 2; n++) { await plus(scorer1, m.name_a, n).click(); await expect(plus(scorer1, m.name_a, n + 1)).toBeVisible(); }
     await expect(phone.getByRole('status')).toHaveText('Updates delayed — showing last saved view');
-    await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 0 – 0');
-    await contexts[2].setOffline(false); await expect(phone.getByTestId(`public-score-${ref(m.id)}`)).toHaveText('Game 2: 2 – 0');
+    await expect(phonePoints).toHaveText(['0', '0']);
+    await contexts[2].setOffline(false); await expect(phonePoints).toHaveText(['2', '0']);
     await scorer1.getByRole('button', { name: 'Send final result', exact: true }).click();
     const sheet = scorer1.getByRole('dialog', { name: 'Send the final result?' }); await expect(sheet).toContainText('Game 1: 2 – 0'); await expect(sheet).toContainText('Game 2: 2 – 0');
     await sheet.getByRole('button', { name: 'Send final result', exact: true }).click();

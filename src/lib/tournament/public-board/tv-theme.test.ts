@@ -60,6 +60,7 @@ const pairs = [
   ["Court names and line-ups", "--tv-court-text", "--tv-court-fill", 4.5],
   ["Leading score", "--tv-score-lead", "--tv-court-fill", 3],
   ["Trailing score", "--tv-score-trail", "--tv-court-fill", 3],
+  ["Trailing score on phone card", "--tv-score-trail", "--background-color-surface", 3],
   ["Tied score", "--tv-score-tie", "--tv-court-fill", 3],
   ["Champion and vs badge", "--text-color-on-hero", "--background-color-hero", 4.5],
   ["Selected pool chip", "--text-color-on-primary", "--background-color-primary", 4.5],

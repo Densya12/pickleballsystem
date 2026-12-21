@@ -38,7 +38,7 @@ const en = {
  gameTag: (n: number, name: string | null, to: number | null) => [`Game ${n}`, name, to !== null ? `to ${to}` : null].filter(Boolean).join(' · '),
  // Line-ups (after the lock): the players of the game on court now. Names only.
  lineupGame: (n: number) => `G${n}`,
- lineupHeading: (game: string) => `${game} · Players`,
+ selectedFromPools: 'Selected from Pools',
  tvGameTag: (tag: string, a: number, b: number) => `Games ${a}–${b} · ${tag}`, nextShort: (match: string) => `${comingUp.en}: ${match}`,
  nowCalling: 'Now calling', goTo: (n: number) => `Go to Court ${n}`,
  // D2 (TV themes): after the banner, a small marker stays in the header while a match waits on its court. The called card's meta line.
@@ -95,7 +95,7 @@ const fil: typeof en = { ...en,
  publishedToast: 'Na-publish ang board.', unpublishedToast: 'Hindi na naka-publish ang board.', namesOnToast: 'Ipinapakita na ang player names.', namesOffToast: 'Nakatago na ang player names.',
  tvGame: (n, a, b) => `Games ${a}–${b} · Game ${n}`,
  gameTag: (n, name, to) => [`Game ${n}`, name, to !== null ? `hanggang ${to}` : null].filter(Boolean).join(' · '),
- lineupHeading: (game) => `${game} · Mga maglalaro`,
+ selectedFromPools: 'Pinili sa Mga pool',
  tvGameTag: (tag, a, b) => `Games ${a}–${b} · ${tag}`, nextShort: (match) => `${comingUp.fil}: ${match}`,
  nowCalling: 'Tinatawag na', goTo: (n) => `Pumunta na sa Court ${n}`,
  callingMarker: 'Tinatawag na:', goToCourt: (n) => `Pumunta sa Court ${n}`,

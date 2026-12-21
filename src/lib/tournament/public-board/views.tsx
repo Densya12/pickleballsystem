@@ -61,7 +61,6 @@ export function CourtCard({ board, court, next, highlighted }: { board: PublicBo
   // Line-ups (after the lock): the players of the game on court now, in place of the whole roster.
   const lineup = board.event.players_visible ? boardLineup(m) : null;
   const tones = current ? scoreTones(current.a, current.b) : null;
-  const lineupGame = lineup ? p.lineupGame(lineup.game) : '';
   return (
     <article data-court={court} data-status={status} data-highlighted={highlighted || undefined} tabIndex={-1} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className={cn(card, 'flex flex-col gap-3')}>
@@ -70,6 +69,7 @@ export function CourtCard({ board, court, next, highlighted }: { board: PublicBo
         <h2 className="text-title3">{p.courtN(court)}</h2>
         <span className={cn(chip, status === 'playing' ? 'bg-accent text-on-accent' : status === 'called' ? 'bg-warn text-warn' : 'bg-chip text-muted')}>{p.chip[status]}</span>
       </div>
+      {highlighted && <p className="text-footnote font-semibold text-secondary">{p.selectedFromPools}</p>}
       {!m ? <div className="matte-well rounded-control p-3">
         {next ? <><p className="text-footnote text-secondary">{p.nextHere}</p><p className="font-semibold">{keepSuffix(name(next.a))} {p.versus} {keepSuffix(name(next.b))}</p></>
           : <p className="text-secondary">{p.freeAvailable}</p>}
@@ -83,9 +83,7 @@ export function CourtCard({ board, court, next, highlighted }: { board: PublicBo
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            {/* The players of the game on court sit under each team (2 lines at most, as on the TV), so a pair never
-                needs a third line at 200 % text on a 360 px phone. */}
-            {lineup && <p data-lineup className="text-footnote font-semibold text-secondary [overflow-wrap:break-word]">{p.lineupHeading(lineupGame)}</p>}
+            {/* Each row associates its current points and public line-up with the team name. */}
             {[m.a, m.b].map((ref, i) => (
               <div key={ref} className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0">
@@ -93,12 +91,14 @@ export function CourtCard({ board, court, next, highlighted }: { board: PublicBo
                   {lineup ? <LineupSide places={i ? lineup.places.b : lineup.places.a} team={!!lineup.team} className="block text-footnote text-secondary" />
                     : null}
                 </span>
-                <strong className="text-display-score tabular-nums" style={tones ? { color: `var(--tv-score-${tones[i]})` } : undefined}>{current ? (i ? current.b : current.a) : '–'}</strong>
+                {current && tones && <strong data-score-tone={tones[i]} className="text-display-score tabular-nums" style={{ color: `var(--tv-score-${tones[i]})` }}>{i ? current.b : current.a}</strong>}
               </div>
             ))}
-            <p data-testid={`public-score-${m.ref}`} className="text-footnote font-medium">{current ? p.gameLine(m.games.length, current.a, current.b) : status === 'called' ? p.goToCourt(court) : p.notStarted}</p>
-            {current && (() => { const g = gameInfo(m, m.games.length); return (g.name || g.to !== null) && <p className="text-footnote text-muted">{p.gameTag(m.games.length, g.name, g.to)}</p>; })()}
-            <p className="text-footnote text-muted">{place(m)} · {p.gamesWon}: {wins[0]} – {wins[1]}</p>
+            <p data-testid={`public-score-${m.ref}`} className={cn('mt-1 text-footnote tabular-nums', status === 'called' ? 'font-semibold text-warn' : 'text-secondary')}>
+              {current ? p.tvGameTag(p.gameTag(m.games.length, gameInfo(m, m.games.length).name, null), wins[0], wins[1])
+                : status === 'called' ? p.goToCourt(court) : p.notStarted}
+            </p>
+            <p className="text-footnote text-muted tabular-nums">{place(m)}</p>
             {m.needs_review && <p className="text-danger">{p.review}</p>}
           </div>
         </div>

@@ -264,7 +264,9 @@
 .matte-board .matte-card, .matte-board [data-tv-panel] { border: 1px solid var(--border-color-hairline); }
 .matte-board [data-court][data-status="called"] { box-shadow: inset 0 0 0 3px var(--background-color-warn-dot); }
 .matte-well .text-secondary, .matte-tv-footer > p { color: var(--text-color-muted); }
-.matte-board [data-highlighted="true"] { outline: 3px solid var(--outline-color-focus); outline-offset: 2px; }
+/* The court is a programmatic focus target after leaving Pools, never a tab stop. */
+.matte-phone [data-court]:focus { outline: none; }
+.matte-phone [data-court][data-highlighted="true"] { outline: 3px solid var(--outline-color-focus); outline-offset: 2px; }
 .matte-well { color: var(--text-color-ink); background: var(--matte-well); border: 1px solid var(--border-color-hairline); }
 .matte-court-backing { background: var(--tv-court-fill); }
 .matte-board [data-court] svg [vector-effect] { stroke-width: 1; }

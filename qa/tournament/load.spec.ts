@@ -77,7 +77,15 @@ for (const viewers of counts) test(`T6 spectator load: ${viewers} viewers for ${
           const response = await accepted; await response.finished();
           expect(response.ok()).toBe(true); const at = Date.now(); scoreWrites.push(at - began);
           await Promise.all([[phone, 'phone'], [tv, 'tv'], [page, 'desk']].map(async ([screen, label]) => {
-            try { await expect((screen as typeof phone).getByTestId(label === 'desk' ? `score-${matches[i].id}-0` : `public-score-${ref(matches[i].id)}`)).toHaveText(`Game 1: ${expectedPoint} – 0`, { timeout: 10000 }); render[label as 'phone' | 'tv' | 'desk'].push(Date.now() - at); }
+            try {
+              const view = screen as typeof phone;
+              if (label === 'desk') {
+                await expect(view.getByTestId(`score-${matches[i].id}-0`)).toHaveText(`Game 1: ${expectedPoint} – 0`, { timeout: 10000 });
+              } else {
+                await expect(view.getByTestId(`public-match-${ref(matches[i].id)}`).locator('[data-score-tone]')).toHaveText([String(expectedPoint), '0'], { timeout: 10000 });
+              }
+              render[label as 'phone' | 'tv' | 'desk'].push(Date.now() - at);
+            }
             catch { failures.push(`${label}: accepted score ${point} on court ${i + 1} was not rendered`); }
           }));
         }));
