@@ -7,7 +7,7 @@ bottom once. The batch-by-batch notes at the end are history, for when you need 
 |---|---|
 | Jan 17–19 | Setup in the live app: event, teams, draw, rules, line-ups ([KAPATID-CUP-SETUP.md](KAPATID-CUP-SETUP.md)) |
 | Jan 20–21 | Dry run with the real phones, scorers, TV and projector |
-| Jan 22 | **Code freeze** and **backup**. No merges, no `db push` until the event is over |
+| Jan 22 | **Code freeze** and **backup**. No merges or `db push` until the event is archived |
 | Jan 24 | Kapatid Cup: 32 teams, 8 pools of 4, 8 courts, top 2 to the Round of 16 |
 
 Other documents:
@@ -18,6 +18,9 @@ Other documents:
 - [docs/qa/2026-12-final-check.md](qa/2026-12-final-check.md): the last full test run before the hand-over,
   and the production smoke checklist.
 - [CLAUDE.md](../CLAUDE.md): the project rules (Codex reads them too, through AGENTS.md).
+
+[Approved decisions](#10-decision-log-do-not-change-without-kenji) ·
+[January plan](#11-january-plan) · [PR review checklist](#12-pr-self-review).
 
 ## 1. Hard rules for January
 
@@ -34,9 +37,15 @@ Other documents:
 6. **Code freeze from Jan 22** until the event is archived.
 7. Commit or push only when Kenji asks for it in that prompt.
 
+Use one agent in the repo and on local Docker at a time. Start each task on a new branch from current
+`main` in `~/PickleBallSystem`. Before editing, restate the task and list the files you expect to change.
+If a product decision is open, give Kenji the options and a recommendation, then wait for his choice.
+Keep fixes small and leave dependencies and the CLI pinned through the event.
+
 ## 2. What's built
 
-Everything below is merged into `main` (PRs #61–#71) and tested together (see the final check).
+These batches are merged into `main` through PR #78. The final check linked above covers an earlier
+baseline. See the linked PRs and section 9 for the later verification.
 
 | Batch | PR | What it does, in plain words | Migration |
 |---|---|---|---|
@@ -50,13 +59,19 @@ Everything below is merged into `main` (PRs #61–#71) and tested together (see 
 | T4b · Bowl draw | #69 | Draw › Enter the bowl draw: tap teams into pools as the slips come out (Pool by pool, or One per pool). Undo, resume after a reload, swap in review, and a projector view. | none |
 | T4 · Scorer and Setup | #70 | The scorer's game-end buttons never need a scroll. Game over, next game and the final result also queue offline. Setup › Scorers › Recently signed in (a picker instead of typing emails). DreamBreaker preset for game 5. Setup › Number of courts. | `20261220120000_tournament_recent_scorers` |
 | Line-ups | #71 | Who plays each game: paste all teams' line-ups, fix one team, lock before the event (or automatically at the first match). After the lock a change needs a reason and is logged. Shown on the scorer, the desk, an A4 referee sheet, and (after the lock, with player names on) the public board and TV. | `20261221120000_tournament_lineups` |
+| TV themes | [#73](https://github.com/Densya12/pickleballsystem/pull/73) | The organizer's board theme picks Light “Line court” or Dark “Night court.” Called cards get an amber ring and “Go to Court N.” The amber call marker stays after the 10-second banner while the court is still called. | none |
+| TV polish | [#74](https://github.com/Densya12/pickleballsystem/pull/74) | Hid the roster before line-up lock, added auto-hide for TV controls, deepened Night court panels, and gave free courts a faded drawing and “Next here.” Introduced an Up next footer, replaced in #76. | none |
+| TV header controls and Later | [#76](https://github.com/Densya12/pickleballsystem/pull/76) | Glass controls take the live status line's place in the header. Admin Back comes first. Later pages through three matches at a time and omits each free court's Next here. | none |
+| Scorer court chips | [#77](https://github.com/Densya12/pickleballsystem/pull/77) | Court labels stay on one line in a sideways-scrollable row. The selected court scrolls into view. | none |
+| Open play OP1 | [#78](https://github.com/Densya12/pickleballsystem/pull/78) | Staff can mark a called player Not here, replace court players, undo a change, and pause or remove a waiting player from the queue row. | `20261222120000_open_play_organizer_control` |
 
 Older work (open play, tournament mode T1–T8, the v22 "Apple feel" design) is described in
 [docs/TOURNAMENT.md](TOURNAMENT.md) and [docs/SPEC.md](SPEC.md).
 
 **Check before January:** the cloud database must have every migration up to
-`20261221120000_tournament_lineups`. Kenji: run step 3 of section 3 once. If any of the five migrations
-above shows only in the Local column, push it (step 4) before anyone uses the live desk.
+`20261222120000_open_play_organizer_control`. Kenji checks the Local and Remote columns as described
+in section 3. If a merged migration is missing from Remote, use the recovery row in that section
+before anyone relies on the affected feature.
 
 ## 3. How to release (Kenji only)
 
@@ -171,7 +186,7 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 | Quirk | What to do |
 |---|---|
 | **Mac sleep stops Docker** (local Supabase), and every test after it fails with timeouts. | Keep the lid **open** and the Mac **plugged in** during tests. If it slept: restart OrbStack, run `docker ps` (the `supabase_*` containers say "Up"), then `npx supabase start` if they don't. Run the long suites under `caffeinate -i` (e.g. `caffeinate -i npm run test:fit`). |
-| **`test:fit` pages that "never loaded"** (the page title or the sign-in link times out) in the 50-minute full run. | Rerun only the failed cases: `PILABALL_FIT=1 npx playwright test --last-failed`. If they pass alone, it was load on the machine, not the app. Details in the final check. |
+| **`test:fit` pages that "never loaded"** (the page title or the sign-in link times out) in the 50-minute full run. | Rerun only the failed cases: `PILABALL_FIT=1 npx playwright test --last-failed`. Record the full and isolated outcomes separately. Details in the final check. |
 | **`test:db` must run on a quiet database.** It shares the local database with the browser tests. | Run it alone, never next to `test:e2e`, `test:fit` or the rehearsals. |
 | **A hand-started server for the browser tests** needs `E2E_ALLOW_DELAY=1`. | `npm run build && E2E_ALLOW_DELAY=1 npm run start -- -p 3000`. Without it the skeleton test fails. Playwright reuses a running server on 3000. Never set it in Vercel. |
 | **The rehearsal and scale runs start their own server on port 3106** and build first. | Stop your own server on 3000 first, so the machine is quiet. They need the local Supabase running. |
@@ -181,6 +196,11 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 | **Next.js keeps a hidden copy of a route** after navigation. | Tests must look at visible elements only (`.filter({ visible: true })`); a test that finds "two" of something usually found the hidden copy. |
 | **Line-ups on the public board need Player names on** (the consent switch) and the line-ups locked. | Expected, not a bug: names are private until the organizers confirm consent. |
 | **No Print button on the QR sheet** (audit TUX-10, never built). | Print the TV's "Follow on your phone" page, or a screenshot of Public board › Show QR code (RUNBOOK section k). |
+| **Scorer saves have timed out** in `e2e/tournament-game-rules.spec.ts`, including “Send final result” under heavy local load and on `main`. | Before the dry run, reset only the local database. Run the scorer spec five times alone and run the full E2E suite twice with the spec included. Record exactly which step failed and investigate any recurrence before the event. |
+| **Scorer court picker at 390 px** was fixed in PR #77 and still needs the event-size spot-check. | Run `npm run test:fit -- e2e/v22-scorer-teams.spec.ts e2e/tournament-game-rules.spec.ts`. Open the scorer on a 390 px viewport with eight assigned courts and check that every chip stays on one line and the selected court is visible. |
+| **Stale Turbopack CSS** can survive a rebuild. | Stop the local app server, clear the generated `.next` directory, then run a clean build. |
+| **A resting mouse holds the TV controls open.** | Move the pointer away from the pill and move keyboard focus out of it to see the idle state. |
+| **Konsi's answers to P1–P9 and player-name consent are pending.** | Kenji will pass on the answers. Use the [event setup sheet](KAPATID-CUP-SETUP.md#still-pending-konsi-ask-before-jan-17) and leave Player names off until consent is confirmed. |
 
 ## 8. What NOT to do in January
 
@@ -188,7 +208,8 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
   Next.js, Supabase CLI).
 - No `--remote` command by an agent, and no `supabase config push` by anyone.
 - No edit to a migration that is already in the cloud.
-- No merge without CI green and the release order. No merge or `db push` after Jan 22.
+- No merge without CI green and the release order. From Jan 22 until the event is archived,
+  no merges or `db push`.
 - Never commit `work/`, `.env.local`, backups, real names or real emails.
 - Don't delete or "clean up" tournaments in production; archive them (RUNBOOK section l is for test events).
 
@@ -668,3 +689,128 @@ players in a fixed order.
   `npm run test:tournament:scale`: passed, 29 of 29 checks (the 24 from before plus 5 for
   line-ups: paste 160 rows, rules met, locked by hand, TV line-ups on 8 courts, scorer's current
   game). Paste, save and lock took about 1.2 s.
+
+### TV themes ([PR #73](https://github.com/Densya12/pickleballsystem/pull/73))
+
+Light uses the white Line court and Dark uses the green Night court, both from the published
+board's theme. Court labels and scores have a backing so lines never cross text. Called courts
+show an amber ring and “Go to Court N.” After the 10-second banner, the header keeps a compact
+marker until the call clears. TV Pools also gained narrower stat columns and clearer advance text.
+
+### TV polish ([PR #74](https://github.com/Densya12/pickleballsystem/pull/74))
+
+The TV dropped the full roster before line-up lock. Controls auto-hide after eight seconds on
+load and five seconds after activity. Night court gained a deep green page and panels. Free courts
+show a faded drawing with “Next here” or “Available.” This PR introduced a three-match Up next
+footer. PR #76 replaced that footer and moved the controls into the header.
+
+### TV header controls and Later ([PR #76](https://github.com/Densya12/pickleballsystem/pull/76))
+
+The glass pill replaces the second header line without changing header height. Back is first for
+admins. Courts and the Now calling marker stay clear. Later pages in sets of three every eight
+seconds, excludes free courts' Next here assignments, and pauses while controls are visible. The
+TV status still refreshes every two seconds and shows a red “Updates delayed” on a delay. Short
+team suffixes stay attached to the previous word, including when a court-card name is shortened.
+
+### Scorer court chips ([PR #77](https://github.com/Densya12/pickleballsystem/pull/77))
+
+`ScorerScreen.tsx` keeps Court 1–8 labels whole and scrolls the selected chip into view, instantly
+with reduced motion. The change also keeps public Pools chips on one line. Unit, lint, typecheck and
+build passed. The release PR left its dedicated phone browser check for the January checklist.
+
+### Open play OP1 ([PR #78](https://github.com/Densya12/pickleballsystem/pull/78))
+
+The [OP1 spec](specs/OP1-organizer-control.md) records Kenji's decisions. Courts › Manage players
+uses `openPlayControlAction` to call `open_play_control`. It updates the lineup and queue together,
+or cancels an unplayed call with no eligible substitute and returns the other players to the front
+in call order. Staff can undo the latest eligible change with `undo_open_play_control`. The affected
+player's phone stops its call alert and shows “I'm back.” Staff and that player alone can read the
+missed-call reason. Tagatawag reads a replacement call once and stays quiet on Undo.
+
+Migration [`20261222120000_open_play_organizer_control.sql`](../supabase/migrations/20261222120000_open_play_organizer_control.sql)
+adds those operations and excludes voided games from history, standings and repeat-opponent calculations.
+The release run passed 10 focused browser cases, 2,549 pgTAP assertions, six rehearsals, and 29 of 29
+scale checks. Full E2E passed 157 of 159 and full fit passed 32 of 34. All four tournament failures
+passed their one-worker reruns. See the PR for the exact failed cases.
+
+## 10. Decision log (do not change without Kenji)
+
+### Tournament TV board
+
+- **Theme (UD-9).** The organizer's board theme sets the look of `/t/<code>/tv`. Light is **Line court**,
+  a white court with thin lines and an ink net. Dark is **Night court**, with a deep green page,
+  panels around `#1a3326`, and a green court. The TV has no theme toggle.
+- **Now calling.** Show the amber banner for 10 seconds, then the compact amber header marker as
+  long as a match remains called. The called card has an amber ring and “Go to Court N.”
+- **Player names.** Before line-ups lock, show team names only. When line-ups are locked and the
+  organizer has enabled **Player names**, show the current game's pair. DreamBreaker can show its
+  ordered lineup with a count for any names that do not fit.
+- **Controls.** Show for eight seconds on load and five after activity. Keep them visible while
+  focused or hovered. The pill replaces the header's second line (“Live · updated …”) and keeps
+  header height fixed. It clears the court cards, Later and the Now calling marker. Admin **‹ Back**
+  is first. Only this pill uses glass, with an opaque fallback. The TV checks for updates every
+  two seconds, has no **Check now** button, and retains the red **Updates delayed** status.
+- **Later.** Page up to three matches per set every eight seconds, with a count such as “1/3.”
+  Omit matches already shown in a free court's **Next here**. Pause while the controls show.
+  Use pages without a scrolling marquee.
+- **Free courts.** Show a faded court drawing and **Next here: A vs B** or **Available**.
+- **Names and game info.** A one- or two-character suffix stays with the previous word
+  (`keepSuffix`, display only). Put **Games x–y** first in the one-line meta text, which truncates
+  at its edge. Keep court lines clear of text.
+- **Parked until after the event, with Kenji's approval required.** Keep the proposed full
+  redesign (gray Tailwind palette, TV theme toggle, marquee and 2×2 pools) parked. The parts
+  worth revisiting are a **Follow on your phone** QR modal with **Copy link**, icon-only QR
+  and fullscreen buttons, and **Court N** status badges in Pools.
+
+### Open play
+
+- **Organizer authority.** Player self-service is a shortcut. The organizer decides what happened
+  at the venue and records it.
+- **OP1, merged in #78.** **Not here** calls an eligible replacement, including in Wait for call
+  mode. The absent or replaced player takes the replacement's former queue position. With no
+  replacement, the absent player keeps their original position, the call is voided before the
+  first rally, and the other players go to the front in call order. There is no auto-timeout.
+  Staff may choose any eligible replacement. Queue rows have one-tap Pause and Remove with Undo
+  for Remove, and Resume brings a paused player back. Not here and Replace require signal.
+  Voided calls (`voided_at`) are excluded from standings, matchmaking and history.
+- **OP2, designed and parked.** After the event, revisit closing an existing court mid-session.
+  Finish then close is the proposed default. Close now asks for confirmation. The design covers
+  closing and reopening existing courts. Implementation requires Kenji's approval.
+- **Post-event backlog needs Kenji's decision for each item.** An optional session timer can
+  announce time through Tagatawag. The app says “Time” and records the organizer's result. It
+  never decides a tie or serve rule. Revisit how organizers find Members and From members, and
+  whether to add session win rate and Top 3. A club asked about star-level matchmaking. Keep
+  that as a question because it can conflict with first come, first served.
+
+### Release order
+
+Review the PR and SQL, then wait for green CI. Kenji backs up the database, runs
+`npx supabase migration list --remote` and, for a migration PR, checks the dry run and applies it
+with `npx supabase db push --remote`. Kenji merges only after the database step, then runs
+`git checkout main && git pull` and does the smoke test. See [section 3](#3-how-to-release-kenji-only)
+for the exact commands and stop conditions.
+
+## 11. January plan
+
+| When | Work |
+|---|---|
+| Until Jan 16 | Fix only real event bugs Kenji reports. Add a regression test per fix. |
+| Jan 17–19 | Set up the event with Kenji using the [event setup sheet](KAPATID-CUP-SETUP.md). Use eight courts and the short game names Intermediate, Beginner, Mixed, Best mixed and DreamBreaker in coordination with Konsi's P6 answer. Lock line-ups before event day. Enable Player names only with confirmed consent. |
+| Jan 20–21 | Kenji and the team dry-run a separate dummy event on the live app. Check the desk, scorers on real phones, the TV in Light and Dark, and the public phone board. Scan a printed QR and archive the test event afterward. |
+| Jan 22 | Kenji makes the freeze backup. Freeze code and database releases until the event is archived. |
+| Jan 24 | Run the Kapatid Cup. Follow [RUNBOOK section k](RUNBOOK.md#k-event-day-checklist-tournaments). |
+| After the event | Archive the event, back up the database, then take approved backlog work one phase at a time: OP2, discoverability, timer, and later items. |
+
+## 12. PR self-review
+
+- Review the diff and status. Keep untracked `work/` out of the commit, along with `.env.local`,
+  personal data and secrets. Report any other working-tree changes.
+- For SQL, diff each `CREATE OR REPLACE` against its latest definition and name the source
+  migration. Verify `SECURITY DEFINER`, empty `search_path`, revoke/grant and pgTAP coverage as
+  applicable. New open-play finished-game reads must exclude rows with `voided_at`.
+- For UI changes, inspect affected views at 390 px for phones and 1280×720 and 1920×1080 for TV,
+  in both themes. Check clipping, overlap, contrast (4.5:1 text, 3:1 large text and scores), labels,
+  focus, 44 px tap targets on phones, and English and Taglish strings. Keep review screenshots
+  local under `work/<batch>/` and follow [CLAUDE.md](../CLAUDE.md) for generated fit artifacts.
+- Report the exact [AGENTS.md](../AGENTS.md) check results and whether any flaky case also fails on
+  main. Run tournament rehearsal and scale when shared code changes.
