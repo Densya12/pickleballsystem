@@ -30,10 +30,10 @@ function readAck(gameId: string): boolean {
  * until "Papunta na ako", for at most 1 minute. The tap is remembered per game
  * on this phone, so a reload or the other screen doesn't alert again.
  */
-export function useCalledAlert(gameId: string | null): { acked: boolean; acknowledge: () => void } {
+export function useCalledAlert(gameId: string | null, quiet = false): { acked: boolean; acknowledge: () => void } {
   const [ackedHere, setAckedHere] = useState<Record<string, boolean>>({});
   const storedAck = useSyncExternalStore(subscribeToAcks, () => (gameId ? readAck(gameId) : false), () => false);
-  const acked = gameId ? (ackedHere[gameId] ?? false) || storedAck : false;
+  const acked = gameId ? quiet || (ackedHere[gameId] ?? false) || storedAck : false;
 
   // A reload loses the audio unlock from "Pumila na"; any tap here restores it.
   useEffect(() => {

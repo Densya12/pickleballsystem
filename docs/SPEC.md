@@ -369,6 +369,12 @@ The plan after the pilot launch, as of 2026-12-01, in build order. Phases 8–14
 - **Scope:** remove QR and Games & standings from More; keep session management (session details, End session) in a clearer order; on desktop it is Session settings.
 - **Acceptance:** every action that left More is still one tap away; End session keeps its confirmation.
 
+### OP1 — Open-play organizer control
+
+- **Decision (Kenji, Dec 20):** The organizer is the final authority. Player self-service remains available.
+- **Scope:** Staff Not here and Replace, guarded Undo, and one-tap pause/remove on waiting rows. Not here swaps queue places with the incoming player or cancels the unplayed call when no one is eligible. Ordinary breaks retain their original place under BR17, and the existing self-flagged swap follows BR19.
+- **Source:** [OP1 decisions and implementation](specs/OP1-organizer-control.md). Court closure, the timer and tournament mode are outside OP1.
+
 ### Phase 15b — Edit session details
 
 - **Status:** waiting for the organizer: which details, and whether while live.

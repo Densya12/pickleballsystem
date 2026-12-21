@@ -35,7 +35,7 @@ test("members: add, search, edit; a walk-in from members; save a player as a mem
   await page.goto("/");
   await startSession(page, "Member Night", { courts: 1 });
   await addMemberWalkIn(page, "Niño Santos");
-  await expect(queueRows(page).getByRole("button", { name: /Niño Santos/ })).toContainText("Level 2");
+  await expect(queueRows(page).locator("[data-queue-details]").filter({ hasText: /Niño Santos/ })).toContainText("Level 2");
   await addWalkIn(page, "Ana Reyes", "Level 3");
   await addWalkIn(page, "Carlo Diaz", "Level 4");
 

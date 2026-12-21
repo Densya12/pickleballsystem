@@ -23,7 +23,7 @@ import { undoLastAction } from "../_lib/undo-actions";
 import { AddPlayersSheet } from "@/components/session/AddPlayersSheet";
 import { useTagatawag } from "./useTagatawag";
 
-type ActionResult = { error?: string; banner?: string; undo?: { banner: string } };
+type ActionResult = { error?: string; banner?: string; undo?: { banner: string; operationId?: string } };
 
 type SessionContextValue = {
   sessionId: string;
@@ -34,7 +34,7 @@ type SessionContextValue = {
   /** An organizer action that can wait for signal. Resolves true when done (or saved to the outbox). */
   act: (kind: OutboxKind, args: OutboxItem["args"], label: string) => Promise<boolean>;
   /** An action that needs the internet now (e.g. "Mark as unpaid"). */
-  runOnline: (action: () => Promise<ActionResult>) => Promise<boolean>;
+  runOnline: (action: () => Promise<ActionResult>, offlineMessage?: string) => Promise<boolean>;
   showError: (message: string) => void;
 };
 
@@ -93,7 +93,7 @@ export function SessionFrame({
   const [busy, startTransition] = useTransition();
   const [banner, setBanner] = useState<string | null>(incomingBanner?.text ?? null);
   const [shownKey, setShownKey] = useState(incomingBanner?.key ?? null);
-  const [undoOffer, setUndoOffer] = useState<UndoOffer | null>(null);
+  const [undoOffer, setUndoOffer] = useState<(UndoOffer & { operationId?: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -140,7 +140,7 @@ export function SessionFrame({
     } else {
       setError(null);
       setBanner(result.banner ?? null);
-      setUndoOffer(result.undo && deadline ? { deadline, doneBanner: result.undo.banner } : null);
+      setUndoOffer(result.undo && deadline ? { deadline, doneBanner: result.undo.banner, operationId: result.undo.operationId } : null);
     }
   }
 
@@ -170,29 +170,30 @@ export function SessionFrame({
     });
   }
 
-  function runOnline(action: () => Promise<ActionResult>): Promise<boolean> {
+  function runOnline(action: () => Promise<ActionResult>, offlineMessage = t.live.onlineOnly): Promise<boolean> {
+    const deadline = undoDeadlineFromNow();
     if (!navigator.onLine) {
-      show({ error: t.live.onlineOnly }, null);
+      show({ error: offlineMessage }, null);
       return Promise.resolve(false);
     }
     return new Promise((resolve) => {
       startTransition(async () => {
         try {
           const result = await action();
-          show(result, null);
+          show(result, deadline);
           resolve(!result.error);
         } catch (caught) {
           if (!isNetworkError(caught)) throw caught;
-          show({ error: t.live.onlineOnly }, null);
+          show({ error: offlineMessage }, null);
           resolve(false);
         }
       });
     });
   }
 
-  function undo(offer: UndoOffer) {
+  function undo(offer: UndoOffer & { operationId?: string }) {
     void runOnline(async () => {
-      const result = await undoLastAction(session.id);
+      const result = await undoLastAction(session.id, offer.operationId);
       setUndoOffer(null);
       return result.error ? result : { banner: offer.doneBanner };
     });

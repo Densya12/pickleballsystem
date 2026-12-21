@@ -193,7 +193,7 @@ test("a returning player checks in with one tap: Join as …", async ({ page: or
   await player.getByRole("button", { name: "Join as Rina Reyes" }).click();
   await expect(player.getByRole("heading", { level: 1, name: "Hi, Rina" })).toBeVisible();
   await openTab(organizer, "Queue");
-  await expect(queueRows(organizer).getByRole("button", { name: /Rina Reyes/ })).toContainText("Level 3", { timeout: 5_000 });
+  await expect(queueRows(organizer).locator("[data-queue-details]").filter({ hasText: "Rina Reyes" })).toContainText("Level 3", { timeout: 5_000 });
   await player.context().close();
 });
 

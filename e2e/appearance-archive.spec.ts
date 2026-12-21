@@ -217,7 +217,7 @@ test("dark theme: players' switch persists; hero surfaces stay dark; contrast on
   await shots(page, "d34-courts");
   await expectGoodContrast(page, "Courts (dark)");
   await openTab(page, "Queue");
-  await expect(page.getByRole("button", { name: /Dee/ })).toBeVisible();
+  await expect(page.locator("[data-queue-details]").filter({ hasText: /Dee/ })).toBeVisible();
   await shots(page, "d34-queue");
   await expectGoodContrast(page, "Queue (dark)");
   await page.goto("/");

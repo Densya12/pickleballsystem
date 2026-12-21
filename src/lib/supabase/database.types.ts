@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"games": {
                   Row: {
-                    "call_note": Json | null,"court_id": string,"ended_at": string | null,"format": string,"id": string,"number": number,"player_ids": (string)[],"session_id": string,"started_at": string,"stayed_ids": (string)[] | null,"winner_ids": (string)[] | null
+                    "call_note": Json | null,"court_id": string,"ended_at": string | null,"format": string,"id": string,"number": number,"player_ids": (string)[],"quiet_call": boolean,"session_id": string,"started_at": string,"stayed_ids": (string)[] | null,"voided_at": string | null,"winner_ids": (string)[] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "call_note"?: Json | null,"court_id": string,"ended_at"?: string | null,"format"?: string,"id"?: string,"number": number,"player_ids": (string)[],"session_id": string,"started_at"?: string,"stayed_ids"?: (string)[] | null,"winner_ids"?: (string)[] | null
+                    "call_note"?: Json | null,"court_id": string,"ended_at"?: string | null,"format"?: string,"id"?: string,"number": number,"player_ids": (string)[],"quiet_call"?: boolean,"session_id": string,"started_at"?: string,"stayed_ids"?: (string)[] | null,"voided_at"?: string | null,"winner_ids"?: (string)[] | null
                   }
                   Update: {
-                    "call_note"?: Json | null,"court_id"?: string,"ended_at"?: string | null,"format"?: string,"id"?: string,"number"?: number,"player_ids"?: (string)[],"session_id"?: string,"started_at"?: string,"stayed_ids"?: (string)[] | null,"winner_ids"?: (string)[] | null
+                    "call_note"?: Json | null,"court_id"?: string,"ended_at"?: string | null,"format"?: string,"id"?: string,"number"?: number,"player_ids"?: (string)[],"quiet_call"?: boolean,"session_id"?: string,"started_at"?: string,"stayed_ids"?: (string)[] | null,"voided_at"?: string | null,"winner_ids"?: (string)[] | null
                   }
                   Relationships: [
                     {
@@ -197,14 +197,14 @@ isOneToOne: true
                   ]
                 },"session_players": {
                   Row: {
-                    "client_id": string | null,"created_at": string,"device_id": string | null,"display_name": string,"games_played": number,"id": string,"is_walk_in": boolean,"level": string,"member_id": string | null,"not_ready_at": string | null,"payment_status": string,"queue_pos": number,"session_id": string,"skill": number | null,"skip_count": number,"status": string,"user_id": string | null
+                    "client_id": string | null,"created_at": string,"device_id": string | null,"display_name": string,"games_played": number,"id": string,"is_walk_in": boolean,"level": string,"member_id": string | null,"missed_call": boolean,"not_ready_at": string | null,"payment_status": string,"queue_pos": number,"session_id": string,"skill": number | null,"skip_count": number,"status": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "client_id"?: string | null,"created_at"?: string,"device_id"?: string | null,"display_name": string,"games_played"?: number,"id"?: string,"is_walk_in"?: boolean,"level"?: string,"member_id"?: string | null,"not_ready_at"?: string | null,"payment_status"?: string,"queue_pos"?: number,"session_id": string,"skill"?: number | null,"skip_count"?: number,"status"?: string,"user_id"?: string | null
+                    "client_id"?: string | null,"created_at"?: string,"device_id"?: string | null,"display_name": string,"games_played"?: number,"id"?: string,"is_walk_in"?: boolean,"level"?: string,"member_id"?: string | null,"missed_call"?: boolean,"not_ready_at"?: string | null,"payment_status"?: string,"queue_pos"?: number,"session_id": string,"skill"?: number | null,"skip_count"?: number,"status"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "client_id"?: string | null,"created_at"?: string,"device_id"?: string | null,"display_name"?: string,"games_played"?: number,"id"?: string,"is_walk_in"?: boolean,"level"?: string,"member_id"?: string | null,"not_ready_at"?: string | null,"payment_status"?: string,"queue_pos"?: number,"session_id"?: string,"skill"?: number | null,"skip_count"?: number,"status"?: string,"user_id"?: string | null
+                    "client_id"?: string | null,"created_at"?: string,"device_id"?: string | null,"display_name"?: string,"games_played"?: number,"id"?: string,"is_walk_in"?: boolean,"level"?: string,"member_id"?: string | null,"missed_call"?: boolean,"not_ready_at"?: string | null,"payment_status"?: string,"queue_pos"?: number,"session_id"?: string,"skill"?: number | null,"skip_count"?: number,"status"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -824,6 +824,9 @@ isOneToOne: false
 "finish_game":
 { Args: { "p_court_id": string,"p_game_id": string,"p_winner_ids"?: (string)[] }; Returns: string
                            },
+"finish_open_play_lineup":
+{ Args: { "p_court_id": string,"p_game_id": string,"p_lineup": (string)[],"p_session_id": string,"p_winner_ids"?: (string)[] }; Returns: string
+                           },
 "get_tournament_public_board":
 { Args: { "p_code": string,"p_known_version"?: number }; Returns: Json
                            },
@@ -875,6 +878,12 @@ isOneToOne: false
 { Args: { "p_session_id": string }; Returns: {
               "display_name": string,"games_played": number,"id": string,"level": string,"not_ready_at": string,"queue_pos": number,"status": string
             }[]
+                           },
+"open_play_control":
+{ Args: { "p_confirmed"?: boolean,"p_court_id"?: string,"p_game_id"?: string,"p_kind": string,"p_lineup"?: (string)[],"p_operation_id": string,"p_player_id": string,"p_queue_pos"?: number,"p_replacement_id"?: string,"p_replacement_pos"?: number,"p_session_id": string }; Returns: Json
+                           },
+"open_play_missed_calls":
+{ Args: { "p_session_id": string }; Returns: (string)[]
                            },
 "organizer_invite_preview":
 { Args: { "p_token": string }; Returns: string
@@ -944,6 +953,9 @@ isOneToOne: false
 "start_session":
 { Args: { "p_session_id": string }; Returns: undefined
                            },
+"suggest_open_play_replacement":
+{ Args: { "p_court_id"?: string,"p_game_id"?: string,"p_player_id": string,"p_session_id": string }; Returns: string
+                           },
 "swap_not_ready":
 { Args: { "p_court_id": string,"p_player_id": string }; Returns: string
                            },
@@ -967,6 +979,9 @@ isOneToOne: false
                            },
 "undo_last":
 { Args: { "p_session_id": string }; Returns: string
+                           },
+"undo_open_play_control":
+{ Args: { "p_operation_id": string,"p_session_id": string }; Returns: undefined
                            },
 "undo_payment":
 { Args: { "p_player_id": string }; Returns: undefined

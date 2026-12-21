@@ -92,9 +92,9 @@ test("pay first: GCash (to check) gets called, cash is held until received on Pa
 
   // Queue: unpaid players are On hold with "Unpaid"; Ana (to check) is not.
   const onHold = queueSection(organizer, "On hold");
-  await expect(onHold.getByRole("button", { name: /Later Walk/ })).toContainText("Unpaid");
-  await expect(onHold.getByRole("button", { name: /Ben Phone/ })).toContainText("Unpaid", { timeout: 2_000 });
-  await expect(onHold.getByRole("button", { name: /Ana Phone/ })).toHaveCount(0);
+  await expect(onHold.locator("[data-queue-details]").filter({ hasText: /Later Walk/ })).toContainText("Unpaid");
+  await expect(onHold.locator("[data-queue-details]").filter({ hasText: /Ben Phone/ })).toContainText("Unpaid", { timeout: 2_000 });
+  await expect(onHold.locator("[data-queue-details]").filter({ hasText: /Ana Phone/ })).toHaveCount(0);
 
   // BR6/BR14: the call skips the unpaid (Later Walk, Ben) and takes Ana (to check).
   await openTab(organizer, "Courts");
@@ -161,7 +161,7 @@ test("pay first: GCash (to check) gets called, cash is held until received on Pa
   await expect(banner(organizer)).toHaveText(/Called: Ben Phone, Cash Walk, GCash Walk, Ana Phone/);
   await expect(ben.getByRole("heading", { name: "Your turn, Ben!" })).toBeVisible({ timeout: 2_000 });
   await openTab(organizer, "Queue");
-  await expect(queueSection(organizer, "On hold").getByRole("button", { name: /Later Walk/ })).toContainText("Unpaid");
+  await expect(queueSection(organizer, "On hold").locator("[data-queue-details]").filter({ hasText: /Later Walk/ })).toContainText("Unpaid");
 
   await ana.context().close();
   await ben.context().close();

@@ -92,7 +92,7 @@ export async function getPlayerSessionView(code: string): Promise<PlayerSessionV
   if (error) throw new Error(`Could not load session: ${error.message}`);
   if (!session) return null;
 
-  const [me, players, courts, games, preview] = await Promise.all([
+  const [me, players, courts, games, preview, missed] = await Promise.all([
     supabase.rpc("my_player", { p_session_id: session.id }).maybeSingle(),
     supabase
       .from("session_players")
@@ -101,10 +101,11 @@ export async function getPlayerSessionView(code: string): Promise<PlayerSessionV
       .neq("status", "left")
       .order("queue_pos"),
     supabase.from("courts").select("id, label, format, staying_ids").eq("session_id", session.id).order("number"),
-    supabase.from("games").select("id, number, court_id, format, player_ids").eq("session_id", session.id).is("ended_at", null),
+    supabase.from("games").select("id, number, court_id, format, player_ids, quiet_call").eq("session_id", session.id).is("ended_at", null),
     supabase.rpc("queue_preview", { p_session_id: session.id }),
+    supabase.rpc("open_play_missed_calls", { p_session_id: session.id }),
   ]);
-  for (const result of [me, players, courts, games]) {
+  for (const result of [me, players, courts, games, missed]) {
     if (result.error) throw new Error(`Could not load your place in line: ${result.error.message}`);
   }
 
@@ -122,7 +123,7 @@ export async function getPlayerSessionView(code: string): Promise<PlayerSessionV
       endsAt: session.ends_at,
     },
     me: me.data
-      ? { id: me.data.id, name: me.data.display_name, status: me.data.status, notReady: me.data.not_ready_at !== null }
+      ? { id: me.data.id, name: me.data.display_name, status: me.data.status, notReady: me.data.not_ready_at !== null, missedCall: missed.data?.includes(me.data.id) }
       : null,
     players: (players.data ?? []).map((p) => ({
       id: p.id,
@@ -137,6 +138,7 @@ export async function getPlayerSessionView(code: string): Promise<PlayerSessionV
       courtLabel: courtLabel.get(g.court_id) ?? "",
       format: g.format,
       playerIds: g.player_ids,
+      quietCall: g.quiet_call,
     })),
     courtFormats: (courts.data ?? []).map((c) => c.format),
     courts: (courts.data ?? []).map((c) => ({ id: c.id, label: c.label, format: c.format, staying: c.staying_ids ?? [] })),

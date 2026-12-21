@@ -67,7 +67,7 @@ test("offline: a walk-in stays on the form for retry and a finished game replays
   await openTab(page, "Courts");
   await page.reload();
   await expect(onCourt(page, "Court 1")).toHaveText(["Ella", "Fely", "Offline Olive", "Aldo"]);
-  await expect(page.getByText("Offline Olive", { exact: true })).toHaveCount(1);
+  await expect(onCourt(page, "Court 1").filter({ hasText: /^Offline Olive$/ })).toHaveCount(1);
   await expect(banner(page)).toHaveCount(0);
   await endSession(page);
 });

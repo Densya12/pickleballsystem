@@ -33,6 +33,12 @@ export function queueErrorMessage(error: DbErrorLike, t: Dictionary): string {
       return t.live.invalidFormat;
     case "invalid_rotation":
       return t.live.invalidRotation;
+    case "op1_stale":
+      return t.live.op1Stale;
+    case "op1_ineligible":
+      return t.live.op1NoCandidate;
+    case "op1_confirm_result":
+      return t.live.op1FinalLineup;
     case "player_not_on_court":
       return t.live.notOnCourt;
     case "player_not_staying":

@@ -37,6 +37,7 @@ export function useTagatawag(courts: readonly LiveCourt[], sync: SyncStatus) {
   const queue = useRef<AnnouncementQueue | null>(null);
   const queueLocale = useRef(locale);
   const seen = useRef<Set<string> | null>(null);
+  const currentSpeech = useRef(new Map<string, string>());
   const quietUntil = useRef(0);
   const lastSync = useRef<SyncStatus>(sync);
 
@@ -66,7 +67,14 @@ export function useTagatawag(courts: readonly LiveCourt[], sync: SyncStatus) {
   }, [sync]);
 
   useEffect(() => {
+    const quietGames = courts.flatMap((court) => court.game?.quietCall ? [court.game.id] : []);
     const calls = courtCalls(courts, t);
+    currentSpeech.current = new Map(calls.map((call) => [call.key, call.text]));
+    if (seen.current) {
+      for (const key of seen.current) {
+        if (quietGames.some((id) => key.startsWith(`${id}:`))) seen.current.delete(key);
+      }
+    }
     if (seen.current === null) {
       seen.current = new Set(calls.map((c) => c.key));
       return;
@@ -76,10 +84,15 @@ export function useTagatawag(courts: readonly LiveCourt[], sync: SyncStatus) {
     if (fresh.length === 0 || !supported || !enabled || Date.now() < quietUntil.current) return;
     // A new queue when the language changes, so the voice follows it.
     if (!queue.current || queueLocale.current !== locale) {
-      queue.current = new AnnouncementQueue(createSpeaker(window.speechSynthesis, window.SpeechSynthesisUtterance, locale));
+      const speak = createSpeaker(window.speechSynthesis, window.SpeechSynthesisUtterance, locale);
+      queue.current = new AnnouncementQueue((key, done) => {
+        const text = currentSpeech.current.get(key);
+        if (text) speak(text, done);
+        else done();
+      });
       queueLocale.current = locale;
     }
-    for (const call of fresh) queue.current.enqueue(call.text);
+    for (const call of fresh) queue.current.enqueue(call.key);
     // A language switch re-runs this, but calls are keyed by game and players, so nothing is re-announced.
   }, [courts, supported, enabled, locale, t]);
 
@@ -100,7 +113,7 @@ export function useTagatawag(courts: readonly LiveCourt[], sync: SyncStatus) {
 
 function courtCalls(courts: readonly LiveCourt[], t: Dictionary): CourtCall[] {
   return courts.flatMap((court) =>
-    court.game
+    court.game && !court.game.quietCall
       ? [
           {
             key: `${court.game.id}:${court.game.players.map((p) => p.id).join(",")}`,

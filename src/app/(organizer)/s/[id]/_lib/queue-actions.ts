@@ -16,7 +16,7 @@ export type QueueActionResult = {
   code?: string;
   banner?: string;
   /** Set when Undo can reverse this action (D18): the banner to show after undoing. */
-  undo?: { banner: string };
+  undo?: { banner: string; operationId?: string };
 };
 
 async function nextGamePlayers(
@@ -98,13 +98,16 @@ export async function finishGameAction(
   courtId: string,
   gameId: string,
   winnerIds: string[] | null,
+  lineup?: string[],
 ): Promise<QueueActionResult> {
   const { t, error: denied } = await authorizeSession(sessionId);
   if (denied) return { error: denied };
 
   const finished = await getGame(gameId);
   const supabase = await createClient();
-  const { data: nextGameId, error } = await supabase.rpc("finish_game", {
+  const { data: nextGameId, error } = lineup
+    ? await supabase.rpc("finish_open_play_lineup", { p_session_id: sessionId, p_court_id: courtId, p_game_id: gameId, p_lineup: lineup, p_winner_ids: winnerIds ?? undefined })
+    : await supabase.rpc("finish_game", {
     p_court_id: courtId,
     p_game_id: gameId,
     p_winner_ids: winnerIds ?? undefined,

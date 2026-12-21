@@ -14,7 +14,7 @@ export async function getSummaryData(sessionId: string): Promise<{ players: Summ
       .eq("session_id", sessionId)
       .order("created_at"),
     supabase.from("payments").select("session_player_id, method, reference_digits, amount").eq("session_id", sessionId),
-    supabase.from("games").select("id", { count: "exact", head: true }).eq("session_id", sessionId),
+    supabase.from("games").select("id", { count: "exact", head: true }).eq("session_id", sessionId).is("voided_at", null),
     // D27: wins and losses per player (only players with a finished game have a row).
     supabase.rpc("session_standings", { p_session_id: sessionId }),
   ]);

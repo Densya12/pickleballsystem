@@ -18,7 +18,7 @@ try {
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
-const FORBIDDEN = ["display_token", "device_id", "user_id"];
+const FORBIDDEN = ["display_token", "device_id", "user_id", "missed_call"];
 const TABLES = ["sessions", "session_players", "courts", "games", "payments"] as const;
 
 type Payload = RealtimePostgresChangesPayload<Record<string, unknown>>;
@@ -106,6 +106,9 @@ test("Realtime payloads never carry display_token, device_id or user_id", async 
   const gameId = await must(organizer.rpc("call_next", { p_court_id: court.id }));
   await ok(player.rpc("player_not_ready", { p_player_id: playerId }));
   await must(organizer.rpc("swap_not_ready", { p_court_id: court.id, p_player_id: playerId }));
+  const { player_ids } = await must(organizer.from("games").select("player_ids").eq("id", gameId).single());
+  await must(organizer.rpc("open_play_control", { p_session_id: sessionId, p_operation_id: crypto.randomUUID(),
+    p_kind: "not_here", p_player_id: player_ids[0], p_court_id: court.id, p_game_id: gameId, p_lineup: player_ids }));
   await ok(organizer.rpc("finish_game", { p_court_id: court.id, p_game_id: gameId }));
   await ok(organizer.rpc("end_session", { p_session_id: sessionId }));
 
@@ -127,6 +130,7 @@ test("Realtime payloads never carry display_token, device_id or user_id", async 
   for (const [who, payloads] of [["organizer", organizerPayloads], ["player", playerPayloads]] as const) {
     const keys = keysOf(payloads);
     expect(keys, `${who} payloads include ordinary columns`).toEqual(expect.arrayContaining(["status", "display_name", "player_ids"]));
+    expect(payloads.some((p) => p.table === "session_players" && (p.new as { status?: string }).status === "paused")).toBe(true);
     for (const column of FORBIDDEN) expect(keys, `${who} payloads must not contain ${column}`).not.toContain(column);
   }
 

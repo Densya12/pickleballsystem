@@ -36,7 +36,8 @@ export async function sendOrganizerAction(item: Pick<OutboxItem, "kind" | "sessi
     case "call_mixed":
       return callMixedAction(sessionId, str(args.courtId));
     case "finish_game":
-      return finishGameAction(sessionId, str(args.courtId), str(args.gameId), Array.isArray(args.winnerIds) ? args.winnerIds : null);
+      return finishGameAction(sessionId, str(args.courtId), str(args.gameId), Array.isArray(args.winnerIds) ? args.winnerIds : null,
+        Array.isArray(args.lineup) ? args.lineup : undefined);
     case "swap_not_ready":
       return swapNotReadyAction(sessionId, str(args.courtId), str(args.playerId));
     case "set_court_format":
