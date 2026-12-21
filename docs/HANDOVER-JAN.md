@@ -818,6 +818,11 @@ UI only: no new data, no migration, no change to authorization.
   paint. Every item has an icon. Collapsed: icons only, a tooltip with the label on hover and on
   keyboard focus, the active item still marked, the full label as the accessible name.
   Width and padding move in 200 ms or less, with no motion under reduced motion.
+  Motion (Kenji, Dec 21, follow-up): one structure in both states, so the icons, the logo, the
+  toggle (under the logo) and the avatar never move; words clip and fade, never wrap. Expand: width
+  220 ms, labels fade in over 120 ms from 80 ms. Collapse: labels fade out in 80 ms, width 180 ms.
+  The content's padding changes once (end of an expand, start of a collapse). The tokens are at the
+  top of `src/app/globals.css`.
 - **Sidebar groups.** "Club" (Home, Members, Settings) and "Platform admin" (Admin, Tournaments
   with a "Beta" badge). The brand text is "Pilaball". The footer shows the account; collapsed, the
   avatar only, with a tooltip.

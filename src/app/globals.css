@@ -5,6 +5,39 @@
 @custom-variant sidebar-collapsed (&:is([data-sidebar="collapsed"] *));
 
 /*
+ * Sidebar motion: the only place its timing lives. A CSS transition uses the timing of the state it
+ * moves TO, so the expand values sit on :root (expanded) and the collapse values on the collapsed
+ * state. Expand: the width grows in 220 ms (a fast start, a soft landing) and the labels fade in over
+ * 120 ms from 80 ms in. Collapse: the labels fade out in 80 ms at once and the width shrinks in 180 ms.
+ * The content's padding changes once: at the end of an expand (the sidebar grows over the content), at
+ * the start of a collapse (the still-wide sidebar shrinks away over it). Reduced motion: no animation.
+ * The first paint never animates: the pre-paint script sets the state before any style exists.
+ */
+:root {
+  --sidebar-width-duration: 220ms;
+  --sidebar-width-easing: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --sidebar-label-duration: 120ms;
+  --sidebar-label-delay: 80ms;
+  --sidebar-push-delay: 220ms;
+}
+:root[data-sidebar="collapsed"] {
+  --sidebar-width-duration: 180ms;
+  --sidebar-width-easing: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --sidebar-label-duration: 80ms;
+  --sidebar-label-delay: 0ms;
+  --sidebar-push-delay: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root[data-sidebar="collapsed"] {
+    --sidebar-width-duration: 0ms;
+    --sidebar-label-duration: 0ms;
+    --sidebar-label-delay: 0ms;
+    --sidebar-push-delay: 0ms;
+  }
+}
+
+/*
  * "Ink & Lime", v22 "Apple feel" (D48, amends D19 and D34). Source of truth:
  * docs/design/v22-apple/ (the colours are still v5's, docs/design/v5/).
  *
@@ -508,6 +541,43 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Sidebar motion (tokens at the top of this file). The sidebar's width: */
+@utility sidebar-width {
+  transition: width var(--sidebar-width-duration) var(--sidebar-width-easing);
+}
+/* Words that fade out on the rail (labels, badges, the brand). Opacity only: they stay the names that
+   screen readers read. */
+@utility sidebar-fade {
+  transition: opacity var(--sidebar-label-duration) linear var(--sidebar-label-delay);
+  &:is([data-sidebar="collapsed"] *) {
+    opacity: 0;
+  }
+}
+/* A block with a link in it (the event's name): it also leaves the tab order on the rail. */
+@utility sidebar-hide {
+  transition:
+    opacity var(--sidebar-label-duration) linear var(--sidebar-label-delay),
+    visibility var(--sidebar-label-duration) linear var(--sidebar-label-delay);
+  &:is([data-sidebar="collapsed"] *) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* Only on the rail (a group's divider, a count on its icon): the same timing, the other way. */
+@utility sidebar-fade-in {
+  opacity: 0;
+  transition: opacity var(--sidebar-label-duration) linear var(--sidebar-label-delay);
+  &:is([data-sidebar="collapsed"] *) {
+    opacity: 1;
+  }
+}
+/* What follows the sidebar's edge (the content's padding, the toasts): one change, no animation. */
+@utility sidebar-push {
+  transition-property: padding-left, left;
+  transition-duration: 0s;
+  transition-delay: var(--sidebar-push-delay);
 }
 
 /* A control smaller than 44px keeps a 44×44 touch area (D19). */

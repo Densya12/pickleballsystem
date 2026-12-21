@@ -78,7 +78,7 @@ export function OfflineNavGuard({ aboveTabBar = false }: { aboveTabBar?: boolean
       popover="manual"
       className={
         // D39: up to 560 px from tablets; on desktop centered in the content area, right of the sidebar.
-        "fixed inset-x-0 top-auto z-40 m-0 mx-auto w-full max-w-app border-0 bg-transparent p-0 px-4 sm:max-w-[560px] lg:left-64 lg:sidebar-collapsed:left-19 lg:bottom-6 " +
+        "fixed inset-x-0 top-auto z-40 m-0 mx-auto w-full max-w-app border-0 bg-transparent p-0 px-4 sm:max-w-[560px] sidebar-push lg:left-64 lg:sidebar-collapsed:left-19 lg:bottom-6 " +
         (aboveTabBar ? "bottom-[calc(6.5rem+env(safe-area-inset-bottom))]" : "bottom-[max(1rem,env(safe-area-inset-bottom))]")
       }
       aria-live="assertive"
