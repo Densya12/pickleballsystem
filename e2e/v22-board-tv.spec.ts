@@ -1,9 +1,10 @@
+import { mkdir } from "node:fs/promises";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { makePlatformAdmin } from "./support/db";
 import { checkMatrix, expectNoOverflow, shotPath, type Lang, type Theme } from "./support/layout";
 import { signInFrom, signInWithNewClub, uniqueEmail } from "./support/organizer";
 import { localAdminRpc, sqlLiteral as q } from "./support/tournament";
-import { tvControls } from "./support/tv";
+import { expectSlideFits, tvControls } from "./support/tv";
 
 // v22-9 (D48): screen 11 Public board settings, the board's display (UD-9), Back to event for admins
 // (backlog 3) and the manual TV (§6, UD-12; supersedes PD-12). Dummy names and example.com only.
@@ -31,19 +32,21 @@ const teamName = (i: number, names: "long" | "shared") => {
   return i % 2 ? `Brgy. San Isidro Labrador Kapatid ${nn}` : `Barangay Malaking Pangalan ng Koponan ${nn}`;
 };
 
-async function event(page: Page, courts: number, names: "long" | "shared" = "long") {
+async function event(page: Page, courts: number, names: "long" | "shared" = "long", matte = false) {
   const email = uniqueEmail("v22-board-tv");
   makePlatformAdmin(email);
   await signInFrom(page, "/admin/tournaments", email);
-  const calls = Math.max(1, courts - 1), pools = Math.ceil(calls / 2) + 1;
+  const calls = Math.max(1, courts - 1), pools = matte ? 8 : Math.ceil(calls / 2) + 1;
   const id = await localAdminRpc<string>(email, `select to_jsonb(public.admin_create_tournament(${q(EVENT)},null,${courts}))`);
-  const teams = Array.from({ length: pools * 4 }, (_, i) => ({ name: teamName(i, names), players: [`Dummy Player ${i + 1}`] }));
+  const teams = Array.from({ length: pools * 4 }, (_, i) => ({ name: teamName(i, names), players: matte ? [`Dummy P${i + 1}A`, `Dummy P${i + 1}B`] : [`Dummy Player ${i + 1}`] }));
   await localAdminRpc(email, `select to_jsonb(public.admin_import_tournament_teams(${q(id)},0,${q(JSON.stringify(teams))}::jsonb))`);
-  await localAdminRpc(email, `select to_jsonb(public.admin_confirm_tournament_draw(${q(id)},1,gen_random_uuid(),1,(select jsonb_agg(ids order by bucket) from(select bucket,jsonb_agg(x->>'id')ids from(select x,ntile(${pools}) over(order by x->>'name')bucket from public.admin_get_tournament(${q(id)}),jsonb_array_elements(teams)x)a group by bucket)b)))`);
+  await localAdminRpc(email, `select to_jsonb(public.admin_confirm_tournament_draw(${q(id)},1,gen_random_uuid(),${matte ? 2 : 1},(select jsonb_agg(ids order by bucket) from(select bucket,jsonb_agg(x->>'id')ids from(select x,ntile(${pools}) over(order by x->>'name')bucket from public.admin_get_tournament(${q(id)}),jsonb_array_elements(teams)x)a group by bucket)b)))`);
   const rev = `(public.tournament_desk_state(${q(id)})->>'revision')::int`;
   const scoreRev = (f: string) => `(select (y->>'score_revision')::int from jsonb_array_elements(public.tournament_desk_state(${q(id)})->'fixtures') y where (y->>'id')::uuid=${f})`;
   await localAdminRpc(email, `
-    select public.admin_tournament_desk(${q(id)},${rev},'settings',${q(JSON.stringify({ courts, rest: 0, points: 11, margin: 2, needed: 1, format: "rally", confirmed: true }))}::jsonb);
+    select public.admin_tournament_desk(${q(id)},${rev},'settings',${q(JSON.stringify({ courts, rest: 0, points: 11, margin: 2, needed: 1, format: "rally", confirmed: true, ...(matte ? { per_game: [{ game: 1, name: "Intermediate", lineup: "pair" }] } : {}) }))}::jsonb);
+    ${matte ? `select public.admin_tournament_lineups(${q(id)},${rev},'save',jsonb_build_object('rows',(select jsonb_agg(jsonb_build_object('team',x->>'id','game',1,'players',jsonb_build_array(1,2))) from jsonb_array_elements(public.tournament_desk_state(${q(id)})->'teams') x)));
+    select public.admin_tournament_lineups(${q(id)},${rev},'lock','{}');` : ""}
     do $x$ declare t record; f record; n int := 0; used text[] := '{}'; begin
       for t in select x->>'id' id from jsonb_array_elements((select teams from public.admin_get_tournament(${q(id)}))) x loop
         perform public.admin_tournament_desk(${q(id)},${rev},'arrival',jsonb_build_object('team',t.id,'arrived',true));
@@ -59,7 +62,7 @@ async function event(page: Page, courts: number, names: "long" | "shared" = "lon
         end if;
       end loop;
     end $x$;
-    select public.admin_set_tournament_publication(${q(id)},0,true,false)`);
+    select public.admin_set_tournament_publication(${q(id)},0,true,${matte},${matte})`);
   const { code } = await localAdminRpc<{ code: string }>(email, `select public.admin_get_tournament_publication(${q(id)})`);
   return { email, id, code };
 }
@@ -107,6 +110,11 @@ async function tvFits(tv: Page): Promise<string[]> {
         const zoom = parseFloat(main.style.zoom) || 1;
         const lines = team.getBoundingClientRect().height / (parseFloat(getComputedStyle(team).lineHeight) * zoom);
         if (lines > 2.05) issues.push(`${name}: a team name takes ${lines.toFixed(1)} lines`);
+        const suffixPart = team.querySelector("[data-name-suffix]")?.getBoundingClientRect();
+        const nameBox = team.getBoundingClientRect();
+        if (suffixPart && (suffixPart.left < nameBox.left - 1 || suffixPart.right > nameBox.right + 1)) {
+          issues.push(`${name}: the suffix leaves the name box`);
+        }
         // A 1–2 letter last word ("A", "14") stays on the line of the word before it (keepSuffix).
         const walk = document.createTreeWalker(team, NodeFilter.SHOW_TEXT);
         for (let node = walk.nextNode(); node; node = walk.nextNode()) {
@@ -114,6 +122,10 @@ async function tvFits(tv: Page): Promise<string[]> {
           const text = node.textContent ?? "", m = /\S\u00a0(\S{1,2})$/.exec(text);
           if (!m) continue;
           const at = text.length - m[1].length, box = (from: number) => { const range = document.createRange(); range.setStart(node!, from); range.setEnd(node!, from + 1); return range.getBoundingClientRect(); };
+          const suffix = box(text.length - 1), boundary = team.getBoundingClientRect();
+          if (suffix.left < boundary.left - 1 || suffix.right > boundary.right + 1) {
+            issues.push(`${name}: suffix "${m[1]}" leaves step ${team.getAttribute("data-name-step")} name box [${boundary.left}, ${boundary.right}] at [${suffix.left}, ${suffix.right}]`);
+          }
           if (Math.abs(box(at - 2).top - box(at).top) > 2) issues.push(`${name}: "${m[1]}" sits alone on its own line`);
         }
       }
@@ -175,14 +187,15 @@ for (const courts of [2, 6, 8, 12, 16, 17]) {
           // UD-9: the TV shows the board's language and theme, not the device's.
           await expect(tv.locator("html")).toHaveAttribute("data-theme", theme);
           await expect(tv.locator("html")).toHaveAttribute("lang", locale);
-          const pages = courts > 16 ? 2 : 1;
+          const pages = Math.ceil(courts / 8);
+          const perPage = Math.ceil(courts / pages);
           for (let n = 1; n <= pages; n++) {
             if (n > 1) {
               await tv.keyboard.press("ArrowRight");
               await expect(tv.getByTestId("tv-page")).toHaveText(`${locale === "fil" ? "Mga court" : "Courts"} · ${n} / ${pages}`);
             }
             const shown = await tv.locator("[data-court]").count();
-            expect(shown, `${courts} courts, page ${n}`).toBe(pages === 1 ? courts : n === 1 ? 9 : 8);
+            expect(shown, `${courts} courts, page ${n}`).toBe(Math.min(perPage, courts - (n - 1) * perPage));
             const name = `tv-${courts}-courts-${size.width}-${locale}-${theme}${pages > 1 ? `-page-${n}` : ""}`;
             for (const issue of await tvFits(tv)) problems.push(`${name}: ${issue}`);
             await tv.screenshot({ path: shotPath(BATCH, name), animations: "disabled" });
@@ -194,7 +207,7 @@ for (const courts of [2, 6, 8, 12, 16, 17]) {
   });
 }
 
-test("v22-9 board display: the TV follows the board; a phone starts with it and the viewer's own switch wins (UD-9)", async ({ page, browser }) => {
+test("Matte boards follow the organizer theme while the phone language stays viewer-controlled", async ({ page, browser }) => {
   test.setTimeout(120_000);
   const { email, id, code } = await event(page, 2);
   const saved = async () => {
@@ -240,11 +253,11 @@ test("v22-9 board display: the TV follows the board; a phone starts with it and 
     await phone.getByRole("radio", { name: "English" }).click();
     await expect(phone.getByRole("tab", { name: "Courts" })).toBeVisible();
     await expect(phone.locator("html")).toHaveAttribute("lang", "en");
-    await phone.locator("[data-theme-toggle]").click();
-    await expect(phone.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(phone.locator("[data-theme-toggle]")).toHaveCount(0);
+    await phone.evaluate(() => localStorage.setItem("pilaball-theme", "light"));
     await phone.reload();
     await expect(phone.getByRole("tab", { name: "Courts" })).toBeVisible();
-    await expect(phone.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(phone.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(phone.locator("html")).toHaveAttribute("lang", "en");
     // The TV still follows the board, and picks up a new display on its next poll.
     await page.getByLabel("Language").selectOption("en");
@@ -267,17 +280,17 @@ test("v22-9 Back to event: only a platform admin of this event sees it, on the p
   // TP2: the Back link hides with the controls; a key brings both back. TV polish 2: it is the controls' first item, focusable,
   // and the header keeps no space for it: the event name starts at the courts' left edge.
   const pill = await tvControls(page);
-  const back = pill.getByRole("link", { name: `Back to ${EVENT}` });
+  const back = page.getByRole("link", { name: `Back to ${EVENT}` });
   await expect(back).toHaveAttribute("href", `/admin/tournaments/${id}`);
-  expect(await pill.evaluate((nav, name) => nav.firstElementChild?.getAttribute("aria-label") === name, `Back to ${EVENT}`)).toBe(true);
-  await expect(back).toHaveText("Back");
+  await expect(pill.getByRole("link", { name: `Back to ${EVENT}` })).toHaveCount(0);
+  await expect(back).toHaveText(`Back to ${EVENT}`);
   await back.focus();
   await expect(back).toBeFocused();
   const [nameBox, gridBox] = [(await page.locator("main > header h1").boundingBox())!, (await page.locator('[data-court="1"]').boundingBox())!];
   expect(Math.abs(nameBox.x - gridBox.x), `event name ${nameBox.x} vs courts ${gridBox.x}`).toBeLessThanOrEqual(2);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  await (await tvControls(page)).getByRole("link", { name: "Open phone board" }).click();
-  await expect(page).toHaveURL(new RegExp(`/t/${code}\\?desk=${id}$`));
+  await expect((await tvControls(page)).getByRole("link", { name: "Open phone board" })).toHaveCount(0);
+  await page.goto(`/t/${code}?desk=${id}`);
   const bar = page.getByRole("navigation", { name: "Tournament desk" });
   await bar.getByRole("link", { name: `Back to ${EVENT}` }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/tournaments/${id}$`));
@@ -341,7 +354,7 @@ test("v22-9 court cards hide the event's shared prefix (every team starts with B
   } finally { await viewer.close(); }
 });
 
-test("TV polish 2: the controls are a glass pill in the header's second line that touches no court, Later or the marker, hides when idle and comes back on a key, stays while Tab focus is in it; Later pages its sets with no Next here twice", async ({ page, browser }) => {
+test("Matte TV controls stay clear of courts and marker, hide on idle, and pause the deduplicated ticker", async ({ page, browser }) => {
   test.setTimeout(120_000);
   const { id, code } = await event(page, 6, "shared");
   // As the event's admin (Back in the controls), with the longest event name and a match called (the Now calling marker).
@@ -360,11 +373,11 @@ test("TV polish 2: the controls are a glass pill in the header's second line tha
     // The controls take the header's second line: the live line hides meanwhile; the pill starts at the event name's left edge,
     // which is the courts' left edge (Back is the pill's first item, so the header keeps no space for it).
     const live = tv.locator("main > header [data-live-line]");
-    await expect(live).toBeHidden();
-    await expect(pill.getByRole("link", { name: `Back to ${EVENT}` })).toBeVisible();
+    await expect(live).toBeVisible();
+    await expect(tv.getByRole("link", { name: `Back to ${EVENT}` })).toBeVisible();
     await expect(tv.locator("[data-calling-marker]")).toBeVisible();
     const [p, h1] = [(await pill.boundingBox())!, (await tv.locator("main > header h1").boundingBox())!];
-    expect(Math.abs(p.x - h1.x)).toBeLessThanOrEqual(1);
+    expect(p.x).toBeGreaterThanOrEqual(h1.x + h1.width);
     expect(Math.abs(h1.x - before.x), `event name ${h1.x} vs courts ${before.x}`).toBeLessThanOrEqual(2);
     // It touches nothing: no court card, not Later, not the Now calling marker, not the event name.
     const touching = (also = "") => tv.evaluate((extra) => {
@@ -377,9 +390,9 @@ test("TV polish 2: the controls are a glass pill in the header's second line tha
     const headerBox = async () => (await tv.locator("main > header").boundingBox())!;
     const shownHeader = await headerBox();
     // TQ3: glass, a 16 px blur and a 1 px hairline; nothing else on the board is glass.
-    await expect(pill).toHaveCSS("backdrop-filter", "blur(16px)");
+    await expect(pill).toHaveCSS("backdrop-filter", "blur(18px) saturate(1.6)");
     await expect(pill).toHaveCSS("border-top-width", "1px");
-    expect(await tv.evaluate(() => [...document.querySelectorAll("main *")].filter(el => getComputedStyle(el).backdropFilter !== "none").length)).toBe(1);
+    expect(await tv.evaluate(() => [...document.querySelectorAll("main *")].filter(el => getComputedStyle(el).backdropFilter !== "none").length)).toBe(2);
 
     // TP2: after 8 s with no activity the pill hides and the live line comes back; nothing on the board moves, the header keeps its height.
     await tv.clock.runFor(8_000);
@@ -425,42 +438,33 @@ test("TV polish 2: the controls are a glass pill in the header's second line tha
     // TP5: the free court (Court 6) is the court drawn faded with "Next here" and the match.
     const free = tv.locator('[data-court="6"]');
     await expect(free).toHaveAttribute("data-status", "free");
-    await expect(free.locator("[data-free-court] [data-tone='tv']")).toHaveCount(1);
+    await expect(free.locator("[data-free-court]")).toHaveClass(/matte-well/);
     await expect(free).toContainText("Next here");
     // What a match shows on screen: the short name (the sr-only full name is for screen readers).
     const nextHere = await free.locator("[data-court-text] span.font-semibold").first().evaluate((el) => (el.querySelector("[aria-hidden]") ?? el).textContent!.trim());
 
-    // TQ4: Later, 3 whole matches in 3 equal columns, each "Waiting for a court"; 18 queued after Court 6's: 6 sets.
-    const later = tv.getByRole("group", { name: "Later", exact: true });
-    const items = later.locator("[data-later-item]");
-    await expect(items).toHaveCount(3);
+    const ticker = tv.getByRole("group", { name: "Coming up", exact: true });
+    const items = ticker.locator("[data-later-item]");
+    await expect(items).toHaveCount(18);
     await expect(items.nth(1)).toContainText("Waiting for a court");
-    const widths = await items.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
-    expect(new Set(widths).size, `equal columns ${widths}`).toBe(1);
-    const indicator = later.locator("[data-later-page] [aria-hidden]");
-    await expect(indicator).toHaveText("1/6");
-    expect(await later.evaluate(el => !!el.closest("[aria-live]") || !!el.querySelector("[aria-live]"))).toBe(false);
-    const seen: string[] = [];
-    for (let set = 1; set <= 6; set++) {
-      await expect(indicator).toHaveText(`${set}/6`);
-      seen.push(...(await items.evaluateAll((els) => els.map((e) => { const p = e.querySelector("p")!; return (p.querySelector("[aria-hidden]") ?? p).textContent!.trim(); }))));
-      // The sets swap, never scroll: the row never scrolls sideways.
-      expect(await later.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      await tv.clock.runFor(8_000);
-    }
-    await expect(indicator).toHaveText("1/6");
-    expect(seen).toHaveLength(18);
-    expect(seen, `Court 6's Next here (${nextHere}) isn't in Later`).not.toContain(nextHere);
-    // Paused while the controls show: a key, then 5 s of controls and the set stays; 8 s after they hide it moves on.
-    await tv.keyboard.press("Shift");
+    const seen = await items.locator("p").evaluateAll(els => els.map(el => (el.querySelector("[aria-hidden]") ?? el).textContent!.trim()));
+    expect(seen).not.toContain(nextHere);
+    expect(await ticker.evaluate(el => !!el.closest("[aria-live]") || !!el.querySelector("[aria-live]"))).toBe(false);
+    const track = ticker.locator("[data-marquee]");
+    await expect(track).toHaveCSS("animation-play-state", "running");
+    await tv.keyboard.press("Space");
     await tv.clock.runFor(5_000);
-    await expect(indicator).toHaveText("1/6");
-    await tv.clock.runFor(7_000);
-    await expect(indicator).toHaveText("1/6");
-    await tv.clock.runFor(1_000);
-    await expect(indicator).toHaveText("2/6");
-    // With motion allowed a set fades in.
-    expect(await later.locator("ol").evaluate(el => getComputedStyle(el).transitionDuration)).toBe("0.3s");
+    await expect(track).toHaveCSS("animation-play-state", "paused");
+    await tv.keyboard.press("Space");
+    await expect(track).toHaveCSS("animation-play-state", "paused");
+    await tv.clock.runFor(5_000);
+    await expect(track).toHaveCSS("animation-play-state", "running");
+    await ticker.hover();
+    await tv.clock.runFor(5_000);
+    await expect(track).toHaveCSS("animation-play-state", "paused");
+    const speed = await track.evaluate(el => el.getBoundingClientRect().width / 2 / parseFloat(getComputedStyle(el).animationDuration));
+    expect(speed * 1.5).toBeLessThanOrEqual(40);
+    expect(speed).toBeGreaterThan(0);
     // The footer row is one fixed height (44 px at 720p), as before.
     expect((await tv.locator("main > footer").boundingBox())!.height).toBe(44);
   } finally { await viewer.close(); }
@@ -471,8 +475,9 @@ test("TV polish 2: the controls are a glass pill in the header's second line tha
     const tv = await still.newPage();
     await tv.clock.install();
     await tv.goto(`/t/${code}/tv`);
-    const later = tv.getByRole("group", { name: "Later", exact: true });
+    const later = tv.getByRole("group", { name: "Coming up", exact: true });
     await expect(later.locator("[data-later-item]")).toHaveCount(3);
+    await expect(later.locator("[data-marquee]")).toHaveCount(0);
     // No fade: the app's reduced-motion rule leaves at most 0.01 ms (globals.css), so nothing visibly fades.
     const fade = (l: import("@playwright/test").Locator) => l.evaluate(el => Math.max(...getComputedStyle(el).transitionDuration.split(",").map(parseFloat)));
     expect(await fade(later.locator("ol"))).toBeLessThan(0.001);
@@ -481,4 +486,121 @@ test("TV polish 2: the controls are a glass pill in the header's second line tha
     await expect(later.locator("[data-later-page] [aria-hidden]")).toHaveText("2/6");
     expect(await fade(later.locator("ol"))).toBeLessThan(0.001);
   } finally { await still.close(); }
+});
+
+
+test("Matte court and pool capture, QR focus and copy, and 390 px phone navigation", { tag: "@fit" }, async ({ page, browser }) => {
+  test.setTimeout(240_000);
+  const { email, id, code } = await event(page, 8, "shared", true);
+  const out = "work/board-matte";
+  await mkdir(out, { recursive: true });
+  const origin = new URL(page.url()).origin;
+  for (const theme of ["light", "dark"] as const) {
+    await setDisplay(email, id, "en", theme);
+    const sizes = [...TV_SIZES, { width: 1440, height: 900 }];
+    for (const size of sizes) {
+      const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: false, hasTouch: false, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"], storageState: await page.context().storageState() });
+      try {
+        const tv = await context.newPage();
+        await tv.clock.install();
+        await tv.goto(`/t/${code}/tv?desk=${id}`);
+        const header = tv.locator("main > header"), pill = tv.locator("nav[data-tv-glass]");
+        const court = tv.locator('[data-court="1"]');
+        await expect(court.locator("[data-lineup-side]")).toHaveCount(2);
+        await expect(tv.locator('[data-court][data-status="called"]').first()).toBeVisible();
+        await expect(tv.locator("[data-calling-marker]")).toBeVisible();
+        await expect(tv.locator("main")).toHaveCSS("background-color", theme === "light" ? "rgb(243, 244, 246)" : "rgb(14, 16, 20)");
+        await expect(pill.getByRole("link", { name: "Open phone board" })).toHaveCount(0);
+        await expect(tv.locator("[data-theme-toggle]")).toHaveCount(0);
+        for (const view of ["courts", "pools"] as const) {
+          await tv.keyboard.press(view === "courts" ? "1" : "2");
+          await expect(tv.locator("main")).toHaveAttribute("data-view", view);
+          await expect(pill).toBeVisible();
+          await expectSlideFits(tv);
+          if (view === "courts") await expect.poll(() => tvFits(tv)).toEqual([]);
+          const box = await header.boundingBox();
+          const dashed = await tv.locator("main :not(svg *)").evaluateAll(els => els.filter(el => {
+            const style = getComputedStyle(el);
+            return [style.borderTopStyle, style.borderRightStyle, style.borderBottomStyle, style.borderLeftStyle].some(s => s === "dashed" || s === "dotted");
+          }).length);
+          expect(dashed).toBe(0);
+          await tv.screenshot({ path: `${out}/tv-${size.width}-${theme}-${view}-shown.png` });
+          await tv.clock.runFor(8_000);
+          await expect(pill).toBeHidden();
+          expect(await header.boundingBox()).toEqual(box);
+          await expectSlideFits(tv);
+          await tv.screenshot({ path: `${out}/tv-${size.width}-${theme}-${view}-hidden.png` });
+        }
+        if (size.width === 1920) {
+          await expect(tv.getByTestId("tv-page")).toHaveText("Pools · 1 / 2");
+          await expect(tv.locator("[data-pool-name]").first()).toBeVisible();
+          await expect(tv.getByRole("columnheader", { name: "Status" })).toHaveCount(4);
+          await expect(tv.getByText("Court 1", { exact: true }).first()).toBeVisible();
+          const ratio = await tv.locator("[data-pools-per-page]").evaluate(grid => {
+            const names = [...grid.querySelectorAll<HTMLElement>("[data-pool-name]")];
+            const width = grid.clientWidth;
+            const card = grid.querySelector("section")!;
+            const name = names[0].closest("td")!;
+            const other = (card.clientWidth - name.clientWidth);
+            const canvas = document.createElement("canvas").getContext("2d")!;
+            canvas.font = getComputedStyle(names[0]).font;
+            return { eightNameSpaceAt1080: Math.round(((width - 48) / 4 - other) * 1.5),
+              widestNameAt1080: Math.round(Math.max(...names.map(el => canvas.measureText(el.querySelector("[aria-hidden]")?.textContent ?? el.textContent ?? "").width)) * 1.5) };
+          });
+          console.log("MATTE POOL FIT", theme, JSON.stringify(ratio));
+          expect(ratio.eightNameSpaceAt1080).toBeLessThan(ratio.widestNameAt1080);
+          await tv.keyboard.press("1");
+          const font = async (selector: string) => court.locator(selector).first().evaluate(el => parseFloat(getComputedStyle(el).fontSize) * Number((el.closest("main") as HTMLElement).style.zoom));
+          expect(await font("[data-score-tone]")).toBeGreaterThanOrEqual(72);
+          expect(await font("[data-name-step]")).toBeGreaterThanOrEqual(22);
+          expect(await font("h2")).toBeGreaterThanOrEqual(24);
+          expect(await font("[data-testid^=public-score]")).toBeGreaterThanOrEqual(18);
+          const follow = (await tvControls(tv)).getByRole("button", { name: "Follow on your phone" });
+          await follow.click();
+          const dialog = tv.getByRole("dialog", { name: "Follow on your phone" });
+          await expect(dialog.getByRole("img")).toBeVisible();
+          for (let step = 0; step < 6; step++) {
+            await tv.keyboard.press("Tab");
+            expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+          }
+          await dialog.getByRole("button", { name: "Copy link" }).click();
+          await expect(dialog.getByRole("status")).toHaveText("Link copied");
+          expect(await tv.evaluate(() => navigator.clipboard.readText())).toBe(await dialog.getByRole("link").getAttribute("href"));
+          await tv.screenshot({ path: `${out}/tv-${theme}-qr.png` });
+          await tv.keyboard.press("Escape");
+          await expect(follow).toBeFocused();
+          await follow.click();
+          await dialog.getByRole("button", { name: "Close" }).click();
+          await expect(dialog).toBeHidden();
+          await follow.click();
+          await tv.mouse.click(2, 2);
+          await expect(dialog).toBeHidden();
+          await tv.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+          await expect(pill).toHaveCSS("backdrop-filter", "none");
+        }
+      } finally { await context.close(); }
+    }
+    for (const locale of ["en", "fil"] as const) {
+      await setDisplay(email, id, locale, theme);
+      const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+      try {
+        await phone.goto(`${origin}/t/${code}`);
+        await expect(phone.locator("[data-theme-toggle]")).toHaveCount(0);
+        for (const width of [360, 390, 430]) for (const zoom of [100, 200]) {
+          await phone.setViewportSize({ width, height: 844 });
+          await phone.locator("html").evaluate((el, percent) => { el.style.fontSize = `${percent}%`; }, zoom);
+          await phone.getByRole("tab", { name: locale === "en" ? "Courts" : "Mga court" }).click();
+          await expectNoOverflow(phone, `Matte Courts ${theme} ${locale} ${width}/${zoom}`);
+          if (width === 390 && zoom === 100 && locale === "en") await phone.screenshot({ path: `${out}/phone-390-${theme}-courts.png` });
+          await phone.getByRole("tab", { name: locale === "en" ? "Pools" : "Mga pool" }).click();
+          await expectNoOverflow(phone, `Matte Pools ${theme} ${locale} ${width}/${zoom}`);
+          if (width === 390 && zoom === 100 && locale === "en") await phone.screenshot({ path: `${out}/phone-390-${theme}-pools.png` });
+          await phone.getByRole("button", { name: "Court 1", exact: true }).first().click();
+          const highlighted = phone.locator('[data-court="1"]');
+          await expect(highlighted).toHaveAttribute("data-highlighted", "true");
+          await expect(highlighted).toBeFocused();
+        }
+      } finally { await phone.close(); }
+    }
+  }
 });

@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { poolLabel } from '@/lib/tournament/draw';
 import { cardNames, keepSuffix } from './names';
-import { active } from './tv-model';
+import { active, advanceLine, nextHere, scoreTones } from './tv-model';
 import { gameInfo, gamesWon, ranksByGames, type PublicBoard, type PublicMatch, type PublicSource } from './types';
 
 /**
@@ -16,7 +16,7 @@ import { gameInfo, gamesWon, ranksByGames, type PublicBoard, type PublicMatch, t
  * (rounds side by side, round names, the champion). Read-only data from the
  * T5 snapshot; nothing here changes how it is computed.
  */
-const card = 'min-w-0 rounded-card bg-surface p-4 [overflow-wrap:anywhere]';
+const card = 'matte-card min-w-0 rounded-card bg-surface p-4 [overflow-wrap:anywhere]';
 const chip = 'inline-flex shrink-0 items-center rounded-full px-2.5 py-[3px] text-footnote font-medium';
 const cellChip = 'max-w-full shrink [overflow-wrap:anywhere]';
 
@@ -26,10 +26,9 @@ export function useNames(board: PublicBoard) {
   /** On court cards and the TV pool tables only: the name without the event's shared prefix ("Barangay San Nicolas" → "San Nicolas"). */
   const short = cardNames(board.teams.map(x => x.name));
   const cardName = (ref: string | null) => short(name(ref));
-  const players = (ref: string) => board.teams.find(x => x.ref === ref)?.players;
   const stage = (label: string) => a.labels[label as keyof typeof a.labels] ?? label;
   const place = (m: PublicMatch) => m.pool ? `${t.tournament.pool(poolLabel(m.pool - 1))} · ${p.round} ${m.round}` : stage(m.stage);
-  return { name, cardName, players, stage, place };
+  return { name, cardName, stage, place };
 }
 
 /**
@@ -52,31 +51,35 @@ export function courtList(board: PublicBoard): number[] {
 }
 
 /** A phone court card (the TV's is TvCourt in tv.tsx). */
-export function CourtCard({ board, court }: { board: PublicBoard; court: number }) {
+export function CourtCard({ board, court, next, highlighted }: { board: PublicBoard; court: number; next?: PublicMatch; highlighted?: boolean }) {
   const p = useT().publicBoard;
-  const { name, cardName: short, players, place } = useNames(board);
+  const { name, cardName: short, place } = useNames(board);
   const m = board.matches.find(x => x.court === court && active(x));
   const status = m ? m.status as 'called' | 'playing' : 'free';
   const current = m?.games.at(-1);
   const wins = m ? gamesWon(m) : [0, 0];
   // Line-ups (after the lock): the players of the game on court now, in place of the whole roster.
-  const lineup = boardLineup(m);
+  const lineup = board.event.players_visible ? boardLineup(m) : null;
+  const tones = current ? scoreTones(current.a, current.b) : null;
   const lineupGame = lineup ? p.lineupGame(lineup.game) : '';
   return (
-    <article data-court={court} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
+    <article data-court={court} data-status={status} data-highlighted={highlighted || undefined} tabIndex={-1} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
       className={cn(card, 'flex flex-col gap-3')}>
       {/* The chip wraps below "Court 1" rather than breaking it ("Cou / rt 1") at 200 % text (Batch C). */}
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <h2 className="text-title3">{p.courtN(court)}</h2>
-        <span className={cn(chip, status === 'playing' ? 'bg-accent-soft text-on-accent-soft' : status === 'called' ? 'bg-warn text-warn' : 'bg-chip text-secondary')}>{p.chip[status]}</span>
+        <span className={cn(chip, status === 'playing' ? 'bg-accent text-on-accent' : status === 'called' ? 'bg-warn text-warn' : 'bg-chip text-muted')}>{p.chip[status]}</span>
       </div>
-      {!m ? <p className="text-muted">{p.available}</p> : (
+      {!m ? <div className="matte-well rounded-control p-3">
+        {next ? <><p className="text-footnote text-secondary">{p.nextHere}</p><p className="font-semibold">{keepSuffix(name(next.a))} {p.versus} {keepSuffix(name(next.b))}</p></>
+          : <p className="text-secondary">{p.freeAvailable}</p>}
+      </div> : (
         <div className="flex flex-col gap-3">
           {/* The drawn court carries both team names (D46); the same names are given as text next to it. */}
           <div className="relative w-full">
-            <MiniCourt format="singles" players={[]} />
+            <MiniCourt format="singles" players={[]} tone="tv" />
             <div aria-hidden className="absolute inset-0 grid grid-cols-2 items-center px-[4%] text-center">
-              {[m.a, m.b].map(ref => <span key={ref} className="mx-auto line-clamp-2 max-w-[88%] rounded-full bg-surface px-2 py-1 text-footnote font-semibold text-ink shadow-chip">{short(ref)}</span>)}
+              {[m.a, m.b].map(ref => <span key={ref} className="mx-auto line-clamp-2 max-w-[88%] matte-court-backing rounded-full px-2 py-1 text-footnote font-semibold text-ink">{keepSuffix(short(ref))}</span>)}
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -88,12 +91,12 @@ export function CourtCard({ board, court }: { board: PublicBoard; court: number 
                 <span className="min-w-0">
                   <CardName full={name(ref)} short={short(ref)} className="block text-headline font-semibold" />
                   {lineup ? <LineupSide places={i ? lineup.places.b : lineup.places.a} team={!!lineup.team} className="block text-footnote text-secondary" />
-                    : !lineup && players(ref) && <span className="block text-footnote text-muted">{players(ref)!.join(' · ')}</span>}
+                    : null}
                 </span>
-                <strong className="text-display-score tabular-nums">{current ? (i ? current.b : current.a) : '–'}</strong>
+                <strong className="text-display-score tabular-nums" style={tones ? { color: `var(--tv-score-${tones[i]})` } : undefined}>{current ? (i ? current.b : current.a) : '–'}</strong>
               </div>
             ))}
-            <p data-testid={`public-score-${m.ref}`} className="text-footnote font-medium">{current ? p.gameLine(m.games.length, current.a, current.b) : p.notStarted}</p>
+            <p data-testid={`public-score-${m.ref}`} className="text-footnote font-medium">{current ? p.gameLine(m.games.length, current.a, current.b) : status === 'called' ? p.goToCourt(court) : p.notStarted}</p>
             {current && (() => { const g = gameInfo(m, m.games.length); return (g.name || g.to !== null) && <p className="text-footnote text-muted">{p.gameTag(m.games.length, g.name, g.to)}</p>; })()}
             <p className="text-footnote text-muted">{place(m)} · {p.gamesWon}: {wins[0]} – {wins[1]}</p>
             {m.needs_review && <p className="text-danger">{p.review}</p>}
@@ -169,16 +172,18 @@ function ResultRow({ board, m }: { board: PublicBoard; m: PublicMatch }) {
 }
 
 /** Phone Courts: every court, then Coming up (called and suggested), then Latest results. */
-export function CourtsView({ board }: { board: PublicBoard }) {
+export function CourtsView({ board, highlighted }: { board: PublicBoard; highlighted?: number | null }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const { name, place } = useNames(board);
   const [all, setAll] = useState(false);
   const results = [...board.matches].filter(m => m.status === 'finished').sort((x, y) => (y.finished_at ?? '').localeCompare(x.finished_at ?? ''));
   const loose = board.outcomes.filter(o => !o.match);
   const shown = all ? results : results.slice(0, 6);
+  const courts = courtList(board);
+  const next = nextHere(board, courts);
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-3 sm:grid-cols-2">{courtList(board).map(n => <CourtCard key={n} board={board} court={n} />)}</div>
+      <div className="grid gap-3 sm:grid-cols-2">{courts.map(n => <CourtCard key={n} board={board} court={n} next={next.get(n)} highlighted={n === highlighted} />)}</div>
       <section aria-labelledby="up-next" className="flex flex-col gap-2">
         <h2 id="up-next" className="section-label mx-4">{p.upcoming}</h2>
         {board.up_next.length ? (
@@ -214,30 +219,34 @@ export function CourtsView({ board }: { board: PublicBoard }) {
  * columns are narrow (48 px holds "3–0" and "+33" at 1280×720), so the longest names keep a whole line; the panel
  * follows the board's theme (TV themes: white in light, dark green in dark).
  */
-export function PoolTable({ board, number, tv = false }: { board: PublicBoard; number: number; tv?: boolean }) {
+export function PoolTable({ board, number, tv = false, onCourt }: { board: PublicBoard; number: number; tv?: boolean; onCourt?: (n: number) => void }) {
   const t = useT(), p = t.publicBoard, a = t.advancement;
   const { name, cardName } = useNames(board);
   const pool = board.standings.find(x => x.number === number)!;
   const title = t.tournament.pool(poolLabel(number - 1));
   const byGames = ranksByGames(board);
+  const advance = advanceLine(board)?.perPool;
   const signed = (n: number) => (n > 0 ? `+${n}` : n);
   return (
-    <section aria-label={title} data-tv-panel={tv || undefined} className={cn(card, 'flex flex-col gap-2', tv && 'min-h-0 gap-0 overflow-hidden px-5 py-2')}>
+    <section aria-label={title} data-tv-panel={tv || undefined} className={cn(card, 'flex flex-col gap-2', tv && 'min-h-0 overflow-hidden px-4 py-2')}>
       <h2 className="text-title3">{title}</h2>
       {!pool.complete && !tv && <p className="text-footnote text-muted">{p.unsettled}</p>}
-      <table className={cn('w-full table-fixed border-collapse text-left', tv ? 'min-h-0 flex-1 text-headline' : 'text-body')}>
+      <div className={tv ? "contents" : "min-w-0 overflow-x-auto"}>
+      <table className={cn('w-full table-fixed border-collapse text-left', tv ? 'min-h-0 text-headline' : 'matte-phone-pool text-subhead')}>
         <caption className="sr-only">{title}</caption>
         <thead className={cn('text-muted', tv ? 'text-body' : 'text-footnote')}>
-          <tr className={cn(tv ? '[&>th]:py-0' : '[&>th]:py-1')}><th scope="col" className={cn('font-medium', tv ? 'w-7' : 'w-10')}>#</th><th scope="col" className="font-medium">{p.team}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-12' : 'w-14')}>{p.wl}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-12' : 'w-12')}>{p.diff}</th>
-            {byGames && <th scope="col" className={cn('text-right font-medium', tv ? 'w-12' : 'w-12')}><span aria-hidden="true">{p.gd}</span><span className="sr-only">{p.gdLabel}</span></th>}</tr>
+          <tr className={cn(tv ? '[&>th]:py-0' : '[&>th]:py-1')}><th scope="col" className={cn('font-medium', tv ? 'w-6' : 'w-6')}>#</th><th scope="col" className="font-medium">{p.team}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-10' : 'w-10')}>{p.wl}</th><th scope="col" className={cn('text-right font-medium', tv ? 'w-9' : 'w-8')}>{p.diff}</th>
+            {byGames && <th scope="col" className={cn('text-right font-medium', tv ? 'w-9' : 'w-8')}><span aria-hidden="true">{p.gd}</span><span className="sr-only">{p.gdLabel}</span></th>}<th scope="col" className="matte-status-col text-right font-medium">{p.courtStatus}</th></tr>
         </thead>
         <tbody className="divide-y divide-hairline">
           {pool.rows.map(row => {
             const qualifies = board.qualifiers.some(q => q.team === row.team);
             // The TV marks a tie once the pool is complete, when the director has to decide; until then the footer says the standings are provisional.
             const tie = row.unresolved && (!tv || pool.complete);
+            const playing = board.matches.find(m => m.status === 'playing' && m.court && (m.a === row.team || m.b === row.team));
+            const lineup = board.event.players_visible ? boardLineup(playing) : null;
             return (
-              <tr key={row.team} data-testid={`public-standing-${row.team}`}>
+              <tr key={row.team} data-advance-cut={advance !== undefined && row.rank === advance + 1 ? true : undefined} data-testid={`public-standing-${row.team}`}>
                 {/* No place before the team has a finished match (not "1" for everyone at 0–0). */}
                 <td className={cn('tabular-nums', tv ? 'py-0.5' : 'py-2')}>{row.played > 0 ? row.rank ?? '–' : '–'}</td>
                 <td className={cn(tv ? 'py-0.5' : 'py-2')}>
@@ -246,10 +255,11 @@ export function PoolTable({ board, number, tv = false }: { board: PublicBoard; n
                   {tv
                     ? <span data-pool-name><CardName full={name(row.team)} short={cardName(row.team)} className={cn('font-semibold [overflow-wrap:anywhere]', !qualifies && 'font-normal')} /></span>
                     : <CardName full={name(row.team)} short={name(row.team)} className="font-semibold [overflow-wrap:anywhere]" />}
+                  {lineup && <span className="block w-full text-footnote text-secondary">{playing?.a === row.team ? lineup.a : lineup.b}</span>}
                   {/* In a narrow team cell (320 px phones) a long chip wraps inside the cell instead of widening the page. */}
                   {(qualifies || !row.eligible || tie) && <span className={cn('flex min-w-0 flex-wrap gap-1', !tv && 'mt-0.5')}>
-                    {qualifies && <span className={cn(chip, cellChip, 'bg-accent-soft text-on-accent-soft')}>{p.qualifies}</span>}
-                    {!row.eligible && <span className={cn(chip, cellChip, 'bg-chip text-secondary')}>{p.notEligible}</span>}
+                    {qualifies && <span className={cn(chip, cellChip, 'bg-chip text-ink')}>{p.qualifies}</span>}
+                    {!row.eligible && <span className={cn(chip, cellChip, 'bg-chip text-muted')}>{p.notEligible}</span>}
                     {tie && <span className={cn(chip, cellChip, 'bg-warn text-warn')}>{tv ? p.tie : a.unresolved}</span>}
                   </span>}
                   </span>
@@ -257,17 +267,24 @@ export function PoolTable({ board, number, tv = false }: { board: PublicBoard; n
                 <td className={cn('text-right tabular-nums', tv ? 'py-0.5' : 'py-2')}>{row.wins}–{row.losses}</td>
                 <td className={cn('text-right tabular-nums', tv ? 'py-0.5 text-secondary' : 'py-2')}>{signed(row.difference)}</td>
                 {byGames && <td className={cn('text-right tabular-nums', tv ? 'py-0.5 text-secondary' : 'py-2')}>{signed(row.game_difference ?? 0)}</td>}
+                <td className="text-right text-footnote">
+                  {playing?.court ? onCourt
+                    ? <button type="button" className="matte-court-badge touch-target" onClick={() => onCourt(playing.court!)}>{p.courtN(playing.court)}</button>
+                    : <span className="matte-court-badge">{p.courtN(playing.court)}</span>
+                    : <span className="text-secondary">{p.courtWaiting}</span>}
+                </td>
               </tr>
             );
           })}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }
 
 /** Phone Pools: All + A–H chips, then the tables; the qualification state above them. */
-export function PoolsView({ board }: { board: PublicBoard }) {
+export function PoolsView({ board, onCourt }: { board: PublicBoard; onCourt?: (n: number) => void }) {
   const t = useT(), p = t.publicBoard;
   const [pool, setPool] = useState<number | null>(null);
   return (
@@ -284,7 +301,7 @@ export function PoolsView({ board }: { board: PublicBoard }) {
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        {board.standings.filter(s => pool === null || s.number === pool).map(s => <PoolTable key={s.number} board={board} number={s.number} />)}
+        {board.standings.filter(s => pool === null || s.number === pool).map(s => <PoolTable key={s.number} board={board} number={s.number} onCourt={onCourt} />)}
       </div>
       {!board.standings.length && <p className="text-muted">{p.empty}</p>}
     </div>
@@ -337,7 +354,7 @@ export function BracketView({ board, tv = false, nodes: only }: { board: PublicB
           const won = !!team && n.winner === team;
           return <p key={side} className={cn('flex items-center justify-between gap-2', won && 'font-semibold')}>
             <span>{team ? name(team) : source(side === 'a' ? n.source_a : n.source_b, n.round)}</span>
-            {won && <span className={cn(chip, 'bg-accent-soft text-on-accent-soft')}>{p.winner}</span>}
+            {won && <span className={cn(chip, 'bg-chip text-ink')}>{p.winner}</span>}
           </p>;
         })}
         {n.bye && <p className="text-footnote text-muted">{p.bye}</p>}

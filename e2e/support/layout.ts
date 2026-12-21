@@ -192,6 +192,7 @@ export async function checkMatrix(
   url: string,
   verify?: (lang: Lang, text: (typeof TEXT_SIZES)[number]) => Promise<void>,
   sizes: readonly { width: number; height: number }[] = PHONE_WIDTHS,
+  applyDisplay?: (lang: Lang, theme: Theme) => Promise<void>,
 ): Promise<string[]> {
   const problems: string[] = [];
   if (!page.url().startsWith("http")) await page.goto(url);
@@ -199,6 +200,7 @@ export async function checkMatrix(
     await page.setViewportSize(size);
     for (const lang of LANGS) {
       for (const theme of THEMES) {
+        await applyDisplay?.(lang, theme);
         await setDevice(page, lang, theme);
         for (const text of TEXT_SIZES) {
           await page.goto(url);

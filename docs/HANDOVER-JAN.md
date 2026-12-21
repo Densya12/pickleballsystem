@@ -196,7 +196,7 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 | **Vercel Hobby** is for non-commercial use, and its region must stay Seoul (`icn1`), next to Supabase. | Don't change the region. |
 | **Next.js keeps a hidden copy of a route** after navigation. | Tests must look at visible elements only (`.filter({ visible: true })`); a test that finds "two" of something usually found the hidden copy. |
 | **Line-ups on the public board need Player names on** (the consent switch) and the line-ups locked. | Expected, not a bug: names are private until the organizers confirm consent. |
-| **No Print button on the QR sheet** (audit TUX-10, never built). | Print the TV's "Follow on your phone" page, or a screenshot of Public board › Show QR code (RUNBOOK section k). |
+| **No Print button on the QR sheet** (audit TUX-10, never built). | Use a screenshot of Public board › Show QR code for printing. The TV has the same QR in its Follow on your phone modal (RUNBOOK section k). |
 | **Scorer saves have timed out** in `e2e/tournament-game-rules.spec.ts`, including “Send final result” under heavy local load and on `main`. | Before the dry run, reset only the local database. Run the scorer spec five times alone and run the full E2E suite twice with the spec included. Record exactly which step failed and investigate any recurrence before the event. |
 | **Scorer court picker at 390 px** was fixed in PR #77 and still needs the event-size spot-check. | Run `npm run test:fit -- e2e/v22-scorer-teams.spec.ts e2e/tournament-game-rules.spec.ts`. Open the scorer on a 390 px viewport with eight assigned courts and check that every chip stays on one line and the selected court is visible. |
 | **Stale Turbopack CSS** can survive a rebuild. | Stop the local app server, clear the generated `.next` directory, then run a clean build. |
@@ -738,24 +738,39 @@ passed their one-worker reruns. See the PR for the exact failed cases.
 
 ### Public phone board and TV (Kenji, Dec 21, 2026)
 
-- **Matte redesign.** Light uses canvas `#F3F4F6`, cards `#FFFFFF`, and text `#111827`. Dark is
-  charcoal, with canvas `#0E1014` and cards `#161920`, replacing the green Night court.
+- **Matte redesign.** Light uses canvas `#F3F4F6`, cards `#FFFFFF`, text `#111827`, secondary
+  `#6B7280`, and solid 1 px borders `#E5E7EB`. Dark uses canvas `#0E1014`, cards `#161920`,
+  text `#F3F4F6`, secondary `#9CA3AF`, and white borders at 8% opacity. Use scoped tokens,
+  a system font and tabular numbers. Lime is for Playing accents.
   [Canvas section F](https://claude.ai/artifact/Ez6ZwZMgbHs8fFnSmiRnKs)
 - **Theme.** The organizer chooses it in the board settings. The TV and phone board have no
   theme toggle.
-- **Header.** Use a Back eyebrow, title, and metadata line, then a compact glass nav pill
+- **Header.** Use an admin-only Back eyebrow, title, and an Updated · stage · matches metadata line
+  with a progress hairline, then a compact glass nav pill
   (Courts, Pools, QR, Fullscreen) and the Now calling marker on the right. The metadata has no
   “Live” word or dot. “Updates delayed” stays red. The pill auto-hides on the TV, which has no
   “Open phone board” control.
 - **Coming up.** The bottom row is a slow scrolling marquee. It pauses on Space, on hover,
   and while the controls show. With reduced motion it uses static sets of three. It never
-  repeats a free court's **Next here**.
+  repeats a free court's **Next here**. The TV speed is at most 40 px/s at 1080p. The ticker is not
+  announced as a live region.
+- **Courts.** Eight courts fit a 4×2 TV grid. More than eight courts use the pager. Use equal cards, solid court lines and a recessed
+  well for free courts. At 1080p, scores are at least 72 px, team names 22 px, court titles 24 px,
+  and meta text 18 px. Keep the Games count first and short suffixes attached.
 - **Keep.** Now calling banner and marker, the Called ring and “Go to Court N,” line-ups after
   lock and consent, Next here, polling, the pager, and English and Taglish.
 - **Pools.** Add a Status column with “Court N.” Show all eight pools on one page if readable,
-  or use two pages of four.
+  or use two pages of four. Keep the advance line. On the phone board, Court N opens and
+  highlights the matching court.
+- **QR and controls.** Follow on your phone opens a modal with the existing QR, canonical link
+  and Copy link feedback. The dialog traps focus and returns it when closed. The nav pill,
+  ticker, modal and toasts use glass with a solid fallback. TV shortcuts are 1 for Courts,
+  2 for Pools, F for fullscreen, Space for the ticker, and Escape for the dialog. Arrow
+  paging stays. The phone keeps Check now, language switching and its board tabs.
 - **Parked until after the event.** OP2, timer, Members discoverability, win rate and Top 3,
   and the star-level matchmaking question.
+
+[Matte layout and contrast verification](qa/board-matte.md)
 
 #### Superseded Dec 21
 

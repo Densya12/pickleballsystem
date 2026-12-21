@@ -156,8 +156,9 @@ test("Tiebreakers: the preset has no G±; pair → games → points ranks the 3-
     await phone.getByRole("tab", { name: "Pools", exact: true }).click();
     const pa = phone.getByRole("region", { name: "Pool A", exact: true });
     await expect(pa.getByRole("columnheader", { name: "Game difference" })).toContainText("G±");
-    await expect(pa.getByTestId(`public-standing-${await teamRef("B")}`).getByRole("cell").last()).toHaveText("+2");
-    await expect(pa.getByTestId(`public-standing-${await teamRef("A")}`).getByRole("cell").last()).toHaveText("-2");
+    await expect(pa.getByRole("columnheader").last()).toHaveText("Status");
+    await expect(pa.getByTestId(`public-standing-${await teamRef("B")}`).getByRole("cell").nth(-2)).toHaveText("+2");
+    await expect(pa.getByTestId(`public-standing-${await teamRef("A")}`).getByRole("cell").nth(-2)).toHaveText("-2");
     await expect(pa.getByRole("row").nth(2)).toContainText("Dummy B");
     await phone.screenshot({ path: "test-results/t8-tiebreakers-phone-board.png", fullPage: true });
 

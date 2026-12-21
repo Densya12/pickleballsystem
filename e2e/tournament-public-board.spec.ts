@@ -116,7 +116,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(phone.getByText('Private Player', { exact: false })).toHaveCount(0);
     await expect(phone.getByRole('heading', { name: 'T5 dummy public cup' })).toBeVisible();
     // PD-13: a quiet Live line; details and Check now behind a tap.
-    await expect(phone.getByRole('status')).toHaveText(/^(Live · updated |Checking for updates…)/);
+    await expect(phone.getByRole('status')).toHaveText(/^(Updated |Checking for updates…)/);
     await expect(phone.getByRole('button', { name: 'Check now', exact: true })).toHaveCount(0);
     await phone.getByRole('button', { name: /Update details$/ }).click(); await expect(phone.getByRole('button', { name: 'Check now', exact: true })).toBeVisible();
     // v22 §6 (UD-12, supersedes PD-12): the TV opens on Courts with its controls row; nothing rotates. They hide when idle (TP2).
@@ -160,7 +160,7 @@ test('T5: two scorers, signed-out phone/TV live points, correction, game transit
     await expect(tv.getByRole('region', { name: 'Pool A', exact: true }).or(tv.getByRole('region', { name: 'Pool B', exact: true })).getByText('1–0', { exact: true }).first()).toBeVisible();
     await (await tvControls(tv)).getByRole('button', { name: 'Courts', exact: true }).click(); expect(await tv.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1080);
     await (await tvControls(tv)).getByRole('button', { name: 'Follow on your phone', exact: true }).click();
-    await expect(tv.getByRole('region', { name: 'Follow on your phone', exact: true })).toContainText(path);
+    await expect(tv.getByRole('dialog', { name: 'Follow on your phone', exact: true })).toContainText(path);
     await tv.screenshot({ path: 'test-results/t5-tv-1080.png', animations: 'disabled' }); await phone.screenshot({ path: 'test-results/t5-phone.png', animations: 'disabled' });
     await page.getByRole('switch', { name: 'Published', exact: true }).click(); await expect(page.getByRole('status').filter({ hasText: 'Board unpublished.' })).toBeVisible();
     await expect(phone.getByRole('heading', { name: 'This board is not available' })).toBeVisible(); await expect(tv.getByRole('heading', { name: 'This board is not available' })).toBeVisible();
@@ -224,10 +224,11 @@ test('T5/T7: eight-pool TV views by buttons and keys, isolation, name opt-in and
     await tv.getByRole('button', { name: 'Previous page', exact: true }).click(); await expect(indicator(tv)).toHaveText('Pools · 1 / 2');
     // Then the mouse leaves the controls, as a person would (a pointer resting on them keeps them on screen, TP2, and the live line under them).
     await tv.mouse.move(5, 1075);
-    await tv.keyboard.press('ArrowRight'); await tv.keyboard.press('ArrowRight');
-    // Then Follow on your phone: the big QR on its own view.
-    await expect(tv.locator('main')).toHaveAttribute('data-view', 'qr');
-    await expect(tv.getByRole('region', { name: 'Follow on your phone', exact: true }).getByRole('img', { name: 'Scan to open the public tournament board' })).toBeVisible();
+    await tv.keyboard.press('ArrowRight');
+    await (await tvControls(tv)).getByRole('button', { name: 'Follow on your phone', exact: true }).click();
+    await expect(tv.locator('main')).toHaveAttribute('data-view', 'pools');
+    await expect(tv.getByRole('dialog', { name: 'Follow on your phone', exact: true }).getByRole('img', { name: 'Scan to open the public tournament board' })).toBeVisible();
+    await tv.keyboard.press('Escape');
     await tv.keyboard.press('Home'); await expect(tv.locator('main')).toHaveAttribute('data-view', 'courts');
 
     // Names opt-in, same rule as before: turning names on needs the confirmation (asked for after Save).
@@ -253,7 +254,7 @@ test('T5/T7: eight-pool TV views by buttons and keys, isolation, name opt-in and
     await tv.route(`**${path}/data?*`, r => r.fulfill({ json: { ...snapshot, version: 0, board: { ...snapshot.board, event: { ...snapshot.board.event, name: 'OUTDATED EVENT' } } } }));
     await expect(tv.locator('main > header').getByRole('status', { includeHidden: true })).toHaveText('Updates delayed — showing last saved view');
     await expect(tv.getByRole('heading', { name: 'T5 dummy public cup', exact: true })).toBeVisible();
-    await tv.unrouteAll(); await expect(tv.locator('main > header').getByRole('status', { includeHidden: true })).toHaveText(/^Live · updated /);
+    await tv.unrouteAll(); await expect(tv.locator('main > header').getByRole('status', { includeHidden: true })).toHaveText(/^Updated /);
     // Plain text on the TV: no Update details button and no Check now.
     await expect(tv.getByRole('button', { name: /Update details$/ })).toHaveCount(0);
     expect((await tv.request.get(`/t/${'b'.repeat(32)}/data`)).status()).toBe(404);
@@ -301,7 +302,7 @@ test('T7-QA-01: a 32-team, 16-qualifier TV bracket is paged so every match fits 
         await tv.keyboard.press('ArrowRight');
         await expect.poll(() => where(tv)).not.toBe(before);
       }
-      expect(order(views)).toEqual(['courts', 'pools', 'qr', 'bracket']);
+      expect(order(views)).toEqual(['courts', 'pools', 'bracket']);
       // Round of 16 on its own page, then Quarterfinal to Final with the third-place match: all 16 matches shown.
       expect(bracket).toEqual([8, 8]);
     } finally { await context.close(); }
@@ -333,6 +334,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
     const context = await tvContext(browser, origin.replace('localhost', '127.0.0.1'), size, theme, locale);
     const tv = await context.newPage();
     const tl = locale === 'fil';
+    await tv.emulateMedia({ reducedMotion: 'reduce' });
     try {
       // The test clock only times the Now calling banner (10 s); time still flows for the polls.
       await tv.clock.install(); await tv.goto(tvUrl);
@@ -355,7 +357,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       await expect(scoreText).toBeVisible();
       // Scores 64 px on 720p, 96 px on 1080p; the event title 30 / 45 px.
       expect(await scoreText.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBe(64);
-      expect(await px(scoreText)).toBeGreaterThanOrEqual(60 * scale);
+      expect(await px(scoreText)).toBeGreaterThanOrEqual(48 * scale);
       expect(await px(tv.locator('main h1'))).toBeGreaterThanOrEqual(30 * scale);
       await expect(tv.getByTestId(`public-score-${ref(picked[0].id)}`)).toHaveText('Games 0–0 · Game 1');
       await expect(tv.getByTestId(`public-match-${ref(picked[2].id)}`).getByText(tl ? 'Tinawag' : 'Called', { exact: true })).toBeVisible();
@@ -364,7 +366,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       // Never a dash for a score, on any court.
       for (const court of await tv.locator('[data-court]').all()) await expect(court).not.toContainText('—');
       // TQ4: Later, up to 3 matches waiting for a court, none of them a free court's Next here.
-      const later = tv.getByRole('group', { name: tl ? 'Mamaya' : 'Later', exact: true });
+      const later = tv.getByRole('group', { name: tl ? 'Susunod' : 'Coming up', exact: true });
       await expect(later.locator('[data-later-item]')).toHaveCount(3);
       await expect(later.locator('[data-later-item]').first()).toContainText(tl ? 'Naghihintay ng court' : 'Waiting for a court');
       await expect(free).toContainText(tl ? 'Susunod dito' : 'Next here');
@@ -401,7 +403,7 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       await tv.keyboard.press('ArrowRight');
       await expect(indicator(tv)).toHaveText(tl ? 'Mga pool · 1 / 2' : 'Pools · 1 / 2'); await seen();
       // Every stage from the draw setting (8 pools × 1 → Quarterfinal), before the rules are confirmed (20261211120000).
-      await expect(tv.getByRole('region', { name: tl ? 'Mga yugto ng tournament' : 'Tournament stages', exact: true }).getByRole('listitem')).toHaveText(['Pool play · 0 / 48', 'Quarterfinal', 'Semifinal', 'Final']);
+      await expect(tv.getByRole('progressbar', { name: tl ? 'Pool play · 0 sa 48 laban' : 'Pool play · 0 of 48 matches' })).toHaveAttribute('max', '48');
       await expect(tv.locator('main > footer')).toContainText(tl ? 'Quarterfinal: top 1 ng bawat pool' : 'Quarterfinal: top 1 of each pool');
       await expect(tv.getByRole('region', { name: tl ? 'Mga laban ngayon' : 'Live courts', exact: true }).getByRole('listitem')).toHaveCount(6);
       for (const pool of ['A', 'B', 'C', 'D']) await expect(tv.getByRole('region', { name: `Pool ${pool}`, exact: true })).toBeVisible();
@@ -414,24 +416,25 @@ test('T7 TV board (v15, v22 §6): scoreboard courts, Now calling over the view, 
       for (const pool of ['E', 'F', 'G', 'H']) await expect(tv.getByRole('region', { name: `Pool ${pool}`, exact: true })).toBeVisible();
       await expectSlideFits(tv);
 
-      // Follow on your phone: a QR about half the screen tall, the canonical short link (never 127.0.0.1) and one line.
-      await tv.keyboard.press('ArrowRight');
-      await expect(tv.locator('main')).toHaveAttribute('data-view', 'qr'); await seen();
-      await expect((await tvControls(tv)).getByRole('button', { name: tl ? 'I-follow sa phone' : 'Follow on your phone', exact: true })).toHaveAttribute('aria-pressed', 'true');
-      const follow = tv.getByRole('region', { name: tl ? 'I-follow sa phone' : 'Follow on your phone', exact: true });
+      const followName = tl ? 'I-follow sa phone' : 'Follow on your phone';
+      const trigger = (await tvControls(tv)).getByRole('button', { name: followName, exact: true });
+      await trigger.click();
+      await expect(tv.locator('main')).toHaveAttribute('data-view', 'pools');
+      const follow = tv.getByRole('dialog', { name: followName, exact: true });
       const qr = follow.locator('[role="img"]');
       await expect(qr).toBeVisible();
-      expect(await px(qr)).toBeGreaterThanOrEqual(size.height * 0.42);
-      await expect(follow.getByText(canonical, { exact: true })).toBeVisible();
+      expect(await px(qr)).toBeGreaterThanOrEqual(size.height * 0.32);
+      await expect(follow.locator('a')).toHaveAttribute('href', new RegExp(canonical.replace(/[.]/g, '\\.') + '$'));
       await expect(follow).toContainText(tl ? 'Live na score, court at standings sa phone mo. Walang sign-in.' : 'Live scores, courts and standings on your phone. No sign-in.');
-      await expectSlideFits(tv);
       await tv.screenshot({ path: `test-results/t7-tv-qr-${size.width}-${theme}-${locale}.png`, animations: 'disabled' });
-      // No bracket yet: → goes back to Courts; ← from Courts goes to the last view.
+      await tv.keyboard.press('Escape');
+      await expect(follow).toBeHidden();
+      await expect(trigger).toBeFocused();
       await tv.keyboard.press('ArrowRight');
       await expect(tv.locator('main')).toHaveAttribute('data-view', 'courts'); await seen();
-      expect(order(views)).toEqual(['courts', 'pools', 'qr', 'courts']);
+      expect(order(views)).toEqual(['courts', 'pools', 'courts']);
       await tv.keyboard.press('ArrowLeft');
-      await expect(tv.locator('main')).toHaveAttribute('data-view', 'qr');
+      await expect(tv.locator('main')).toHaveAttribute('data-view', 'pools');
 
       // The TV has no theme or language switch: the board's display decides (UD-9).
       const controls = await tvControls(tv);

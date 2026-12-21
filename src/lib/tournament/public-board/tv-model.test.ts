@@ -19,10 +19,13 @@ const node = (ref: string, round: number, position: number, stage: string, extra
 describe("courtPages / courtGrid / courtDensity (v22 §6, UD-12: every court on one screen up to 16)", () => {
   const list = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
   it("one page up to 16 courts; above that, pages spread evenly", () => {
-    for (const n of [1, 2, 6, 8, 12, 16]) expect(courtPages(list(n)).map((p) => p.length)).toEqual([n]);
-    expect(courtPages(list(17)).map((p) => p.length)).toEqual([9, 8]);
-    expect(courtPages(list(32)).map((p) => p.length)).toEqual([16, 16]);
-    expect(courtPages(list(33)).map((p) => p.length)).toEqual([11, 11, 11]);
+    for (const n of [1, 2, 6, 8]) expect(courtPages(list(n)).map((p) => p.length)).toEqual([n]);
+    expect(courtPages(list(9)).map((p) => p.length)).toEqual([5, 4]);
+    expect(courtPages(list(12)).map((p) => p.length)).toEqual([6, 6]);
+    expect(courtPages(list(16)).map((p) => p.length)).toEqual([8, 8]);
+    expect(courtPages(list(17)).map((p) => p.length)).toEqual([6, 6, 5]);
+    expect(courtPages(list(32)).map((p) => p.length)).toEqual([8, 8, 8, 8]);
+    expect(courtPages(list(33)).map((p) => p.length)).toEqual([7, 7, 7, 7, 5]);
     expect(courtPages([])).toEqual([]);
   });
   it("1 and 2 courts side by side, 3–4 2 × 2, 5–6 3 × 2, 7–8 4 × 2, 9–12 4 × 3, 13–16 4 × 4", () => {

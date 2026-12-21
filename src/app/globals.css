@@ -180,113 +180,199 @@
   --court-line: #ffffff;
 }
 
-/*
- * The TV board only (Board.tsx `.tv-board`; MiniCourt tone="tv"): one layout, two looks chosen by the
- * board's theme (UD-9, which the TV forces). Light, "Line court": a white court in faint lines, the
- * net the one strong line, ink text (lime is never text on white). Dark, "Night court" (below): the
- * green court with white lines and text, the leading score in lime. Text over a court sits on a
- * backing in the court's own fill, so no line crosses it. Contrast is checked in tv-theme.test.ts.
- */
-.tv-board {
-  --tv-court-fill: var(--background-color-surface);
-  --tv-court-kitchen: #f1f9e1;
-  --tv-court-outline: #c9cec6;
-  --tv-court-kitchen-line: #dde1d9;
-  --tv-court-service-line: #dde1d9;
-  --tv-court-net: #111412;
-  --tv-court-text: var(--text-color-ink); /* 18.5:1 on the court */
-  --tv-score-lead: #111412; /* 18.5:1 */
-  --tv-score-trail: #858b86; /* 3.48:1: big bold numbers (3:1) */
-  --tv-score-tie: #111412;
-  /* Pools page panels: white cards, ink text (as before). */
-  --tv-panel: var(--background-color-surface);
-  --tv-panel-text: var(--text-color-ink);
-  /* TQ3: the controls pill, the TV's only glass: the card's white, 80 %, and a hairline edge. */
-  --tv-glass: rgb(255 255 255 / 0.8);
-  --tv-glass-border: rgb(17 20 18 / 0.12);
+/* Dec 21 Matte public board. The aliases keep the shared primitives on the board palette. */
+.matte-board {
+  --background-color-page: #f3f4f6;
+  --background-color-surface: #ffffff;
+  --background-color-chip: #edf0f4;
+  --background-color-subtle: #f3f4f6;
+  --background-color-selected: #edf0f4;
+  --background-color-primary: #111827;
+  --background-color-hero: #111827;
+  --text-color-ink: #111827;
+  --text-color-secondary: #6b7280;
+  --text-color-muted: #606775;
+  --outline-color-focus: var(--text-color-ink);
+  --border-color-hairline: #e5e7eb;
+  --tv-court-fill: #f8f9fb;
+  --tv-court-kitchen: rgb(17 24 39 / 0.045);
+  --tv-court-outline: #d9dde5;
+  --tv-court-kitchen-line: #d9dde5;
+  --tv-court-service-line: #e5e7eb;
+  --tv-court-net: #8d95a4;
+  --tv-court-text: var(--text-color-ink);
+  --tv-score-lead: var(--text-color-ink);
+  --tv-score-tie: var(--text-color-ink);
+  --tv-score-trail: #6b7280;
+  --matte-well: #f3f4f6;
+  --matte-glass: rgb(255 255 255 / 0.9);
+  --matte-glass-edge: rgb(17 24 39 / 0.1);
+  --matte-shine: rgb(255 255 255 / 0.55);
+  --radius-card: 1.125rem;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
-/* A called court: a 3 px amber ring inside the card (the warn family, both themes), next to "Called" and "Go to Court N". */
-.tv-board [data-court][data-status="called"] {
-  box-shadow: inset 0 0 0 3px var(--background-color-warn-dot);
+:root[data-theme="dark"] .matte-board {
+  --background-color-page: #0e1014;
+  --background-color-surface: #161920;
+  --background-color-chip: #262a34;
+  --background-color-subtle: #1d212b;
+  --background-color-selected: #2c313c;
+  --background-color-primary: #f3f4f6;
+  --background-color-hero: #262a34;
+  --text-color-ink: #f3f4f6;
+  --text-color-secondary: #9ca3af;
+  --text-color-muted: #9ca3af;
+  --text-color-on-primary: #111827;
+  --border-color-hairline: rgb(255 255 255 / 0.08);
+  --tv-court-fill: #1b1f28;
+  --tv-court-kitchen: rgb(255 255 255 / 0.055);
+  --tv-court-outline: #363d4a;
+  --tv-court-kitchen-line: #363d4a;
+  --tv-court-service-line: #303644;
+  --tv-court-net: #697281;
+  --tv-score-trail: #9ca3af;
+  --matte-well: #101319;
+  --matte-glass: rgb(22 25 32 / 0.92);
+  --matte-glass-edge: rgb(255 255 255 / 0.12);
+  --matte-shine: rgb(255 255 255 / 0.08);
 }
-.tv-board [data-tv-panel] {
-  background-color: var(--tv-panel);
-  color: var(--tv-panel-text);
+
+.matte-board [data-matte-glass] {
+  background-color: var(--background-color-surface);
+  border: 1px solid var(--matte-glass-edge);
+  box-shadow: inset 0 1px var(--matte-shine);
 }
-/*
- * TP2 (TV polish): the controls row and the admin's Back link hide themselves when nobody touches the
- * TV (Board.tsx, useAutoHideControls). Hidden, they keep their place, so the board never moves. They
- * fade in fast and out slowly; with reduced motion they just show and hide.
- */
-.tv-board [data-tv-chrome] {
-  transition: opacity 150ms ease-out, visibility 0s;
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .matte-board [data-matte-glass] {
+    background-color: var(--matte-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
 }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .matte-board [data-matte-glass] {
+    background-color: var(--background-color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.matte-board .matte-card, .matte-board [data-tv-panel] { border: 1px solid var(--border-color-hairline); }
+.matte-board [data-court][data-status="called"] { box-shadow: inset 0 0 0 3px var(--background-color-warn-dot); }
+.matte-well .text-secondary, .matte-tv-footer > p { color: var(--text-color-muted); }
+.matte-board [data-highlighted="true"] { outline: 3px solid var(--outline-color-focus); outline-offset: 2px; }
+.matte-well { color: var(--text-color-ink); background: var(--matte-well); border: 1px solid var(--border-color-hairline); }
+.matte-court-backing { background: var(--tv-court-fill); }
+.matte-board [data-court] svg [vector-effect] { stroke-width: 1; }
+.matte-board [data-court] svg [vector-effect]:last-child { stroke-width: 2; }
+
+.matte-board.tv-board { padding: 1rem 1.5rem 0.75rem; }
+.matte-tv-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  flex: none;
+  block-size: 5.375rem;
+  margin-bottom: 0.75rem;
+}
+.matte-header-title, .matte-header-status, .matte-header-nav { min-width: 0; }
+.matte-header-title h1 { line-height: 1.1; }
+.matte-header-nav { position: relative; align-self: start; margin-top: 0.6rem; }
+.matte-header-status { display: flex; flex-direction: column; align-items: end; }
+.matte-back { display: inline-flex; align-items: center; max-width: 100%; gap: 0.25rem; color: var(--text-color-muted); font-size: var(--text-footnote); }
+.matte-back span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tv-board .matte-back { min-height: 0; }
+.tv-board .matte-back::after { display: none; }
+.matte-metadata { color: var(--text-color-muted); font-size: var(--text-subhead); min-width: 0; }
+.matte-update-button { max-width: 100%; min-height: 2.75rem; text-align: start; }
+.matte-progress { display: block; inline-size: min(100%, 26rem); block-size: 2px; margin-top: 0.3rem; appearance: none; border: 0; background: var(--border-color-hairline); }
+.matte-progress::-webkit-progress-bar { background: var(--border-color-hairline); }
+.matte-progress::-webkit-progress-value { background: var(--text-color-muted); }
+.matte-progress::-moz-progress-bar { background: var(--text-color-muted); }
+.matte-nav { display: flex; align-items: center; gap: 0.15rem; padding: 0.2rem; border-radius: 999px; min-height: 2.625rem; white-space: nowrap; }
+.matte-nav > button { min-height: 2rem; padding-block: 0; }
+.matte-nav .touch-target::after, .matte-pager .touch-target::after { display: none; }
+.matte-icon { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 999px; }
+.matte-icon:hover { background: var(--background-color-selected); }
+.matte-icon:disabled { opacity: 0.45; }
+.matte-divider { width: 1px; height: 1.25rem; margin-inline: 0.25rem; background: var(--border-color-hairline); }
+.matte-pager { position: absolute; inset: 100% 0 auto; display: flex; align-items: center; justify-content: center; gap: 0.25rem; white-space: nowrap; }
+.matte-pager .matte-icon { height: 1.75rem; }
+.matte-calling-marker { display: flex; align-items: baseline; gap: 0.35rem; max-width: 100%; padding: 0.35rem 0.65rem; }
+.matte-calling-marker > :last-child { min-width: 0; }
+.tv-board [data-tv-chrome] { transition: opacity 150ms ease-out, visibility 0s; }
 .tv-board[data-controls="hidden"] [data-tv-chrome] {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 400ms ease-in, visibility 0s linear 400ms;
 }
+.matte-tv-footer { display: flex; align-items: center; gap: 0.75rem; height: 2.75rem; flex: none; margin-top: 0.75rem; }
+.matte-pools-layout { grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.4fr); }
+.matte-status-col { width: 5.25rem; }
+.matte-phone-pool { min-inline-size: 15rem; }
+.matte-phone .matte-status-col { width: 4.5rem; }
+.matte-court-badge { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding-inline: 0.5rem; background: var(--background-color-accent); color: var(--text-color-on-accent); font-weight: 600; }
+.matte-board [data-advance-cut] > td { border-top: 2px solid var(--text-color-muted); }
+.matte-ticker { flex: 1; display: flex; align-items: center; min-width: 0; height: 2.75rem; padding-inline: 0.75rem; gap: 0.75rem; border-radius: 0.875rem; overflow: hidden; color: var(--text-color-ink); font-size: var(--text-subhead); }
+.matte-ticker h2 { flex: none; border-inline-end: 1px solid var(--border-color-hairline); padding-inline-end: 0.75rem; font-weight: 650; }
+.matte-ticker-window { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; mask-image: linear-gradient(to right, transparent, black 1rem, black calc(100% - 1rem), transparent); }
+.matte-ticker-track, .matte-ticker-group { display: flex; width: max-content; }
+.matte-ticker-track { animation: matte-scroll linear infinite; }
+.matte-ticker-group li { display: flex; align-items: center; white-space: nowrap; gap: 1rem; padding-inline-start: 1rem; }
+.matte-ticker-group li::before { content: "·"; }
+.matte-ticker-sets { display: grid; flex: 1; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.matte-ticker-sets p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes matte-scroll { to { transform: translateX(-50%); } }
+
+.matte-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-inline-size: min(33rem, calc(100vw - 2rem));
+  max-block-size: 88dvh;
+  overflow: auto;
+  border-radius: 1.25rem;
+  color: var(--text-color-ink);
+}
+.matte-dialog::backdrop { background: rgb(0 0 0 / 0.56); backdrop-filter: blur(6px); }
+.matte-dialog-qr { margin-inline: auto; width: min(100%, 16rem); padding: 0.75rem; border-radius: 0.75rem; background: var(--background-color-qr); }
+.matte-dialog-qr svg { width: 100%; height: auto; }
+.matte-dialog .matte-icon { min-width: 2.75rem; min-height: 2.75rem; }
+.matte-link-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; border: 1px solid var(--border-color-hairline); padding: 0.5rem; border-radius: 0.75rem; }
+.matte-toast { position: fixed; z-index: 20; inset: auto 1rem 1rem auto; padding: 0.75rem; border-radius: 0.75rem; font-size: var(--text-subhead); }
+.matte-dialog-toast { display: inline-block; padding: 0.35rem 0.75rem; border-radius: 0.75rem; font-size: var(--text-subhead); }
+.matte-phone .matte-ticker { flex: none; }
+.matte-phone .matte-icon { min-width: 2.75rem; min-height: 2.75rem; }
+
+@media (max-width: 959px) {
+  .matte-board.tv-board { height: auto !important; min-height: 100dvh; overflow: visible; }
+  .matte-tv-header { grid-template-columns: minmax(0, 1fr) auto; block-size: auto; min-block-size: 7.5rem; }
+  .matte-header-nav { grid-row: 2; grid-column: 1 / -1; margin: 0; justify-self: center; }
+  .matte-header-status { grid-column: 2; grid-row: 1; }
+  .matte-courts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(13rem, auto); }
+  .matte-pools-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 539px) {
+  .matte-board.tv-board { padding-inline: 0.75rem; }
+  .matte-tv-header { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+  .matte-header-status { grid-column: 1; grid-row: 3; }
+  .matte-courts-grid { grid-template-columns: minmax(0, 1fr); }
+  .matte-pools-layout > [data-pools-per-page] { grid-template-columns: minmax(0, 1fr); }
+  .matte-tv-footer > p { display: none; }
+  .matte-phone .matte-ticker-sets { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tv-board [data-tv-chrome],
-  .tv-board[data-controls="hidden"] [data-tv-chrome] {
-    transition: none;
-  }
+  .matte-board [data-tv-chrome], .matte-board[data-controls="hidden"] [data-tv-chrome] { transition: none; }
+  .matte-ticker-track { animation: none; }
 }
-/*
- * TV polish 2 follow-up: the header's second line (the live line) gives way to the controls while they show, and comes back
- * when they hide: a crossfade with the pill above (instant with reduced motion). It keeps its box, so the header never moves.
- */
-.tv-board [data-tv-quiet] {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 150ms ease-out, visibility 0s linear 150ms;
-}
-.tv-board[data-controls="hidden"] [data-tv-quiet] {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 400ms ease-in, visibility 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tv-board [data-tv-quiet],
-  .tv-board[data-controls="hidden"] [data-tv-quiet] {
-    transition: none;
-  }
-}
-/* The pill's buttons are compact: 32 px tall at 720p (48 px at 1080p), the pager's arrows 32 px wide. */
-.tv-board [data-tv-glass] :is(a, button) {
-  min-height: 2rem;
-  padding-block: 0;
-  padding-inline: 0.75rem;
-}
-.tv-board [data-tv-glass] [data-tv-pager] :is(a, button) {
-  width: 2rem;
-  padding-inline: 0;
-}
-/*
- * TQ3 (TV polish 2): the controls pill is the TV's only glass: the card's colour, see-through, a 16 px blur and a 1 px
- * hairline, in both themes. Opaque first, so a browser without backdrop-filter gets a solid card; also opaque with reduced
- * transparency or more contrast. Its text is checked over the worst thing behind it (tv-theme.test.ts).
- */
-.tv-board [data-tv-glass] {
-  background-color: var(--background-color-surface);
-  border: 1px solid var(--tv-glass-border);
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tv-board [data-tv-glass] {
-    background-color: var(--tv-glass);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .tv-board [data-tv-glass] {
-    background-color: var(--background-color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
+
 
 /*
  * Dark theme (D34, design "v9 · Dark theme (system)"). data-theme is set on
@@ -352,43 +438,6 @@
     --border-color-hero: #262a27;
 
     --outline-color-focus: #c9f26b;
-  }
-
-  /* The TV's "Night court" (see .tv-board above). TP4: the whole screen is the night court, a deep green page
-     with green cards, white text, and the quiet words re-lit for the green (the default muted would fail).
-     Every pair is checked in tv-theme.test.ts. */
-  :root[data-theme="dark"] .tv-board {
-    --background-color-page: #12261b;
-    --background-color-surface: #1a3326;
-    --text-color-ink: #ffffff;
-    --text-color-muted: #a3aea6;
-    --border-color-hairline: rgb(255 255 255 / 0.14);
-    /* The Free pill, progress-bar track and "Not eligible" chip. */
-    --background-color-chip: #2c4637;
-    --tv-court-fill: #24583d;
-    --tv-court-kitchen: #2e6b4a;
-    --tv-court-outline: rgb(255 255 255 / 0.45);
-    --tv-court-kitchen-line: rgb(255 255 255 / 0.45);
-    --tv-court-service-line: rgb(255 255 255 / 0.3);
-    --tv-court-net: #ffffff;
-    --tv-court-text: #ffffff; /* 8.27:1 on the court */
-    --tv-score-lead: var(--background-color-accent); /* lime, 6.46:1 */
-    --tv-score-trail: rgb(255 255 255 / 0.55); /* 3.75:1 */
-    --tv-score-tie: #ffffff;
-    /* Pools page panels: dark green, white text. */
-    --tv-panel: #1a3326;
-    --tv-panel-text: #ffffff; /* 13.6:1 */
-    /* TQ3: the controls pill: the green card, 82 %, and a white hairline. */
-    --tv-glass: rgb(26 51 38 / 0.82);
-    --tv-glass-border: rgb(255 255 255 / 0.16);
-  }
-  /* Inside a dark panel the quiet words and lines are re-lit for the green: muted 4.43:1 would fail. */
-  :root[data-theme="dark"] .tv-board [data-tv-panel] {
-    --text-color-ink: #ffffff;
-    --text-color-muted: #a3aea6; /* 5.93:1 on the panel */
-    --border-color-hairline: rgb(255 255 255 / 0.14);
-    /* Progress-bar track and "Not eligible" chip: secondary text on it 5.33:1. */
-    --background-color-chip: #2c4637;
   }
 
   /* Depth comes from the lighter surfaces; shadows stay very subtle. Tailwind

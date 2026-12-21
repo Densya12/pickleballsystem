@@ -317,21 +317,24 @@ test("Line-ups fit: the phone board and the TV with 8 courts of line-ups (the Dr
   const { code } = await localAdminRpc<{ code: string }>(email, `select public.admin_set_tournament_publication(${q(id)},0,true,true,true)`);
   // Never a cut word: a side that doesn't fit in 2 lines shows whole places and "+N", never "…".
   const clipped = (p: Page) => p.locator("[data-lineup-side], [data-lineup]").evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
+  const display = async (locale: string, theme: string) => {
+    const p = await localAdminRpc<{ revision: number }>(email, `select public.admin_get_tournament_publication(${q(id)})`);
+    await localAdminRpc(email, `select public.admin_set_tournament_board_display(${q(id)},${p.revision},${q(locale)},${q(theme)})`);
+  };
   const problems = await checkMatrix(page, "lineups", "lineups-board", `/t/${code}`, async (lang, text) => {
     await expect(page.locator("[data-lineup]").first()).toBeVisible({ timeout: 15_000 });
     await expect.poll(() => clipped(page), { message: `phone board ${lang} ${text}%: line-ups end without a cut` }).toEqual([]);
-  }, PHONE_WIDTHS);
+  }, PHONE_WIDTHS, display);
   for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
-    for (const display of [["en", "light"], ["fil", "dark"]] as const) {
-      const p = await localAdminRpc<{ revision: number }>(email, `select public.admin_get_tournament_publication(${q(id)})`);
-      await localAdminRpc(email, `select public.admin_set_tournament_board_display(${q(id)},${p.revision},${q(display[0])},${q(display[1])})`);
+    for (const [locale, theme] of [["en", "light"], ["fil", "dark"]] as const) {
+      await display(locale, theme);
       const tv = await tvPage(browser, size);
       await tv.goto(`/t/${code}/tv`);
-      await expect(tv.locator("html")).toHaveAttribute("lang", display[0]);
+      await expect(tv.locator("html")).toHaveAttribute("lang", locale);
       await expect(tv.locator("[data-lineup-side]").first()).toBeVisible({ timeout: 15_000 });
       await expect.poll(() => clipped(tv)).toEqual([]);
       await expectSlideFits(tv);
-      await tv.screenshot({ path: shot(`tv-8-courts-${size.width}x${size.height}-${display[0]}-${display[1]}`) });
+      await tv.screenshot({ path: shot(`tv-8-courts-${size.width}x${size.height}-${locale}-${theme}`) });
       await tv.context().close();
     }
   }

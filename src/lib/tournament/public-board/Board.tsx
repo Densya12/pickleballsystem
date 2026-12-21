@@ -1,29 +1,28 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { BackLink, Button, SegmentedTabs } from '@/components/ui';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/icons';
+import { Button, SegmentedTabs } from '@/components/ui';
+import { ChevronLeftIcon, ChevronRightIcon, QrIcon } from '@/components/ui/icons';
 import { I18nProvider, useLocale, useT } from '@/lib/i18n/client';
 import { localeFromCookie, PAGE_LANG_ATTR, type Locale } from '@/lib/i18n/locale';
 import { cn } from '@/lib/cn';
 import { setPageTheme } from '@/lib/theme/theme';
 import { boardDisplay, displayLocale, type BoardDisplay, type PublicBoard } from './types';
 import { useBoard } from './useBoard';
-import { BRACKET_PER_COLUMN, BracketView, CardName, CourtsView, courtList, PoolTable, PoolsView, useNames } from './views';
-import { CALL_SECONDS, callingCourts, chunk, courtDensity, courtGrid, courtPages, GROUP_SECONDS, LATER_SET_SECONDS, laterQueue, laterSets, mergeCalls, nextHere, newCalls, stillCalled, type Call } from './tv-model';
+import { BRACKET_PER_COLUMN, BracketView, CourtsView, courtList, PoolTable, PoolsView, useNames } from './views';
+import { CALL_SECONDS, callingCourts, chunk, courtDensity, courtGrid, courtPages, GROUP_SECONDS, mergeCalls, nextHere, newCalls, stillCalled, type Call } from './tv-model';
 import { createAutoHide, type AutoHide } from './auto-hide';
-import { keepSuffix } from './names';
+import { ComingUp, FollowDialog, MatteIconButton } from './MatteChrome';
+import Link from 'next/link';
 
 /** The Now calling banner: the calls shown, the calls waiting for the next banner (Batch C). */
 type Calls = { shown: Call[]; waiting: Call[]; grouping: boolean; group: number; key: number };
-import { AdvanceLine, CallingMarker, FollowSlide, LiveCourts, NowCalling, StageBar, StageLine, TvCourt } from './tv';
+import { AdvanceLine, CallingMarker, LiveCourts, NowCalling, StageLine, TvCourt } from './tv';
 
 type View = 'courts' | 'pools' | 'bracket';
 const VIEWS: View[] = ['courts', 'pools', 'bracket'];
-/** The TV adds Follow on your phone (the big QR) between Pools and Bracket. */
-type TvView = View | 'qr';
-const TV_VIEWS: TvView[] = ['courts', 'pools', 'qr', 'bracket'];
+type TvView = View;
+const TV_VIEWS: View[] = ['courts', 'pools', 'bracket'];
 /** Pools a TV page holds; the TV drops to 2, then 1, when a pool table would cut rows (T8 batch 4). */
 export const POOLS_PER_PAGE = 4;
 /** A TV bracket page: rounds side by side, up to 4 rounds of up to 4 matches each; a bigger round gets its own pages of 8 (4 × 2). */
@@ -55,18 +54,11 @@ export function bracketPages(bracket: PublicBoard['bracket']): string[][] {
   return pages;
 }
 
-/**
- * The TV's views and their pages, in the order ← → steps through them (v22 §6):
- * Courts (every court on one page up to 16, UD-12), Pools and progress 4 pools a
- * page (fewer when they don't fit, see TvBoard), Follow on your phone (the big
- * QR, when there is a link), then the bracket's pages once the knockout exists.
- * Nothing moves by itself.
- */
-export function tvPages(board: PublicBoard, follow = false, poolsPerPage = POOLS_PER_PAGE): TvPage[] {
+/** Courts, pool pages then the bracket. QR opens separately, keeping the current page. */
+export function tvPages(board: PublicBoard, poolsPerPage = POOLS_PER_PAGE): TvPage[] {
   return [
     ...courtPages(courtList(board)).map(items => ({ view: 'courts' as const, items })),
     ...chunk(board.standings.map(s => s.number), poolsPerPage).map(items => ({ view: 'pools' as const, items })),
-    ...(follow ? [{ view: 'qr' as const, items: [] }] : []),
     ...bracketPages(board.bracket).map(nodes => ({ view: 'bracket' as const, items: [], nodes })),
   ];
 }
@@ -83,13 +75,8 @@ function subscribeResize(change: () => void) {
 }
 const readZoom = () => Math.max(1, Math.min(window.innerWidth / TV_BASE.width, window.innerHeight / TV_BASE.height));
 
-/**
- * UD-9 (D48): the board's language and theme. The TV always shows them; on a
- * phone they are the starting values and the viewer's own EN | TL or theme
- * switch wins on that device (D20, D34). Page.tsx applies them before the first
- * paint; this keeps <html lang> and data-theme in step with the live board.
- */
-function usePageDisplay(display: BoardDisplay | null, locale: Locale, tv: boolean) {
+/** Both boards follow the organizer's theme. The phone keeps its language switch. */
+function usePageDisplay(display: BoardDisplay | null, locale: Locale) {
   const pinned = !!display;
   useLayoutEffect(() => {
     if (!pinned) return;
@@ -101,19 +88,12 @@ function usePageDisplay(display: BoardDisplay | null, locale: Locale, tv: boolea
   const theme = display?.theme ?? null;
   useLayoutEffect(() => {
     if (!theme) return;
-    setPageTheme(theme, tv);
+    setPageTheme(theme, true);
     return () => setPageTheme(null);
-  }, [theme, tv]);
+  }, [theme]);
 }
 
-/**
- * T7 step 14 (D46, PD-13) and v22-9 (D48): the public board. Phone: a quiet
- * "● Live · updated 7:45 PM" (details and Check now behind a tap; "Updates
- * delayed" stays loud), and tabs Courts · Pools · Bracket. TV: see TvBoard.
- * Both show the board's language and theme (UD-9) and, for a platform admin
- * who came from the desk, "‹ Back to event" (backlog 3). Polling and the
- * snapshot are T5's.
- */
+/** D44: the published board and TV share the same public snapshot and poller. */
 export function TournamentBoard({ code, initial, tv = false, link, qr, viewer = null, back = null }: {
   code: string; initial: PublicBoard | null; tv?: boolean; link?: string; qr?: string | null; viewer?: Locale | null; back?: AdminBack | null;
 }) {
@@ -121,12 +101,12 @@ export function TournamentBoard({ code, initial, tv = false, link, qr, viewer = 
   const display = boardDisplay(board);
   const outer = useLocale();
   const locale = display ? displayLocale(display, viewer, tv) : outer;
-  usePageDisplay(display, locale, tv);
+  usePageDisplay(display, locale);
   return (
     <I18nProvider locale={locale}>
       {tv
         ? <TvBoard code={code} board={board} delayed={delayed} checkedAt={checkedAt} refresh={refresh} link={link} qr={qr} back={back} />
-        : <PhoneBoard code={code} board={board} delayed={delayed} checkedAt={checkedAt} refresh={refresh} back={back} />}
+        : <PhoneBoard code={code} board={board} delayed={delayed} checkedAt={checkedAt} refresh={refresh} link={link} qr={qr} back={back} />}
     </I18nProvider>
   );
 }
@@ -134,33 +114,62 @@ export function TournamentBoard({ code, initial, tv = false, link, qr, viewer = 
 type BoardProps = { code: string; board: PublicBoard | null; delayed: boolean; checkedAt: number | null; refresh: () => void; back: AdminBack | null };
 const deskQuery = (back: AdminBack | null) => (back ? `?desk=${back.desk}` : '');
 
-function PhoneBoard({ code, board, delayed, checkedAt, refresh, back }: BoardProps) {
+function PhoneBoard({ code, board, delayed, checkedAt, refresh, back, link, qr }: BoardProps & { link?: string; qr?: string | null }) {
   const p = useT().publicBoard;
   const [view, setView] = useState<View>('courts');
+  const [court, setCourt] = useState<number | null>(null);
+  const [follow, setFollow] = useState(false);
+  const [toast, notify] = useBoardToast();
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (court === null || view !== 'courts') return;
+    const card = root.current?.querySelector<HTMLElement>(`[data-court="${court}"]`);
+    card?.scrollIntoView({ block: 'center' });
+    card?.focus({ preventScroll: true });
+    const clear = window.setTimeout(() => setCourt(null), 2500);
+    return () => window.clearTimeout(clear);
+  }, [court, view]);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 bg-page p-4 text-body text-ink [overflow-wrap:anywhere]">
-      {back && board && <nav aria-label={p.adminBar}><BackLink href={back.href} label={p.backToEvent(board.event.name)} /></nav>}
-      {/* The name keeps at least 9rem beside the theme and language controls; when they don't fit (200 % text on a
-          phone) the controls wrap below on the right instead of squeezing the name to one letter a line (Batch C). */}
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 basis-36 flex-col gap-1">
-          <h1 className="text-title1">{board?.event.name ?? p.title}</h1>
-          {board?.event.date && <p className="text-footnote text-muted">{board.event.date}</p>}
+    <main ref={root} className="matte-board matte-phone flex min-h-dvh flex-col gap-4 bg-page p-4 text-body text-ink [overflow-wrap:anywhere]">
+      <header className="mx-auto flex w-full max-w-5xl flex-col gap-2">
+        {back && board && <nav aria-label={p.adminBar}><BoardBack back={back} name={board.event.name} /></nav>}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="min-w-0 flex-1 basis-36 text-title1">{board?.event.name ?? p.title}</h1>
+          <div className="ml-auto flex shrink-0 items-center gap-2"><LanguageSwitch />
+            {board && link && <MatteIconButton label={p.follow} expanded={follow} onClick={() => setFollow(true)}><QrIcon className="size-5" /></MatteIconButton>}
+          </div>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2"><ThemeToggle /><LanguageSwitch /></div>
+        <LiveStatus delayed={delayed} checkedAt={checkedAt} refresh={refresh} tvHref={`/t/${code}/tv${deskQuery(back)}`} board={board} />
       </header>
-      <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tvHref={`/t/${code}/tv${deskQuery(back)}`} />
-      {!board ? <Unavailable /> : <>
-        <Champion board={board} />
-        <SegmentedTabs label={p.title} value={view} onValueChange={setView}
-          options={VIEWS.map(value => ({ value, label: p[value] }))} />
-        {board.qualification_pending && <p className="text-danger">{p.review}</p>}
-        {view === 'courts' && <CourtsView board={board} />}
-        {view === 'pools' && <PoolsView board={board} />}
-        {view === 'bracket' && <BracketView board={board} />}
-      </>}
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+        {!board ? <Unavailable /> : <>
+          <Champion board={board} />
+          <SegmentedTabs label={p.title} value={view} onValueChange={setView}
+            options={VIEWS.map(value => ({ value, label: p[value] }))} />
+          {board.qualification_pending && <p className="text-danger">{p.review}</p>}
+          {view === 'courts' && <CourtsView board={board} highlighted={court} />}
+          {view === 'pools' && <><PoolsView board={board} onCourt={n => { setView('courts'); setCourt(n); }} /><p className="text-footnote text-secondary"><AdvanceLine board={board} /></p></>}
+          {view === 'bracket' && <BracketView board={board} />}
+        </>}
+      </div>
+      {board && follow && link && <FollowDialog link={link} qr={qr ?? null} toast={toast} onClose={() => { setFollow(false); notify(''); }} notify={notify} />}
     </main>
   );
+}
+
+function BoardBack({ back, name }: { back: AdminBack; name: string }) {
+  const p = useT().publicBoard;
+  return <Link href={back.href} className="matte-back touch-target" aria-label={p.backToEvent(name)}><ChevronLeftIcon className="size-4 shrink-0" /><span>{p.backToEvent(name)}</span></Link>;
+}
+
+function useBoardToast() {
+  const [message, set] = useState('');
+  useEffect(() => {
+    if (!message) return;
+    const timeout = window.setTimeout(() => set(''), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
+  return [message, set] as const;
 }
 
 function Unavailable() {
@@ -174,41 +183,28 @@ function Champion({ board, tv = false }: { board: PublicBoard; tv?: boolean }) {
   return <p className={cn('bg-hero text-on-hero', tv ? 'rounded-full px-5 py-1 text-title3' : 'rounded-card px-4 py-3 text-title3')}>{p.champion(name(board.champion))}</p>;
 }
 
-/** PD-13: "● Live · updated 7:45 PM"; a tap shows how updates work, the last check and Check now. */
-function LiveStatus({ delayed, checkedAt, refresh, tv = false, tvHref }: { code: string; delayed: boolean; checkedAt: number | null; refresh: () => void; tv?: boolean; tvHref?: string }) {
+function LiveStatus({ delayed, checkedAt, refresh, tvHref, board }: {
+  delayed: boolean; checkedAt: number | null; refresh?: () => void; tvHref?: string; board: PublicBoard | null;
+}) {
   const p = useT().publicBoard;
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const time = checkedAt ? new Date(checkedAt).toLocaleTimeString(locale === 'fil' ? 'fil-PH' : 'en-PH', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }) : null;
   const text = delayed ? p.delayed : time ? p.live(time) : p.waiting;
-  // The TV (TV polish 2 follow-up): the same words, not a button. Any touch or key shows the controls in this line's place,
-  // so nothing here could be pressed; the TV checks for updates by itself every 2 s ("Updates delayed" stays loud).
-  if (tv) return (
-    <p className={cn('flex items-center gap-2 self-start rounded-full font-medium text-title3', delayed ? 'bg-danger-soft px-3 py-1.5 text-danger' : 'text-secondary')}>
-      <span aria-hidden className={cn('size-2 shrink-0 rounded-full', delayed ? 'bg-warn-dot' : time ? 'bg-live' : 'bg-switch-off')} />
-      <span role="status">{text}</span>
-    </p>
-  );
-  return (
-    <div className="flex flex-col gap-2">
-      <button type="button" aria-expanded={open} aria-label={`${text}. ${p.statusDetails}`} onClick={() => setOpen(!open)}
-        className={cn('touch-target flex items-center gap-2 self-start rounded-full font-medium focus-visible:outline-3 focus-visible:outline-focus',
-          delayed ? 'bg-danger-soft px-3 py-1.5 text-danger' : 'text-secondary', tv ? 'text-title3' : 'text-footnote')}>
-        <span aria-hidden className={cn('size-2 shrink-0 rounded-full', delayed ? 'bg-warn-dot' : time ? 'bg-live' : 'bg-switch-off')} />
-        <span role="status">{text}</span>
-      </button>
-      {open && (
-        <div className="flex flex-col gap-2 rounded-card bg-surface p-3 text-footnote">
-          <p>{p.polling}</p>
-          <p>{p.checked}: {checkedAt ? new Date(checkedAt).toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila' }) : '–'}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={refresh}>{p.refresh}</Button>
-            {tvHref && <Button variant="ghost" size="sm" href={tvHref}>{p.tv}</Button>}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  const metadata = <><span role="status" className={cn(delayed && 'text-danger')}>{text}</span>{board && <> · <StageLine board={board} /></>}</>;
+  return <div data-live-line className="matte-metadata">
+    {refresh
+      ? <button type="button" aria-expanded={open} aria-label={`${text}. ${p.statusDetails}`} onClick={() => setOpen(!open)} className="matte-update-button touch-target">{metadata}</button>
+      : <p className="truncate">{metadata}</p>}
+    {board && <StageLine board={board} progress />}
+    {open && refresh && <div className="flex flex-col gap-2 rounded-card bg-surface p-3 text-footnote">
+      <p>{p.polling}</p><p>{p.checked} {time ?? '–'}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={refresh}>{p.refresh}</Button>
+        {tvHref && <Button variant="ghost" size="sm" href={tvHref}>{p.tv}</Button>}
+      </div>
+    </div>}
+  </div>;
 }
 
 /** The current view and page: ink on the selected fill (v22). */
@@ -222,19 +218,10 @@ const isTyping = (target: EventTarget | null) => target instanceof HTMLElement &
 const WAKE_EVENTS = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown'] as const;
 const inChrome = (target: EventTarget | null) => target instanceof Element && !!target.closest('[data-tv-chrome]');
 
-/**
- * TP2 (TV polish; replaces "the controls are always there"): the controls pill and the admin's Back
- * link (`data-tv-chrome`) show for 8 s, then hide; any activity brings them back for 5 s more
- * (auto-hide.ts). Keyboard focus inside them (focus-visible, so a mouse click doesn't pin them), a
- * pointer over them or the fullscreen error keeps them on screen. The state is an attribute on the
- * board (`data-controls="hidden"`), set straight from the event listeners: a Tab from a hidden row
- * finds it visible again before the browser moves focus. Hidden = opacity 0, visibility hidden, no
- * pointer events; the pill floats in the header's second line, which shows the live line again while
- * the controls hide, so nothing on the board moves (globals.css). Returns whether they show.
- */
-function useAutoHideControls(board: RefObject<HTMLElement | null>, error: boolean): boolean {
+/** Hide the TV controls inside their reserved zone. Keyboard focus and hover keep them visible. */
+function useAutoHideControls(board: RefObject<HTMLElement | null>, modalOpen: boolean): boolean {
   const auto = useRef<AutoHide | null>(null);
-  // For React (the Later ticker pauses while the controls show, TQ4); the DOM attribute is the one the CSS reads.
+  // The CSS uses the attribute. The ticker also needs the current state.
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const main = board.current;
@@ -267,29 +254,21 @@ function useAutoHideControls(board: RefObject<HTMLElement | null>, error: boolea
       setVisible(true);
     };
   }, [board]);
-  useEffect(() => { auto.current?.hold('error', error); }, [error]);
+  useEffect(() => { auto.current?.hold('error', modalOpen); }, [modalOpen]);
   return visible;
 }
 
-/**
- * The TV (design v15; v22 §6, UD-12, supersedes PD-12): no auto-slide. It opens
- * on Courts, with every court on one screen up to 16. The controls are one compact glass pill
- * (TQ2, TQ3) in the place of the header's second line: an admin's ‹ Back first (TQ1), then Courts ·
- * Pools · Follow · Bracket (aria-pressed), page buttons when a view has pages, Fullscreen and the
- * phone board; it hides itself when nobody touches the TV (TP2, useAutoHideControls) and the live
- * line comes back. It never covers a court card, the Later row or the Now calling marker. ← → step
- * through views and pages, shown or hidden; Home goes back to Courts. A desk call shows the Now
- * calling banner over the header for CALL_SECONDS without changing the view;
- * calls close together share one banner (Batch C).
- */
-function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: BoardProps & { link?: string; qr?: string | null }) {
+/** The TV keeps its view while calls appear in the reserved header. */
+function TvBoard({ board, delayed, checkedAt, link, qr, back }: BoardProps & { link?: string; qr?: string | null }) {
   const p = useT().publicBoard;
   const zoom = useSyncExternalStore(subscribeResize, readZoom, () => 1);
   const [index, setIndex] = useState(0);
   const [full, setFull] = useState(false);
-  const [fullError, setFullError] = useState(false);
+  const [follow, setFollow] = useState(false);
+  const [tickerPaused, setTickerPaused] = useState(false);
+  const [toast, notify] = useBoardToast();
   const mainRef = useRef<HTMLElement | null>(null);
-  const controlsShown = useAutoHideControls(mainRef, fullError);
+  const controlsShown = useAutoHideControls(mainRef, follow);
 
   // Now calling (Batch C, P2-1). One banner at a time, for CALL_SECONDS. Calls that arrive within
   // GROUP_SECONDS of it appearing join it ("Courts 1–8"); later ones wait, together, for the next banner.
@@ -330,7 +309,7 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
   // prefix) drops the TV to 2 pools a page, then 1, keeping the same pool on screen.
   const [poolsPerPage, setPoolsPerPage] = useState(POOLS_PER_PAGE);
   const poolsGrid = useRef<HTMLDivElement | null>(null);
-  const pages = board ? tvPages(board, !!link, poolsPerPage) : [];
+  const pages = board ? tvPages(board, poolsPerPage) : [];
   const current = pages.length ? Math.min(index, pages.length - 1) : 0;
   const page = pages[current];
   const shownPools = page?.view === 'pools' ? page.items.join() : '';
@@ -341,107 +320,78 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
     const fewer = poolsPerPage > 2 ? 2 : 1;
     const first = Number(shownPools.split(',')[0]);
     setPoolsPerPage(fewer);
-    setIndex(Math.max(0, tvPages(board, !!link, fewer).findIndex(x => x.view === 'pools' && x.items.includes(first))));
-  }, [board, link, shownPools, poolsPerPage]);
+    setIndex(Math.max(0, tvPages(board, fewer).findIndex(x => x.view === 'pools' && x.items.includes(first))));
+  }, [board, shownPools, poolsPerPage]);
   const ofView = page ? pages.map((x, i) => [x, i] as const).filter(([x]) => x.view === page.view).map(([, i]) => i) : [];
   const count = pages.length;
 
+  const poolStart = pages.findIndex(x => x.view === 'pools');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target) || !count) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target) || !count || follow) return;
       if (e.key === 'ArrowRight') setIndex(i => (Math.min(i, count - 1) + 1) % count);
       else if (e.key === 'ArrowLeft') setIndex(i => (Math.min(i, count - 1) - 1 + count) % count);
-      else if (e.key === 'Home') setIndex(0);
+      else if (e.key === 'Home' || e.key === '1') setIndex(0);
+      else if (e.key === '2' && poolStart >= 0) setIndex(poolStart);
+      else if (e.key.toLowerCase() === 'f' && !e.repeat) void fullscreen(p.fullscreenError, notify);
+      else if (e.key === ' ' && page?.view !== 'bracket' && !(e.target instanceof Element && e.target.closest('button, a'))) {
+        if (!e.repeat) setTickerPaused(value => !value);
+      }
       else return;
       e.preventDefault();
     };
-    const fullscreen = () => setFull(!!document.fullscreenElement);
+    const syncFullscreen = () => setFull(!!document.fullscreenElement);
+    syncFullscreen();
     window.addEventListener('keydown', onKey);
-    document.addEventListener('fullscreenchange', fullscreen);
-    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', fullscreen); };
-  }, [count]);
-  async function fullscreen() {
-    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); setFullError(false); } catch { setFullError(true); }
-  }
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', syncFullscreen); };
+  }, [count, follow, notify, p.fullscreenError, page?.view, poolStart]);
   const jump = (v: TvView) => { const i = pages.findIndex(x => x.view === v); if (i >= 0) setIndex(i); };
-  const viewName: Record<TvView, string> = { courts: p.courts, pools: p.pools, qr: p.follow, bracket: p.bracket };
+  const viewName: Record<TvView, string> = { courts: p.courts, pools: p.pools, bracket: p.bracket };
   const pageNumber = ofView.indexOf(current) + 1;
+  const fullscreenLabel = full ? p.exitFullscreen : p.fullscreen;
 
   return (
-    <main ref={mainRef} className="tv-board flex flex-col overflow-hidden bg-page px-8 pt-5 pb-4 text-title3 text-ink [overflow-wrap:anywhere]" data-view={page?.view ?? 'none'}
+    <main ref={mainRef} className="matte-board tv-board flex flex-col overflow-hidden bg-page text-title3 text-ink [overflow-wrap:anywhere]" data-view={page?.view ?? 'none'}
       style={{ zoom, height: `calc(100dvh / ${zoom})` }}>
-      <header className="relative mb-3 flex shrink-0 items-center">
-        <div className="relative flex min-w-0 flex-1 flex-col gap-1">
-          {/* Now calling sits over the event name and live status, never over courts, pools or the bracket (Batch C).
-              Calls are announced politely; the region stays in the page so screen readers hear each new one. */}
-          <div aria-live="polite" aria-atomic="true" className={cn('pointer-events-none absolute inset-0 z-10', showing && 'bg-page')}>
-            {board && showing && <NowCalling key={calls.group} board={board} calls={calls.shown} />}
-          </div>
-          {/* The event name starts at the courts' left edge, for everyone (TQ1 follow-up: Back is in the controls). */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <h1 className="text-large-title">{board?.event.name ?? p.title}</h1>
-            {board && <Champion board={board} tv />}
-          </div>
-          {/* The header's second line: "● Live · updated … · Pool play · …", or, while the controls show, the controls in its
-              place (crossfade; globals.css data-tv-quiet / data-tv-chrome). The line keeps its box either way and the pill floats
-              in it, so the header never changes height and the controls never cover a court card, Later or the marker. */}
-          <div className="relative">
-            <div data-live-line data-tv-quiet className="flex flex-wrap items-center gap-x-3 text-headline text-secondary">
-              <LiveStatus code={code} delayed={delayed} checkedAt={checkedAt} refresh={refresh} tv />
-              {board && <><span aria-hidden>·</span><StageLine board={board} /></>}
-              {/* A retained champion never hides a pending qualification review (T5). */}
-              {board?.qualification_pending && <span className="font-semibold text-danger">{p.review}</span>}
-            </div>
-            {/* TQ2, TQ3: the controls, one compact glass pill (32 px buttons at 720p, short TV labels; the accessible names stay
-                whole). An admin's Back to the event is its first item (TQ1). Glass is this pill only (globals.css, data-tv-glass).
-                The line is 25 px tall and the pill 34 px: it starts 2 px above the line (2 px clear of the event name's box) and ends
-                in the gap above the courts (5 px clear), so it touches nothing and the header keeps its height (measured, e2e). */}
-            <nav aria-label={p.tvControls} data-tv-chrome data-tv-glass
-              className="absolute -top-0.5 left-0 flex max-w-full items-center gap-0.5 rounded-full whitespace-nowrap text-ink">
-              {back && board && <>
-                <Button size="sm" variant="ghost" href={back.href} aria-label={p.backToEvent(board.event.name)}>
-                  <ChevronLeftIcon className="size-4 shrink-0" />{p.tvBack}
-                </Button>
-                <span aria-hidden data-tv-divider className="mx-0.5 h-5 w-px shrink-0 bg-current opacity-20" />
-              </>}
-              {TV_VIEWS.filter(v => pages.some(x => x.view === v)).map(v => (
-                <Button key={v} size="sm" variant="ghost" className={cn(page?.view === v && selected)} aria-pressed={page?.view === v}
-                  aria-label={v === 'qr' ? p.follow : undefined} onClick={() => jump(v)}>{v === 'qr' ? p.tvFollow : viewName[v]}</Button>
-              ))}
-              {/* A view with pages (above 16 courts, many pools, a long bracket): ‹ Pools · 1 / 2 ›. */}
-              {ofView.length > 1 && (
-                <div data-tv-pager className="flex items-center gap-0.5">
-                  <Button size="sm" variant="ghost" aria-label={p.previous} disabled={pageNumber <= 1} onClick={() => setIndex(ofView[pageNumber - 2])}>
-                    <ChevronLeftIcon className="size-4 shrink-0" />
-                  </Button>
-                  <p className="text-subhead font-semibold tabular-nums" data-testid="tv-page">{p.viewPage(viewName[page!.view], pageNumber, ofView.length)}</p>
-                  <Button size="sm" variant="ghost" aria-label={p.next} disabled={pageNumber >= ofView.length} onClick={() => setIndex(ofView[pageNumber])}>
-                    <ChevronRightIcon className="size-4 shrink-0" />
-                  </Button>
-                </div>
-              )}
-              <Button size="sm" variant="ghost" aria-label={full ? p.exitFullscreen : p.fullscreen} onClick={fullscreen}>{full ? p.exitFullscreen : p.tvFullscreen}</Button>
-              <Button size="sm" variant="ghost" aria-label={p.phone} href={`/t/${code}${deskQuery(back)}`}>{p.tvPhone}</Button>
-              {/* Inside the pill on the solid card (not glass), so it covers nothing; the controls stay while it shows (TP2). */}
-              {fullError && <p className="mr-1 max-w-64 rounded-full bg-surface px-3 text-footnote leading-tight whitespace-normal text-danger">{p.fullscreenError}</p>}
-            </nav>
-          </div>
+      <header className="matte-tv-header">
+        <div className="matte-header-title">
+          {back && board && <nav aria-label={p.adminBar}><BoardBack back={back} name={board.event.name} /></nav>}
+          <h1 className="truncate text-large-title" title={board?.event.name}>{board?.event.name ?? p.title}</h1>
+          <LiveStatus delayed={delayed} checkedAt={checkedAt} board={board} />
         </div>
-        {/* D2: the Now calling marker is out of the flow, over the header's right side, so the header never changes size and
-            nothing below it moves; a long event name goes under it while a match is called. */}
-        {calling.length > 0 && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-page pl-6"><CallingMarker courts={calling} /></div>
-        )}
+        <div className="matte-header-nav">
+          <nav aria-label={p.tvControls} data-tv-chrome data-tv-glass data-matte-glass className="matte-nav">
+            {TV_VIEWS.filter(v => pages.some(x => x.view === v)).map(v => (
+              <Button key={v} size="sm" variant="ghost" className={cn(page?.view === v && selected)}
+                aria-pressed={page?.view === v} onClick={() => jump(v)}>{viewName[v]}</Button>
+            ))}
+            <span aria-hidden className="matte-divider" />
+            {board && link && <MatteIconButton label={p.follow} expanded={follow} onClick={() => setFollow(true)}><QrIcon className="size-5" /></MatteIconButton>}
+            <MatteIconButton label={fullscreenLabel} onClick={() => void fullscreen(p.fullscreenError, notify)}><FullscreenIcon full={full} /></MatteIconButton>
+          {ofView.length > 1 && <div data-tv-pager data-tv-chrome className="matte-pager">
+            <MatteIconButton label={p.previous} disabled={pageNumber <= 1} onClick={() => { if (pageNumber > 1) setIndex(ofView[pageNumber - 2]); }}><ChevronLeftIcon className="size-4" /></MatteIconButton>
+            <p className="text-footnote font-semibold tabular-nums" data-testid="tv-page">{p.viewPage(viewName[page!.view], pageNumber, ofView.length)}</p>
+            <MatteIconButton label={p.next} disabled={pageNumber >= ofView.length} onClick={() => { if (pageNumber < ofView.length) setIndex(ofView[pageNumber]); }}><ChevronRightIcon className="size-4" /></MatteIconButton>
+          </div>}
+          </nav>
+        </div>
+        <div className="matte-header-status">
+          {calling.length > 0 ? <CallingMarker courts={calling} /> : board && <Champion board={board} tv />}
+          {board?.qualification_pending && <p className="truncate text-footnote text-danger">{p.review}</p>}
+        </div>
+        <div aria-live="polite" aria-atomic="true" className={cn('pointer-events-none absolute inset-0 z-10', showing && 'bg-page')}>
+          {board && showing && <NowCalling key={calls.group} board={board} calls={calls.shown} />}
+        </div>
       </header>
 
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 min-w-0 flex-1">
           {!board ? <Unavailable /> : <>
-            {page?.view === 'courts' && <CourtsPage board={board} items={page.items} />}
+            {page?.view === 'courts' && <CourtsPage board={board} items={page.items} zoom={zoom} />}
             {page?.view === 'pools' && (
               <div className="flex h-full min-h-0 flex-col gap-4">
-                <StageBar board={board} />
-                <div className="grid min-h-0 flex-1 grid-cols-[1fr_1.9fr] gap-4">
+                <div className="matte-pools-layout grid min-h-0 flex-1 gap-4">
                   <LiveCourts board={board} />
                   <div ref={poolsGrid} data-pools-per-page={poolsPerPage}
                     className={cn('grid min-h-0 gap-4', page.items.length > 1 ? 'grid-cols-2' : 'grid-cols-1', page.items.length > 2 ? 'grid-rows-2' : 'grid-rows-1')}>
@@ -450,79 +400,38 @@ function TvBoard({ code, board, delayed, checkedAt, refresh, link, qr, back }: B
                 </div>
               </div>
             )}
-            {/* Follow on your phone: the big QR, its own view (it can't be scanned from a corner at spectator distance). */}
-            {page?.view === 'qr' && link && <FollowSlide link={link} qr={qr ?? null} />}
             {page?.view === 'bracket' && <BracketView board={board} tv nodes={page.nodes} />}
             {!page && <p className="rounded-card bg-surface p-4 text-muted">{p.empty}</p>}
           </>}
         </div>
       </div>
 
-      {/* One quiet row at the bottom, of one fixed height in every view (h-11, 44 px at 720p: the two lines of a Later match), so
-          the board above never jumps, even when the row is empty. The controls are no longer here (TQ2). */}
-      <footer className="relative mt-3 flex h-11 shrink-0 items-center text-headline text-secondary">
-        {board && <FooterLine board={board} view={page?.view} paused={controlsShown} />}
+      <footer className="matte-tv-footer text-secondary">
+        {board && page?.view !== 'bracket' && <ComingUp board={board} paused={tickerPaused || follow} controls={controlsShown} />}
+        {board && page?.view === 'pools' && <p className="shrink-0 text-footnote"><AdvanceLine board={board} /></p>}
       </footer>
+      {toast && !follow && <p role="status" data-matte-glass className="matte-toast">{toast}</p>}
+      {board && follow && link && <FollowDialog link={link} qr={qr ?? null} toast={toast} onClose={() => { setFollow(false); notify(''); }} notify={notify} />}
     </main>
   );
 }
 
-/** A page of courts: up to 16 at once (UD-12), each free court with the match suggested next. */
-function CourtsPage({ board, items }: { board: PublicBoard; items: number[] }) {
+/** A page of up to eight courts. Each free court shows its next suggested match. */
+function CourtsPage({ board, items, zoom }: { board: PublicBoard; items: number[]; zoom: number }) {
   const next = nextHere(board, courtList(board));
   const density = courtDensity(items.length);
-  return <div className={cn('grid h-full', density === 'full' ? 'gap-4' : 'gap-3', courtGrid(items.length))}>{items.map(n => <TvCourt key={n} board={board} court={n} next={next.get(n)} density={density} />)}</div>;
+  return <div className={cn('matte-courts-grid grid h-full', density === 'full' ? 'gap-4' : 'gap-3', courtGrid(items.length))}>{items.map(n => <TvCourt key={n} board={board} court={n} next={next.get(n)} density={density} zoom={zoom} />)}</div>;
 }
 
-/**
- * Courts pages (TQ4, replaces TP3's Up next): the "Later" ticker. Pools pages, for spectators: "Round of 16: top 2 of each
- * pool" (once the number is known; the stage first so it is never cut). The director-review notice stays in the header.
- */
-function FooterLine({ board, view, paused }: { board: PublicBoard; view?: TvView; paused: boolean }) {
-  if (view === 'courts') return <LaterTicker board={board} paused={paused} />;
-  if (view === 'pools') return <p className="min-w-0 truncate"><AdvanceLine board={board} /></p>;
-  return null;
+async function fullscreen(error: string, notify: (message: string) => void) {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { notify(error); }
 }
 
-/**
- * TQ4 (TV polish 2): "Later", the matches waiting for a court that no free court card shows yet as "Next here" (laterQueue),
- * 3 at a time in 3 equal columns: the teams as on the cards (shared prefix hidden, a 1–2 letter last word kept on its line),
- * cut only at the column's edge, and "Waiting for a court" under them. More than 3: sets of 3 that change every 8 s with a
- * "1/3"; never a scroll or a marquee. The paging stops while the controls show, so someone reading at the TV isn't rushed,
- * and a set stays its full 8 s after they hide. Not a live region (nothing is announced every 8 s). With reduced motion a
- * set swaps without the fade. An empty queue leaves the row empty; the row keeps its height.
- */
-function LaterTicker({ board, paused }: { board: PublicBoard; paused: boolean }) {
-  const p = useT().publicBoard;
-  const { name, cardName } = useNames(board);
-  const sets = laterSets(laterQueue(board, courtList(board)));
-  const count = sets.length;
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (paused || count < 2) return;
-    const timer = setInterval(() => setIndex(i => ((i % count) + 1) % count), LATER_SET_SECONDS * 1000);
-    return () => clearInterval(timer);
-  }, [paused, count]);
-  if (!count) return null;
-  const at = index % count;
-  const teams = (a: string, b: string, n: (ref: string) => string) => `${keepSuffix(n(a))} ${p.versus} ${n(b)}`;
-  return (
-    <div role="group" aria-label={p.later} data-later className="flex h-full min-w-0 flex-1 items-center gap-5">
-      <h2 className="shrink-0 font-semibold text-ink">{p.later}</h2>
-      <ol key={at} data-later-set={at + 1}
-        className="grid min-w-0 flex-1 grid-cols-3 gap-5 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0">
-        {sets[at].map(m => (
-          <li key={m.ref} data-later-item className="flex min-w-0 flex-col">
-            <p className="truncate font-semibold text-ink"><CardName full={teams(m.a, m.b, name)} short={teams(m.a, m.b, cardName)} /></p>
-            <p className="truncate text-subhead">{p.waitingCourt}</p>
-          </li>
-        ))}
-      </ol>
-      {count > 1 && (
-        <p data-later-page className="shrink-0 text-subhead font-semibold tabular-nums">
-          <span aria-hidden>{at + 1}/{count}</span><span className="sr-only">{p.laterSet(at + 1, count)}</span>
-        </p>
-      )}
-    </div>
-  );
+function FullscreenIcon({ full }: { full: boolean }) {
+  return <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d={full ? 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'} />
+  </svg>;
 }

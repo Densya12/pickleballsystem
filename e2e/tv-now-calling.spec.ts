@@ -78,7 +78,7 @@ test("Batch C: 8 courts called at once make one TV banner, \"Courts 1–8\", tha
     // While the banner shows, no marker: the banner already says it.
     await expect(marker).toHaveCount(0);
     const courtOneBefore = await tv.locator('[data-court="1"]').boundingBox();
-    await tv.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => null))));
+    await tv.evaluate(() => Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => null))));
     await tv.screenshot({ path: `${OUT}/tv-8-courts-called-courts-${SHOT}.png`, animations: "disabled" });
     const onCourts = await coveredBy(tv);
     const text = await banner.textContent();
@@ -89,7 +89,7 @@ test("Batch C: 8 courts called at once make one TV banner, \"Courts 1–8\", tha
     await localAdminRpc(email, `select public.tournament_score(${q(first.id)},${first.score_revision},gen_random_uuid(),'start','{}')`);
     await tv.keyboard.press("ArrowRight");
     await expect(tv.locator("main")).toHaveAttribute("data-view", "pools");
-    await tv.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => null))));
+    await tv.evaluate(() => Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => null))));
     await tv.screenshot({ path: `${OUT}/tv-8-courts-called-pools-${SHOT}.png`, animations: "disabled" });
     const onPools = await coveredBy(tv);
 

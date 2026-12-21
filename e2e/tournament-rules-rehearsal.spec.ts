@@ -515,7 +515,13 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
           await screen.keyboard.press("ArrowRight");
           await expect.poll(() => where(screen)).not.toBe(before);
         }
-        expect(views.filter((v, i) => v !== views[i - 1])).toEqual(["courts", "pools", "qr", "bracket"]);
+        expect(views.filter((v, i) => v !== views[i - 1])).toEqual(["courts", "pools", "bracket"]);
+        await (await controls(screen)).getByRole("button", { name: "Follow on your phone" }).click();
+        const follow = screen.getByRole("dialog", { name: "Follow on your phone" });
+        await expect(follow.getByRole("img")).toBeVisible();
+        await expect(tvView(screen)).toHaveAttribute("data-view", "courts");
+        await screen.keyboard.press("Escape");
+        await expect(follow).toBeHidden();
         await expect(screen.getByText(`Champion: ${champion}`, { exact: true })).toBeVisible();
       } finally {
         await context.close();
@@ -596,10 +602,12 @@ test("T8 rehearsal TV: long team names with no shared prefix drop the Pools view
       // Every pool shown once, with all its rows.
       expect(seen).toEqual(["A", "B", "C", "D", "E", "F", "G", "H"].map((l) => `Pool ${l}`));
       // The other views fit too.
-      for (const view of ["Courts", "Follow on your phone"]) {
-        await (await controls(tv)).getByRole("button", { name: view, exact: true }).click();
-        await expectSlideFits(tv);
-      }
+      await (await controls(tv)).getByRole("button", { name: "Courts", exact: true }).click();
+      await expectSlideFits(tv);
+      await (await controls(tv)).getByRole("button", { name: "Follow on your phone", exact: true }).click();
+      await expect(tv.getByRole("dialog", { name: "Follow on your phone" }).getByRole("img")).toBeVisible();
+      await tv.keyboard.press("Escape");
+      await expectSlideFits(tv);
     } finally {
       await context.close();
     }
