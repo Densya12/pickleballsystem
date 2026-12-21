@@ -9,6 +9,8 @@ import { keepSuffix } from './names';
 import type { PublicBoard } from './types';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
+// Layout pixels before TV_BASE scaling. At 1080p, 40 layout px/s is 60 screen px/s.
+const TICKER_PX_PER_SECOND = 40;
 const noMotion = () => window.matchMedia?.(REDUCED).matches ?? true;
 function subscribeMotion(callback: () => void) {
   const query = window.matchMedia?.(REDUCED);
@@ -16,7 +18,7 @@ function subscribeMotion(callback: () => void) {
   return () => query?.removeEventListener('change', callback);
 }
 
-export function ComingUp({ board, paused, controls = false }: { board: PublicBoard; paused: boolean; controls?: boolean }) {
+export function ComingUp({ board, paused, controlsShown }: { board: PublicBoard; paused: boolean; controlsShown: boolean }) {
   const p = useT().publicBoard;
   const { name, cardName } = useNames(board);
   const queue = laterQueue(board, courtList(board));
@@ -27,7 +29,8 @@ export function ComingUp({ board, paused, controls = false }: { board: PublicBoa
   const [geometry, setGeometry] = useState({ repeat: 1, distance: 0 });
   const windowRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLOListElement>(null);
-  const frozen = paused || controls || hover;
+  // Keep the existing paging behavior for reduced-motion sets.
+  const frozen = paused || hover || (reduced && controlsShown);
   const count = sets.length;
   useEffect(() => {
     if (!reduced || frozen || count < 2) return;
@@ -38,7 +41,7 @@ export function ComingUp({ board, paused, controls = false }: { board: PublicBoa
     const window = windowRef.current, group = groupRef.current;
     if (!window || !group || typeof ResizeObserver === 'undefined') return;
     const measure = () => {
-      // offsetWidth is measured before TV_BASE scaling. 24 px/s is 36 px/s at 1080p.
+      // offsetWidth is measured in layout pixels.
       const width = group.offsetWidth;
       const repeat = width ? Math.max(1, Math.ceil(window.clientWidth / width)) : 1;
       setGeometry({ repeat, distance: width * repeat });
@@ -67,7 +70,7 @@ export function ComingUp({ board, paused, controls = false }: { board: PublicBoa
       <h2>{p.upcoming}</h2>
       {reduced ? list(sets[at]) : <div ref={windowRef} className="matte-ticker-window">
         <div data-marquee className="matte-ticker-track"
-          style={{ animationDuration: geometry.distance ? `${geometry.distance / 24}s` : undefined, animationPlayState: frozen || !geometry.distance ? 'paused' : 'running' }}>
+          style={{ animationDuration: geometry.distance ? `${geometry.distance / TICKER_PX_PER_SECOND}s` : undefined, animationPlayState: frozen || !geometry.distance ? 'paused' : 'running' }}>
           {Array.from({ length: geometry.repeat * 2 }, (_, i) => list(queue, i))}
         </div>
       </div>}
