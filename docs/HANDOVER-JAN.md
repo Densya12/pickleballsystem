@@ -25,7 +25,8 @@ Other documents:
 ## 1. Hard rules for January
 
 1. **No new features and no refactors.** Only fix a real bug that would hurt the event, as small as
-   possible, with a test that shows it.
+   possible, with a test that shows it. The only approved exception is the UI-only Matte public
+   board redesign in [AGENTS.md](../AGENTS.md), due for review by Jan 10.
 2. **Agents never run `--remote` commands**: no `db push`, `db dump`, `migration list --remote`, `config push`,
    `link`. Only Kenji runs them, by hand, following section 3.
 3. **Never update the Supabase CLI before the event.** It is 3.3.0 (`npx supabase --version`). The commands in
@@ -205,7 +206,7 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 ## 8. What NOT to do in January
 
 - No new features, no refactors, no "while I'm here" clean-ups, no dependency updates (`npm update`,
-  Next.js, Supabase CLI).
+  Next.js, Supabase CLI). The only exception is the Matte UI work approved in [AGENTS.md](../AGENTS.md).
 - No `--remote` command by an agent, and no `supabase config push` by anyone.
 - No edit to a migration that is already in the cloud.
 - No merge without CI green and the release order. From Jan 22 until the event is archived,
@@ -735,7 +736,31 @@ passed their one-worker reruns. See the PR for the exact failed cases.
 
 ## 10. Decision log (do not change without Kenji)
 
-### Tournament TV board
+### Public phone board and TV (Kenji, Dec 21, 2026)
+
+- **Matte redesign.** Light uses canvas `#F3F4F6`, cards `#FFFFFF`, and text `#111827`. Dark is
+  charcoal, with canvas `#0E1014` and cards `#161920`, replacing the green Night court.
+  [Canvas section F](https://claude.ai/artifact/Ez6ZwZMgbHs8fFnSmiRnKs)
+- **Theme.** The organizer chooses it in the board settings. The TV and phone board have no
+  theme toggle.
+- **Header.** Use a Back eyebrow, title, and metadata line, then a compact glass nav pill
+  (Courts, Pools, QR, Fullscreen) and the Now calling marker on the right. The metadata has no
+  “Live” word or dot. “Updates delayed” stays red. The pill auto-hides on the TV, which has no
+  “Open phone board” control.
+- **Coming up.** The bottom row is a slow scrolling marquee. It pauses on Space, on hover,
+  and while the controls show. With reduced motion it uses static sets of three. It never
+  repeats a free court's **Next here**.
+- **Keep.** Now calling banner and marker, the Called ring and “Go to Court N,” line-ups after
+  lock and consent, Next here, polling, the pager, and English and Taglish.
+- **Pools.** Add a Status column with “Court N.” Show all eight pools on one page if readable,
+  or use two pages of four.
+- **Parked until after the event.** OP2, timer, Members discoverability, win rate and Top 3,
+  and the star-level matchmaking question.
+
+#### Superseded Dec 21
+
+<details>
+<summary>Previous TV and public board decisions, kept for history</summary>
 
 - **Theme (UD-9).** The organizer's board theme sets the look of `/t/<code>/tv`. Light is **Line court**,
   a white court with thin lines and an ink net. Dark is **Night court**, with a deep green page,
@@ -761,6 +786,8 @@ passed their one-worker reruns. See the PR for the exact failed cases.
   redesign (gray Tailwind palette, TV theme toggle, marquee and 2×2 pools) parked. The parts
   worth revisiting are a **Follow on your phone** QR modal with **Copy link**, icon-only QR
   and fullscreen buttons, and **Court N** status badges in Pools.
+
+</details>
 
 ### Open play
 
@@ -794,7 +821,8 @@ for the exact commands and stop conditions.
 
 | When | Work |
 |---|---|
-| Until Jan 16 | Fix only real event bugs Kenji reports. Add a regression test per fix. |
+| Until Jan 16 | Outside the approved Matte batch, fix only real event bugs Kenji reports. Add a regression test per fix. |
+| Jan 10 | Matte redesign PR ready for review by Jan 10, 2027. If it misses that deadline, it waits until after the event. |
 | Jan 17–19 | Set up the event with Kenji using the [event setup sheet](KAPATID-CUP-SETUP.md). Use eight courts and the short game names Intermediate, Beginner, Mixed, Best mixed and DreamBreaker in coordination with Konsi's P6 answer. Lock line-ups before event day. Enable Player names only with confirmed consent. |
 | Jan 20–21 | Kenji and the team dry-run a separate dummy event on the live app. Check the desk, scorers on real phones, the TV in Light and Dark, and the public phone board. Scan a printed QR and archive the test event afterward. |
 | Jan 22 | Kenji makes the freeze backup. Freeze code and database releases until the event is archived. |
