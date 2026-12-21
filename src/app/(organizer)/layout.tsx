@@ -12,7 +12,8 @@ import { canUseTournaments, getOrganizerAccess } from "@/lib/auth/organizer-acce
  * bars and the content moves right of it; below 1024 px nothing changes (the
  * sidebar is hidden). The pages still check auth themselves; the sidebar only
  * reads what it shows and never redirects. Section G: the sidebar can collapse to
- * a 76 px icon rail; the content's left padding follows it (sidebar-collapsed:).
+ * a 76 px icon rail; the content's left padding follows it in one step (sidebar-push: no per-frame
+ * relayout of heavy pages while the sidebar moves).
  */
 export default function OrganizerLayout({ children }: { children: ReactNode }) {
   return (
@@ -20,7 +21,7 @@ export default function OrganizerLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<DesktopSidebar shell={null} />}>
         <SidebarLoader />
       </Suspense>
-      <div data-sidebar-content="" className="transition-[padding] duration-200 motion-reduce:transition-none lg:pl-64 lg:sidebar-collapsed:pl-19 print:pl-0!">{children}</div>
+      <div data-sidebar-content="" className="sidebar-push lg:pl-64 lg:sidebar-collapsed:pl-19 print:pl-0!">{children}</div>
     </SidebarProvider>
   );
 }

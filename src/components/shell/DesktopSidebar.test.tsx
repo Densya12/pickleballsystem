@@ -244,7 +244,9 @@ describe("Section G: groups and the collapsible rail", () => {
     const tournaments = within(nav).getByRole("link", { name: "Tournaments" });
     expect(tournaments).toHaveAttribute("aria-current", "page");
     expect(tournaments.className).toContain("bg-primary");
-    expect(tournaments.querySelector("span.sidebar-collapsed\\:sr-only")).toHaveTextContent("Tournaments");
+    // The label is still there (clipped and faded on the rail), so it stays the link's name.
+    expect(tournaments.querySelector("[data-sidebar-label]")).toHaveTextContent("Tournaments");
+    expect(tournaments.querySelector("[data-sidebar-label]")!.closest(".sidebar-fade")).not.toBeNull();
     act(() => tournaments.focus());
     const tip = container.querySelector("[data-sidebar-tip]")!;
     expect(tip).toHaveTextContent("Tournaments · Beta");
@@ -266,12 +268,36 @@ describe("Section G: groups and the collapsible rail", () => {
     expect(container.querySelector("[data-sidebar-tip]")).toBeNull();
   });
 
-  it("the rail's width and the content padding move in 200 ms, never with reduced motion", () => {
-    const { container } = renderSidebar(ADMIN);
+  it("one structure both ways: rows keep their icon column, words fade and never wrap, nothing switches layout", () => {
+    pathname = `/s/${ID}`;
+    const { container } = renderSidebar(ADMIN, LIVE);
     const aside = container.querySelector("aside")!;
+    expect(aside.className).toContain("sidebar-width");
     expect(aside.className).toContain("sidebar-collapsed:w-19");
-    expect(aside.className).toContain("duration-200");
-    expect(aside.className).toContain("motion-reduce:transition-none");
+    // Only the width changes with the state: no row, block or icon has a collapsed-only layout.
+    expect(aside.querySelectorAll("[class*='sidebar-collapsed:']")).toHaveLength(0);
+    const rows = [...aside.querySelectorAll<HTMLElement>("a[data-nav-label], button[data-tip]")];
+    expect(rows.length).toBeGreaterThanOrEqual(9);
+    for (const row of rows) {
+      expect(row.className, row.textContent!).toContain("ml-4");
+      expect(row.className).toContain("whitespace-nowrap");
+      const icon = row.querySelector("[data-sidebar-icon]")!;
+      expect(icon.className).toContain("shrink-0");
+      const label = row.querySelector("[data-sidebar-label]")!;
+      expect(label.className).toContain("truncate");
+      expect(label.className).toContain("[overflow-wrap:normal]");
+      expect(label.parentElement!.className).toContain("sidebar-fade");
+      expect(label.parentElement!.className).toContain("overflow-hidden");
+    }
+    // The toggle sits in the icon column; the groups' divider and label share one box (same height).
+    expect(screen.getByRole("button", { name: "Collapse sidebar" }).className).toContain("ml-4");
+    for (const group of aside.querySelectorAll("[data-sidebar-group]")) {
+      expect(group.querySelector(".sidebar-fade")).not.toBeNull();
+      expect(group.querySelector(".sidebar-fade-in")).not.toBeNull();
+    }
+    // Payments' count: one after the label, one on the icon for the rail (both aria-hidden).
+    const payments = screen.getByRole("link", { name: "Payments, 3 to act on" });
+    expect(payments.querySelector("[data-sidebar-icon] .sidebar-fade-in")).toHaveTextContent("3");
   });
 });
 

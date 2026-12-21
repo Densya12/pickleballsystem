@@ -30,7 +30,7 @@ export function FloatingToast({
       tabIndex={-1}
       data-toast={kind}
       className={cn(
-        "fixed inset-x-0 z-40 mx-auto w-full max-w-app px-4 outline-none sm:max-w-[560px] lg:left-64 lg:sidebar-collapsed:left-19",
+        "fixed inset-x-0 z-40 mx-auto w-full max-w-app px-4 outline-none sm:max-w-[560px] sidebar-push lg:left-64 lg:sidebar-collapsed:left-19",
         aboveTabBar
           ? "bottom-[calc(max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))+4.75rem)] lg:bottom-6"
           : aboveFooter
