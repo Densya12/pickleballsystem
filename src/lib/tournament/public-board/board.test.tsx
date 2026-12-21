@@ -285,6 +285,31 @@ describe("TV (v22 §6, UD-12; supersedes PD-12)", () => {
   };
   const laterItems = () => [...document.querySelectorAll("[data-later-item]")].map((li) => li.querySelector("p")!.textContent);
 
+  it("Matte scrolls 400 layout px in 10 seconds with controls visible, and pauses for Space and the QR modal", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    vi.stubGlobal("ResizeObserver", class {
+      observe() {}
+      disconnect() {}
+    });
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
+    try {
+      render(<TournamentBoard code="c" initial={queued(8)} tv link="http://localhost:3000/t/c" />);
+      const track = screen.getByRole("group", { name: "Coming up" }).querySelector("[data-marquee]");
+      expect(track).toHaveStyle({ animationDuration: "10s", animationPlayState: "running" });
+      expect(controls()).toBeVisible();
+      fireEvent.keyDown(window, { key: " " });
+      expect(track).toHaveStyle({ animationPlayState: "paused" });
+      fireEvent.keyDown(window, { key: " " });
+      expect(track).toHaveStyle({ animationPlayState: "running" });
+      fireEvent.click(within(controls()).getByRole("button", { name: "Follow on your phone" }));
+      expect(track).toHaveStyle({ animationPlayState: "paused" });
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+      expect(track).toHaveStyle({ animationPlayState: "running" });
+    } finally {
+      width.mockRestore();
+    }
+  });
+
   it("TQ4: Later is the queue minus the Next here matches, 3 a set in 3 columns, each Waiting for a court, with 1/3; never a live region", () => {
     render(<TournamentBoard code="c" initial={queued(8)} tv />);
     // q1 (North vs South) is Court 2's Next here, so the ticker starts at q2: 7 matches, 3 sets.

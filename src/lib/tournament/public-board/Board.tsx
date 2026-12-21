@@ -221,7 +221,7 @@ const inChrome = (target: EventTarget | null) => target instanceof Element && !!
 /** Hide the TV controls inside their reserved zone. Keyboard focus and hover keep them visible. */
 function useAutoHideControls(board: RefObject<HTMLElement | null>, modalOpen: boolean): boolean {
   const auto = useRef<AutoHide | null>(null);
-  // The CSS uses the attribute. The ticker also needs the current state.
+  // The CSS uses the attribute. Reduced-motion ticker paging also needs the current state.
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const main = board.current;
@@ -407,7 +407,7 @@ function TvBoard({ board, delayed, checkedAt, link, qr, back }: BoardProps & { l
       </div>
 
       <footer className="matte-tv-footer text-secondary">
-        {board && page?.view !== 'bracket' && <ComingUp board={board} paused={tickerPaused || follow} controls={controlsShown} />}
+        {board && page?.view !== 'bracket' && <ComingUp board={board} paused={tickerPaused || follow} controlsShown={controlsShown} />}
         {board && page?.view === 'pools' && <p className="shrink-0 text-footnote"><AdvanceLine board={board} /></p>}
       </footer>
       {toast && !follow && <p role="status" data-matte-glass className="matte-toast">{toast}</p>}

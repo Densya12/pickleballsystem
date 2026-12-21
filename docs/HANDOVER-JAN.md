@@ -750,10 +750,10 @@ passed their one-worker reruns. See the PR for the exact failed cases.
   (Courts, Pools, QR, Fullscreen) and the Now calling marker on the right. The metadata has no
   “Live” word or dot. “Updates delayed” stays red. The pill auto-hides on the TV, which has no
   “Open phone board” control.
-- **Coming up.** The bottom row is a slow scrolling marquee. It pauses on Space, on hover,
-  and while the controls show. With reduced motion it uses static sets of three. It never
-  repeats a free court's **Next here**. The TV speed is at most 40 px/s at 1080p. The ticker is not
-  announced as a live region.
+- **Coming up.** The bottom row scrolls at 40 layout px/s (60 screen px/s at 1080p).
+  Space, hovering the ticker, and opening the QR modal pause it. The header controls can be
+  visible while it scrolls. Reduced motion keeps static sets of three and their existing paging.
+  The ticker skips any match shown in a free court's **Next here** and stays outside live regions.
 - **Courts.** Eight courts fit a 4×2 TV grid. More than eight courts use the pager. Use equal cards, solid court lines and a recessed
   well for free courts. At 1080p, scores are at least 72 px, team names 22 px, court titles 24 px,
   and meta text 18 px. Keep the Games count first and short suffixes attached.

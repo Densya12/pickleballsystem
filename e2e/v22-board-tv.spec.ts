@@ -354,7 +354,7 @@ test("v22-9 court cards hide the event's shared prefix (every team starts with B
   } finally { await viewer.close(); }
 });
 
-test("Matte TV controls stay clear of courts and marker, hide on idle, and pause the deduplicated ticker", async ({ page, browser }) => {
+test("Matte TV controls stay clear and hide on idle while the ticker scrolls at the set speed", async ({ page, browser }) => {
   test.setTimeout(120_000);
   const { id, code } = await event(page, 6, "shared");
   // As the event's admin (Back in the controls), with the longest event name and a match called (the Now calling marker).
@@ -453,20 +453,26 @@ test("Matte TV controls stay clear of courts and marker, hide on idle, and pause
     const track = ticker.locator("[data-marquee]");
     await expect(track).toHaveCSS("animation-play-state", "running");
     await tv.keyboard.press("Space");
-    await tv.clock.runFor(5_000);
+    await expect(pill).toBeVisible();
     await expect(track).toHaveCSS("animation-play-state", "paused");
     await tv.keyboard.press("Space");
-    await expect(track).toHaveCSS("animation-play-state", "paused");
-    await tv.clock.runFor(5_000);
     await expect(track).toHaveCSS("animation-play-state", "running");
     await ticker.hover();
-    await tv.clock.runFor(5_000);
     await expect(track).toHaveCSS("animation-play-state", "paused");
-    const speed = await track.evaluate(el => el.getBoundingClientRect().width / 2 / parseFloat(getComputedStyle(el).animationDuration));
-    expect(speed * 1.5).toBeLessThanOrEqual(40);
-    expect(speed).toBeGreaterThan(0);
+    await pill.hover();
+    await expect(track).toHaveCSS("animation-play-state", "running");
+    await pill.getByRole("button", { name: "Follow on your phone" }).click();
+    await expect(tv.getByRole("dialog")).toBeVisible();
+    await expect(track).toHaveCSS("animation-play-state", "paused");
+    await tv.keyboard.press("Escape");
+    await expect(tv.getByRole("dialog")).toBeHidden();
+    await expect(track).toHaveCSS("animation-play-state", "running");
+    const speed = () => track.evaluate(el => el.getBoundingClientRect().width / 2 / parseFloat(getComputedStyle(el).animationDuration));
+    await expect.poll(async () => Math.round(await speed())).toBe(40);
     // The footer row is one fixed height (44 px at 720p), as before.
     expect((await tv.locator("main > footer").boundingBox())!.height).toBe(44);
+    await tv.setViewportSize({ width: 1920, height: 1080 });
+    await expect.poll(async () => Math.round(await speed())).toBe(60);
   } finally { await viewer.close(); }
 
   // Reduced motion: the sets swap and the pill shows and hides without a fade.
@@ -492,7 +498,7 @@ test("Matte TV controls stay clear of courts and marker, hide on idle, and pause
 test("Matte court and pool capture, QR focus and copy, and 390 px phone navigation", { tag: "@fit" }, async ({ page, browser }) => {
   test.setTimeout(240_000);
   const { email, id, code } = await event(page, 8, "shared", true);
-  const out = "work/matte-phone-card";
+  const out = "work/matte-ticker-speed";
   await mkdir(out, { recursive: true });
   const origin = new URL(page.url()).origin;
   for (const theme of ["light", "dark"] as const) {
