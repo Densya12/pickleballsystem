@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addWalkIn, court, endSession, finishGame, onCourt, openTab, SESSION_URL, startSession, openShowQr } from "./support/live";
+import { addWalkIn, banner, court, endSession, finishGame, onCourt, openTab, SESSION_URL, startSession, openShowQr } from "./support/live";
 import { expectHomeClub, signInWithNewClub } from "./support/organizer";
 
 // Phase 13. D34: dark theme (System / Light / Dark per device, no light flash
@@ -186,6 +186,8 @@ test("dark theme: players' switch persists; hero surfaces stay dark; contrast on
   await court(page, "Court 1").getByRole("button", { name: "Call next 4" }).click();
   await expect(onCourt(page, "Court 1")).toHaveText(["Pia", "Ana", "Ben", "Cy"]);
   await finishGame(page, "Court 1", ["Pia", "Ana"]);
+  // Wait until the finish has reached the server: adding Dee first makes it stale ("Not sent").
+  await expect(banner(page)).toContainText("Nobody else is waiting, so Pia, Ana, Ben, and Cy play again on Court 1.");
   await expect(onCourt(page, "Court 1")).toHaveCount(4);
   await addWalkIn(page, "Dee");
 

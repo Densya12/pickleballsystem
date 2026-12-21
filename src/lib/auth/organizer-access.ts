@@ -3,6 +3,8 @@ import { cache } from "react";
 import { getCurrentMembership } from "./dal";
 import { createClient } from "@/lib/supabase/server";
 
+export { canUseTournaments, type TournamentAccess } from "./tournament-access";
+
 type ScorerEvent = { id: string; name: string };
 
 /** Signed-in Home and Settings access, shared with the desktop shell for this request. */

@@ -3,7 +3,8 @@
 import { useId, useRef } from "react";
 import { cn } from "@/lib/cn";
 
-export type SegmentOption<V extends string> = { value: V; label: string; disabled?: boolean };
+/** `count` (section G) follows the label in a quieter weight, e.g. "Active 2"; it is part of the tab's name. */
+export type SegmentOption<V extends string> = { value: V; label: string; count?: number; disabled?: boolean };
 export type SegmentedTabsProps<V extends string> = {
   label: string;
   value: V;
@@ -46,6 +47,6 @@ export function SegmentedTabs<V extends string>({ label, value, options, onValue
         scrollable && "shrink-0 flex-none whitespace-nowrap",
         value === option.value ? "bg-segment text-ink shadow-chip" : "text-secondary",
       )}
-    >{option.label}</button>)}
+    >{option.label}{option.count !== undefined && <>{" "}<span className="ml-0.5 font-normal tabular-nums">{option.count}</span></>}</button>)}
   </div>;
 }

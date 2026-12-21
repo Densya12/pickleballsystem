@@ -25,8 +25,9 @@ Other documents:
 ## 1. Hard rules for January
 
 1. **No new features and no refactors.** Only fix a real bug that would hurt the event, as small as
-   possible, with a test that shows it. The only approved exception is the UI-only Matte public
-   board redesign in [AGENTS.md](../AGENTS.md), due for review by Jan 10.
+   possible, with a test that shows it. The two approved exceptions are in [AGENTS.md](../AGENTS.md):
+   the UI-only Matte public board redesign, due for review by Jan 10, and the UI-only admin polish
+   (design section G, [decision log](#admin-polish-kenji-dec-21-2026)).
 2. **Agents never run `--remote` commands**: no `db push`, `db dump`, `migration list --remote`, `config push`,
    `link`. Only Kenji runs them, by hand, following section 3.
 3. **Never update the Supabase CLI before the event.** It is 3.3.0 (`npx supabase --version`). The commands in
@@ -206,7 +207,8 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 ## 8. What NOT to do in January
 
 - No new features, no refactors, no "while I'm here" clean-ups, no dependency updates (`npm update`,
-  Next.js, Supabase CLI). The only exception is the Matte UI work approved in [AGENTS.md](../AGENTS.md).
+  Next.js, Supabase CLI). The only exceptions are the Matte UI work and the admin polish approved in
+  [AGENTS.md](../AGENTS.md).
 - No `--remote` command by an agent, and no `supabase config push` by anyone.
 - No edit to a migration that is already in the cloud.
 - No merge without CI green and the release order. From Jan 22 until the event is archived,
@@ -803,6 +805,37 @@ passed their one-worker reruns. See the PR for the exact failed cases.
   and fullscreen buttons, and **Court N** status badges in Pools.
 
 </details>
+
+### Admin polish (Kenji, Dec 21, 2026)
+
+UI only: no new data, no migration, no change to authorization.
+[Canvas section G](https://claude.ai/artifact/Ez6ZwZMgbHs8fFnSmiRnKs)
+
+- **Collapsible sidebar (from 1024 px; phones unchanged).** Expanded (256 px, as before) or an icon
+  rail (76 px); the content padding follows. A panel-icon toggle at the top of the sidebar
+  ("Collapse sidebar" / "Expand sidebar", `aria-expanded`, 44 px) and Cmd/Ctrl+\ (ignored while
+  typing). The choice is kept in localStorage (default expanded) and applied before the first
+  paint. Every item has an icon. Collapsed: icons only, a tooltip with the label on hover and on
+  keyboard focus, the active item still marked, the full label as the accessible name.
+  Width and padding move in 200 ms or less, with no motion under reduced motion.
+- **Sidebar groups.** "Club" (Home, Members, Settings) and "Platform admin" (Admin, Tournaments
+  with a "Beta" badge). The brand text is "Pilaball". The footer shows the account; collapsed, the
+  avatar only, with a tooltip.
+- **Home.** The Tournaments tile keeps exactly today's audience (platform admins and assigned
+  scorers). For admins it adds a "Beta" badge and an "Admins only" chip; the scorers' tile is
+  unchanged. One helper, `canUseTournaments(access)`, returns today's rule (platform admin) for the
+  Home tile and the sidebar item. Server checks are not changed in this batch.
+- **Tournaments page.** Title, a "Beta" badge and a primary "+ New tournament" button. "‹ Home" is
+  hidden from 1024 px (the sidebar is there) and kept below. Search and tabs with counts. Each
+  row: name, a status pill (Live, Starts date, Draft), one meta line (stage, matches, teams,
+  courts: only the parts that exist), a thin progress bar when live, an amber "Date not set · Set
+  date" chip that opens the event's details, a primary action ("Open desk" when drawn,
+  "Continue setup" for drafts) and the ••• menu. The swipe hint shows only with a touch (coarse)
+  pointer; elsewhere "Archive or delete from the ••• menu." Swipe itself is unchanged.
+  On phones (under 640 px) the button reads "+ New" ("+ Bago"); its accessible name is always
+  "New tournament". With very large text it moves under the title, so the title keeps its width.
+- **Risk guard.** The desk, Courts, Arrivals, scorer and open-play session pages must not overlap,
+  shift or break with the sidebar collapsed or expanded.
 
 ### Open play
 

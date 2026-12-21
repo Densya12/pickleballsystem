@@ -122,8 +122,8 @@ test("D44: clubless admin saves a private draft, previews and corrects an atomic
   await expect(page.locator("header").filter({ visible: true }).getByText(/· 4 courts$/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Teams 2 teams", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Tournaments", exact: true }).click();
-  await page.getByRole("tab", { name: "Drafts", exact: true }).click();
-  await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+  await page.getByRole("tab", { name: /^Drafts \d+$/ }).click();
+  await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("link", { name: "Tournaments", exact: true })).toBeVisible();

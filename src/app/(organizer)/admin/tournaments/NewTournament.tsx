@@ -2,14 +2,14 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BottomSheet, Button, IconButton, Input, Notice } from "@/components/ui";
+import { BottomSheet, Button, Input, Notice } from "@/components/ui";
 import { PlusIcon } from "@/components/ui/icons";
 import { useFocusFirstError } from "@/lib/forms/useFocusFirstError";
 import { useT } from "@/lib/i18n/client";
 import { saveDraftAction } from "./actions";
 
 /**
- * T7 (D46, deferred from Batch B): "+ New" at the top right of Tournaments
+ * T7 (D46, deferred from Batch B): "+ New tournament" beside the Tournaments title
  * opens a sheet with name, date and courts; Create opens the new event's
  * home. Same Server Action and rules as before (T1). Pattern C: Create stays
  * enabled, errors appear by their field after pressing it.
@@ -32,9 +32,15 @@ export function NewTournament() {
 
   return (
     <>
-      <IconButton label={d.management.newEvent} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <PlusIcon className="size-5" />
-      </IconButton>
+      {/* Section G: the page's main button. Phones (< 640 px) show "+ New" so the title keeps its room
+          (with very large text it moves under the title: PageShell wrapTrailing). The name is always the
+          full "New tournament". */}
+      <Button variant="primary" size="md" aria-label={d.management.newEvent} aria-haspopup="dialog" onClick={() => setOpen(true)}
+        className="whitespace-nowrap" data-new-tournament="">
+        <PlusIcon className="size-5 shrink-0" />
+        <span className="sm:hidden">{d.management.newShort}</span>
+        <span className="hidden sm:inline">{d.management.newEvent}</span>
+      </Button>
       <BottomSheet open={open} onClose={() => setOpen(false)} title={d.newDraft}>
         <form ref={formRef} noValidate className="flex flex-col gap-4 px-1" onSubmit={(e) => {
           e.preventDefault();

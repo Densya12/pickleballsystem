@@ -4,14 +4,15 @@ import { SidebarProvider } from "@/components/shell/SidebarContext";
 import type { ShellData } from "@/components/shell/types";
 import { getAuthUser } from "@/lib/auth/dal";
 import { getT } from "@/lib/i18n/server";
-import { getOrganizerAccess } from "@/lib/auth/organizer-access";
+import { canUseTournaments, getOrganizerAccess } from "@/lib/auth/organizer-access";
 
 /**
  * The organizer app (D39): Home, Members, Settings, Admin, new sessions and a
  * session's pages. From 1024 px a sidebar on the left replaces the bottom tab
  * bars and the content moves right of it; below 1024 px nothing changes (the
  * sidebar is hidden). The pages still check auth themselves; the sidebar only
- * reads what it shows and never redirects.
+ * reads what it shows and never redirects. Section G: the sidebar can collapse to
+ * a 76 px icon rail; the content's left padding follows it (sidebar-collapsed:).
  */
 export default function OrganizerLayout({ children }: { children: ReactNode }) {
   return (
@@ -19,7 +20,7 @@ export default function OrganizerLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<DesktopSidebar shell={null} />}>
         <SidebarLoader />
       </Suspense>
-      <div className="lg:pl-64 print:pl-0">{children}</div>
+      <div data-sidebar-content="" className="transition-[padding] duration-200 motion-reduce:transition-none lg:pl-64 lg:sidebar-collapsed:pl-19 print:pl-0!">{children}</div>
     </SidebarProvider>
   );
 }
@@ -42,6 +43,7 @@ async function getShellData(): Promise<ShellData | null> {
     email: user.email ?? undefined,
     role: membership?.role ?? (isAdmin ? "admin" : account ? "account" : "scorer"),
     isAdmin,
+    canUseTournaments: canUseTournaments({ isAdmin }),
     isScorer: scorerEvents.length > 0,
   };
 }
