@@ -110,7 +110,10 @@ describe("phone board (PD-13)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Update details/ }));
     expect(screen.getByRole("button", { name: "Check now" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Courts" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByTestId("public-score-m1")).toHaveTextContent("Game 1: 7 – 5");
+    expect(screen.getByTestId("public-score-m1")).toHaveTextContent(/^Games 0–0 · Game 1$/);
+    const playing = screen.getByTestId("public-match-m1");
+    expect(playing.querySelector('[data-score-tone="lead"]')).toHaveTextContent(/^7$/);
+    expect(playing.querySelector('[data-score-tone="trail"]')).toHaveTextContent(/^5$/);
     expect(screen.getByRole("region", { name: "Latest results" })).toHaveTextContent("Match winner: East");
     fireEvent.click(screen.getByRole("tab", { name: "Pools" }));
     expect(within(screen.getAllByTestId("public-standing-n")[0]).getByText("Qualifies")).toBeInTheDocument();
@@ -794,7 +797,9 @@ describe("line-ups on court cards (after the lock, names public)", () => {
   it("phone: the game on court with both pairs, in place of the whole roster; nothing about attendance", () => {
     render(<TournamentBoard code="c" initial={withLineup({ game: 1, a: ["Juan Cruz", "Pedro Reyes"], b: ["Ana Santos", "Ben Lim"] })} />);
     const card = screen.getByTestId("public-match-m1");
-    expect(within(card).getByText("G1 · Players")).toBeInTheDocument();
+    expect(within(card).getByTestId("public-score-m1")).toHaveTextContent(/^Games 0–0 · Game 1 · Intermediate Doubles$/);
+    expect(within(card).getByText("Pool A · Round 1", { exact: true })).toBeVisible();
+    expect(card).not.toHaveTextContent(/G1 · Players|Game 1:|Games won:/);
     // Each pair sits under its team, two lines at most (Batch Line-ups fit at 360 px and 200 % text).
     expect([...card.querySelectorAll("[data-lineup-side]")].map((x) => x.textContent)).toEqual(["Juan\u00a0& Pedro", "Ana\u00a0& Ben"]);
     expect(card).not.toHaveTextContent("North One");

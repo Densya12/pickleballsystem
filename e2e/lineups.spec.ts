@@ -163,7 +163,7 @@ test("Line-ups: paste 32 teams (errors first), fix one, lock, scorer per game, a
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await phone.goto(`/t/${code}`);
   await expect(phone.getByTestId(`public-match-${ref(first.id)}`)).toBeVisible();
-  await expect(phone.locator("[data-lineup]")).toHaveCount(0);
+  await expect(phone.locator("[data-lineup-side]")).toHaveCount(0);
 
   // 3. Lock line-ups: the sheet says what is missing (nothing) and asks first.
   await page.getByRole("button", { name: "Lock line-ups" }).click();
@@ -236,8 +236,8 @@ test("Line-ups: paste 32 teams (errors first), fix one, lock, scorer per game, a
   await expect(card(phone, first).locator("[data-lineup-side]")).toHaveText(boardSides(five(a), five(b), true), { timeout: 15_000 });
   const sa = rosterOf(second.name_a), sb = rosterOf(second.name_b);
   const pairs = boardSides([sa[0], sa[1]], [sb[0], sb[1]], false);
-  await expect(card(phone, second).locator("[data-lineup]")).toHaveText("G1 · Players");
   await expect(card(phone, second).locator("[data-lineup-side]")).toHaveText(pairs);
+  await expect(card(phone, second)).not.toContainText("G1 · Players");
   await expect(phone.locator("main")).not.toContainText(/checked in|Changed after lock/);
   await expectNoOverflow(phone, "phone board with line-ups");
   await phone.screenshot({ path: shot("board-phone-390"), fullPage: true });
@@ -316,13 +316,16 @@ test("Line-ups fit: the phone board and the TV with 8 courts of line-ups (the Dr
   expect((await state(email, id)).lineups).toMatchObject({ auto: true, locked_at: expect.any(String) });
   const { code } = await localAdminRpc<{ code: string }>(email, `select public.admin_set_tournament_publication(${q(id)},0,true,true,true)`);
   // Never a cut word: a side that doesn't fit in 2 lines shows whole places and "+N", never "…".
-  const clipped = (p: Page) => p.locator("[data-lineup-side], [data-lineup]").evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
+  const clipped = (p: Page) => p.locator("[data-lineup-side]").evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
   const display = async (locale: string, theme: string) => {
     const p = await localAdminRpc<{ revision: number }>(email, `select public.admin_get_tournament_publication(${q(id)})`);
     await localAdminRpc(email, `select public.admin_set_tournament_board_display(${q(id)},${p.revision},${q(locale)},${q(theme)})`);
   };
   const problems = await checkMatrix(page, "lineups", "lineups-board", `/t/${code}`, async (lang, text) => {
-    await expect(page.locator("[data-lineup]").first()).toBeVisible({ timeout: 15_000 });
+    const sides = page.locator('[data-court="1"] [data-lineup-side]');
+    await expect(sides).toHaveCount(2, { timeout: 15_000 });
+    await expect(sides.first()).toBeVisible();
+    await expect(sides.last()).toBeVisible();
     await expect.poll(() => clipped(page), { message: `phone board ${lang} ${text}%: line-ups end without a cut` }).toEqual([]);
   }, PHONE_WIDTHS, display);
   for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {

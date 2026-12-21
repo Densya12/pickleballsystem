@@ -293,7 +293,9 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
     await expect(scorer.getByText(/Game 5 of 5 · Deciding game · to 21 · Games 2–2/)).toBeVisible();
     await expect(scorer.getByText("This game ends when you confirm it.")).toBeVisible();
     await expect(tv.getByTestId(`public-score-${ref(match.id)}`)).toHaveText("Games 2–2 · Game 5 · Deciding game · to 21", { timeout: 15_000 });
-    await expect(phone.getByTestId(`public-match-${ref(match.id)}`)).toContainText("Game 5 · Deciding game · to 21", { timeout: 15_000 });
+    const phoneCard = phone.getByTestId(`public-match-${ref(match.id)}`);
+    await expect(phoneCard.getByTestId(`public-score-${ref(match.id)}`)).toHaveText("Games 2–2 · Game 5 · Deciding game", { timeout: 15_000 });
+    await expect(phoneCard.locator("[data-score-tone]")).toHaveText(["0", "0"]);
     const game5 = async () => (await state(email, id)).fixtures.find((f) => f.id === match.id)!.games[4];
     const side = (x05: number, x06: number) => (s05 === "a" ? { a: x05, b: x06 } : { a: x06, b: x05 });
     await expect.poll(game5).toEqual(side(0, 0));
