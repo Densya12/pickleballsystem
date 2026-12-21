@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Button, ListGroup, PageShell } from "@/components/ui";
 import { ArrowRightIcon, ChevronRightIcon, GridIcon, PlusIcon, UsersIcon } from "@/components/ui/icons";
 import { requireUser } from "@/lib/auth/dal";
-import { getOrganizerAccess } from "@/lib/auth/organizer-access";
+import { canUseTournaments, getOrganizerAccess } from "@/lib/auth/organizer-access";
 import { initialOf } from "@/components/shell/types";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locale";
@@ -16,7 +16,7 @@ import { dateBadge, formatHomeDate, formatShortDate, formatTime, formatTimeRange
 import { HomeSkeleton } from "@/components/skeletons/OrganizerSkeletons";
 import { toPastRow } from "@/lib/session/past-row";
 import { HomePast } from "./_components/HomePast";
-import { HomeTile, HomeTileGrid } from "./_components/HomeActions";
+import { HomeTile, HomeTileGrid, TileTag } from "./_components/HomeActions";
 import { HomeSection } from "./_components/HomeSection";
 import { getAdminTournamentCards, getSingleScorerCourt } from "./_components/home-tournaments";
 
@@ -36,9 +36,11 @@ async function HomeContent() {
   ]);
   if (!membership && !isAdmin && !scorerEvents.length) redirect("/club/new");
   const club = membership?.club;
+  // Section G: one rule for the Tournaments tile and the sidebar item (today: platform admins).
+  const runsTournaments = canUseTournaments({ isAdmin });
   const [sessions, tournaments, singleCourt, memberCount] = await Promise.all([
     club ? getHomeSessions(club.id) : null,
-    isAdmin ? getAdminTournamentCards(t) : null,
+    runsTournaments ? getAdminTournamentCards(t) : null,
     scorerEvents.length === 1 ? getSingleScorerCourt(scorerEvents[0], user.id) : null,
     club ? countClubMembers(club.id) : 0,
   ]);
@@ -48,7 +50,7 @@ async function HomeContent() {
   const adminTournamentDetail = tournaments?.count == null
     ? undefined
     : t.home.tournamentCount(Boolean(liveTournament), tournaments.count);
-  const showTournaments = isAdmin || scorerEvents.length > 0;
+  const showTournaments = runsTournaments || scorerEvents.length > 0;
   const today = new Date();
   const greeting = t.home.greeting(user.name?.split(/\s+/)[0]);
 
@@ -92,10 +94,11 @@ async function HomeContent() {
               <HomeTile href="/members" label={t.nav.members} detail={t.home.memberCount(memberCount)} icon={<UsersIcon />} />
             </>}
             {showTournaments && <HomeTile
-              href={isAdmin ? "/admin/tournaments" : singleCourt?.href ?? "/tournaments"}
+              href={runsTournaments ? "/admin/tournaments" : singleCourt?.href ?? "/tournaments"}
               label={t.tournament.title}
-              detail={isAdmin ? adminTournamentDetail : t.home.assignedEvents(scorerEvents.length)}
+              detail={runsTournaments ? adminTournamentDetail : t.home.assignedEvents(scorerEvents.length)}
               icon={<GridIcon />}
+              tags={runsTournaments ? <><TileTag tone="lime">{t.nav.beta}</TileTag><TileTag tone="quiet">{t.home.adminsOnly}</TileTag></> : undefined}
               fullWidth
             />}
           </HomeTileGrid>

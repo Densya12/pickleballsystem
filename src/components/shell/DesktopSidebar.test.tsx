@@ -167,6 +167,114 @@ describe("DesktopSidebar (D39)", () => {
   });
 });
 
+describe("Section G: groups and the collapsible rail", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-sidebar");
+    localStorage.clear();
+  });
+  const ADMIN: ShellData = { ...SHELL, isAdmin: true, canUseTournaments: true };
+
+  it("brand Pilaball, groups Club and Platform admin, an icon for every item, Tournaments with Beta", () => {
+    const { container } = renderSidebar(ADMIN);
+    expect(container.querySelector("[data-sidebar-top]")).toHaveTextContent("Pilaball");
+    const nav = screen.getByRole("navigation", { name: "Main menu" });
+    expect(within(nav).getByText("Club", { selector: ".section-label" })).toBeInTheDocument();
+    expect(within(nav).getByText("Platform admin", { selector: ".section-label" })).toBeInTheDocument();
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("data-nav-label"))).toEqual(["Home", "Members", "Settings", "Admin", "Tournaments"]);
+    for (const link of links) expect(link.querySelector("svg")).not.toBeNull();
+    const tournaments = within(nav).getByRole("link", { name: "Tournaments" });
+    expect(tournaments).toHaveAccessibleDescription("Beta");
+    expect(tournaments).toHaveAttribute("href", "/admin/tournaments");
+    expect(screen.getByText("· Platform admin", { exact: false })).toBeInTheDocument();
+  });
+
+  it("an organizer who isn't a platform admin gets no Platform admin group and no Tournaments", () => {
+    renderSidebar();
+    const nav = screen.getByRole("navigation", { name: "Main menu" });
+    expect(within(nav).queryByText("Platform admin")).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Tournaments" })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+  });
+
+  it("the sidebar item follows canUseTournaments, not the admin flag alone", () => {
+    renderSidebar({ ...ADMIN, canUseTournaments: false });
+    const nav = screen.getByRole("navigation", { name: "Main menu" });
+    expect(within(nav).getByRole("link", { name: "Admin" })).toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Tournaments" })).not.toBeInTheDocument();
+  });
+
+  it("the toggle collapses and expands, says which, and is remembered", () => {
+    renderSidebar(ADMIN);
+    const collapse = screen.getByRole("button", { name: "Collapse sidebar" });
+    expect(collapse).toHaveAttribute("aria-expanded", "true");
+    expect(collapse).toHaveAttribute("aria-controls", "desktop-sidebar");
+    expect(collapse.className).toContain("size-11");
+    fireEvent.click(collapse);
+    expect(document.documentElement).toHaveAttribute("data-sidebar", "collapsed");
+    expect(localStorage.getItem("pilaball-sidebar")).toBe("collapsed");
+    const expand = screen.getByRole("button", { name: "Expand sidebar" });
+    expect(expand).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(expand);
+    expect(document.documentElement).not.toHaveAttribute("data-sidebar");
+    expect(localStorage.getItem("pilaball-sidebar")).toBe("expanded");
+  });
+
+  it("Cmd/Ctrl+\\ toggles on desktop, but not while typing or on a phone", () => {
+    renderSidebar(ADMIN);
+    act(() => void fireEvent.keyDown(window, { key: "\\", code: "Backslash", metaKey: true }));
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
+    act(() => void fireEvent.keyDown(window, { key: "\\", code: "Backslash", ctrlKey: true }));
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeInTheDocument();
+    const field = document.createElement("input");
+    document.body.append(field);
+    act(() => void fireEvent.keyDown(field, { key: "\\", code: "Backslash", metaKey: true }));
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeInTheDocument();
+    field.remove();
+    setDesktop(false);
+    act(() => void fireEvent.keyDown(window, { key: "\\", code: "Backslash", metaKey: true }));
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeInTheDocument();
+  });
+
+  it("collapsed: labels stay the accessible names; hover and keyboard focus show the label as a tooltip", () => {
+    pathname = "/admin/tournaments";
+    const { container } = renderSidebar(ADMIN);
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    const nav = screen.getByRole("navigation", { name: "Main menu" });
+    const tournaments = within(nav).getByRole("link", { name: "Tournaments" });
+    expect(tournaments).toHaveAttribute("aria-current", "page");
+    expect(tournaments.className).toContain("bg-primary");
+    expect(tournaments.querySelector("span.sidebar-collapsed\\:sr-only")).toHaveTextContent("Tournaments");
+    act(() => tournaments.focus());
+    const tip = container.querySelector("[data-sidebar-tip]")!;
+    expect(tip).toHaveTextContent("Tournaments · Beta");
+    expect(tip).toHaveAttribute("aria-hidden", "true");
+    fireEvent.keyDown(tournaments, { key: "Escape" });
+    expect(container.querySelector("[data-sidebar-tip]")).toBeNull();
+    fireEvent.mouseOver(within(nav).getByRole("link", { name: "Members" }));
+    expect(container.querySelector("[data-sidebar-tip]")).toHaveTextContent("Members");
+    fireEvent.mouseLeave(container.querySelector("aside")!);
+    expect(container.querySelector("[data-sidebar-tip]")).toBeNull();
+    // The account: the avatar alone, with its tooltip.
+    fireEvent.mouseOver(container.querySelector("[data-sidebar-user] [data-tip]")!);
+    expect(container.querySelector("[data-sidebar-tip]")).toHaveTextContent("Kenji · Owner");
+  });
+
+  it("expanded: no tooltips", () => {
+    const { container } = renderSidebar(ADMIN);
+    act(() => screen.getByRole("link", { name: "Members" }).focus());
+    expect(container.querySelector("[data-sidebar-tip]")).toBeNull();
+  });
+
+  it("the rail's width and the content padding move in 200 ms, never with reduced motion", () => {
+    const { container } = renderSidebar(ADMIN);
+    const aside = container.querySelector("aside")!;
+    expect(aside.className).toContain("sidebar-collapsed:w-19");
+    expect(aside.className).toContain("duration-200");
+    expect(aside.className).toContain("motion-reduce:transition-none");
+  });
+});
+
 describe("sidebar helpers", () => {
   it("mainItemFor", () => {
     expect(mainItemFor("/")).toBe("home");

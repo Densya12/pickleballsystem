@@ -73,6 +73,12 @@ const navEn = {
   payments: "Payments",
   more: "More",
   needsAction: (n: number) => `${n} to act on`,
+  // Admin polish (section G): the laptop sidebar.
+  club: "Club",
+  platformAdmin: "Platform admin",
+  beta: "Beta",
+  collapseSidebar: "Collapse sidebar",
+  expandSidebar: "Expand sidebar",
 };
 const navFil: typeof navEn = {
   mainMenu: "Main menu",
@@ -86,6 +92,11 @@ const navFil: typeof navEn = {
   payments: "Bayad",
   more: "Iba pa",
   needsAction: (n: number) => `${n} na aasikasuhin`,
+  club: "Club",
+  platformAdmin: "Platform admin",
+  beta: "Beta",
+  collapseSidebar: "Paliitin ang sidebar",
+  expandSidebar: "Palakihin ang sidebar",
 };
 
 /** One word per state, everywhere (D19); the last four are v22's tournament words (with a dot). */

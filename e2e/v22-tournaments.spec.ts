@@ -9,7 +9,11 @@ const PHONE = { width: 390, height: 844 };
 const READ_ONLY = "This tournament is archived. Move it back to Active to make changes.";
 const roster = JSON.stringify(Array.from({ length: 4 }, (_, i) => ({ name: `Team ${i + 1}`, players: [`Player ${i + 1}`] })));
 const search = (page: Page) => page.getByRole("searchbox", { name: "Search tournaments" });
-const rowLink = (page: Page, id: string) => page.getByRole("tabpanel").locator(`a[href="${LIST}/${id}"]`);
+// Section G: each row is a block (name link, pill, meta line, actions); its name links to the overview.
+const rowLink = (page: Page, id: string) => page.getByRole("tabpanel").locator(`a[data-tournament-name][href="${LIST}/${id}"]`);
+const row = (page: Page, id: string) => page.getByRole("tabpanel").locator(`[data-tournament-row="${id}"]`);
+// The tabs carry counts ("Drafts 2"), which change as other workers add events.
+const tab = (page: Page, label: string) => page.getByRole("tab", { name: new RegExp(`^${label} \\d+$`) });
 const menuButton = (page: Page, name: string) => page.getByRole("button", { name: `Actions for ${name}`, exact: true });
 const dialog = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 
@@ -42,7 +46,8 @@ async function swipeLeft(page: Page, row: Locator) {
   await row.scrollIntoViewIfNeeded();
   const box = (await row.boundingBox())!;
   const x = Math.round(box.x + box.width * 0.65);
-  const y = Math.round(box.y + box.height / 2);
+  // The name line: clear of the action buttons, which ignore swipes.
+  const y = Math.round(box.y + 22);
   const cdp = await page.context().newCDPSession(page);
   try {
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
@@ -59,13 +64,13 @@ test("v22-4 Delete a draft by menu; swipe reveals the same confirmation", async 
   const id = await seed(email, name, false);
   await page.reload();
   await expect(page.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/");
-  await page.getByRole("tab", { name: "Drafts", exact: true }).click();
+  await tab(page, "Drafts").click();
   await search(page).fill(name.replace("Peña", "pena"));
   const link = rowLink(page, id);
-  await expect(link).toContainText("Dec 12, 2026 · 2 courts");
-  await expect(link).toContainText("Draft");
+  await expect(row(page, id)).toContainText("Setup · 4 teams · 2 courts");
+  await expect(row(page, id)).toContainText("Draft");
 
-  await swipeLeft(page, link);
+  await swipeLeft(page, row(page, id));
   await expect(page).toHaveURL(new RegExp(`${LIST}$`));
   await page.getByRole("tabpanel").getByRole("button", { name: "Delete", exact: true }).click();
   const confirm = dialog(page, "Delete draft?");
@@ -89,14 +94,14 @@ test("v22-4 Archive, read the desk, restore, and archive again from Setup", asyn
   await page.reload();
   await search(page).fill(name);
   const link = rowLink(page, id);
-  await expect(link).toContainText("Ready");
+  await expect(row(page, id)).toContainText("Ready");
   await pressMenu(page, name, "Archive");
   const confirm = dialog(page, "Archive tournament");
   await expect(confirm).toContainText(`${name} isn't finished. Archive anyway?`);
   await confirm.getByRole("button", { name: "Archive", exact: true }).click();
   await expect(link).toHaveCount(0);
 
-  await page.getByRole("tab", { name: "Archived", exact: true }).click();
+  await tab(page, "Archived").click();
   await expect(link).toBeVisible();
   await link.click();
   await expect(page.getByText(READ_ONLY, { exact: true })).toBeVisible();
@@ -113,12 +118,12 @@ test("v22-4 Archive, read the desk, restore, and archive again from Setup", asyn
   await expect(page.getByRole("button", { name: /^All here:/ }).first()).toBeDisabled();
 
   await page.goto(LIST);
-  await page.getByRole("tab", { name: "Archived", exact: true }).click();
+  await tab(page, "Archived").click();
   await search(page).fill(name);
   await pressMenu(page, name, "Move back to Active");
   await dialog(page, "Move back to Active").getByRole("button", { name: "Move back to Active", exact: true }).click();
   await expect(link).toHaveCount(0);
-  await page.getByRole("tab", { name: "Active", exact: true }).click();
+  await tab(page, "Active").click();
   await expect(link).toBeVisible();
   await page.goto(`${base}/desk/arrivals`);
   await expect(page.getByRole("button", { name: /^All here:/ }).first()).toBeEnabled();
@@ -200,31 +205,33 @@ test("v22-4 screen 02 fit across all tabs, languages, themes and text sizes", { 
 
   expect(await checkMatrix(page, "v22-4", "tournaments-active", LIST, async (lang, text) => {
     const fil = lang === "fil";
-    await expect(page.getByRole("heading", { name: fil ? "Mga tournament" : "Tournaments", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: fil ? "Mga tournament Beta" : "Tournaments Beta", exact: true })).toBeVisible();
     await page.getByRole("searchbox", { name: fil ? "Maghanap ng tournament" : "Search tournaments" }).fill(prefix);
     const fit = await page.getByRole("tab").evaluateAll((buttons) => {
+      // Lines of text in each tab (its label and count spans share a line): distinct line tops.
       const lines = buttons.map((button) => {
         const range = document.createRange();
         range.selectNodeContents(button);
-        return range.getClientRects().length;
+        return new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size;
       });
       return { lines, rows: new Set(buttons.map((button) => button.getBoundingClientRect().top)).size };
     });
     expect(fit.lines, `${lang}, ${text}% at ${page.viewportSize()!.width}px`).toEqual([1, 1, 1]);
     expect(fit.rows).toBe(text === 200 ? 3 : 1);
-    const activeTab = page.getByRole("tab", { name: fil ? "Aktibo" : "Active", exact: true });
+    const activeTab = tab(page, fil ? "Aktibo" : "Active");
     const backKey = text === 200 ? "ArrowUp" : "ArrowLeft";
     const nextKey = text === 200 ? "ArrowDown" : "ArrowRight";
     await activeTab.press(nextKey);
-    const draftsTab = page.getByRole("tab", { name: fil ? "Mga draft" : "Drafts", exact: true });
+    const draftsTab = tab(page, fil ? "Mga draft" : "Drafts");
     await expect(draftsTab).toBeFocused();
     await expect(draftsTab).toHaveAttribute("aria-selected", "true");
     await draftsTab.press(backKey);
     await expect(activeTab).toHaveAttribute("aria-selected", "true");
+    // Lines of the title words (section G puts a Beta badge after them, which may wrap to its own line).
     const titleLines = await page.locator("[data-tournament-list-title]").evaluate((title) => {
       const range = document.createRange();
-      range.selectNodeContents(title);
-      return range.getClientRects().length;
+      range.selectNodeContents(title.firstChild!);
+      return new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size;
     });
     expect(titleLines).toBeLessThanOrEqual(2);
     const tabs = [
@@ -232,14 +239,14 @@ test("v22-4 screen 02 fit across all tabs, languages, themes and text sizes", { 
       { label: fil ? "Naka-archive" : "Archived", id: archived, key: "archived" },
     ];
     const suffix = `${page.viewportSize()!.width}-${lang}-${await page.locator("html").getAttribute("data-theme")}${text === 200 ? "-200" : ""}`;
-    for (const tab of tabs) {
-      await page.getByRole("tab", { name: tab.label, exact: true }).click();
-      await expect(rowLink(page, tab.id)).toBeVisible();
+    for (const item of tabs) {
+      await tab(page, item.label).click();
+      await expect(rowLink(page, item.id)).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
-      await expectNoOverflow(page, `${tab.key}-${suffix}`);
-      await capturePage(page, shotPath("v22-4", `tournaments-${tab.key}-${suffix}`));
+      await expectNoOverflow(page, `${item.key}-${suffix}`);
+      await capturePage(page, shotPath("v22-4", `tournaments-${item.key}-${suffix}`));
     }
-    await page.getByRole("tab", { name: fil ? "Aktibo" : "Active", exact: true }).click();
+    await tab(page, fil ? "Aktibo" : "Active").click();
     await expect(rowLink(page, active)).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
   })).toEqual([]);

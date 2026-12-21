@@ -24,21 +24,33 @@ async function Content() {
     for (const event of data ?? []) events.set(event.id, event);
     if (!data || data.length < pageSize) break;
   }
-  return <PageShell className="@container" smallTitle={t.tournament.title}
-    title={<span data-tournament-list-title="" className="@max-[19em]:text-title2">{t.tournament.title}</span>}
-    top={<><BackLink href="/" label={t.nav.home} /><NewTournament /></>}>
+  return <PageShell className="@container" width="wide" smallTitle={t.tournament.title}
+    // Plain inline flow: the words wrap as before and the badge follows them (or wraps under them).
+    title={<span data-tournament-list-title="" className="@max-[19em]:text-title2">
+      {t.tournament.title}{" "}<BetaBadge label={t.nav.beta} />
+    </span>}
+    trailing={<NewTournament />}
+    // Section G: "‹ Home" only below 1024 px; on a laptop the sidebar is there.
+    top={<BackLink href="/" label={t.nav.home} />} topBelowDesktop wrapTrailing>
     <TournamentList events={[...events.values()]} />
   </PageShell>;
 }
 
+function BetaBadge({ label }: { label: string }) {
+  return <span className="ml-1 inline-block rounded-full bg-accent px-2.5 py-0.5 align-middle text-footnote font-semibold whitespace-nowrap text-on-accent">{label}</span>;
+}
+
 function TournamentListSkeleton() {
-  return <PageShell titleSkeleton={180} top={<><Skeleton width={92} height={44} rounded="full" /><Skeleton width={44} height={44} rounded="full" /></>}>
+  return <PageShell className="@container" width="wide" titleSkeleton={180} top={<Skeleton width={92} height={44} rounded="full" />} topBelowDesktop wrapTrailing
+    trailing={<Skeleton width={96} height={44} rounded="full" />}>
     <SkeletonRegion className="flex flex-col gap-3">
-      <Skeleton height={44} rounded="full" />
-      <Skeleton height={52} rounded="full" />
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <Skeleton height={44} rounded="full" className="lg:flex-1" />
+        <Skeleton height={52} rounded="full" className="lg:w-80" />
+      </div>
       <SkeletonCard className="mt-3 flex flex-col gap-4">
-        {[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1">
-          <SkeletonLine width={150} /><SkeletonLine size="subhead" width={104} />
+        {[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1.5">
+          <SkeletonLine width={150} /><SkeletonLine size="subhead" width={220} /><Skeleton width={110} height={36} rounded="full" />
         </div>)}
       </SkeletonCard>
     </SkeletonRegion>

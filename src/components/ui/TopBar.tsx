@@ -24,6 +24,8 @@ export type TopBarProps = {
   smallTitle?: string;
   /** The page column classes (same width as the page). */
   column: string;
+  /** Extra classes on the bar, e.g. "lg:hidden" when the laptop sidebar replaces Back (section G). */
+  className?: string;
 };
 
 /** Room for the small title: centred on the bar when it fits, else in the gap between Back and the actions. */
@@ -51,7 +53,7 @@ function placeSmallTitle(row: HTMLElement): Place {
   return "none";
 }
 
-export function TopBar({ children, smallTitle, column }: TopBarProps) {
+export function TopBar({ children, smallTitle, column, className }: TopBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -144,6 +146,7 @@ export function TopBar({ children, smallTitle, column }: TopBarProps) {
       className={cn(
         "sticky top-0 z-20 border-b print:hidden",
         scrolled ? "border-hairline" : "border-transparent",
+        className,
       )}
     >
       <div className={cn(column, "pt-[env(safe-area-inset-top)]")}>

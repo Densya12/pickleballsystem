@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Admin polish (section G): styles for the laptop sidebar's icon rail. <html data-sidebar="collapsed"> is
+   set before the first paint (SIDEBAR_SCRIPT); :is() keeps these rules above the expanded ones. */
+@custom-variant sidebar-collapsed (&:is([data-sidebar="collapsed"] *));
+
 /*
  * "Ink & Lime", v22 "Apple feel" (D48, amends D19 and D34). Source of truth:
  * docs/design/v22-apple/ (the colours are still v5's, docs/design/v5/).

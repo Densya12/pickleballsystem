@@ -13,6 +13,8 @@ export type ShellData = {
   role: "owner" | "organizer" | "admin" | "scorer" | "account";
   isScorer?: boolean;
   isAdmin: boolean;
+  /** canUseTournaments() (section G): the sidebar's Platform admin › Tournaments item. Defaults to isAdmin. */
+  canUseTournaments?: boolean;
 };
 
 /** The session block (D39): live sessions get Add players and the tabs; ended ones the summary. */

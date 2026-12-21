@@ -6,6 +6,13 @@ import { TopBar } from "./TopBar";
 export type PageShellProps = {
   /** Top row: back link on the left, icon buttons and pills on the right. It stays at the top while the page scrolls (T7 pattern B). */
   top?: ReactNode;
+  /** Section G: the top row only below 1024 px, where the laptop sidebar isn't there to go back with. */
+  topBelowDesktop?: boolean;
+  /**
+   * Lets the trailing action wrap under the title when the shell (an `@container`) is under 19em wide,
+   * i.e. very large text on a phone, so a long title word never breaks mid-word.
+   */
+  wrapTrailing?: boolean;
   /** The kicker above the title (v22): Footnote 13, uppercase, semibold, muted, e.g. the date. */
   eyebrow?: ReactNode;
   title?: ReactNode;
@@ -54,6 +61,8 @@ export function pageColumn(width: PageWidth = "readable"): string {
  */
 export function PageShell({
   top,
+  topBelowDesktop = false,
+  wrapTrailing = false,
   eyebrow,
   title,
   smallTitle,
@@ -74,14 +83,15 @@ export function PageShell({
     <div data-page-shell="" className={cn("flex min-h-dvh flex-col bg-page", className)}>
       {/* Leaves the viewport on the first scroll: the top bar's hairline appears. */}
       <div aria-hidden="true" data-top-sentinel="" className="-mb-px h-px" />
-      <TopBar column={column} smallTitle={small}>
+      <TopBar column={column} smallTitle={small} className={Boolean(top) && topBelowDesktop ? "lg:hidden" : undefined}>
         {top}
       </TopBar>
       <header className={cn(column, !top && "pt-[max(1rem,env(safe-area-inset-top))]")}>
         {(eyebrow || title || titleSkeleton !== undefined || subtitle) && (
-          <div className={cn("px-1", top ? "pt-2" : "pt-8")}>
+          <div className={cn("px-1", top ? "pt-2" : "pt-8", Boolean(top) && topBelowDesktop && "lg:pt-8")}>
             {eyebrow && <div className="text-footnote font-semibold tracking-[0.02em] text-muted uppercase [overflow-wrap:anywhere]">{eyebrow}</div>}
-            <div className="flex items-start justify-between gap-3"><div className="min-w-0 flex-1">{title ? (
+            <div className={cn("flex items-start justify-between gap-3", wrapTrailing && "flex-wrap")}>
+            <div className={cn("min-w-0 flex-1", wrapTrailing && "@max-[19em]:basis-full")}>{title ? (
               <h1 data-page-title="" className={titleClass}>
                 {title}
               </h1>

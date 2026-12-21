@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
 import { LocaleRoot } from "@/components/i18n/LocaleRoot";
+import { SIDEBAR_SCRIPT } from "@/components/shell/sidebar-state";
 import { ThemeSync } from "@/components/theme/ThemeSync";
 import { APP_NAME } from "@/lib/brand";
 import { en } from "@/lib/i18n/dictionary";
@@ -45,9 +46,9 @@ export const viewport: Viewport = {
 
 /**
  * The layout stays static: the language cookie is read inside <Suspense>
- * (LocaleRoot), and inline scripts set <html lang> (D20) and <html data-theme>
- * (D34, from localStorage) before the first paint. There is no CSP, so the
- * scripts need no nonce. See node_modules/next/dist/docs/01-app/02-guides/preventing-flash-before-hydration.md.
+ * (LocaleRoot), and inline scripts set <html lang> (D20), <html data-theme>
+ * (D34, from localStorage) and the laptop sidebar's collapsed state (section G)
+ * before the first paint. There is no CSP, so the scripts need no nonce. See node_modules/next/dist/docs/01-app/02-guides/preventing-flash-before-hydration.md.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: HTML_LANG_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <ThemeSync />
