@@ -23,7 +23,7 @@ export async function tvControls(tv: Page) {
 export async function expectSlideFits(tv: Page) {
   const { width, height } = tv.viewportSize()!;
   // Measure at rest: the Now calling banner slides in with a CSS transition (real time, not the test clock).
-  await tv.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => null))));
+  await tv.evaluate(() => Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => null))));
   const slideName = await tv.locator('main').getAttribute('data-view');
   const header = await tv.locator('main > header').boundingBox();
   const footer = await tv.locator('main > footer').boundingBox();
@@ -48,7 +48,7 @@ export async function expectSlideFits(tv: Page) {
     const inner = await card.evaluate(el => ({ scroll: [el.scrollWidth, el.scrollHeight], client: [el.clientWidth, el.clientHeight] }));
     expect(inner.scroll[1] <= inner.client[1] + 1 && inner.scroll[0] <= inner.client[0] + 1, `${where} cuts off its content: ${JSON.stringify(inner)}`).toBe(true);
   }
-  const under = await tv.locator('main > header h1, main [data-calling-marker], main [data-later], main [data-court], main [data-bracket-node], main section[aria-label]:not([data-call])')
+  const under = await tv.locator('main > header h1, main [data-live-line], main [data-calling-marker], main [data-later], main [data-court], main [data-bracket-node], main section[aria-label]:not([data-call])')
     .evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { what: e.getAttribute('aria-label') ?? e.tagName, box: { x: r.x, y: r.y, width: r.width, height: r.height } }; }));
   for (const { what, box } of under) expect(clear(pill, box), `${slideName} ${width}×${height}: the controls ${JSON.stringify(pill)} touch ${what} ${JSON.stringify(box)}`).toBe(true);
   // Batch C (P2-1): Now calling sits inside the header and never covers a court card, pool table or bracket card.

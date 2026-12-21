@@ -33,10 +33,10 @@ export async function PublicBoardContent({ params, searchParams, tv = false }: {
   const [{ code }, query, jar] = await Promise.all([params, searchParams, cookies()]);
   let initial = null;
   try { const data = await readPublicBoard(code); if (data?.kind === 'snapshot') initial = data.board; } catch { /* Poll again in the browser. */ }
-  // T7 step 14 (PD-12): the TV shows a QR and the short link, made here (no external service).
+  // Both boards use the canonical link and existing local QR generator.
   // The link is always the canonical production URL (NEXT_PUBLIC_SITE_URL), never the address the TV was opened from.
   let link: string | undefined, qr: string | null = null;
-  if (tv && initial && validBoardCode(code)) {
+  if (validBoardCode(code)) {
     link = `${canonicalOrigin()}/t/${code}`;
     try { qr = await qrSvg(link); } catch { qr = null; }
   }
@@ -47,7 +47,7 @@ export async function PublicBoardContent({ params, searchParams, tv = false }: {
   const back = initial ? await adminBack(code, query.desk) : null;
   return <>
     {/* Before the first paint, like the root layout's scripts: the board's theme and language (UD-9). */}
-    {display && <script dangerouslySetInnerHTML={{ __html: `${pageThemeScript(display.theme, tv)};(function(){var r=document.documentElement;r.setAttribute(${JSON.stringify(PAGE_LANG_ATTR)},${JSON.stringify(displayLocale(display, viewer, tv))});r.lang=${JSON.stringify(displayLocale(display, viewer, tv))}})()` }} />}
+    {display && <script dangerouslySetInnerHTML={{ __html: `${pageThemeScript(display.theme, true)};(function(){var r=document.documentElement;r.setAttribute(${JSON.stringify(PAGE_LANG_ATTR)},${JSON.stringify(displayLocale(display, viewer, tv))});r.lang=${JSON.stringify(displayLocale(display, viewer, tv))}})()` }} />}
     <TournamentBoard key={code} code={code} initial={initial} tv={tv} link={link} qr={qr} viewer={viewer} back={back} />
   </>;
 }

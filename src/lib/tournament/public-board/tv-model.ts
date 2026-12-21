@@ -2,22 +2,22 @@ import type { PublicBoard, PublicMatch } from './types';
 
 /**
  * The TV board (design v15; v22 §6, UD-12): what the TV shows, as plain data
- * (tested in tv-model.test.ts). Every court on one screen up to 16, the stage
+ * (tested in tv-model.test.ts). Every court on one screen up to eight, the stage
  * progress, the free courts' "Coming up" and the desk's new calls for the Now
  * calling banner.
  */
 export const active = (m: PublicMatch) => m.status === 'called' || m.status === 'playing';
 export const chunk = <T,>(list: T[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
 
-/** v22 §6: all courts fit one screen up to 16 (4 × 4); above that they get pages (UD-12). */
-export const COURTS_PER_PAGE = 16;
+/** Matte (Dec 21): keep scores readable by showing at most eight courts per TV page. */
+export const COURTS_PER_PAGE = 8;
 /** How long a call's banner stays on screen; the view doesn't change (UD-12). */
 export const CALL_SECONDS = 10;
 
 /**
  * The court pages. One page: courts in number order, so a court never moves.
- * More (17 courts or more): the busy courts first (`list` comes from courtList),
- * spread evenly (17 → 9 + 8) and in number order within a page.
+ * More (nine courts or more): the busy courts first (`list` comes from courtList),
+ * spread evenly (17 → 6 + 6 + 5) and in number order within a page.
  */
 export function courtPages(list: number[]): number[][] {
   if (!list.length) return [];

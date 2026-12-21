@@ -167,17 +167,19 @@ A change applies to matches that haven't started. Game 5 keeps its own rule in e
 
 ## 12. Public board, QR and TV
 
-- [ ] The event › **Public board**: **Published** on. **Language** and **Theme** (the TV always uses them).
+- [ ] The event › **Public board**: **Published** on. Set **Language** and **Theme**. Both boards
+  use this theme. A phone viewer can choose their language.
 - [ ] **Player names**: switch on **only** after the organizers confirm the players agreed (Data Privacy Act).
   Tick "I confirm these player names may be displayed publicly", **Save player names**. Line-ups show on the
   board and TV only with this on **and** the line-ups locked.
-- [ ] **QR posters**: the QR sheet has no Print button yet. Print the TV's **Follow on your phone** page
-  (Open TV view › **Follow on your phone** at the bottom › the browser's Print, landscape), or a screenshot of **Show QR code**.
+- [ ] **QR posters**: open **Show QR code** and use a screenshot for the poster. The TV's header QR
+  also opens **Follow on your phone** with the same QR and a **Copy link** action.
   Scan a printed poster with two different phones from where people will stand. Test the printer the day
   before.
 - [ ] **TV**: **Open TV view** on the TV laptop. Set the laptop's display to **1920×1080** (720p works but is
-  smaller). **Enter fullscreen**. It opens on Courts and never moves by itself: Courts · Pools · Follow on
-  your phone · Bracket at the bottom, or ← →.
+  smaller). Select **Fullscreen** in the header or press **F**. It opens on Courts. Use **1** for
+  Courts, **2** for Pools, and **← →** for pages and the Bracket. The nav hides when idle and
+  returns on a key or pointer movement. **Space** pauses or resumes the Coming up ticker.
 - [ ] Read the TV from the back row: team names, scores, every Pools page.
 - [ ] **Projector for the draw** (the day before): Extended display; Draw › Enter the bowl draw › **Open
   presentation view** in a new window of the same browser and profile; move it to the projector,

@@ -9,21 +9,11 @@ import { keepSuffix, splitSuffix } from './names';
 import { active, advanceLine, courtsText, currentStage, nextHere, scoreTones, stageProgress, type Call, type CourtDensity, type Stage } from './tv-model';
 import { gameInfo, gamesWon, type PublicBoard, type PublicMatch } from './types';
 
-/**
- * T7 TV board (design "v15 · TV board", v22 §6): the parts only the TV shows. The
- * drawn court is the scoreboard (team names and the current game's score on
- * each half); one status pill per court; a free court is the same court drawn faded, with
- * "Next here" and the match suggested next (TP5; text only above 12 courts). Sizes are the token scale on a 1280×720 layout; the
- * TV scales the whole board to the screen (TV_BASE in Board.tsx), so on
- * 1920×1080 everything is 1.5× (scores 96 px, team names 30 px).
- * D1 (TV themes): the board's theme picks the look, "Line court" (light: a white court, ink
- * text, the leading score ink and the other grey) or "Night court" (dark: the green court, white
- * text, the leading score lime). The colours are the `.tv-board` variables in globals.css.
- */
+/** Court cards use the Matte tokens, scaled by TV_BASE in Board.tsx. */
 const PILL: Record<'called' | 'playing' | 'free', string> = {
   playing: 'bg-accent text-on-accent',
   called: 'bg-warn text-warn',
-  free: 'bg-chip text-secondary',
+  free: 'bg-chip text-muted',
 };
 
 /** A stage's name: "Pool play", "Round of 16", "Final" (a third-place match shares the final's round), "Knockout". */
@@ -36,11 +26,12 @@ export function useStageLabel() {
 }
 
 /** The header's "Pool play · 18 of 48 matches". */
-export function StageLine({ board }: { board: PublicBoard }) {
+export function StageLine({ board, progress = false }: { board: PublicBoard; progress?: boolean }) {
   const p = useT().publicBoard;
   const label = useStageLabel();
   const stages = stageProgress(board);
   const now = stages[currentStage(stages)];
+  if (progress) return now?.total ? <progress className="matte-progress" value={now.done} max={now.total} aria-label={p.stageLine(label(now), now.done, now.total)} /> : null;
   if (!now || !now.total) return now ? <span>{label(now)}</span> : null;
   return <span>{p.stageLine(label(now), now.done, now.total)}</span>;
 }
@@ -80,6 +71,24 @@ const LINEUP: Record<CourtDensity, [string, string]> = {
  * size change (the TV's zoom is applied after the first layout).
  */
 type NameStep = 0 | 1 | 2 | 3;
+
+function nameOverflows(el: HTMLSpanElement) {
+  if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) return true;
+  const word = el.querySelector<HTMLElement>('[data-fit-name-word]');
+  if (word && word.scrollWidth > word.clientWidth + 1) return true;
+  const visibleName = el.firstElementChild;
+  if (!visibleName || !el.clientWidth) return false;
+
+  // Centered unbreakable words can spill to the left without increasing scrollWidth.
+  // Compare the painted text with the name box and skip the screen-reader copy.
+  const text = visibleName.firstChild;
+  if (!text) return false;
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const box = el.getBoundingClientRect();
+  return [...range.getClientRects()].some(line => line.left < box.left - 1 || line.right > box.right + 1);
+}
+
 function useNameStep(key: string, suffixed: boolean) {
   const refs = useRef<(HTMLSpanElement | null)[]>([]);
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
@@ -90,17 +99,29 @@ function useNameStep(key: string, suffixed: boolean) {
   const last = suffixed ? 3 : 2;
   useLayoutEffect(() => {
     if (level >= last) return;
-    const names = refs.current.some(el => el && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1));
-    const halves = blocks.current.some(el => el?.parentElement && el.offsetHeight > el.parentElement.clientHeight + 1);
-    if (names || halves) setStepped({ for: full, level: (level + 1) as Exclude<NameStep, 0> });
+    const fit = () => {
+      const names = refs.current.some(el => el && nameOverflows(el));
+      const halves = blocks.current.some(el => el?.parentElement && el.offsetHeight > el.parentElement.clientHeight + 1);
+      if (names || halves) setStepped({ for: full, level: (level + 1) as Exclude<NameStep, 0> });
+    };
+    fit();
+    const frame = requestAnimationFrame(fit);
+    return () => cancelAnimationFrame(frame);
   }, [full, level, last]);
-  // The court's size (a half's box): when it changes, measure again from the bigger step.
+  // Measure again after zoom, font loading or a court resize.
   useEffect(() => {
     const half = blocks.current[0]?.parentElement;
     if (!half || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => setSize(`${half.clientWidth}x${half.clientHeight}`));
+    let active = true;
+    const measure = () => {
+      if (!active) return;
+      const { width, height } = half.getBoundingClientRect();
+      setSize(`${width}x${height}|${document.fonts?.status ?? ''}`);
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(half);
-    return () => observer.disconnect();
+    void document.fonts?.ready.then(measure);
+    return () => { active = false; observer.disconnect(); };
   }, [key]);
   return {
     level,
@@ -114,7 +135,7 @@ function useNameStep(key: string, suffixed: boolean) {
  * the names and the score only (v22 §6). Before the line-ups are locked the card shows team names
  * only (TP1); after the lock, the current game's players (full and dense cards).
  */
-export function TvCourt({ board, court, next, density = 'full' }: { board: PublicBoard; court: number; next?: PublicMatch; density?: CourtDensity }) {
+export function TvCourt({ board, court, next, density = 'full', zoom = 1 }: { board: PublicBoard; court: number; next?: PublicMatch; density?: CourtDensity; zoom?: number }) {
   const p = useT().publicBoard;
   const { name, cardName, place } = useNames(board);
   const m = board.matches.find(x => x.court === court && active(x));
@@ -125,17 +146,17 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
   const info = m && current ? gameInfo(m, m.games.length) : null;
   const c = CARD[density];
   // Line-ups (after the lock): each half shows who plays this game, on full and dense cards (compact: names and score only).
-  const lineup = density === 'compact' ? null : boardLineup(m);
+  const lineup = density === 'compact' || !board.event.players_visible ? null : boardLineup(m);
   // D3: on full cards a pair's two names are never cut; the team names step down first. A DreamBreaker order keeps "+N".
   const wholePair = density === 'full' && !!lineup && !lineup.team;
   const suffixed = !!m && (!!splitSuffix(cardName(m.a)) || !!splitSuffix(cardName(m.b)));
-  const step = useNameStep(m ? `${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}|${lineup ? `${lineup.a}|${lineup.b}` : ''}|${current ? 1 : 0}` : '', suffixed);
+  const step = useNameStep(m ? `${zoom}|${density}|${m.a}|${m.b}|${cardName(m.a)}|${cardName(m.b)}|${lineup ? `${lineup.a}|${lineup.b}` : ''}|${current ? 1 : 0}` : '', suffixed);
   const size = c.name[Math.min(step.level, 2)];
   return (
-    <article data-court={court} data-status={status} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
-      className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface [overflow-wrap:anywhere]', c.card)}>
+    <article data-court={court} data-density={density} data-status={status} data-testid={m ? `public-match-${m.ref}` : undefined} aria-label={p.courtN(court)}
+      className={cn('matte-card flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card bg-surface [overflow-wrap:anywhere]', c.card)}>
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <h2 className={cn('min-w-0 truncate', c.title)}>{p.courtN(court)}</h2>
+        <h2 className={cn('min-w-0 truncate font-semibold', c.title)}>{p.courtN(court)}</h2>
         <span className={cn('inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap', c.pill, PILL[status])}>{p.chip[status]}</span>
       </div>
       {m ? (
@@ -147,21 +168,21 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
               // Called (no score yet): the names sit clear of the one "vs" on the net.
               <div key={ref} className={cn('flex min-h-0 min-w-0 flex-col items-center justify-center px-2 text-center leading-tight', !current && (i ? 'pl-6' : 'pr-6'))}>
                 {/* The name, players and score sit on the court's own fill, so no court line ever crosses them (D1). */}
-                <div ref={step.block(i)} data-court-text className="flex max-w-full min-w-0 flex-col items-center rounded-icon px-0.5"
+                <div ref={step.block(i)} data-court-text className="flex w-full min-w-0 flex-col items-center rounded-icon px-0.5"
                   style={{ backgroundColor: 'var(--tv-court-fill)', color: 'var(--tv-court-text)' }}>
                   {/* TQ5: a 1–2 letter last word is never split from its name, not even at the smallest step. */}
                   {step.level === 3 && splitSuffix(cardName(ref)) ? (
-                    <span ref={step.ref(i)} data-name-step={step.level} className={cn('flex max-w-full min-w-0 font-bold', size)}>
+                    <span ref={step.ref(i)} data-name-step={step.level} className={cn('flex w-full min-w-0 justify-center font-bold', size)}>
                       <ClippedName full={name(ref)} short={cardName(ref)} />
                     </span>
                   ) : (
-                    <span ref={step.ref(i)} data-name-step={step.level} className={cn('line-clamp-2 max-w-full font-bold', step.level >= 2 && !splitSuffix(cardName(ref)) ? '[overflow-wrap:anywhere]' : '[overflow-wrap:normal]', size)}>
-                      <CardName full={name(ref)} short={cardName(ref)} />
+                    <span ref={step.ref(i)} data-name-step={step.level} className={cn('line-clamp-2 w-full min-w-0 font-bold', step.level >= 2 && !splitSuffix(cardName(ref)) ? '[overflow-wrap:anywhere]' : '[overflow-wrap:normal]', size)}>
+                      <TvName full={name(ref)} short={cardName(ref)} />
                     </span>
                   )}
                   {/* TP1: before the line-ups are locked, team names only (the whole roster is for the phone board). */}
                   {lineup && <LineupSide places={i ? lineup.places.b : lineup.places.a} team={lineup.team} whole={wholePair} className={LINEUP[density][lineup.team ? 1 : 0]} />}
-                  {tones && <span data-score-tone={tones[i]} className={cn('font-bold tabular-nums', c.score)} style={{ color: `var(--tv-score-${tones[i]})` }}>{i ? current!.b : current!.a}</span>}
+                  {tones && <span data-score-tone={tones[i]} className={cn('font-bold tabular-nums leading-none', c.score)} style={{ color: `var(--tv-score-${tones[i]})` }}>{i ? current!.b : current!.a}</span>}
                 </div>
               </div>
             ))}
@@ -171,7 +192,7 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
         </div>
       ) : density === 'compact' ? (
         // More than 12 courts: text only, no drawing.
-        <div className={cn('flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-control border-2 border-dashed border-quiet', c.free)}>
+        <div className={cn('matte-well flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-control', c.free)}>
           {next ? (
             <span className={cn('font-semibold', c.freeMatch)}>
               <CardName full={p.nextShort(`${keepSuffix(name(next.a))} ${p.versus} ${name(next.b)}`)} short={p.nextShort(`${keepSuffix(cardName(next.a))} ${p.versus} ${cardName(next.b)}`)} />
@@ -179,11 +200,10 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
           ) : <span className="text-subhead text-muted">{p.available}</span>}
         </div>
       ) : (
-        // TP5: a free court is the same drawn court, faded, with what plays here next on a backing in the card's colour.
-        <div data-free-court className="relative min-h-0 flex-1 overflow-hidden rounded-control">
-          <MiniCourt format="singles" players={[]} fill tone="tv" className="absolute inset-0 opacity-35" />
+        // A recessed well keeps the next matchup distinct from the live scoreboard.
+        <div data-free-court className="matte-well relative min-h-0 flex-1 overflow-hidden rounded-control">
           <div className="absolute inset-0 flex items-center justify-center p-3">
-            <div data-court-text className={cn('flex max-w-full min-w-0 flex-col items-center rounded-icon bg-surface py-1 text-center leading-tight', c.free)}>
+            <div data-court-text className={cn('flex max-w-full min-w-0 flex-col items-center rounded-icon py-1 text-center leading-tight', c.free)}>
               {next ? <>
                 <span className={cn('text-secondary', density === 'full' ? 'text-headline' : 'text-subhead')}>{p.nextHere}</span>
                 <span className={cn('max-w-full font-semibold', c.freeMatch)}>
@@ -197,8 +217,8 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
       {/* One meta line: "Games 1–0 · Game 2" once play has a score ("Games 2–2 · Game 5 · DreamBreaker · to 21" for a named game, T8), else where the match is from.
           The games count comes first, so only the tail (a game name, "to 21") is ever cut. One line, cut mid-word at the card's
           edge ("· DreamBre…", truncate), so a long word never leaves the line half empty; the full line stays in the DOM for screen readers. Not on compact cards. */}
-      {density !== 'compact' && (
-        <p data-testid={m ? `public-score-${m.ref}` : undefined} className={cn('min-h-[1lh] shrink-0 truncate text-secondary', c.meta)}>
+      {(density !== 'compact' || status === 'called') && (
+        <p data-testid={m ? `public-score-${m.ref}` : undefined} className={cn('min-h-[1lh] shrink-0 truncate border-t border-hairline pt-1 text-secondary', density === 'compact' ? 'text-footnote' : c.meta)}>
           {m && (current ? (info?.name || info?.to != null ? p.tvGameTag(p.gameTag(m.games.length, info.name, info.to), wins[0], wins[1]) : p.tvGame(m.games.length, wins[0], wins[1]))
             : status === 'called' ? p.goToCourt(court)
             : lineup ? `${p.lineupGame(lineup.game)} · ${place(m)}` : place(m))}
@@ -209,6 +229,20 @@ export function TvCourt({ board, court, next, density = 'full' }: { board: Publi
   );
 }
 
+function TvName({ full, short }: { full: string; short: string }) {
+  const suffixed = splitSuffix(short);
+  if (!suffixed) return <CardName full={full} short={short} />;
+  const [base, suffix] = suffixed;
+  const cut = base.lastIndexOf(' ') + 1;
+  return <>
+    <span aria-hidden>{base.slice(0, cut)}<span className="inline-flex max-w-full min-w-0 align-bottom whitespace-nowrap">
+      <span data-fit-name-word className="min-w-0 truncate">{base.slice(cut)}</span>
+      <span className="shrink-0" data-name-suffix>{`\u00a0${suffix}`}</span>
+    </span></span>
+    <span className="sr-only">{full}</span>
+  </>;
+}
+
 /**
  * TQ5: a name that doesn't fit even at the smallest step, on one line: the base cut with "…", the 1–2 letter suffix whole
  * after it ("Pinagbuha… A"). Screen readers get the plain full name.
@@ -217,7 +251,7 @@ function ClippedName({ full, short }: { full: string; short: string }) {
   const [base, suffix] = splitSuffix(short)!;
   return <>
     <span aria-hidden data-clipped-name className="flex max-w-full min-w-0 whitespace-nowrap">
-      <span className="min-w-0 truncate">{base}</span><span className="shrink-0">{`\u00a0${suffix}`}</span>
+      <span className="min-w-0 truncate">{base}</span><span className="shrink-0" data-name-suffix>{`\u00a0${suffix}`}</span>
     </span>
     <span className="sr-only">{full}</span>
   </>;
@@ -277,44 +311,17 @@ export function CallingMarker({ courts }: { courts: number[] }) {
   const p = useT().publicBoard;
   return (
     <p data-calling-marker data-courts={courts.join(' ')}
-      className="flex shrink-0 items-baseline gap-2 rounded-full bg-warn-dot px-5 py-1.5 whitespace-nowrap text-on-accent font-bold">
+      className="matte-calling-marker rounded-full bg-warn-dot text-on-accent font-bold">
       <span className="text-headline">{p.callingMarker}</span>{' '}
       <span data-calling-courts className="text-large-title leading-none">{courts.length === 1 ? p.courtN(courts[0]) : p.callCourts(courtsText(courts, p.listAnd))}</span>
     </p>
   );
 }
 
-/** Pool play x / y → Round of 16 → Quarterfinal → Semifinal → Final: one bar each; done ones full, the current one filled so far, later ones muted. */
-export function StageBar({ board }: { board: PublicBoard }) {
-  const p = useT().publicBoard;
-  const label = useStageLabel();
-  const stages = stageProgress(board);
-  const now = currentStage(stages);
-  return (
-    <section aria-label={p.stages} data-tv-panel className="shrink-0 rounded-card bg-surface px-5 py-3">
-      <ol className="grid gap-3" style={{ gridTemplateColumns: stages.map((_, i) => (i === 0 ? '2.2fr' : '1fr')).join(' ') }}>
-        {stages.map((s, i) => {
-          const share = s.total ? s.done / s.total : 0;
-          return (
-            <li key={s.key} aria-current={i === now ? 'step' : undefined} className="flex min-w-0 flex-col gap-1.5">
-              <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-chip">
-                <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round((i < now ? 1 : i === now ? share : 0) * 100)}%` }} />
-              </span>
-              <span className={cn('text-headline font-semibold', i === now ? 'text-ink' : 'text-muted')}>
-                {label(s)}{i === now && s.total ? ` · ${s.done} / ${s.total}` : ''}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
 /** Every court in one list: the match (wrapping to two lines) and its score, Called, or Free with what's next there. */
 export function LiveCourts({ board }: { board: PublicBoard }) {
   const p = useT().publicBoard;
-  const { name } = useNames(board);
+  const { name, cardName } = useNames(board);
   const courts = [...courtList(board)].sort((x, y) => x - y);
   const next = nextHere(board, courts);
   return (
@@ -326,38 +333,18 @@ export function LiveCourts({ board }: { board: PublicBoard }) {
           const g = m?.games.at(-1);
           const after = next.get(n);
           // A 1–2 letter last word stays with its name ("San Roque A" never ends a line with "A" alone; display only).
-          const teams = (x: PublicMatch) => `${keepSuffix(name(x.a))} ${p.versus} ${keepSuffix(name(x.b))}`;
-          const text = m ? teams(m) : after ? p.nextShort(teams(after)) : '';
+          const teams = (x: PublicMatch, label: (ref: string) => string) => `${keepSuffix(label(x.a))} ${p.versus} ${keepSuffix(label(x.b))}`;
+          const text = (label: (ref: string) => string) => m ? teams(m, label) : after ? p.nextShort(teams(after, label)) : '';
           const right = m ? (m.status === 'called' ? p.chip.called : g ? `${g.a} – ${g.b}` : p.chip.playing) : p.chip.free;
           return (
             <li key={n} className="flex flex-1 items-center gap-3 py-1 text-headline">
               <span className="w-7 shrink-0 font-bold text-muted tabular-nums">{n}</span>
-              <span className="line-clamp-2 min-w-0 flex-1 leading-tight font-semibold">{text}</span>
+              <span className="line-clamp-2 min-w-0 flex-1 leading-tight font-semibold"><CardName full={text(name)} short={text(cardName)} /></span>
               <span className={cn('shrink-0 font-bold tabular-nums', m?.status === 'called' ? 'text-warn' : m ? 'text-ink' : 'text-muted')}>{right}</span>
             </li>
           );
         })}
       </ol>
-    </section>
-  );
-}
-
-/**
- * The Follow view (after Pools, by its button or the arrow keys): a QR about half the
- * screen tall, the short link under it and one line on what the phone board
- * shows. The link is always the canonical production URL (Page.tsx).
- */
-export function FollowSlide({ link, qr }: { link: string; qr: string | null }) {
-  const p = useT().publicBoard;
-  return (
-    <section aria-label={p.follow} className="flex h-full min-h-0 flex-col items-center justify-center gap-2 rounded-card bg-surface p-3 text-center">
-      <h2 className="text-large-title">{p.follow}</h2>
-      {/* The QR takes every pixel the three lines leave (about half the screen's height). */}
-      {qr && <div className="flex min-h-0 w-full flex-1 justify-center">
-        <div role="img" aria-label={p.qr} className="aspect-square h-full rounded-control bg-qr p-3 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
-      </div>}
-      <p className="text-title1 break-all">{link.replace(/^https?:\/\//, '')}</p>
-      <p className="text-title3 text-secondary">{p.followLine}</p>
     </section>
   );
 }

@@ -270,10 +270,9 @@ desk and the director: [docs/guides/](guides/).
 - [ ] **Publish the board**: the event's Public board › Published (it only opens once the draw is
   done). Set its Language and Theme (the TV always uses these). Turn on Player names only if the
   players agreed.
-- [ ] **Print the QR posters.** The QR sheet (Public board › Show QR code) has no Print button
-  yet (audit TUX-10). Print the TV's **Follow on your phone** page instead: Public board › Open TV
-  view › **Follow on your phone** at the bottom › the browser's Print (landscape). Or take a
-  screenshot of Show QR code and print that. Scan a printed poster with two different phones, from
+- [ ] **Print the QR posters.** Take a screenshot of Public board › **Show QR code** and use it
+  on the poster. The TV has the same QR in its header, under **Follow on your phone**. Scan
+  a printed poster with two different phones, from
   where people will stand. **Test the printer the day before**: if the draw is the day before the
   event, the posters are printed that same day, so the printer must already work.
 
@@ -291,8 +290,9 @@ desk and the director: [docs/guides/](guides/).
 
 - [ ] **TV laptop**: plugged into power, sleep and screen saver off, Chrome, display output set to
   **1920×1080** (720p works but everything is smaller). Open the TV view (Public board › Open TV
-  view), then Enter fullscreen. It opens on Courts and never moves by
-  itself: use the buttons at the bottom or the ← → keys (Home goes back to Courts).
+  view), then press **F** or use the fullscreen icon. The TV opens on Courts. Use **1** or
+  **2** to jump to Courts or Pools, or **← →** to page through the views and the bracket.
+  **Space** pauses the Coming up ticker. Move the pointer or press a key to show the header controls.
 - [ ] **Read the TV from the back row**: team names, scores, and every Pools page (‹ ›).
 - [ ] **Desk**: a laptop or phone signed in as a platform admin. Mark arrivals first (Arrivals ›
   **All here**, or **Players** to check in one by one; a team with 5 of 6 can be called), then call
