@@ -76,6 +76,7 @@ export function DeskFrame({ tab, children, subtitle: caption, standingsStatus }:
       title={t.tournamentFlow.tabs[tab]}
       subtitle={subtitle && <span aria-live="polite">{subtitle}</span>}
       width="wide"
+      topInHeader
       top={
         tab === "standings" && standingsStatus && !archived && online && items.length === 0
           ? <StatusChip kind={standingsStatus} className="ml-auto" />
