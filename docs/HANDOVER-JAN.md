@@ -20,14 +20,17 @@ Other documents:
 - [CLAUDE.md](../CLAUDE.md): the project rules (Codex reads them too, through AGENTS.md).
 
 [Approved decisions](#10-decision-log-do-not-change-without-kenji) ·
-[January plan](#11-january-plan) · [PR review checklist](#12-pr-self-review).
+[January plan](#11-january-plan) · [PR review checklist](#12-pr-self-review) ·
+[Codex: Desk 2.0 prompts](#13-codex-desk-20-prompts).
 
 ## 1. Hard rules for January
 
 1. **No new features and no refactors.** Only fix a real bug that would hurt the event, as small as
-   possible, with a test that shows it. The two approved exceptions are in [AGENTS.md](../AGENTS.md):
-   the UI-only Matte public board redesign, due for review by Jan 10, and the UI-only admin polish
-   (design section G, [decision log](#admin-polish-kenji-dec-21-2026)).
+   possible, with a test that shows it. The three approved exceptions are in [AGENTS.md](../AGENTS.md):
+   the UI-only Matte public board redesign, due for review by Jan 10; the UI-only admin polish
+   (design section G, [decision log](#admin-polish-kenji-dec-21-2026)); and Desk 2.0, the laptop
+   desk UI only, due for review by Jan 10 ([spec](specs/desk-2.md),
+   [decision log](#desk-20-kenji-dec-22-2026)).
 2. **Agents never run `--remote` commands**: no `db push`, `db dump`, `migration list --remote`, `config push`,
    `link`. Only Kenji runs them, by hand, following section 3.
 3. **Never update the Supabase CLI before the event.** It is 3.3.0 (`npx supabase --version`). The commands in
@@ -107,7 +110,7 @@ the new database.
 5. **Merge** the pull request on GitHub. Vercel deploys `main` (about 2 minutes).
 6. **Pull** the merged `main` on the Mac: `git checkout main && git pull`.
 7. **Smoke test** the live site with the checklist in
-   [docs/qa/2026-12-final-check.md](qa/2026-12-final-check.md#production-smoke-checklist) (read-only, on
+   [docs/qa/2026-12-final-check.md](qa/2026-12-final-check.md#production-smoke-check-for-kenji-read-only-your-own-test-tournament) (read-only, on
    your own test tournament). Check Vercel › Deployments › the new deployment › Logs for errors.
 
 **If `migration list` shows something unexpected, stop. Don't push, don't merge.**
@@ -127,7 +130,7 @@ never rolls back, it is fixed forward with a new migration.
 Only for a real event-day bug, and never after Jan 22.
 
 1. **A new file**, never an edit to one already pushed: `supabase/migrations/<timestamp>_<name>.sql`, with a
-   timestamp **later than the newest file** (today `20261221120000`), e.g. `20261222120000_fix_….sql`.
+   timestamp **later than the newest file** (today `20261222120000`), e.g. `20261223120000_fix_….sql`.
 2. **Start every `create or replace function` from its LATEST body.** A function is often replaced by several
    migrations. Find the newest:
 
@@ -207,8 +210,8 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 ## 8. What NOT to do in January
 
 - No new features, no refactors, no "while I'm here" clean-ups, no dependency updates (`npm update`,
-  Next.js, Supabase CLI). The only exceptions are the Matte UI work and the admin polish approved in
-  [AGENTS.md](../AGENTS.md).
+  Next.js, Supabase CLI). The only exceptions are the Matte UI work, the admin polish and Desk 2.0
+  approved in [AGENTS.md](../AGENTS.md).
 - No `--remote` command by an agent, and no `supabase config push` by anyone.
 - No edit to a migration that is already in the cloud.
 - No merge without CI green and the release order. From Jan 22 until the event is archived,
@@ -858,6 +861,12 @@ UI only: no new data, no migration, no change to authorization.
 - **Risk guard.** The desk, Courts, Arrivals, scorer and open-play session pages must not overlap,
   shift or break with the sidebar collapsed or expanded.
 
+### Desk 2.0 (Kenji, Dec 22, 2026)
+
+Desk 2.0 approved as the third exception (laptop desk UI only, deadline Jan 10;
+spec [docs/specs/desk-2.md](specs/desk-2.md)). Full app redesign 'Pilaball 2.0' (canvas section J) and
+Members / Settings / Admin polish (section H) are after the event.
+
 ### Open play
 
 - **Organizer authority.** Player self-service is a shortcut. The organizer decides what happened
@@ -890,10 +899,11 @@ for the exact commands and stop conditions.
 
 | When | Work |
 |---|---|
-| Until Jan 16 | Outside the approved Matte batch, fix only real event bugs Kenji reports. Add a regression test per fix. |
-| Jan 10 | Matte redesign PR ready for review by Jan 10, 2027. If it misses that deadline, it waits until after the event. |
+| Until Jan 16 | Outside the approved Matte and Desk 2.0 batches, fix only real event bugs Kenji reports. Add a regression test per fix. |
+| After the t8 fix until Jan 10 | Desk 2.0, after the t8 categories fix ([PR #86](https://github.com/Densya12/pickleballsystem/pull/86)): one PR per screen, in the [spec's](specs/desk-2.md) order (D2-1 Courts, D2-2 Arrivals, D2-3 Overview, D2-4 Standings, D2-5 Setup), using the prompts in [section 13](#13-codex-desk-20-prompts). |
+| Jan 10 | Matte redesign PR and the last Desk 2.0 PR ready for review by Jan 10, 2027. Whatever misses that deadline waits until after the event. |
 | Jan 17–19 | Set up the event with Kenji using the [event setup sheet](KAPATID-CUP-SETUP.md). Use eight courts and the short game names Intermediate, Beginner, Mixed, Best mixed and DreamBreaker in coordination with Konsi's P6 answer. Lock line-ups before event day. Enable Player names only with confirmed consent. |
-| Jan 20–21 | Kenji and the team dry-run a separate dummy event on the live app. Check the desk, scorers on real phones, the TV in Light and Dark, and the public phone board. Scan a printed QR and archive the test event afterward. |
+| Jan 20–21 | Kenji and the team dry-run a separate dummy event on the live app, and test the new desk (Desk 2.0) with the directors. Check the desk, scorers on real phones, the TV in Light and Dark, and the public phone board. Scan a printed QR and archive the test event afterward. |
 | Jan 22 | Kenji makes the freeze backup. Freeze code and database releases until the event is archived. |
 | Jan 24 | Run the Kapatid Cup. Follow [RUNBOOK section k](RUNBOOK.md#k-event-day-checklist-tournaments). |
 | After the event | Archive the event, back up the database, then take approved backlog work one phase at a time: OP2, discoverability, timer, and later items. |
@@ -911,3 +921,45 @@ for the exact commands and stop conditions.
   local under `work/<batch>/` and follow [CLAUDE.md](../CLAUDE.md) for generated fit artifacts.
 - Report the exact [AGENTS.md](../AGENTS.md) check results and whether any flaky case also fails on
   main. Run tournament rehearsal and scale when shared code changes.
+
+## 13. Codex: Desk 2.0 prompts
+
+### Codex prompts — Desk 2.0 (send one at a time, in order; wait for Kenji's merge between them)
+
+Common header for every prompt (paste it first):
+
+> Read AGENTS.md, CLAUDE.md, docs/HANDOVER-JAN.md and docs/specs/desk-2.md first. This is the third approved
+> January exception (Desk 2.0): UI only, no new data, no migration, no authorization change, laptop
+> (>= 1024 px) only, phones unchanged. Never merge. Never run `supabase db push`, `db dump`, `config push` or
+> any `--remote` command. Never commit `work/`, secrets or real emails. Branch from the latest main. One PR.
+> Keep the Mac on power and awake for e2e (`caffeinate -dims` in another tab). End the report with
+> "Para kay Kenji" in Taglish: what changed, the flow, files to read, one new concept, one exercise.
+
+#### D2-1 Courts — branch `desk2-courts`
+Build section "D2-1 Courts" of docs/specs/desk-2.md (board J14 on the canvas). Files to start from:
+`src/app/(organizer)/admin/tournaments/_desk/CourtCard.tsx`, `CourtsPanel.tsx`, `labels.ts`,
+`src/lib/i18n/dict/tournament-courts.ts` (English and Taglish). Keep every action and test id. Show the
+scorer as initials (from the email's local part) with the full email only in the tooltip and the ⋯ menu.
+Tests: update desk e2e for the new card; add a check that no email text is visible on the Courts page at
+1440 and 1280 (sidebar open and collapsed); phones unchanged (@fit). Report each check exactly.
+
+#### D2-2 Arrivals — branch `desk2-arrivals`
+Build section "D2-2 Arrivals" (board I-Arrivals). Start from `_desk/ArrivalsPanel.tsx`, `HeldArrivals.tsx`,
+`attendance-label.ts`. The Undo moves to one bottom bar (reuse FloatingToast with `sidebar-push`); prove
+with an e2e that no row moves when it appears (bounding boxes before/after). Keep the 30 s window and the
+disabled rules. Phones unchanged.
+
+#### D2-3 Overview — branch `desk2-overview`
+Build section "D2-3 Overview" (board J13). Start from `src/app/(organizer)/admin/tournaments/[id]/page.tsx`.
+"Needs you" uses only existing data (assignments, attendance, called_at, needs_review). Unit-test the list
+builder (each kind, ordering, empty state). Phones unchanged.
+
+#### D2-4 Standings — branch `desk2-standings`
+Build section "D2-4 Standings" (board J15). Start from `(desk)/standings/page.tsx`. The advancing marker
+needs a word for screen readers, not colour alone. Phones unchanged.
+
+#### D2-5 Setup — branch `desk2-setup`
+Build section "D2-5 Setup" (board J16). Start from `(desk)/setup/page.tsx` and `_desk/SetupLists.tsx`.
+Phones unchanged.
+
+If any phase can't be ready for review by Jan 10, 2027, stop it, say so, and leave it for after the event.
