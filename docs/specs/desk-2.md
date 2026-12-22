@@ -22,7 +22,8 @@ action and every fact, and says each one once, short, in a predictable place.
   missing behaviour.
 - Status is always a word plus a colour, never colour alone. Contrast >= 4.5:1 for text, 3:1 for
   meaningful dots and control edges. Targets >= 44 px. Reduced motion respected.
-- Team names: use the existing `shortName()` / card-name helpers everywhere on the desk (no repeated
+- Team names: use the existing `cardNames()` helper (src/lib/tournament/public-board/names.ts; ArrivalsPanel and
+  DrawEditor call its result `shortName`) everywhere on the desk (no repeated
   "Sample" prefix). Full names stay in aria labels and menus.
 - One PR per screen, in this order. Deadline for the last review: Jan 10, 2027. A screen not ready by
   then is dropped until after the event; never rush one into the freeze (Jan 22).
