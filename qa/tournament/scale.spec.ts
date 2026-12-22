@@ -289,7 +289,7 @@ test('Batch B: Kapatid Cup scale rehearsal, 32 teams, 8 parallel scorers, desk, 
   for (const label of labels) for (let i = 0; i < CONFIG.players[label as keyof typeof CONFIG.players]; i++) await categories.getByRole('button', { name: m.more(label) }).click();
   await categories.getByRole('button', { name: m.saveCategories }).click();
   await expect(page.getByText(m.categoriesSaved)).toBeVisible();
-  await page.reload(); // the editor remounts on the new revision; load it before choosing the file (see the T8 rehearsal)
+  // fix-categories-upload: "saved" shows once the page has the new categories; no reload before choosing the file.
   await expect(categories.getByRole('textbox', { name: m.categoryLabel(1) })).toHaveValue(labels[0]);
   const perTeam = labels.flatMap(l => Array.from({ length: CONFIG.players[l as keyof typeof CONFIG.players] }, () => l));
   const csv = ['Team,Player,Category', ...Array.from({ length: CONFIG.teams }, (_, i) => i + 1).flatMap(n =>
