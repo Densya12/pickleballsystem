@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Extracted, Grid } from "@/lib/tournament/upload/tabular";
 import { TeamsScreen } from "./RosterEditor";
 import { UploadRoster } from "./UploadRoster";
-import { importRosterAction, importUploadedRosterAction, saveTeamAction } from "./actions";
+import { en } from "@/lib/i18n/dictionary";
+import { importRosterAction, importUploadedRosterAction, saveCategoriesAction, saveTeamAction } from "./actions";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("./actions", () => ({ importUploadedRosterAction: vi.fn(async () => ({})), importRosterAction: vi.fn(async () => ({})), saveTeamAction: vi.fn(async () => ({})), removeTeamAction: vi.fn(async () => ({})) }));
+vi.mock("./actions", () => ({ importUploadedRosterAction: vi.fn(async () => ({})), importRosterAction: vi.fn(async () => ({})), saveTeamAction: vi.fn(async () => ({})), removeTeamAction: vi.fn(async () => ({})), saveCategoriesAction: vi.fn(async () => ({})) }));
 
 const grid = (rows: string[][], issues: Grid["rows"][number]["issues"] = []): Grid => ({ source: {}, rows: rows.map((cells, i) => ({ cells: cells.map((text) => ({ text })), source: { row: i + 1 }, issues })) });
 /** A made-up master list, one player per row, the team merged down (blank below its first row). */
@@ -160,5 +161,55 @@ describe("Teams page (pattern C)", () => {
     expect(within(preview).getByRole("status")).toHaveTextContent("2 teams · 3 players · 0 problems");
     fireEvent.click(within(preview).getByRole("button", { name: "Save 2 teams" }));
     await waitFor(() => expect(importRosterAction).toHaveBeenCalledWith("dummy", 1, [{ name: "North", players: ["Ana", "Ben"] }, { name: "South", players: ["Cara"] }]));
+  });
+
+  /*
+   * fix-categories-upload: the action returns before the refreshed page (new categories, new
+   * revision) and the editor remounts on that revision. Adding teams waits for it, in words; "saved"
+   * shows only then; a file chosen after it is read with the categories and saved on the new revision.
+   */
+  it("save categories, then choose a file, then upload: adding teams waits for the new revision, and nothing is dropped", async () => {
+    const m = en.tournamentTeams;
+    let finish!: (result: { error?: string }) => void;
+    vi.mocked(saveCategoriesAction).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const { rerender } = render(<TeamsScreen tournamentId="dummy" revision={1} teams={[]} />);
+    const categories = screen.getByRole("form", { name: m.categoriesTitle });
+    fireEvent.click(within(categories).getByRole("button", { name: m.quickAdd("Beginner") }));
+    fireEvent.click(within(categories).getByRole("button", { name: m.saveCategories }));
+    expect(screen.getByLabelText("Roster file")).toBeDisabled();
+    expect(screen.getByText(m.categoriesSaving)).toBeInTheDocument();
+    expect(within(categories).getByRole("button", { name: en.common.saving })).toBeDisabled();
+
+    // The action is done, the page isn't: still locked, and not "saved" yet.
+    await act(async () => finish({}));
+    expect(screen.getByLabelText("Roster file")).toBeDisabled();
+    expect(screen.queryByText(m.categoriesSaved)).not.toBeInTheDocument();
+
+    // The refreshed page lands: unlocked, and now it says saved.
+    rerender(<TeamsScreen tournamentId="dummy" revision={2} teams={[]} categories={{ labels: ["Beginner"], rule: null }} />);
+    expect(screen.getByLabelText("Roster file")).toBeEnabled();
+    expect(screen.queryByText(m.categoriesSaving)).not.toBeInTheDocument();
+    expect(screen.getByText(m.categoriesSaved)).toBeInTheDocument();
+
+    response = { grids: [grid([["Team", "Player", "Category"], ["North", "Ana", "Beginner"], ["South", "Ben", "beginner"]])], loose: [] };
+    fireEvent.change(screen.getByLabelText("Roster file"), { target: { files: [new File(["dummy"], "squads.csv")] } });
+    const columns = await screen.findByRole("region", { name: m.columnsTitle });
+    expect(within(columns).getByLabelText(m.categoryColumn)).toHaveValue("2");
+    fireEvent.click(within(columns).getByRole("button", { name: m.previewTeams }));
+    const preview = await screen.findByRole("form", { name: m.previewTitle });
+    fireEvent.click(within(preview).getByRole("button", { name: m.save(2) }));
+    await waitFor(() => expect(importUploadedRosterAction).toHaveBeenCalledWith("dummy", 2,
+      [expect.objectContaining({ entry: { name: "North", players: ["Ana"], categories: ["Beginner"] } }),
+        expect.objectContaining({ entry: { name: "South", players: ["Ben"], categories: ["Beginner"] } })], expect.anything()));
+  });
+
+  it("a refused categories save unlocks adding teams at once and says why", async () => {
+    vi.mocked(saveCategoriesAction).mockResolvedValueOnce({ error: "Dummy refusal." });
+    render(<TeamsScreen tournamentId="dummy" revision={1} teams={[]} />);
+    const categories = screen.getByRole("form", { name: en.tournamentTeams.categoriesTitle });
+    fireEvent.click(within(categories).getByRole("button", { name: en.tournamentTeams.saveCategories }));
+    expect(await within(categories).findByText("Dummy refusal.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Roster file")).toBeEnabled();
+    expect(screen.queryByText(en.tournamentTeams.categoriesSaving)).not.toBeInTheDocument();
   });
 });

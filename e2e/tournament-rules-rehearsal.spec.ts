@@ -157,9 +157,7 @@ test("T8 rehearsal: 32 squads with categories, best of 5 with Game over?, Kapati
   }
   await categories.getByRole("button", { name: m.saveCategories }).click();
   await expect(page.getByText(m.categoriesSaved)).toBeVisible();
-  // The toast comes before the refreshed props: the Teams editor is keyed by revision and remounts
-  // when they land, which would drop a file chosen in between. Load the saved page before uploading.
-  await page.reload();
+  // fix-categories-upload: "saved" shows once the page has the new categories, so the file can be chosen at once (no reload).
   await expect(categories.getByRole("textbox", { name: m.categoryLabel(1) })).toHaveValue("Intermediate");
   await expect(categories.getByRole("textbox", { name: m.categoryLabel(2) })).toHaveValue("Beginner");
   await expect(categories.getByRole("switch", { name: m.ruleLabel })).toBeChecked();

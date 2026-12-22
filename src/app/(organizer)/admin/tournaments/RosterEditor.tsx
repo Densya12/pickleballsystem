@@ -25,19 +25,35 @@ type Way = "upload" | "paste" | "one";
 export function TeamsScreen({ tournamentId, revision, teams, expectedPlayers, categories = NO_CATEGORIES }: {
   tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; categories?: EventCategories;
 }) {
+  const { tournamentTeams: m } = useT();
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   const saved = (text: string) => setToast({ text, key: Date.now() });
+  /*
+   * fix-categories-upload: both editors below remount on a new revision, and the action returns
+   * before the refreshed page (new categories, new revision) lands. A categories save therefore
+   * locks the roster from its start until that page is here, and says "saved" only then: a file is
+   * never chosen into an editor that is about to be replaced, or read without the new categories.
+   */
+  const [categoriesSave, setCategoriesSave] = useState<{ from: number; done: boolean } | null>(null);
+  if (categoriesSave?.done && revision > categoriesSave.from) {
+    setCategoriesSave(null);
+    setToast({ text: m.categoriesSaved, key: revision });
+  }
   return <>
-    <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} categories={categories} onSaved={saved} />
+    <RosterEditor key={revision} tournamentId={tournamentId} revision={revision} teams={teams} expectedPlayers={expectedPlayers} categories={categories} onSaved={saved} busy={!!categoriesSave} />
     {/* T8 batch 5: after the roster, so the first thing on a new draft is still adding teams. */}
-    <div className="mt-8"><CategoriesForm key={revision} tournamentId={tournamentId} revision={revision} categories={categories} onSaved={saved} /></div>
+    <div className="mt-8"><CategoriesForm key={revision} tournamentId={tournamentId} revision={revision} categories={categories} saving={!!categoriesSave}
+      onSaveStart={() => setCategoriesSave({ from: revision, done: false })} onSaveFailed={() => setCategoriesSave(null)}
+      onSaved={() => setCategoriesSave((save) => save && { ...save, done: true })} /></div>
     {/* A new preview can open while the toast is still up: keep it clear of the sticky "Save N teams" footer. */}
     <SavedToast message={toast?.text ?? ""} showKey={toast?.key ?? null} aboveFooter />
   </>;
 }
 
-function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers, categories }: {
+function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers, categories, busy = false }: {
   tournamentId: string; revision: number; teams: RosterTeam[]; expectedPlayers?: number | null; categories: EventCategories; onSaved: (text: string) => void;
+  /** A categories save is on its way: every control waits (one disabled fieldset), and says why. */
+  busy?: boolean;
 }) {
   const { tournament: t, tournamentTeams: m } = useT();
   const router = useRouter();
@@ -92,7 +108,8 @@ function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers,
     </Section>
   );
 
-  return <div className="flex flex-col gap-8">
+  return <fieldset disabled={busy} className="m-0 flex min-w-0 flex-col gap-8 border-0 p-0">
+    <div role="status" className="empty:hidden">{busy && <Notice kind="info" live={false}>{m.categoriesSaving}</Notice>}</div>
     {error && <Notice kind="error">{error}</Notice>}
     {error === t.stale && <Button variant="outline" onClick={() => router.refresh()}>{t.reload}</Button>}
     {teams.length > 0 && roster}
@@ -107,7 +124,7 @@ function RosterEditor({ tournamentId, revision, teams, onSaved, expectedPlayers,
       </Section>
     )}
     {teams.length === 0 && roster}
-  </div>;
+  </fieldset>;
 }
 
 /** Paste a list: one team per line, "Team | Player | Player". Same preview as an upload. */

@@ -831,6 +831,14 @@ UI only: no new data, no migration, no change to authorization.
   (`topBelowDesktop`, or no `top`) there is only the compact bar. In the last two cases the bar
   (opaque, hairline, small title as plain text) appears only once the title is off the screen.
   `src/components/ui/TopBar.tsx`, checked by `e2e/desk-topbar.spec.ts`.
+- **Categories, then upload (bug fix, Kenji, Dec 22).** Saving categories bumps the revision, and
+  the Teams editor remounts on the new one (`RosterEditor key={revision}`). The action used to say
+  "Categories saved" ~70 ms before the refreshed page landed, so a file chosen right then was read
+  without the new categories and dropped by the remount. Now `TeamsScreen` locks the roster (one
+  disabled fieldset, "Saving categories…" in words) from the start of the save until the new
+  revision is here, and says "saved" only then. The reloads that worked around it in the T8
+  rehearsal and the scale test are gone. Checked by `e2e/t8-categories.spec.ts` (slow connection)
+  and `UploadRoster.test.tsx`.
 - **Sidebar groups.** "Club" (Home, Members, Settings) and "Platform admin" (Admin, Tournaments
   with a "Beta" badge). The brand text is "Pilaball". The footer shows the account; collapsed, the
   avatar only, with a tooltip.

@@ -21,8 +21,12 @@ let nextKey = 0;
  * Polish batch A: quick-pick chips (Beginner, Intermediate, Advanced) add a common label in one
  * tap; typing still works, the limit stays 8, and a label already in the list can't be added again.
  */
-export function CategoriesForm({ tournamentId, revision, categories, onSaved }: {
+export function CategoriesForm({ tournamentId, revision, categories, onSaved, onSaveStart, onSaveFailed, saving = false }: {
   tournamentId: string; revision: number; categories: EventCategories; onSaved: (text: string) => void;
+  /** fix-categories-upload: the Teams screen locks adding teams from the start of a save until the page has the new revision. */
+  onSaveStart?: () => void; onSaveFailed?: () => void;
+  /** Still saving after the action returned: the refreshed page hasn't landed yet. */
+  saving?: boolean;
 }) {
   const { tournamentTeams: m, tournament: t, common } = useT();
   const id = useId();
@@ -62,11 +66,12 @@ export function CategoriesForm({ tournamentId, revision, categories, onSaved }: 
     const rule = ruleOn && rows.length
       ? Object.fromEntries(rows.filter((row) => (counts.get(row.key) ?? 0) > 0).map((row) => [row.label.trim(), counts.get(row.key)!]))
       : null;
+    onSaveStart?.();
     start(async () => {
       try {
         const result = await saveCategoriesAction(tournamentId, revision, { labels: rows.map(({ from, label }) => ({ from, label })), rule });
-        if (result.error) setError(result.error); else onSaved(m.categoriesSaved);
-      } catch { setError(t.error); }
+        if (result.error) { setError(result.error); onSaveFailed?.(); } else onSaved(m.categoriesSaved);
+      } catch { setError(t.error); onSaveFailed?.(); }
     });
   }
 
@@ -114,7 +119,7 @@ export function CategoriesForm({ tournamentId, revision, categories, onSaved }: 
           )}
         </>}
         {error && <Notice kind="error" data-form-error>{error}</Notice>}
-        <Button type="submit" variant="outline" size="md" className="self-start" disabled={pending}>{pending ? common.saving : m.saveCategories}</Button>
+        <Button type="submit" variant="outline" size="md" className="self-start" disabled={pending || saving}>{pending || saving ? common.saving : m.saveCategories}</Button>
       </form>
     </Section>
   );

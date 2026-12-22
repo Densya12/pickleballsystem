@@ -93,6 +93,52 @@ test("T8 batch 5: set categories and a rule, upload a Category column, see one a
   expect(teams.find((team) => team.name === "Dummy Squad B")?.categories).toEqual(["Intermediate", "Intermediate", "Intermediate", "Beginner", "Beginner", "Beginner"]);
 });
 
+/*
+ * fix-categories-upload: saving categories bumps the revision, and the Teams editor remounts on the
+ * new one. "Categories saved" used to show ~70 ms before the refreshed page landed, so a file chosen
+ * right after it was read without the new categories and then dropped by the remount. A slow
+ * connection stretches that gap (the action's result is a small first chunk; the refreshed page
+ * follows): adding teams is locked while the save is in flight, "saved" shows once the page has the
+ * new categories, and a file chosen at once survives through to the saved teams.
+ */
+test("fix-categories-upload: save categories, then choose a file at once, then upload: nothing is dropped", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { email, id } = await draft(page, "Dummy categories then upload");
+  const m = dictionary.en.tournamentTeams;
+  await page.goto(`/admin/tournaments/${id}/teams`);
+  const form = page.getByRole("form", { name: m.categoriesTitle });
+  await form.getByRole("button", { name: m.quickAdd("Intermediate") }).click();
+  await form.getByRole("button", { name: m.quickAdd("Beginner") }).click();
+
+  const file = page.getByLabel(dictionary.en.rosterUpload.file, { exact: true });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: 4 * 1024, uploadThroughput: -1 });
+  await form.getByRole("button", { name: m.saveCategories }).click();
+  // In flight: the save says so, and adding teams waits for it in words.
+  await expect(form.getByRole("button", { name: dictionary.en.common.saving })).toBeDisabled();
+  await expect(page.getByText(m.categoriesSaving)).toBeVisible();
+  await expect(file).toBeDisabled();
+
+  // The moment it says saved, choose the file (no reload, no wait).
+  await expect(page.getByText(m.categoriesSaved)).toBeVisible();
+  const csv = ["Team,Player,Category", "Dummy Squad A,Dummy A1,Intermediate", "Dummy Squad A,Dummy A2,Beginner",
+    "Dummy Squad B,Dummy B1,Beginner", "Dummy Squad B,Dummy B2,Intermediate"].join("\n");
+  await file.setInputFiles({ name: "dummy-squads.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await expect(page.getByText(m.categoriesSaving)).toHaveCount(0);
+
+  const columns = page.getByRole("region", { name: m.columnsTitle });
+  await expect(columns.getByRole("combobox", { name: m.categoryColumn })).toHaveValue("2");
+  await columns.getByRole("button", { name: m.previewTeams }).click();
+  const preview = page.getByRole("form", { name: m.previewTitle });
+  await preview.getByRole("button", { name: m.save(2) }).click();
+  await expect(page.getByText(m.savedTeams(2))).toBeVisible();
+  const teams = await localAdminRpc<SavedTeam[]>(email, `select teams from public.admin_get_tournament_state(${q(id)})`);
+  expect(teams.find((team) => team.name === "Dummy Squad A")?.categories).toEqual(["Intermediate", "Beginner"]);
+  expect(teams.find((team) => team.name === "Dummy Squad B")?.categories).toEqual(["Beginner", "Intermediate"]);
+});
+
 test("T8 batch 5: Teams with categories, a rule and a warning chip fits every phone, language, theme and text size", { tag: "@fit" }, async ({ page }) => {
   test.setTimeout(240_000);
   const { email, id } = await draft(page, "Dummy T8 categories fit");
