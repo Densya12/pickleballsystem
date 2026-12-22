@@ -34,7 +34,7 @@ export function DeskSkeleton() {
   }
   const courtOrArrival = tab === "courts" || tab === "arrivals";
   return (
-    <PageShell title={t.tournamentFlow.tabs[tab]} width="wide"
+    <PageShell title={t.tournamentFlow.tabs[tab]} width="wide" topInHeader
       top={<div className="ml-auto"><SkeletonLine width={96} /></div>}
       subtitle={tab === "setup" ? undefined : <SkeletonLine width={180} />}
       tabBar={<DeskTabBar id={id} current={tab} />}>

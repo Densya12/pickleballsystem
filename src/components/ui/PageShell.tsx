@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { SkeletonLine } from "./Skeleton";
-import { TopBar } from "./TopBar";
+import { TopBar, type TopBarDesktop } from "./TopBar";
 
 export type PageShellProps = {
   /** Top row: back link on the left, icon buttons and pills on the right. It stays at the top while the page scrolls (T7 pattern B). */
   top?: ReactNode;
   /** Section G: the top row only below 1024 px, where the laptop sidebar isn't there to go back with. */
   topBelowDesktop?: boolean;
+  /**
+   * Laptop (>= 1024 px): a top row without Back (the sidebar goes back), e.g. the desk's save chip, sits at the
+   * right of the header row instead of floating alone above the title, and stays at the top while the page scrolls.
+   */
+  topInHeader?: boolean;
   /**
    * Lets the trailing action wrap under the title when the shell (an `@container`) is under 19em wide,
    * i.e. very large text on a phone, so a long title word never breaks mid-word.
@@ -62,6 +67,7 @@ export function pageColumn(width: PageWidth = "readable"): string {
 export function PageShell({
   top,
   topBelowDesktop = false,
+  topInHeader = false,
   wrapTrailing = false,
   eyebrow,
   title,
@@ -79,16 +85,26 @@ export function PageShell({
   // v22 (D48): one large title (34) on every screen.
   const titleClass = cn("text-large-title [overflow-wrap:anywhere]", Boolean(eyebrow) && "mt-0.5");
   const small = smallTitle ?? (typeof title === "string" ? title : undefined);
+  const desktop: TopBarDesktop = !top ? "row" : topInHeader ? "header" : topBelowDesktop ? "hidden" : "row";
   return (
     <div data-page-shell="" className={cn("flex min-h-dvh flex-col bg-page", className)}>
       {/* Leaves the viewport on the first scroll: the top bar's hairline appears. */}
       <div aria-hidden="true" data-top-sentinel="" className="-mb-px h-px" />
-      <TopBar column={column} smallTitle={small} className={Boolean(top) && topBelowDesktop ? "lg:hidden" : undefined}>
+      <TopBar column={column} smallTitle={small} desktop={desktop}>
         {top}
       </TopBar>
       <header className={cn(column, !top && "pt-[max(1rem,env(safe-area-inset-top))]")}>
         {(eyebrow || title || titleSkeleton !== undefined || subtitle) && (
-          <div className={cn("px-1", top ? "pt-2" : "pt-8", Boolean(top) && topBelowDesktop && "lg:pt-8")}>
+          <div
+            className={cn(
+              "px-1",
+              top ? "pt-2" : "pt-8",
+              // Laptop: the title at 32 px whether or not the row is shown; beside the row ("header"), the row's
+              // actions keep 12rem on the right so a long title or eyebrow never runs under them.
+              desktop === "hidden" && "lg:pt-8",
+              desktop === "header" && "lg:pt-1.5 lg:pr-48",
+            )}
+          >
             {eyebrow && <div className="text-footnote font-semibold tracking-[0.02em] text-muted uppercase [overflow-wrap:anywhere]">{eyebrow}</div>}
             <div className={cn("flex items-start justify-between gap-3", wrapTrailing && "flex-wrap")}>
             <div className={cn("min-w-0 flex-1", wrapTrailing && "@max-[19em]:basis-full")}>{title ? (

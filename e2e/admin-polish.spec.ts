@@ -153,7 +153,8 @@ test("section G: Tournaments on a laptop: title with Beta, + New tournament, no 
   const title = page.getByRole("heading", { level: 1 });
   await expect(title).toContainText("Tournaments");
   await expect(title).toContainText("Beta");
-  await expect(page.locator("[data-top-bar]")).toBeHidden();
+  // No ‹ Home on a laptop (the sidebar goes back); the bar itself is only there, see-through, for the small title.
+  await expect(page.locator("[data-top-bar]").getByRole("link", { name: "Home" })).toBeHidden();
   const create = page.getByRole("button", { name: "New tournament", exact: true });
   // Only the visible label counts (innerText): the phone's short "New" is display:none here.
   await expect.poll(() => create.innerText()).toBe("New tournament");

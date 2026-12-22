@@ -133,9 +133,10 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       eyebrow={`${date} · ${courts ? f.courtsCount(courts) : o.courtsNotSet}`}
       title={<span className="line-clamp-2 [overflow-wrap:anywhere]">{event.name}</span>}
       smallTitle={event.name}
+      topInHeader
       top={<>
-        <BackLink href="/admin/tournaments" label={t.tournament.title} className="lg:invisible" />
-        <div className="flex items-center gap-2">
+        <BackLink href="/admin/tournaments" label={t.tournament.title} className="lg:hidden" />
+        <div className="ml-auto flex items-center gap-2">
           {published && board?.code && <Button className="hidden lg:inline-flex" href={`/t/${board.code}/tv?desk=${id}`} variant="secondary" size="md" target="_blank" rel="noopener noreferrer">{o.tv} ↗</Button>}
           <TournamentEventMenu event={management} />
         </div>

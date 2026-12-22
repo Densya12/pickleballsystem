@@ -823,6 +823,14 @@ UI only: no new data, no migration, no change to authorization.
   220 ms, labels fade in over 120 ms from 80 ms. Collapse: labels fade out in 80 ms, width 180 ms.
   The content's padding changes once (end of an expand, start of a collapse). The tokens are at the
   top of `src/app/globals.css`.
+- **Top bar on a laptop (bug fix, Kenji, Dec 21; phones unchanged).** The sticky bar was
+  see-through, so the large title showed through the small one ("Courts" over "Courts"). From
+  1024 px it never is: a row with Back stays above the title and turns opaque (page colour,
+  hairline) once scrolled; a row without Back (`PageShell topInHeader`: the desk tabs and
+  Overview) sits at the right of the header row and stays at the top; with no row on a laptop
+  (`topBelowDesktop`, or no `top`) there is only the compact bar. In the last two cases the bar
+  (opaque, hairline, small title as plain text) appears only once the title is off the screen.
+  `src/components/ui/TopBar.tsx`, checked by `e2e/desk-topbar.spec.ts`.
 - **Sidebar groups.** "Club" (Home, Members, Settings) and "Platform admin" (Admin, Tournaments
   with a "Beta" badge). The brand text is "Pilaball". The footer shows the account; collapsed, the
   avatar only, with a tooltip.

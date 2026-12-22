@@ -8,7 +8,8 @@ export function TournamentSkeleton() {
 /** The Overview skeleton mirrors the hero, stats and link list. */
 export function HomeSkeleton() {
   return (
-    <PageShell width="wide" titleSkeleton={200} eyebrow={<SkeletonLine width={125} />} top={<><SkeletonLine width={110} /><Skeleton width={44} height={44} rounded="full" /></>}>
+    <PageShell width="wide" titleSkeleton={200} eyebrow={<SkeletonLine width={125} />} topInHeader
+      top={<><SkeletonLine width={110} className="lg:hidden" /><Skeleton width={44} height={44} rounded="full" className="ml-auto" /></>}>
       <SkeletonRegion className="grid gap-3 lg:grid-cols-2">
         <SkeletonCard className="flex flex-col gap-3"><SkeletonLine size="footnote" width={130} /><SkeletonLine size="headline" width="75%" /><Skeleton height={52} className="w-full" /></SkeletonCard>
         <div className="grid grid-cols-2 gap-3">
