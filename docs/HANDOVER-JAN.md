@@ -26,11 +26,11 @@ Other documents:
 ## 1. Hard rules for January
 
 1. **No new features and no refactors.** Only fix a real bug that would hurt the event, as small as
-   possible, with a test that shows it. The three approved exceptions are in [AGENTS.md](../AGENTS.md):
-   the UI-only Matte public board redesign, due for review by Jan 10; the UI-only admin polish
-   (design section G, [decision log](#admin-polish-kenji-dec-21-2026)); and Desk 2.0, the laptop
-   desk UI only, due for review by Jan 10 ([spec](specs/desk-2.md),
-   [decision log](#desk-20-kenji-dec-22-2026)).
+   possible, with a test that shows it. The three approved exceptions are in [AGENTS.md](../AGENTS.md).
+   The UI-only Matte public board redesign is done (merged in #80–#82), and so is the UI-only admin
+   polish (design section G, [decision log](#admin-polish-kenji-dec-21-2026)). Desk 2.0, the laptop
+   desk UI only, is the one still open; the Jan 10 review deadline now applies to it only
+   ([spec](specs/desk-2.md), [decision log](#desk-20-kenji-dec-22-2026)).
 2. **Agents never run `--remote` commands**: no `db push`, `db dump`, `migration list --remote`, `config push`,
    `link`. Only Kenji runs them, by hand, following section 3.
 3. **Never update the Supabase CLI before the event.** It is 3.3.0 (`npx supabase --version`). The commands in
@@ -49,7 +49,7 @@ Keep fixes small and leave dependencies and the CLI pinned through the event.
 
 ## 2. What's built
 
-These batches are merged into `main` through PR #78. The final check linked above covers an earlier
+These batches are merged into `main` through PR #87. The final check linked above covers an earlier
 baseline. See the linked PRs and section 9 for the later verification.
 
 | Batch | PR | What it does, in plain words | Migration |
@@ -69,6 +69,13 @@ baseline. See the linked PRs and section 9 for the later verification.
 | TV header controls and Later | [#76](https://github.com/Densya12/pickleballsystem/pull/76) | Glass controls take the live status line's place in the header. Admin Back comes first. Later pages through three matches at a time and omits each free court's Next here. | none |
 | Scorer court chips | [#77](https://github.com/Densya12/pickleballsystem/pull/77) | Court labels stay on one line in a sideways-scrollable row. The selected court scrolls into view. | none |
 | Open play OP1 | [#78](https://github.com/Densya12/pickleballsystem/pull/78) | Staff can mark a called player Not here, replace court players, undo a change, and pause or remove a waiting player from the queue row. | `20261222120000_open_play_organizer_control` |
+| Matte public board (TV + phone) | [#80](https://github.com/Densya12/pickleballsystem/pull/80) | The public board on the TV and on phones gets the Matte look, light or charcoal, following the organizer's theme. The TV shows eight courts in a 4×2 grid (paged for bigger events). Pools fit on two pages, and a Coming up ticker runs along the bottom. | none |
+| Matte phone court card | [#81](https://github.com/Densya12/pickleballsystem/pull/81) | Phone court cards are simpler: the points sit on the team rows, with one line under them for games won, the game and its name, then the pool and round. | none |
+| Coming-up ticker speed and pause rules | [#82](https://github.com/Densya12/pickleballsystem/pull/82) | The Coming up ticker moves at one set speed and keeps moving while the TV controls show. Space, hovering over it, or opening the QR pauses it. Reduced motion still shows still pages of three. | none |
+| Admin polish (section G) | [#83](https://github.com/Densya12/pickleballsystem/pull/83) | On a laptop the sidebar collapses to an icon rail (Cmd/Ctrl+\\ too). Home gets a Tournaments tile for admins and scorers. The Tournaments page is redone, on phones too. | none |
+| Sidebar motion | [#84](https://github.com/Densya12/pickleballsystem/pull/84) | The sidebar opens and closes smoothly: icons stay put, words clip and fade instead of wrapping, and the page content moves only once. | none |
+| Desk top bar on a laptop | [#85](https://github.com/Densya12/pickleballsystem/pull/85) | On a laptop the sticky top bar no longer shows the big title through it. The small bar appears, solid, only once the title has scrolled away; the save chip sits beside the title until then. | none |
+| Categories then upload | [#86](https://github.com/Densya12/pickleballsystem/pull/86) | A file chosen right after saving categories is no longer lost. Adding teams waits, with "Saving categories…" on screen, until the save has fully landed. | none |
 
 Older work (open play, tournament mode T1–T8, the v22 "Apple feel" design) is described in
 [docs/TOURNAMENT.md](TOURNAMENT.md) and [docs/SPEC.md](SPEC.md).
@@ -206,12 +213,16 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 | **Stale Turbopack CSS** can survive a rebuild. | Stop the local app server, clear the generated `.next` directory, then run a clean build. |
 | **A resting mouse holds the TV controls open.** | Move the pointer away from the pill and move keyboard focus out of it to see the idle state. |
 | **Konsi's answers to P1–P9 and player-name consent are pending.** | Kenji will pass on the answers. Use the [event setup sheet](KAPATID-CUP-SETUP.md#still-pending-konsi-ask-before-jan-17) and leave Player names off until consent is confirmed. |
+| **Open play: Done then a walk-in, very fast**, can show "Not sent: … The lineup or queue changed". | The data is safe; tap again. Post-event backlog, not a January fix. |
+| **Teams: the connection drops in the middle of a categories save**, and the roster stays locked with "Saving categories…". | Reload the page. This is the trade-off of [PR #86](https://github.com/Densya12/pickleballsystem/pull/86). |
+| **e2e `desk-poll-latency` can miss its 2,600 ms limit** when the Mac is busy. | Rerun it alone before treating it as a bug (it passed 2/2 on main and on #84 when rerun). |
 
 ## 8. What NOT to do in January
 
 - No new features, no refactors, no "while I'm here" clean-ups, no dependency updates (`npm update`,
-  Next.js, Supabase CLI). The only exceptions are the Matte UI work, the admin polish and Desk 2.0
-  approved in [AGENTS.md](../AGENTS.md).
+  Next.js, Supabase CLI). The only exceptions are the ones approved in [AGENTS.md](../AGENTS.md):
+  the Matte UI work and the admin polish are done (Matte merged in #80–#82), so Desk 2.0 is the only
+  one still open, due for review by Jan 10.
 - No `--remote` command by an agent, and no `supabase config push` by anyone.
 - No edit to a migration that is already in the cloud.
 - No merge without CI green and the release order. From Jan 22 until the event is archived,
@@ -820,7 +831,8 @@ UI only: no new data, no migration, no change to authorization.
   typing). The choice is kept in localStorage (default expanded) and applied before the first
   paint. Every item has an icon. Collapsed: icons only, a tooltip with the label on hover and on
   keyboard focus, the active item still marked, the full label as the accessible name.
-  Width and padding move in 200 ms or less, with no motion under reduced motion.
+  Width and padding move with the timings in the motion follow-up below, with no motion under
+  reduced motion.
   Motion (Kenji, Dec 21, follow-up): one structure in both states, so the icons, the logo, the
   toggle (under the logo) and the avatar never move; words clip and fade, never wrap. Expand: width
   220 ms, labels fade in over 120 ms from 80 ms. Collapse: labels fade out in 80 ms, width 180 ms.
@@ -901,7 +913,8 @@ for the exact commands and stop conditions.
 |---|---|
 | Until Jan 16 | Outside the approved Matte and Desk 2.0 batches, fix only real event bugs Kenji reports. Add a regression test per fix. |
 | After the t8 fix until Jan 10 | Desk 2.0, after the t8 categories fix ([PR #86](https://github.com/Densya12/pickleballsystem/pull/86)): one PR per screen, in the [spec's](specs/desk-2.md) order (D2-1 Courts, D2-2 Arrivals, D2-3 Overview, D2-4 Standings, D2-5 Setup), using the prompts in [section 13](#13-codex-desk-20-prompts). |
-| Jan 10 | Matte redesign PR and the last Desk 2.0 PR ready for review by Jan 10, 2027. Whatever misses that deadline waits until after the event. |
+| Before Jan 10 | Kenji: OP1 smoke test on two phones (Not here, Replace, Pause/Remove + Undo) on a dummy open-play session. |
+| Jan 10 | The last Desk 2.0 PR ready for review by Jan 10, 2027 (Matte is done, merged in #80–#82, so the deadline applies to Desk 2.0 only). Whatever misses that deadline waits until after the event. |
 | Jan 17–19 | Set up the event with Kenji using the [event setup sheet](KAPATID-CUP-SETUP.md). Use eight courts and the short game names Intermediate, Beginner, Mixed, Best mixed and DreamBreaker in coordination with Konsi's P6 answer. Lock line-ups before event day. Enable Player names only with confirmed consent. |
 | Jan 20–21 | Kenji and the team dry-run a separate dummy event on the live app, and test the new desk (Desk 2.0) with the directors. Check the desk, scorers on real phones, the TV in Light and Dark, and the public phone board. Scan a printed QR and archive the test event afterward. |
 | Jan 22 | Kenji makes the freeze backup. Freeze code and database releases until the event is archived. |
