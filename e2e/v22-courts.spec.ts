@@ -61,6 +61,11 @@ for (const courts of [1, 6]) {
       const filters = page.getByRole("tablist", { name: fil ? "Salain ang mga court" : "Filter courts" });
       await expect(filters.getByRole("tab")).toHaveCount(4);
       await expect(cards).toHaveCount(courts);
+      for (const card of await cards.all()) {
+        const status = card.locator("[data-status]:visible");
+        await expect(status).toHaveCount(1);
+        await expect(status).toHaveAttribute("data-status", (await card.getAttribute("data-state"))!);
+      }
       await expect(page.locator("[data-sync=saved]:visible")).toHaveText(fil ? "Na-save lahat" : "All saved");
       if (width < 1024) await expect(cards.first().getByText(LONG_TEAM, { exact: true })).toBeVisible();
       else await expect(cards.first().locator(`[title*="${LONG_TEAM}"]`).filter({ visible: true })).toBeVisible();

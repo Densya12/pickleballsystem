@@ -206,6 +206,8 @@ only Kenji. More: [docs/ops/invite-only.md](ops/invite-only.md).
 | **Supabase free plan:** 5 GB egress a month, and the project **pauses after 1 week without activity**. | Open the live app and sign in **at least once a week** (and the day before the event). If paused: dashboard › Restore (RUNBOOK section f). Batch C keeps a busy desk at ~44 MB/h; check dashboard › Usage once in January. |
 | **Vercel Hobby** is for non-commercial use, and its region must stay Seoul (`icn1`), next to Supabase. | Don't change the region. |
 | **Next.js keeps a hidden copy of a route** after navigation. | Tests must look at visible elements only (`.filter({ visible: true })`); a test that finds "two" of something usually found the hidden copy. |
+| **Home reduced-motion sidebar e2e** | Fails about 2 in 13 runs on clean main. Rerun it alone. |
+| **Setup Scoring e2e** | The full run can match a hidden copy of a control. It passes alone. Filter for visible controls if it recurs. |
 | **Line-ups on the public board need Player names on** (the consent switch) and the line-ups locked. | Expected, not a bug: names are private until the organizers confirm consent. |
 | **No Print button on the QR sheet** (audit TUX-10, never built). | Use a screenshot of Public board › Show QR code for printing. The TV has the same QR in its Follow on your phone modal (RUNBOOK section k). |
 | **Scorer saves have timed out** in `e2e/tournament-game-rules.spec.ts`, including “Send final result” under heavy local load and on `main`. | Before the dry run, reset only the local database. Run the scorer spec five times alone and run the full E2E suite twice with the spec included. Record exactly which step failed and investigate any recurrence before the event. |

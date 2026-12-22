@@ -72,13 +72,17 @@ export function CourtCard({ court, match, suggestion, waiting, shortName, onChoo
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:gap-x-1">
           <h2 id={titleId} className="mr-auto text-headline lg:whitespace-nowrap">{c.court(court)}</h2>
           <StatusChip kind={kind} look="dot" className="min-w-0 shrink lg:hidden" />
-          {calledMinutes !== null
-            ? <span aria-label={c.calledAgo(calledMinutes)} className={cn("hidden rounded-full px-2 py-1 text-footnote font-medium lg:inline-flex", calledMinutes >= 10 ? "bg-warn text-warn" : "bg-chip text-secondary")}>{c.compact.called(calledMinutes)}</span>
-            : <StatusChip kind={kind} className="hidden lg:inline-flex" />}
+          <span className="hidden lg:contents">
+            {calledMinutes !== null
+              ? <span data-status={kind} aria-label={c.calledAgo(calledMinutes)} className={cn("inline-flex rounded-full px-2 py-1 text-footnote font-medium", calledMinutes >= 10 ? "bg-warn text-warn" : "bg-chip text-secondary")}>{c.compact.called(calledMinutes)}</span>
+              : <StatusChip kind={kind} />}
+          </span>
           {(hasMenu || scorer) && (
-            <IconButton label={c.more(court)} look="chip" className={hasMenu ? undefined : "hidden lg:inline-flex"} onClick={() => setMore(true)}>
-              <MoreIcon className="size-5" />
-            </IconButton>
+            <span className={hasMenu ? "contents" : "hidden lg:contents"}>
+              <IconButton label={c.more(court)} look="chip" onClick={() => setMore(true)}>
+                <MoreIcon className="size-5" />
+              </IconButton>
+            </span>
           )}
         </div>
 
@@ -149,12 +153,12 @@ export function CourtCard({ court, match, suggestion, waiting, shortName, onChoo
             )}
           </div>
           {(meta || chooseInFooter) && (
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline pt-3 lg:border-0 lg:pt-0">
+            <div data-court-actions="" className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline pt-3 lg:border-0 lg:pt-0">
               {meta && <p className="min-w-[min(100%,7rem)] flex-1 text-footnote text-muted lg:hidden">
                 {meta}
                 {calledMinutes !== null && <> · <span className={cn(calledMinutes >= 10 && "font-semibold text-warn")}>{c.calledAgo(calledMinutes)}</span></>}
               </p>}
-              {chooseInFooter && <Button variant="chip" size="sm" className="lg:min-h-11" onClick={onChoose}>{c.chooseMatch}</Button>}
+              {chooseInFooter && <Button variant="chip" size="sm" className="lg:min-h-11 lg:w-full lg:border lg:border-field lg:bg-surface lg:hover:bg-subtle" onClick={onChoose}>{c.chooseMatch}</Button>}
               {suggestion && kind === "free" && (
                 <Button variant="lime" size="sm" className="lg:min-h-11 lg:w-full" aria-label={c.callTo(court)} aria-describedby={attendance ? `${titleId}-attendance` : undefined} disabled={busy || !online} onClick={() => void act("call", { match: suggestion.id, court })}><span>{c.call}{attendance && <span className="block text-footnote">{attendance}</span>}</span></Button>
               )}
@@ -162,7 +166,7 @@ export function CourtCard({ court, match, suggestion, waiting, shortName, onChoo
                 <Button variant="lime" size="sm" className="lg:min-h-11 lg:w-full" aria-label={c.startMatch} disabled={items.some((i) => i.args.match === match.id)} onClick={() => score(match, "start")}>{c.start}</Button>
               )}
               {match?.status === "playing" && (
-                <Button variant="lime" size="sm" className="lg:min-h-11" href={`/tournaments/${state.id}?court=${court}`} aria-label={c.scoreCourt(court)}>{c.score}</Button>
+                <Button variant="lime" size="sm" className="lg:min-h-11 lg:w-full" href={`/tournaments/${state.id}?court=${court}`} aria-label={c.scoreCourt(court)}>{c.score}</Button>
               )}
             </div>
           )}

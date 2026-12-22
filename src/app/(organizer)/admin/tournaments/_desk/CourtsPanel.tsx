@@ -48,7 +48,7 @@ export function CourtsPanel() {
 
   return (
     <div className="@container flex flex-col gap-4">
-      {absent.length > 0 && <div className="lg:order-last"><HeldArrivals eventId={state.id} teams={absent} t={t} /></div>}
+      {absent.length > 0 && <div className="lg:order-last"><HeldArrivals eventId={state.id} teams={absent} t={t} shortName={shortName} /></div>}
       <SegmentedTabs label={c.filterCourts} value={filter} onValueChange={setFilter}
         className="max-sm:w-full [&>button]:flex-auto [&>button]:px-2"
         options={FILTERS.map((value) => ({ value, label: value === "all" ? c.filters.all : c.status[value] }))} />
@@ -118,14 +118,24 @@ export function CourtsPanel() {
           <Section id="latest-results" label={c.latest}>
             {results.length ? <>
               <ListGroup>
-                {results.slice(0, PREVIEW).map((m) => (
-                  <ListRow key={m.id} href={`${base}/matches/${m.id}`}>
-                    <RowText
-                      title={c.vs(m.name_a, m.name_b)}
-                      detail={resultLine(m, c)}
-                    />
-                  </ListRow>
-                ))}
+                {results.slice(0, PREVIEW).map((m) => {
+                  const title = c.vs(m.name_a, m.name_b);
+                  const detail = resultLine(m, c);
+                  const shortMatch = { ...m, name_a: shortName(m.name_a), name_b: shortName(m.name_b) };
+                  return (
+                    <ListRow key={m.id} href={`${base}/matches/${m.id}`}>
+                      <span className="contents lg:hidden">
+                        <RowText title={title} detail={detail} />
+                      </span>
+                      <span className="hidden lg:contents">
+                        <span className="sr-only">{title}{detail && ` ${detail}`}</span>
+                        <span aria-hidden="true" className="contents">
+                          <RowText title={c.vs(shortMatch.name_a, shortMatch.name_b)} detail={resultLine(shortMatch, c)} />
+                        </span>
+                      </span>
+                    </ListRow>
+                  );
+                })}
               </ListGroup>
               <Button variant="ghost" size="md" className="mt-2 self-start" href={`${base}/standings`}>{c.seeAllResults}</Button>
             </> : <p className="text-muted">{c.noResults}</p>}
