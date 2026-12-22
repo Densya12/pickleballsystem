@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { announcementText, createSpeaker } from "@/lib/tagatawag/announce";
 import type { DeskMatch } from "@/lib/tournament/desk";
-import { blockerText, matchPlace } from "@/lib/tournament/court-labels";
+import { blockerText, matchPlace, matchPool } from "@/lib/tournament/court-labels";
 import { blocker, type Blocker } from "@/lib/tournament/courts";
 import { useDesk } from "./DeskContext";
 
@@ -12,6 +12,31 @@ import { useDesk } from "./DeskContext";
 export function usePlace() {
   const t = useT();
   return (m: DeskMatch) => matchPlace(t, m);
+}
+
+export function useCompactPlace() {
+  const t = useT();
+  const c = t.tournamentCourts.compact;
+  return (m: DeskMatch) => m.stage && m.stage !== "pool"
+    ? c.stage[m.stage]
+    : `${matchPool(t, m.pool_number)} · ${c.round(m.round_number)}`;
+}
+
+export function useCompactBlockerText() {
+  const c = useT().tournamentCourts.compact;
+  return (b: Blocker | null, shortName: (name: string) => string) => {
+    if (!b) return c.hold.other;
+    switch (b.kind) {
+      case "arrival": return c.missing(b.names.map(shortName));
+      case "busy": return c.busy(b.names.map(shortName), b.court);
+      case "rest": return c.rest(b.names.map(shortName), b.minutes);
+      default: return c.hold[b.kind];
+    }
+  };
+}
+
+export function scorerInitials(email: string) {
+  return (email.split("@")[0].match(/\p{L}/gu) ?? []).slice(0, 2).join("").toUpperCase();
 }
 
 /** A clock for "Called 2 min ago" and "rests 4 more min" (no re-render storm: every 15 s). */

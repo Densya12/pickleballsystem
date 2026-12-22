@@ -106,6 +106,8 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
   const collapsed = useSidebarCollapsed();
   const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
   const admin = !!shell?.isAdmin;
+  const onTournamentCourts = /^\/admin\/tournaments\/[^/]+\/desk\/?$/.test(pathname);
+  const accountLabel = shell && (onTournamentCourts && shell.userLabel.includes("@") ? t.nav.platformAdmin : shell.userLabel);
   const tournaments = !!shell && (shell.canUseTournaments ?? shell.isAdmin);
   const role = shell && (shell.role === "admin" ? t.admin.title : shell.role === "owner" ? t.settings.owner : shell.role === "scorer" ? t.tournamentDesk.scorer : t.settings.organizer);
   const firstGroup = !shell || shell.role === "owner" || shell.role === "organizer" ? t.nav.club
@@ -216,14 +218,14 @@ export function DesktopSidebar({ shell }: { shell: ShellData | null }) {
               </form>
             )}
             <div className="flex min-h-11 w-64 items-center gap-3 pr-4 pl-5">
-              <span aria-hidden="true" data-tip={`${shell.userLabel}${role && shell.role !== "account" ? ` · ${role}` : ""}`}
+              <span aria-hidden="true" data-tip={`${accountLabel}${role && shell.role !== "account" && role !== accountLabel ? ` · ${role}` : ""}`}
                 className="flex size-9 shrink-0 items-center justify-center rounded-full bg-subtle font-semibold text-ink">
-                {initialOf(shell.userLabel)}
+                {initialOf(accountLabel ?? "")}
               </span>
               <span className="sidebar-fade flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-footnote font-medium">{shell.userLabel}</span>
+                <span className="truncate text-footnote font-medium">{accountLabel}</span>
                 {shell.role === "account" ? (
-                  shell.email && shell.email !== shell.userLabel && <span className="truncate text-footnote text-muted">{shell.email}</span>
+                  !onTournamentCourts && shell.email && shell.email !== shell.userLabel && <span className="truncate text-footnote text-muted">{shell.email}</span>
                 ) : (
                   <span className="text-footnote text-muted">
                     <span>{role}</span>

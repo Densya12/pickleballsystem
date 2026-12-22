@@ -6,7 +6,7 @@ import { FloatingToast } from "@/components/session/FloatingToast";
 import { Notice, PageShell, StatusChip } from "@/components/ui";
 import { EventIcon } from "@/components/nav/EventIcon";
 import { useT } from "@/lib/i18n/client";
-import { courtNumbers, courtStatus, matchOnCourt } from "@/lib/tournament/courts";
+import { courtNumbers, courtStatus, matchOnCourt, suggestions, waitingToPlay } from "@/lib/tournament/courts";
 import { useDesk, useDeskMessage } from "./DeskContext";
 import { SyncChip } from "./SyncChip";
 
@@ -68,9 +68,11 @@ export function DeskFrame({ tab, children, subtitle: caption, standingsStatus }:
   }
   const states = tab === "courts" ? courtNumbers(state).map((court) => courtStatus(matchOnCourt(state, court))) : [];
   const count = (kind: typeof states[number]) => states.filter((value) => value === kind).length;
-  const subtitle = tab === "courts"
-    ? t.tournamentCourts.courtCounts(count("playing"), count("called"), count("free"))
-    : caption;
+  const c = t.tournamentCourts;
+  const subtitle = tab === "courts" ? <>
+    <span className="lg:hidden">{c.courtCounts(count("playing"), count("called"), count("free"))}</span>
+    <span className="hidden lg:inline">{c.compact.counts(count("playing"), states.length, waitingToPlay(state, archived ? [] : suggestions(state).values()).length)}</span>
+  </> : caption;
   return (
     <PageShell
       title={t.tournamentFlow.tabs[tab]}
