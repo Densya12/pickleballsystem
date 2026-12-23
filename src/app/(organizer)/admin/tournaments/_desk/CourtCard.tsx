@@ -69,7 +69,7 @@ export function CourtCard({ court, match, suggestion, waiting, shortName, onChoo
   return (
     <Card className="min-w-0 [overflow-wrap:anywhere] lg:p-3">
       <section aria-labelledby={titleId} className="flex h-full min-w-0 flex-col gap-3 lg:gap-2" data-court={court} data-state={kind}>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:gap-x-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:min-h-11 lg:gap-x-1">
           <h2 id={titleId} className="mr-auto text-headline lg:whitespace-nowrap">{c.court(court)}</h2>
           <StatusChip kind={kind} look="dot" className="min-w-0 shrink lg:hidden" />
           <span className="hidden lg:contents">
