@@ -57,7 +57,8 @@ describe("Courts tab (step 9, PD-2, PD-9)", () => {
     const court1 = screen.getByRole("region", { name: "Court 1" });
     expect(within(court1).getByText("North")).toBeInTheDocument();
     expect(within(court1).getByText("South")).toBeInTheDocument();
-    expect(within(court1).getByText("Scorer: ana@example.com")).toBeInTheDocument();
+    expect(within(court1).getByRole("img", { name: "Scorer: AN" })).toBeInTheDocument();
+    expect(within(court1).getByRole("tooltip")).toHaveTextContent("ana@example.com");
     // Court 2 can't take m2 (North is suggested on Court 1) and m3 waits for West: it says so by name.
     const court2 = screen.getByRole("region", { name: "Court 2" });
     expect(within(court2).getByText("Waiting for West to arrive")).toBeInTheDocument();
@@ -100,7 +101,9 @@ describe("Courts tab (step 9, PD-2, PD-9)", () => {
     fireEvent.click(within(called).getByRole("button", { name: "Start match" }));
     expect(mock.score).toHaveBeenCalledWith(expect.objectContaining({ id: "c" }), "start");
     const playing = screen.getByRole("region", { name: "Court 2" });
-    expect(within(playing).getByTestId("court-score-p")).toHaveTextContent("East4West2");
+    const scoreRows = within(playing).getByTestId("court-score-p");
+    expect([...scoreRows.querySelectorAll("[data-current-points]")].map((node) => node.textContent)).toEqual(["4", "2"]);
+    expect([...scoreRows.querySelectorAll("[data-games-won]")].map((node) => node.textContent)).toEqual(["1", "0"]);
     expect(within(playing).getByText(/Game 2 of 3 · games 1–0/)).toBeInTheDocument();
     expect(within(playing).getByRole("link", { name: "Score Court 2" })).toHaveAttribute("href", "/tournaments/event?court=2");
     fireEvent.click(within(called).getByRole("button", { name: "More for Court 1" }));

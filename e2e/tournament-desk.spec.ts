@@ -66,7 +66,7 @@ test('T3: phone desk configures, checks arrival, calls; two scorer devices sync,
  await expect(plus(p1,one.name_a,0)).toBeVisible();await expect(plus(p2,two.name_b,0)).toBeVisible();
  expect(await p1.getByText(two.name_a,{exact:true}).count()).toBe(0);expect(await p1.getByRole('switch').count()).toBe(0);
  await Promise.all([plus(p1,one.name_a,0).click(),plus(p2,two.name_b,0).click()]);
- await expect(page.getByTestId(`court-score-${one.id}`)).toHaveText(`${one.name_a}1${one.name_b}0`);await expect(page.getByTestId(`court-score-${two.id}`)).toHaveText(`${two.name_a}0${two.name_b}1`);
+ await expect(page.getByTestId(`court-score-${one.id}`).locator('[data-current-points]')).toHaveText(['1','0']);await expect(page.getByTestId(`court-score-${two.id}`).locator('[data-current-points]')).toHaveText(['0','1']);
  await Promise.all([p1.reload(),p2.reload()]);await expect(plus(p1,one.name_a,1)).toBeVisible();await expect(plus(p2,two.name_b,1)).toBeVisible();
  // PD-6: offline taps show on the score at once, drawn differently and counted; nothing is saved until online.
  await context1.setOffline(true);await plus(p1,one.name_a,1).click();await plus(p1,one.name_b,0).click();

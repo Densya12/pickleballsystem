@@ -15,10 +15,11 @@ export type MenuAction = {
 };
 
 /** Phone action sheet / compact desktop dialog. Navigation/actions retain their normal link/button roles. */
-export function ActionMenu({ open, onClose, title, subtitle, actions }: {
-  open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; actions: readonly MenuAction[];
+export function ActionMenu({ open, onClose, title, subtitle, details, actions }: {
+  open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; details?: ReactNode; actions: readonly MenuAction[];
 }) {
   return <BottomSheet open={open} onClose={onClose} title={title} subtitle={subtitle} className="lg:max-w-[360px]">
+    {details}
     <ListGroup>{actions.map((action) => {
       const content = <span className={action.destructive ? "text-danger" : "text-ink"}>{action.label}</span>;
       const select = () => { onClose(); action.onSelect?.(); };
