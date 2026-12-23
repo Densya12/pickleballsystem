@@ -82,6 +82,9 @@ test("D2-1 Courts at 1440, 1280 and the 1024 desktop breakpoint", async ({ page 
       await expect(page.getByRole("button", { name: sidebar === "open" ? "Collapse sidebar" : "Expand sidebar" })).toBeVisible();
       await expect.poll(columns).toBe(width >= 1280 ? 4 : 3);
       await noEmail();
+      const header = (n: number) => card(n).getByRole("heading").locator("..").boundingBox();
+      await expect(card(8).getByRole("button", { name: "More for Court 8" })).toHaveCount(0);
+      expect((await header(8))!.height).toBe((await header(1))!.height);
       const held = page.locator("#held-arrivals:visible").getByRole("link", { name: /Dummy Barangay Team/ });
       await expect(held.first().getByText(/^Team \d+$/)).toBeVisible();
       for (const court of await page.locator("[data-court]:visible").all()) {
