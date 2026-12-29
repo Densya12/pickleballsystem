@@ -113,12 +113,15 @@ for (const courts of [1, 6]) {
       await all.tap();
     }, SIZES);
 
-    problems.push(...await checkMatrix(page, BATCH, `arrivals-${suffix}`, `${url}/arrivals`, async () => {
+    problems.push(...await checkMatrix(page, BATCH, `arrivals-${suffix}`, `${url}/arrivals`, async (locale) => {
       const arrived = courts === 1 ? 2 : 6;
-      const status = page.getByRole("combobox");
       const desktop = page.viewportSize()!.width >= 1024;
-      await expect(status).toHaveValue(desktop ? "all" : "incomplete");
-      if (!desktop) {
+      if (desktop) {
+        await expect(page.getByRole("tablist", { name: locale === "fil" ? "Ipakita" : "Show" })
+          .getByRole("tab", { name: locale === "fil" ? "Lahat" : "All", exact: true })).toHaveAttribute("aria-selected", "true");
+        await expect(page.getByRole("combobox")).toHaveCount(0);
+      } else {
+        await expect(page.getByRole("combobox")).toHaveValue("incomplete");
         const completed = page.getByRole("button", { name: new RegExp(`^${arrived} (complete|kumpleto)$`) });
         await expect(completed).toHaveAttribute("aria-expanded", "false");
         await expect(page.locator("[data-attendance=complete]")).toHaveCount(0);
@@ -130,8 +133,19 @@ for (const courts of [1, 6]) {
       await card.getByRole("button", { name: `Players: ${LONG_TEAM}` }).click();
       const player = card.getByRole("button", { name: "Dummy player 1", exact: true });
       await expect(player).toHaveAttribute("aria-pressed", "true");
-      if (courts > 1) await expect(player).toBeDisabled();
-      expect((await player.boundingBox())!.height).toBeGreaterThanOrEqual(36);
+      if (courts > 1) {
+        await expect(player).toBeDisabled();
+        if (desktop) {
+          const reminder = card.getByText(locale === "fil"
+            ? "Mag-iwan ng isang naka-check in habang nasa court ang team."
+            : "Keep at least one player checked in while the team is on court.", { exact: true });
+          await expect(reminder).toHaveCount(0);
+          await player.press("Enter");
+          await expect(reminder).toBeVisible();
+          await expect(player).toHaveAttribute("aria-pressed", "true");
+        }
+      }
+      expect((await player.boundingBox())!.height).toBeGreaterThanOrEqual(desktop ? 44 : 36);
     }, SIZES));
     expect(problems).toEqual([]);
   });
