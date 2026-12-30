@@ -11,10 +11,13 @@ import { blockerText, matchPlace, matchPool } from "@/lib/tournament/court-label
 import { blocker, canActOnCourt, heldArrivals, missingMatchTeams, suggestions, teamArrivalsHref } from "@/lib/tournament/courts";
 import { forfeitQuery } from "@/lib/tournament/advancement/decisions";
 import type { SavedDraw } from "@/lib/tournament/draw";
+import { overviewNeeds } from "@/lib/tournament/overview";
+import { cardNames } from "@/lib/tournament/public-board/names";
 import type { RosterTeam } from "@/lib/tournament/roster";
 import { EventIcon } from "@/components/nav/EventIcon";
 import { poolsOnlyResult, type AdvancementState } from "@/lib/tournament/advancement/types";
 import { STAGE_STEPS, tournamentStage, type NextAction } from "@/lib/tournament/stage";
+import { OverviewNeeds, OverviewOnCourt, OverviewStepper } from "./OverviewDesk";
 import { HomeSkeleton } from "../Skeleton";
 import { DeskTabBar } from "../_desk/DeskFrame";
 import { HeldArrivals } from "../_desk/HeldArrivals";
@@ -50,6 +53,14 @@ function nextText(t: Dictionary, next: NextAction): string {
     case "champion": return n.champion(next.name);
     default: return n[next.kind];
   }
+}
+
+function teamText(full: string, compact: string) {
+  if (full === compact) return full;
+  return <>
+    <span className="lg:sr-only">{full}</span>
+    <span aria-hidden="true" className="hidden lg:inline">{compact}</span>
+  </>;
 }
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
@@ -93,6 +104,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     : f.noDate;
   const base = `/admin/tournaments/${id}`;
   const o = f.overview;
+  const d = o.desktop;
+  const needs = state && !archived ? overviewNeeds(state, teams) : [];
+  const shortName = cardNames(teams.map((team) => team.name));
   const onCourt = state?.fixtures.filter((match) => match.status === "called" || match.status === "playing") ?? [];
   const free = Math.max(0, (courts ?? 0) - onCourt.length);
   const arrived = state?.teams.filter((team) => team.arrived).length ?? 0;
@@ -108,12 +122,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     ? pendingPool.map((match) => {
       const why = blocker(state, match);
       const missing = missingMatchTeams(state, match);
-      const detail = missing.length ? null : blockerText(t, locale, why, true);
-      const action = missing.length ? o.missingTeams(missing.map((team) => team.name))
-        : match.needs_review || why?.kind === "review" ? o.needsDecision
-        : match.status === "called" || match.status === "playing" ? t.status[match.status]
-        : detail ?? (free > 0 ? t.tournamentCourts.readyToCall : t.tournamentCourts.waitingCourt);
-      return { match, action, missing, detail: detail !== action ? detail : null };
+      function labels(name: (value: string) => string) {
+        const reason = why?.kind === "rest"
+          ? { ...why, names: why.names.map(name), releases: why.releases.map((r) => ({ ...r, name: name(r.name) })) }
+          : why?.kind === "busy" || why?.kind === "arrival" ? { ...why, names: why.names.map(name) } : why;
+        const detail = missing.length ? null : blockerText(t, locale, reason, true);
+        const action = missing.length ? o.missingTeams(missing.map((team) => name(team.name)))
+          : match.needs_review || why?.kind === "review" ? o.needsDecision
+          : match.status === "called" || match.status === "playing" ? t.status[match.status]
+          : detail ?? (free > 0 ? t.tournamentCourts.readyToCall : t.tournamentCourts.waitingCourt);
+        const extra = detail !== action ? detail : null;
+        const context = pendingPool.length === 1 ? extra : [matchPlace(t, match), action, extra].filter(Boolean).join(" · ");
+        return { action, context, matchup: t.tournament.matchup(name(match.name_a), name(match.name_b)) };
+      }
+      return { match, missing, full: labels((name) => name), compact: labels(shortName) };
     })
     : [];
   const last = lastMatches.length === 1 ? lastMatches[0] : null;
@@ -122,9 +144,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     || lastMatches.some(({ match }) => canActOnCourt(match));
   const canCall = state && stage.next.kind === "pool_play" && !lastMatches.length && suggestions(state).size > 0;
   const description = nextText(t, stage.next);
-  const headline = last ? `${o.matchesLeft(1)}: ${matchPool(t, last.match.pool_number)} · ${last.action}`
+  const lastHeadline = (pool: number, action: string) => `${o.matchesLeft(1)}: ${matchPool(t, pool)} · ${action}`;
+  const headline = last ? teamText(lastHeadline(last.match.pool_number, last.full.action), lastHeadline(last.match.pool_number, last.compact.action))
     : lastMatches.length ? o.matchesLeft(lastMatches.length)
-    : canCall ? o.free(free) : description;
+    : canCall ? o.free(free)
+    : stage.next.kind === "champion" ? teamText(description, f.nextText.champion(shortName(stage.next.name))) : description;
   const label = stage.step === "results" ? f.chip.results
     : o.step(STAGE_STEPS.indexOf(stage.step) + 1, poolsOnly ? 4 : STAGE_STEPS.length, f.steps[stage.step]);
 
@@ -144,6 +168,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       tabBar={drawn ? <DeskTabBar id={id} current="overview" /> : undefined}
     >
       <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+        <OverviewStepper t={t} stage={stage} fixtures={state?.fixtures ?? []}
+          qualifiers={draw ? draw.pool_count * draw.qualifiers_per_pool : null} />
         {archived ? (
           <Notice kind="info" className="lg:col-span-2"><strong className="block">{t.tournament.management.tabs.archived}</strong><span>{t.tournament.management.readOnly}</span></Notice>
         ) : (
@@ -154,19 +180,18 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             <h2 className="text-title2">{headline}</h2>
             {total > 0 && <Progress value={done} total={total} label={o.matches} hero />}
             {lastMatches.length > 0 && <ul className="space-y-2 text-body">
-              {lastMatches.map(({ match, action, detail, missing }) => {
-                const context = last ? detail : [matchPlace(t, match), action, detail].filter(Boolean).join(" · ");
+              {lastMatches.map(({ match, full, compact, missing }) => {
                 return <li key={match.id}>
-                  <span>{t.tournament.matchup(match.name_a, match.name_b)}</span>
-                  {context && <span className="block text-subhead text-on-hero/80">{context}</span>}
+                  <span>{teamText(full.matchup, compact.matchup)}</span>
+                  {full.context && <span className="block text-subhead text-on-hero/80">{teamText(full.context, compact.context ?? full.context)}</span>}
                   {missing.map((team) => (
                     <div key={team.id} className="mt-2 flex flex-wrap gap-2">
                       <Button href={teamArrivalsHref(id, team.id)} size="md"
                         variant={match === firstHold?.match && team === firstHold.missing[0] ? "lime" : "secondary"}>
-                        {missing.length > 1 ? `${o.openArrivals} · ${team.name}` : o.openArrivals}
+                        {missing.length > 1 ? teamText(`${o.openArrivals} · ${team.name}`, `${o.openArrivals} · ${shortName(team.name)}`) : o.openArrivals}
                       </Button>
                       <Button href={`${base}/standings/exceptions?${forfeitQuery({ team: team.id, match: match.id })}`} variant="secondary" size="md">
-                        {missing.length > 1 ? `${o.recordForfeit} · ${team.name}` : o.recordForfeit}
+                        {missing.length > 1 ? teamText(`${o.recordForfeit} · ${team.name}`, `${o.recordForfeit} · ${shortName(team.name)}`) : o.recordForfeit}
                       </Button>
                     </div>
                   ))}
@@ -179,27 +204,15 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </Button>}
           </section>
         )}
-        <div className={`grid min-w-0 auto-rows-fr grid-cols-2 gap-3 ${archived ? "lg:col-span-2 lg:grid-cols-4" : ""}`}>
-          <Stat label={o.matches} caption={f.steps[stage.step]} value={done} total={total} progress />
-          <Stat label={o.arrived} caption={notHere === 0 && teams.length > 0 ? o.everyoneHere : o.notHere(notHere)} value={arrived} total={teams.length} progress />
-          <Stat label={f.tabs.courts} caption={o.playingNow} value={playing} total={courts ?? 0} desktop />
-          <Stat label={f.setupRows.scorers} caption={o.assigned} value={state?.assignments.length ?? 0} total={courts ?? 0} desktop />
+        <div className="grid min-w-0 auto-rows-fr grid-cols-2 gap-3 lg:order-first lg:col-span-2 lg:grid-cols-4">
+          <Stat label={o.matches} desktopLabel={d.matchesDone} caption={f.steps[stage.step]} value={done} total={total} progress />
+          <Stat label={d.courtsPlaying} caption={o.playingNow} value={playing} total={courts ?? 0} desktop />
+          <Stat label={o.arrived} desktopLabel={d.teamsArrived} caption={notHere === 0 && teams.length > 0 ? o.everyoneHere : o.notHere(notHere)} value={arrived} total={teams.length} progress />
+          <Stat label={d.needs} caption={d.openItems} value={needs.length} desktop />
         </div>
-        {held.length > 0 && <div className="min-w-0 lg:col-span-2">
+        {held.length > 0 && <div className="min-w-0 lg:hidden">
           <HeldArrivals eventId={id} teams={held} t={t} />
         </div>}
-        <Card className="hidden min-w-0 lg:block">
-          <h2 className="text-title3">{o.onCourt}</h2>
-          {onCourt.length ? <ul className="mt-2 divide-y divide-separator">
-            {onCourt.map((match) => <li key={match.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 [overflow-wrap:anywhere]">
-              <span className="text-subhead text-muted">{match.court_number && f.court(match.court_number)}</span>
-              <span className="min-w-0 flex-1">{t.tournament.matchup(match.name_a, match.name_b)}
-                {match.games.length > 0 && <span className="block text-subhead text-secondary tabular-nums">{match.games.map((game) => `${game.a}–${game.b}`).join(" · ")}</span>}
-              </span>
-              <StatusChip look="dot" kind={match.status === "called" ? "called" : "playing"} />
-            </li>)}
-          </ul> : <p className="mt-1 text-muted">{o.noneOnCourt}</p>}
-        </Card>
         <div>
           <ListGroup>
             <ListRow href={`${base}/teams`} icon={<EventIcon destination="teams" />} iconTone="ink">
@@ -216,6 +229,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </ListRow>
           </ListGroup>
         </div>
+        <OverviewNeeds t={t} id={id} shortName={shortName} items={needs} />
+        <OverviewOnCourt t={t} id={id} shortName={shortName} matches={onCourt} />
       </div>
     </PageShell>
   );
@@ -229,11 +244,15 @@ function Progress({ value, total, label, hero }: { value: number; total: number;
   </div>;
 }
 
-function Stat({ label, caption, value, total, progress, desktop }: { label: string; caption: string; value: number; total: number; progress?: boolean; desktop?: boolean }) {
+function Stat({ label, desktopLabel, caption, value, total, progress, desktop }: {
+  label: string; desktopLabel?: string; caption: string; value: number; total?: number; progress?: boolean; desktop?: boolean;
+}) {
   return <Card padding="none" className={`@container min-w-0 p-[12px] [overflow-wrap:anywhere] ${desktop ? "hidden lg:block" : ""}`}>
-    <p className="text-footnote text-muted">{label}</p>
-    <p className="mt-1 text-title1 tabular-nums @max-[5em]:text-title3" data-overview-count="">{value}/{total}</p>
+    <p className="text-footnote text-muted">{desktopLabel ? <>
+      <span className="lg:hidden">{label}</span><span className="hidden lg:inline">{desktopLabel}</span>
+    </> : label}</p>
+    <p className="mt-1 text-title1 tabular-nums @max-[5em]:text-title3" data-overview-count="">{total === undefined ? value : <>{value}/{total}</>}</p>
     <p className="mt-1 text-footnote text-secondary">{caption}</p>
-    {progress && <div className="mt-2"><Progress label={label} value={value} total={total} /></div>}
+    {progress && total !== undefined && <div className="mt-2"><Progress label={label} value={value} total={total} /></div>}
   </Card>;
 }

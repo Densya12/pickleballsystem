@@ -20,7 +20,7 @@ test("v22-5 Overview fits with a long name, and the five tabs meet contrast over
   const url = `/admin/tournaments/${id}`;
   const nav = page.getByRole("navigation", { name: "Desk", exact: true });
   expect(await checkMatrix(page, "v22-5", "overview", url, async (locale) => {
-    const desktop = page.viewportSize()!.width === 1440;
+    const desktop = page.viewportSize()!.width >= 1024;
     await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
     await expect(nav).toHaveCount(1);
     await expect(nav.locator('[aria-current="page"]')).toHaveAttribute("href", url);
@@ -33,9 +33,14 @@ test("v22-5 Overview fits with a long name, and the five tabs meet contrast over
     await expect(counts).toHaveCount(desktop ? 4 : 2);
     for (const count of await counts.all()) expect(await count.evaluate(lineCount)).toBe(1);
     const captions = ["Pool play", locale === "fil" ? "4 wala pa" : "4 not here yet"];
-    if (desktop) captions.push(...(locale === "fil" ? ["naglalaro ngayon", "nakatalaga"] : ["playing now", "assigned"]));
+    if (desktop) {
+      captions.splice(1, 0, locale === "fil" ? "naglalaro ngayon" : "playing now");
+      captions.push(locale === "fil" ? "kailangang i-check" : "items to check");
+    }
     await expect(page.locator("[data-overview-count]:visible + p")).toHaveText(captions);
     if (desktop) {
+      await expect(page.locator("[data-overview-stepper]:visible").locator('[aria-current="step"]')).toContainText("Pool play");
+      await expect(page.getByRole("region", { name: locale === "fil" ? "Kailangan ka" : "Needs you" })).toBeVisible();
       await expect(nav).toHaveAttribute("data-sidebar-event", "");
       await expect(page.getByRole("navigation", { name: "Main menu" })).toHaveCount(0);
     } else {
@@ -46,7 +51,7 @@ test("v22-5 Overview fits with a long name, and the five tabs meet contrast over
       const box = (await nav.boundingBox())!;
       expect(box.width).toBeLessThanOrEqual(page.viewportSize()!.width - 32);
     }
-  }, [...PHONE_WIDTHS, { width: 1440, height: 900 }])).toEqual([]);
+  }, [...PHONE_WIDTHS, { width: 1024, height: 768 }, { width: 1440, height: 900 }])).toEqual([]);
 
   const iconShapes = (scope: ReturnType<typeof page.locator>) => scope.locator("a").evaluateAll((links) =>
     Object.fromEntries(links.flatMap((link) => {
