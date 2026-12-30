@@ -79,7 +79,9 @@ test("T3 Arrivals checks in a team in one tap and keeps a short team's call priv
     const call = page.getByRole("button", { name: "Call to Court 1", exact: true });
     await expect(call).toContainText("5/6 · missing Ana");
     await call.click();
-    await expect(page.locator('[data-court="1"]')).toContainText("5/6 · missing Ana");
+    const court = page.getByRole("main").locator('[data-court="1"]').filter({ visible: true });
+    await expect(court).toHaveCount(1);
+    await expect(court).toContainText("5/6 · missing Ana");
     await scorerPage.goto(`/tournaments/${id}?court=1`);
     await expect(scorerPage.getByText(/5\/6 · missing Ana/)).toBeVisible();
 
