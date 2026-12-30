@@ -27,6 +27,14 @@ const en = {
     recordForfeit: "Record a forfeit",
     step: (n: number, total: number, stage: string) => `Step ${n} of ${total} · ${stage}`,
     tv: "Open TV view", courtsNotSet: "Courts not set",
+    desktop: {
+      setup: "Setup", finals: "Finals", done: "Done", current: "Current", upcoming: "Upcoming",
+      matchesDone: "Matches done", courtsPlaying: "Courts playing", teamsArrived: "Teams arrived",
+      needs: "Needs you", emptyNeeds: "Nothing needs you right now.", openItems: "items to check",
+      scorerMissing: "No scorer assigned", assignScorer: "Assign scorer",
+      lineupMissing: "Missing players", reviewMatch: "Review match", reviewDetail: "This match has a change to review",
+      allCourts: "All courts", court: (number: number) => `C${number}`,
+    },
   },
   nextText: {
     pool_results: "Pool play is done. Review standings to confirm the winner.",
@@ -197,6 +205,14 @@ const fil: typeof en = {
     recordForfeit: "Mag-record ng forfeit",
     step: (n: number, total: number, stage: string) => `Hakbang ${n} sa ${total} · ${stage}`,
     tv: "Buksan ang TV view", courtsNotSet: "Wala pang court",
+    desktop: {
+      setup: "Setup", finals: "Finals", done: "Tapos na", current: "Kasalukuyan", upcoming: "Susunod",
+      matchesDone: "Tapos na matches", courtsPlaying: "Mga court na naglalaro", teamsArrived: "Dumating na teams",
+      needs: "Kailangan ka", emptyNeeds: "Wala kang kailangang gawin ngayon.", openItems: "kailangang i-check",
+      scorerMissing: "Walang nakatalagang scorer", assignScorer: "Magtalaga ng scorer",
+      lineupMissing: "May kulang na player", reviewMatch: "I-review ang match", reviewDetail: "May pagbabago sa match na kailangang i-review",
+      allCourts: "Lahat ng court", court: (number) => `C${number}`,
+    },
   },
   nextText: {
     pool_results: "Tapos na ang pool play. I-review ang standings para makumpirma ang winner.",
